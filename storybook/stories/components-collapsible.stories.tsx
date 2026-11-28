@@ -1,5 +1,6 @@
 import { Collapsible } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect } from 'storybook/test'
 
 export default { title: 'Components/Collapsible', component: Collapsible } satisfies Meta<typeof Collapsible>
 
@@ -11,10 +12,18 @@ export const Default = {
 
 export const Open = {
   args: { ...Default.args, defaultOpen: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Build details', expanded: true })).toBeEnabled()
+    await expect(canvas.getByText(Default.args.children)).toBeVisible()
+  },
 } satisfies Story
 
 export const Disabled: Story = {
   args: { ...Open.args, disabled: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Build details', expanded: true })).toBeDisabled()
+    await expect(canvas.getByText(Default.args.children)).toBeVisible()
+  },
 }
 
 export const Narrow: Story = {

@@ -3,6 +3,7 @@ import { composeStories } from '@storybook/react-vite'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-collapsible.stories'
 import { computed } from '../stories/support/computed'
+import { createPortal } from 'react-dom'
 import { within } from 'storybook/test'
 import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -20,6 +21,7 @@ test('neighbouring disclosures open independently and keep their own panels acro
   const canvas = within(mount(pair(true)))
   const summary = canvas.getByRole('button', { name: 'Summary', expanded: false })
   const notes = canvas.getByRole('button', { name: 'Notes', expanded: true })
+  expect(summary.getBoundingClientRect().height).toBeGreaterThanOrEqual(28)
   expect(canvas.queryByText('First detail')).toBeNull()
   await userEvent.tab()
   expect(document.activeElement).toBe(summary)
@@ -92,6 +94,30 @@ test.each(['inside', 'outside', 'disabled'])('external close removes panel contr
   }
 })
 
+test.each(['cleared detail', 'shadow root'])('external close restores focus with a %s', async (scenario) => {
+  const host = document.body.appendChild(document.createElement('div'))
+  const shadow = scenario === 'shadow root' ? host.attachShadow({ mode: 'open' }) : undefined
+  const target = (shadow ?? host).appendChild(document.createElement('div'))
+  const view = (open: boolean) => createPortal(
+    <Collapsible label="Notes" open={open}>
+      {(open || shadow) && <input aria-label="Draft" />}
+    </Collapsible>, target,
+  )
+  try {
+    mount(view(true))
+    const canvas = within(target)
+    const trigger = canvas.getByRole('button', { name: 'Notes' })
+    const field = canvas.getByRole('textbox', { name: 'Draft' })
+    await userEvent.tab()
+    await userEvent.tab()
+    expect((shadow ?? document).activeElement).toBe(field)
+    rerender(view(false))
+    expect((shadow ?? document).activeElement).toBe(trigger)
+  } finally {
+    host.remove()
+  }
+})
+
 test('replacing loading content in an open disclosure keeps it open', async () => {
   const requests: boolean[] = []
   const view = (text: string) => <Collapsible label="Details" onOpenChange={(open) => requests.push(open)}>{text}</Collapsible>
@@ -150,13 +176,23 @@ test('long labels and unbroken details wrap in the available width below the dis
   if (!icon) throw new Error('missing chevron')
   expect(icon.getAttribute('aria-hidden')).toBe('true')
   expect([icon.getBoundingClientRect().width, icon.getBoundingClientRect().height]).toEqual([14, 14])
-  expect(getComputedStyle(icon).rotate).toBe('90deg')
+  const stroke = icon.querySelector('path, polyline')
+  if (!(stroke instanceof SVGGeometryElement)) throw new Error('missing chevron stroke')
+  // Compare the tip to both ends in screen coordinates so the glyph and its rotation both count.
+  function chevronPoints(stroke: SVGGeometryElement) {
+    const matrix = stroke.getScreenCTM()
+    if (!matrix) throw new Error('chevron has no screen coordinates')
+    const length = stroke.getTotalLength()
+    return [0, length / 2, length].map((offset) => stroke.getPointAtLength(offset).matrixTransform(matrix))
+  }
+  const [openStart, openTip, openEnd] = chevronPoints(stroke)
+  expect(openTip.y).toBeGreaterThan(Math.max(openStart.y, openEnd.y) + 1)
   expect(getComputedStyle(trigger).fontSize).toBe('12.5px')
   expect(getComputedStyle(trigger).textAlign).toBe('left')
   expect(detail.getBoundingClientRect().top).toBeGreaterThanOrEqual(trigger.getBoundingClientRect().bottom)
-  expect(trigger.getBoundingClientRect().height).toBeGreaterThanOrEqual(28)
   await userEvent.click(trigger)
-  expect(getComputedStyle(icon).rotate).toBe('none')
+  const [closedStart, closedTip, closedEnd] = chevronPoints(stroke)
+  expect(closedTip.x).toBeGreaterThan(Math.max(closedStart.x, closedEnd.x) + 1)
   expect(getComputedStyle(trigger).outlineStyle).toBe('none')
 })
 

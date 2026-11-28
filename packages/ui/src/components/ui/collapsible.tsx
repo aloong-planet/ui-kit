@@ -1,7 +1,7 @@
 import { Collapsible as Primitive } from "@base-ui/react/collapsible"
 import { cn } from "cn"
 import { ChevronRight } from "lucide-react"
-import { useLayoutEffect, useRef, type ReactNode } from "react"
+import { Component, createRef, type ReactNode } from "react"
 
 export type CollapsibleProps = {
   label: string
@@ -20,26 +20,34 @@ const chevronClass = "shrink-0"
 const labelClass = "min-w-0 wrap-anywhere whitespace-normal"
 const panelClass = "wrap-anywhere text-sm text-foreground"
 
-export function Collapsible({ label, children, className, onOpenChange, ...state }: CollapsibleProps) {
-  const trigger = useRef<HTMLButtonElement>(null)
-  const panel = useRef<HTMLDivElement>(null)
-  const { open, disabled } = state
+class Disclosure extends Component<CollapsibleProps> {
+  private trigger = createRef<HTMLButtonElement>()
+  private panel = createRef<HTMLDivElement>()
 
-  // The primitive removes the panel after closing. Return focus while its active descendant still exists.
-  useLayoutEffect(() => {
-    const content = panel.current
-    if (open === false && !disabled && content?.contains(content.ownerDocument.activeElement)) {
-      trigger.current?.focus()
-    }
-  }, [open, disabled])
+  // The caller can remove the focused child in the same commit that closes the panel.
+  getSnapshotBeforeUpdate(previous: CollapsibleProps) {
+    return previous.open === true && this.props.open === false && !this.props.disabled &&
+      this.panel.current?.matches(":focus-within") === true
+  }
 
-  return (
-    <Primitive.Root className={cn("min-w-0", className)} {...state} onOpenChange={(nextOpen) => onOpenChange?.(nextOpen)}>
-      <Primitive.Trigger ref={trigger} className={triggerClass}>
-        <ChevronRight aria-hidden size={14} className={chevronClass} />
-        <span className={labelClass}>{label}</span>
-      </Primitive.Trigger>
-      <Primitive.Panel ref={panel} className={panelClass}>{children}</Primitive.Panel>
-    </Primitive.Root>
-  )
+  componentDidUpdate(_previous: CollapsibleProps, _state: unknown, restoreFocus: boolean) {
+    if (restoreFocus) this.trigger.current?.focus()
+  }
+
+  render() {
+    const { label, children, className, onOpenChange, ...state } = this.props
+    return (
+      <Primitive.Root className={cn("min-w-0", className)} {...state} onOpenChange={(nextOpen) => onOpenChange?.(nextOpen)}>
+        <Primitive.Trigger ref={this.trigger} className={triggerClass}>
+          <ChevronRight aria-hidden size={14} className={chevronClass} />
+          <span className={labelClass}>{label}</span>
+        </Primitive.Trigger>
+        <Primitive.Panel ref={this.panel} className={panelClass}>{children}</Primitive.Panel>
+      </Primitive.Root>
+    )
+  }
+}
+
+export function Collapsible(props: CollapsibleProps) {
+  return <Disclosure {...props} />
 }

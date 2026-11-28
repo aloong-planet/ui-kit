@@ -51,6 +51,11 @@ test('the published package carries every file its entry points resolve to', () 
   expect(targets.filter((target) => !published.includes(target))).toEqual([])
 })
 
+test('the published manifest declares React 19 peers', () => {
+  const manifest: unknown = JSON.parse(readFileSync(join(publishedDir, 'package.json'), 'utf8'))
+  expect(manifest).toMatchObject({ peerDependencies: { react: '^19.0.0', 'react-dom': '^19.0.0' } })
+})
+
 // package::CON-003: the package ships no precompiled CSS for the components; their styles exist only once the
 // consumer's Tailwind CSS v4 compiles them.
 test('the only stylesheet in the build output is theme.css', () => {
