@@ -11,6 +11,7 @@ export {
   CardTitle,
   type CardProps,
 } from './components/ui/card'
+export { Collapsible, type CollapsibleProps } from './components/ui/collapsible'
 export { ConfirmDialog, type ConfirmDialogProps } from './components/ui/confirm-dialog'
 export { Drawer, type DrawerProps } from './components/ui/drawer'
 export { SearchBox, type SearchBoxProps } from './components/ui/search-box'

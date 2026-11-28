@@ -10,8 +10,6 @@ A reader needs to see a summary without having to read all its details. Opening 
 
 `Collapsible` puts a named button above the content it reveals. The app can let each instance hold its state or set the state itself.
 
-> Pending: the package root does not yet export `Collapsible`.
-
 ## Functional Requirements
 
 ### collapsible::REQ-001 Disclosure
