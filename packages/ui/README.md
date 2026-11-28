@@ -65,7 +65,7 @@ import { Collapsible } from '@aloong-planet/ui'
 </Collapsible>
 ```
 
-Omit `defaultOpen` to start closed. To control the disclosure, pass `open` and `onOpenChange` together. Closing unmounts the detail, so keep any draft or cached result your app needs across openings in the parent.
+With neither `open` nor `defaultOpen`, the disclosure starts closed. Pass `open` to control it from the app. The optional `onOpenChange` callback reports the state the user requested. Closing unmounts the detail, so keep any draft or cached result your app needs across openings in the parent.
 
 ## Toasts
 

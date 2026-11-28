@@ -432,11 +432,9 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
 
 ## Failure modes and boundaries
 
-- **A label longer than its control**: it stays on one line and is cut with an ellipsis, while running text
-  wraps (components::REQ-001/AC-05).
-- **An icon-only button, a drawer, a confirm dialog, a segmented control, a search box, a select, tabs, a `selectable`
-  card, a tooltip, a Toaster or a toast without their text**: the type check fails (components::CON-001); nothing
-  renders a fallback text.
+- **A label longer than its control** follows components::REQ-001/AC-05.
+- **An icon-only button, a disclosure, a drawer, a confirm dialog, a segmented control, a search box, a select, tabs,
+  a `selectable` card, a tooltip, a Toaster or a toast without their required text**: see components::CON-001.
 - **A caller that wants more in a drawer or a confirm dialog** — a description under the drawer's title, an action
   beside it, buttons pinned under the drawer's body, a third button in the dialog: the drawer's header holds only its
   title and close button, it has no footer, and the dialog has only its two buttons. Anything else goes in the body
@@ -503,9 +501,9 @@ specs; see `AGENTS.md`).
   drift apart. Rejected: several forms of a component for the same purpose.
 - **A filled `primary` button.** Apps need a prominent main action; its text takes the card colour, which
   reads on the brand colour in every theme. Rejected: outlined buttons only.
-- **Every control as tall as the button of its size.** Icon-only and text buttons, search boxes, select triggers,
-  segmented controls and tabs sit side by side in toolbars, forms and on rows, and line up only when they are equally
-  tall: 28px beside a `default` button (a `page` tab), 22px beside an `sm` one (a `pill` tab). Rejected: a 32px `icon`
+- **Button heights align controls that sit side by side.** Icon-only and text buttons, search boxes, select triggers,
+  segmented controls and tabs line up in toolbars, forms and rows at 28px beside a `default` button (a `page` tab)
+  or 22px beside an `sm` one (a `pill` tab). Rejected: a 32px `icon`
   button, which stands above the 28px text buttons beside it, and fields, triggers, segmented controls and tabs of 29
   to 35px.
 - **The segmented control is a radio group.** It is one choice among mutually exclusive options that the user cannot
