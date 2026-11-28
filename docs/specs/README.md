@@ -15,4 +15,7 @@ that spec's file.
 |---|---|
 | [Package](package.md) | How apps consume the kit: the npm package, its entry points, React 19, and Tailwind CSS v4 in the consumer |
 | [Theming](theming.md) | The three themes in light and dark, their tokens, how the theme and mode reach the document root, the type and radius scale, and the scrollbars |
-| [Components](components.md) | The twelve first-release components, each in one standard form, their variants and states, and Storybook |
+| [Components](components.md) | Shared component rules, controls and sizes, overlays and Storybook |
+| [Collapsible](collapsible.md) | A labelled button that opens and closes its own details |
+| [Toggle](toggle.md) | A standalone button with a stable name and a pressed state |
+| [In-page alert](inline-alert.md) | Persistent messages in the page that can be announced without interrupting reading |
