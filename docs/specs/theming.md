@@ -88,7 +88,7 @@ an existing token.
 | `--ring` | The keyboard focus ring and a focused field's border |
 | `--success` / `--success-foreground` | Success toasts and badges |
 | `--warning` / `--warning-foreground` | Warning badges |
-| `--error` / `--error-foreground` | Error toasts |
+| `--error` / `--error-foreground` | Error toasts and [in-page alerts](inline-alert.md) |
 | `--note` / `--note-foreground` | Note badges |
 | `--risk` / `--risk-foreground` | The dashed border and the text of a risk badge |
 | `--tooltip` / `--tooltip-foreground` | Tooltips, an inverse surface: the colour of `--foreground` as their ground and of `--background` as their text, in every theme and in light and dark |

@@ -11,13 +11,8 @@ look would copy those inconsistencies along with it.
 
 ## Solution
 
-The kit's first release provides twelve kinds of component — button, search box, select, segmented control,
-card, badge, tooltip, drawer, confirm dialog, toast, skeleton and tabs — each in one standard form. A
-variant exists only where the purpose really differs, and focus rings, floating shadows and radii come from
-one set. Keyboard, focus and screen-reader behaviour is Base UI's; the kit sets a few parameters of its own:
-where a toast appears and how long it stays, the scrim, where a tooltip sits. Every component is shown in
-Storybook in every variant, size and state, in every theme and light/dark, and the owner confirms its look
-there.
+The kit supplies themed controls, content containers and feedback. Its shared requirements also apply to
+[Collapsible](collapsible.md), [Alert](inline-alert.md) and [Toggle](toggle.md). Each component has one standard form.
 
 ## Terms
 
@@ -45,7 +40,7 @@ Applies to every interactive component in this spec.
   recolours every component at once ([theming](theming.md) `theming::REQ-003/AC-03`).
 - components::REQ-001/AC-05: The labels of buttons, select triggers and options, segments, tabs and badges
   stay on one line and are cut with an ellipsis when the space runs out; the text of toasts, tooltips,
-  dialogs and drawers wraps.
+  dialogs and drawers wraps. Disclosure labels follow [collapsible::REQ-001/AC-08](collapsible.md) instead.
 - components::REQ-001/AC-06: The floating surfaces stand in one order, front to back: a tooltip; the toasts; then
   select popups, drawers and confirm dialogs with their scrims, the one opened last in front. A toast raised while a
   drawer or a confirm dialog is open shows over it, and a press on the toast leaves the drawer or the dialog open.
@@ -63,8 +58,9 @@ pointer, a `--primary` border and the wash.
 | `ghost` | No ground or border, `--muted-foreground` text; under the pointer, the wash and `--primary` text |
 | `link` | Inline text in the font of the text around it, underlined in `--border-strong`; under the pointer, `--foreground` text and an underline in the text colour |
 
-The sizes apply to every variant but `link`, which takes no size. An icon-only size is as tall as the text size it
-pairs with, so buttons of one row line up.
+The sizes apply to every variant but `link`, which takes no size. `lg` is for text, with or without a leading icon; it has no icon-only counterpart.
+
+> Pending: `ButtonProps` does not yet accept `size="lg"`.
 
 | Size | Use | Box |
 |---|---|---|
@@ -72,6 +68,7 @@ pairs with, so buttons of one row line up.
 | `sm` | Actions on a list row | 22px tall, `text-xs`, `rounded-md`; an icon before the label is 12px, 4px from it |
 | `icon` | An icon-only button | 28 × 28px, `rounded-md`, a 16px icon |
 | `icon-sm` | A small icon-only button on a row or inside a note | 22 × 22px, `rounded-sm`, a 14px icon |
+| `lg` | A touch-friendly text action | 44px tall, at least 44px wide, `text-lg`, `rounded-md`, 16px horizontal padding; a leading icon is 16px, 6px before the label |
 
 - components::REQ-002/AC-01: Each variant renders as its row describes, at rest and under the pointer.
 - components::REQ-002/AC-02: Each size renders the box its row describes, with steps of the scale
@@ -79,6 +76,7 @@ pairs with, so buttons of one row line up.
 - components::REQ-002/AC-03: An icon-only button carries the accessible name the caller passes
   (components::CON-001); its icon is hidden from screen readers.
 - components::REQ-002/AC-04: A `link` given a size fails the type check.
+- components::REQ-002/AC-05: On a narrow row the `lg` box itself is the pointer target, not an overlay extending over its neighbours. A short label retains the minimum target; a long one follows components::REQ-001/AC-05 without clipping the focus outline.
 
 ### components::REQ-003 Search box
 
@@ -390,14 +388,7 @@ options or tabs holds.
 
 ### components::CON-001 No text built into the components (direct acceptance)
 
-Applies to: every component in this spec. A component writes no text of its own: every visible or announced
-text it needs — the accessible name of an icon-only button, the title of a drawer and the accessible name of its
-close button, the title, the body and the two button labels of a confirm dialog, the label of a segmented control,
-the placeholder of a search box, the accessible name of a search box, a select or a tab row (an
-`aria-label`, or an `aria-labelledby` pointing at a label on the page), the text of a tooltip, the label of the
-Toaster's region, the text of a toast, the content of a `selectable` card, which names the button it is — is
-required, as a prop or as the argument of the call that raises a toast, so a missing one fails the type check. The
-app passes it from its own dictionary.
+Applies to every component. A component writes no text of its own. Each visible or announced text it needs is required, from the app's dictionary through props or the toast call; omitting it fails the type check. For a search box, select or tab row, `aria-label` or `aria-labelledby` supplies its accessible name; a selectable card's required content names its button.
 
 ### components::CON-002 The owner confirms every component's look in Storybook (direct acceptance)
 
@@ -414,6 +405,9 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Kit component | shadcn/ui counterpart |
 |---|---|
 | Button | `button` |
+| Collapsible | `collapsible` |
+| Alert | `alert` |
+| Toggle | `toggle` |
 | Search box | `input-group` |
 | Select | `select` |
 | Segmented control | `toggle-group`, with the behaviour of Base UI's radio group (`RadioGroup`, `Radio`) |
@@ -695,7 +689,7 @@ specs; see `AGENTS.md`).
 
 ## Out of Scope
 
-- **Components beyond the twelve**: menus, filter chips, app navigation rails, charts and sidebars.
+- **Menus, filter chips, app navigation rails, charts and sidebars**: outside the kit's component set.
 - **More than one tooltip form**, such as a light tooltip or a CSS-only tooltip on chart bars.
 - **A loading state on buttons, a clear button in the search box, and a placeholder in a select with nothing
   selected**: not part of the first release's look.
