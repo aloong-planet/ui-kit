@@ -10,8 +10,6 @@ After an operation fails, the person using the page may still be reading or work
 
 `Alert` shows a message where the app places it in the page. A new message can be announced without interrupting the person using a screen reader.
 
-> Pending: the package root does not yet export `Alert`.
-
 ## Functional Requirements
 
 ### inline-alert::REQ-001 Reading a message on the page

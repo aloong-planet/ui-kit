@@ -1,4 +1,5 @@
 // The React components and the ThemeProvider (package::REQ-001).
+export { Alert, type AlertProps } from './components/ui/alert'
 export { Badge, type BadgeProps } from './components/ui/badge'
 export { Button, type ButtonProps } from './components/ui/button'
 export {

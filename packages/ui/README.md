@@ -67,6 +67,20 @@ import { Collapsible } from '@aloong-planet/ui'
 
 With neither `open` nor `defaultOpen`, the disclosure starts closed. Pass `open` to control it from the app. The optional `onOpenChange` callback reports the state the user requested. Closing unmounts the detail, so keep any draft or cached result your app needs across openings in the parent.
 
+## In-page errors
+
+```tsx
+import { Alert, type AlertProps } from '@aloong-planet/ui'
+
+function SaveErrors({ errors }: { errors: AlertProps['messages'] }) {
+  return <Alert aria-label="Save errors" messages={errors} />
+}
+```
+
+Keep `Alert` mounted even when `messages` is empty. Give each entry a stable, unique `id` and a `text` string. Append a new entry for each failure, including repeated messages. The log shows entries in array order until your app removes them. Pass `aria-labelledby` to use a visible heading as its name.
+
+The log requests polite announcements for additions, including errors that stop an operation. People can keep reading or using the focused control. An initial history is available to read, and passing an empty array clears it.
+
 ## Toasts
 
 Render the Toaster once, anywhere in your app's tree, with the label screen readers announce for the region the toasts
