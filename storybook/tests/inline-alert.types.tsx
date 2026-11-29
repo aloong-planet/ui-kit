@@ -12,6 +12,10 @@ export const examples = <>
   <Alert aria-label="Errors" />
   {/* @ts-expect-error Each entry needs a stable ID. */}
   <Alert aria-label="Errors" messages={[{ text: 'Could not save.' }]} />
+  {/* @ts-expect-error IDs must be strings. */}
+  <Alert aria-label="Errors" messages={[{ id: 1, text: 'Offline' }]} />
+  {/* @ts-expect-error Each entry must supply its message. */}
+  <Alert aria-label="Errors" messages={[{ id: 'save' }]} />
   {/* @ts-expect-error Each entry needs literal text. */}
   <Alert aria-label="Errors" messages={[{ id: 'save', text: <b>Error</b> }]} />
 </>

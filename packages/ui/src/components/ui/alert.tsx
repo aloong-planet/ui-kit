@@ -19,7 +19,7 @@ export function Alert({ messages, className, "aria-label": label, "aria-labelled
       aria-atomic={false}
       aria-label={label}
       aria-labelledby={labelledBy}
-      className={cn("grid min-w-0 gap-2 empty:absolute", className)}
+      className={messages.length === 0 ? "absolute" : cn("grid min-w-0 gap-2", className)}
     >
       {messages.map(({ id, text }) => <div key={id} className={messageClass}>{text}</div>)}
     </div>

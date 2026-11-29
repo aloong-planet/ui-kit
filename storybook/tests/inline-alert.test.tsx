@@ -17,11 +17,22 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-test('an empty named log occupies no height and receives the first message in place', () => {
-  const canvas = within(mount(<Alert aria-label="Errors" messages={[]} />))
+test('an empty styled log leaves the retry button clickable and receives the first message in place', async () => {
+  const retry = vi.fn()
+  const view = (messages: AlertProps['messages']) => <>
+    <Alert aria-label="Errors" className="w-48 border bg-error p-4" messages={messages} />
+    <button onClick={retry}>Retry</button>
+  </>
+  const canvas = within(mount(view([])))
   const log = canvas.getByRole('log', { name: 'Errors' })
+  const button = canvas.getByRole('button', { name: 'Retry' })
+  const { x, y, width, height } = button.getBoundingClientRect()
+  expect(document.elementFromPoint(x + width / 2, y + height / 2)).toBe(button)
+  await userEvent.click(button)
+  expect(retry).toHaveBeenCalledOnce()
   expect(log.getBoundingClientRect().height).toBe(0)
-  rerender(<Alert aria-label="Errors" messages={[{ id: 'save', text: 'Could not save.' }]} />)
+  rerender(view([{ id: 'save', text: 'Could not save.' }]))
+  expect(log.getBoundingClientRect().width).toBe(192)
   expect(canvas.getByRole('log', { name: 'Errors' })).toBe(log)
   expect(within(log).getByText('Could not save.')).toBeVisible()
 })
@@ -49,6 +60,9 @@ test('an addition preserves earlier entries and equal texts keep their individua
   const copies = within(log).getAllByText('<b>Retry</b>')
   expect(copies).toHaveLength(2)
   expect(copies[0]).toBe(original)
+  expect(original).toBeVisible()
+  expect(offline).toBeVisible()
+  expect(copies[1]).toBeVisible()
   expect(log.textContent).toBe('<b>Retry</b>Offline<b>Retry</b>')
   expect(log.querySelector('b')).toBeNull()
   expect(changes.flatMap(change => Array.from(change.removedNodes))).toEqual([])
