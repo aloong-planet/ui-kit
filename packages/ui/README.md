@@ -75,7 +75,7 @@ import { Toggle } from '@aloong-planet/ui'
 <Toggle pressed={bold} onPressedChange={setBold}>Bold</Toggle>
 ```
 
-Keep the text label the same in both states. `onPressedChange` reports the state the user requested. When you pass `pressed`, your app decides whether to apply that request. To let the button manage its own state, omit `pressed`. It starts off unless you set `defaultPressed`.
+Keep the text label the same in both states. `onPressedChange` reports the state the user requested. When you pass `pressed`, your app decides whether to apply that request. To let the button manage its own state, omit `pressed`. It starts off by default. Set `defaultPressed` to `true` to start it pressed.
 
 ## In-page errors
 
