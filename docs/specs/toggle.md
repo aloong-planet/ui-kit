@@ -10,8 +10,6 @@ A command such as Bold can be on or off independently of other commands. A group
 
 `Toggle` is a standalone button whose pressed state is both visible and available to a screen reader.
 
-> Pending: the package root does not yet export `Toggle`.
-
 ## Functional Requirements
 
 ### toggle::REQ-001 Standalone pressed button
