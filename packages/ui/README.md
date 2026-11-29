@@ -67,6 +67,16 @@ import { Collapsible } from '@aloong-planet/ui'
 
 With neither `open` nor `defaultOpen`, the disclosure starts closed. Pass `open` to control it from the app. The optional `onOpenChange` callback reports the state the user requested. Closing unmounts the detail, so keep any draft or cached result your app needs across openings in the parent.
 
+## Standalone toggle
+
+```tsx
+import { Toggle } from '@aloong-planet/ui'
+
+<Toggle pressed={bold} onPressedChange={setBold}>Bold</Toggle>
+```
+
+Keep the text label the same in both states. `onPressedChange` reports the state the user requested. When you pass `pressed`, your app decides whether to apply that request. To let the button manage its own state, omit `pressed`. It starts off by default. Set `defaultPressed` to `true` to start it pressed.
+
 ## In-page errors
 
 ```tsx

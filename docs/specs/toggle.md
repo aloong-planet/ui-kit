@@ -10,8 +10,6 @@ A command such as Bold can be on or off independently of other commands. A group
 
 `Toggle` is a standalone button whose pressed state is both visible and available to a screen reader.
 
-> Pending: the package root does not yet export `Toggle`.
-
 ## Functional Requirements
 
 ### toggle::REQ-001 Standalone pressed button
@@ -29,4 +27,4 @@ A command such as Bold can be on or off independently of other commands. A group
 
 ## Implementation Decisions
 
-The Mira `toggle` counterpart and shared states are specified in [components](components.md). The control has no group value or radio navigation: a second activation can always request turning an enabled toggle off.
+The Mira `toggle` counterpart and shared states are specified in [components](components.md). An enclosing toggle group does not supply the button's pressed state. The control has no group value or radio navigation: a second activation can always request turning an enabled toggle off. It can serve as the trigger for the kit's [Tooltip](components.md) (`components::REQ-008`).
