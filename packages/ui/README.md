@@ -55,6 +55,16 @@ It loads no React, and resolves `system` against the system appearance at the mo
 whose content security policy allows only `script-src 'self'` passes the preference from its main process and applies
 it in its preload script.
 
+## Touch-friendly buttons
+
+```tsx
+import { Button } from '@aloong-planet/ui'
+
+<Button variant="primary" size="lg">Save changes</Button>
+```
+
+Use `size="lg"` on a `default`, `primary`, `danger` or `ghost` text button for a target 44px tall and at least 44px wide. A leading icon is optional. Link buttons take their size from the surrounding text.
+
 ## Collapsible details
 
 ```tsx

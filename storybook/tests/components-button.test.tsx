@@ -1,6 +1,7 @@
 // The Button's stories (stories/components-button.stories.tsx) under a real pointer and keyboard: Playwright's, which
 // the browser treats as the user's, so it applies `:hover` and `:focus-visible` as it would for a person. Each story is
 // rendered as Storybook renders it, inside the toolbar's ThemeProvider.
+import { applyTheme } from '@aloong-planet/ui/apply-theme'
 import { composeStories } from '@storybook/react-vite'
 import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -10,7 +11,7 @@ import { button } from '../stories/support/button'
 import { computed } from '../stories/support/computed'
 import { mount, unmount } from './support/mount'
 
-const { Variants, Disabled } = composeStories(stories, preview)
+const { Variants, Sizes, NarrowRow, Disabled } = composeStories(stories, preview)
 
 afterEach(unmount)
 
@@ -51,6 +52,58 @@ test('each variant under the pointer shows the look its row describes', async ()
     await userEvent.hover(element)
     expect({ name, ...look(element) }).toEqual({ name, ...underPointer[name as keyof typeof underPointer] })
   }
+})
+
+test('large buttons follow their variant at rest and on hover across themes and modes', async () => {
+  const canvas = mount(<Sizes />)
+  await userEvent.hover(button(canvas, 'default icon'))
+  for (const theme of ['purple', 'blue', 'amber'] as const) {
+    for (const mode of ['light', 'dark', 'system'] as const) {
+      applyTheme(theme, mode)
+      expect(look(button(canvas, 'primary lg')).ground).toBe(computed('color', 'var(--primary)'))
+      for (const variant of ['default', 'primary', 'danger', 'ghost']) {
+        const large = button(canvas, `${variant} lg`)
+        const regular = button(canvas, `${variant} default`)
+        expect(look(large)).toEqual(look(regular))
+        expect(getComputedStyle(large).transitionDuration).toBe('0s')
+        await userEvent.hover(regular)
+        const hovered = look(regular)
+        await userEvent.hover(large)
+        expect(look(large)).toEqual(hovered)
+      }
+    }
+  }
+})
+
+test('a narrow row keeps the short target, full accessible label and separate hit areas', async () => {
+  const canvas = mount(<NarrowRow />)
+  const short = button(canvas, 'short')
+  const long = button(canvas, 'long')
+  const next = button(canvas, 'next')
+  const shortBox = short.getBoundingClientRect()
+  expect([shortBox.width, shortBox.height]).toEqual([44, 44])
+  expect(long).toHaveAccessibleName('Open the next project in the list')
+  expect(long.scrollWidth).toBeGreaterThan(long.clientWidth)
+  const style = getComputedStyle(long)
+  expect([style.whiteSpace, style.textOverflow, style.overflowX]).toEqual(['nowrap', 'ellipsis', 'hidden'])
+  for (const element of [short, long, next]) {
+    const rect = element.getBoundingClientRect()
+    const hit = (x: number) => document.elementFromPoint(x, rect.top + rect.height / 2)?.closest('button')
+    expect(hit(rect.left + 1)).toBe(element)
+    expect(hit(rect.right - 1)).toBe(element)
+    expect(hit(rect.left - 1)).toBeNull()
+    expect(hit(rect.right + 1)).toBeNull()
+  }
+  await userEvent.tab()
+  await userEvent.tab()
+  expect(document.activeElement).toBe(long)
+  expect([style.outlineWidth, style.outlineStyle, style.outlineOffset, style.outlineColor]).toEqual([
+    '2px', 'solid', '2px', computed('color', 'var(--ring)'),
+  ])
+  await userEvent.click(next)
+  await userEvent.click(long)
+  expect(document.activeElement).toBe(long)
+  expect(style.outlineStyle).toBe('none')
 })
 
 // components::REQ-001/AC-01: keyboard focus shows a 2px `--ring` outline 2px outside each variant; focus from the

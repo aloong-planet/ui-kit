@@ -60,8 +60,6 @@ pointer, a `--primary` border and the wash.
 
 The sizes apply to every variant but `link`, which takes no size. `lg` is for text, with or without a leading icon; it has no icon-only counterpart.
 
-> Pending: `ButtonProps` does not yet accept `size="lg"`.
-
 | Size | Use | Box |
 |---|---|---|
 | `default` | Buttons in forms, dialogs and toolbars | 28px tall, `text-sm`, `rounded-md`; an icon before the label is 14px, 5px from it |
