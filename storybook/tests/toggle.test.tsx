@@ -1,8 +1,9 @@
-import { ThemeProvider, Toggle, type Mode, type Theme } from '@aloong-planet/ui'
+import { ThemeProvider, Toggle, Tooltip, type Mode, type Theme } from '@aloong-planet/ui'
 import { composeStories } from '@storybook/react-vite'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-toggle.stories'
 import { computed } from '../stories/support/computed'
+import { isOpen, tooltip } from '../stories/support/tooltip'
 import { within } from 'storybook/test'
 import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -52,6 +53,19 @@ test.each(['click', '{Enter}', ' '])('%s requests one change in either direction
   rerender(view(false))
   expect(requests).toEqual([[true], [false]])
   expect(submits).toBe(0)
+})
+
+test('a tooltip describes a toggle and opens on hover while the command still responds to clicks', async () => {
+  const canvas = within(mount(<Tooltip text="Shortcut"><Toggle>Bold</Toggle></Tooltip>))
+  const button = canvas.getByRole('button', { name: 'Bold' })
+  expect(button).toHaveAccessibleDescription('Shortcut')
+  await userEvent.hover(button)
+  const popup = await tooltip()
+  expect(popup).toBeVisible()
+  expect(popup).toHaveTextContent('Shortcut')
+  await userEvent.click(button)
+  expect(button).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(isOpen).toBe(false)
 })
 
 test.each([false, true])('a disabled toggle preserves its pressed state (%s) until enabled', async (initial) => {
@@ -108,6 +122,7 @@ test('rest, hover, keyboard focus and pressed styling follow the active theme', 
       await userEvent.hover(off)
       expect(rest.backgroundColor).toBe(computed('color', 'var(--accent)'))
       expect(pressed.backgroundColor).toBe(rest.backgroundColor)
+      expect(pressed.color).toBe(computed('color', 'var(--accent-foreground)'))
       expect(rest.borderTopColor).toBe(computed('color', 'var(--border-strong)'))
       expect(pressed.borderTopColor).toBe(computed('color', 'var(--primary)'))
       expect([pressed.borderTopWidth, pressed.borderTopStyle, pressed.fontWeight, rest.fontWeight]).toEqual(['1px', 'solid', '600', '400'])

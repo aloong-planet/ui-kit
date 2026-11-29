@@ -1,5 +1,6 @@
 import { Toggle } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect } from 'storybook/test'
 
 export default { title: 'Components/Toggle', component: Toggle } satisfies Meta<typeof Toggle>
 
@@ -19,6 +20,10 @@ export const Disabled: Story = {
     <Toggle disabled>Bold</Toggle>
     <Toggle disabled defaultPressed>Italic</Toggle>
   </div>,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Bold', pressed: false })).toBeDisabled()
+    await expect(canvas.getByRole('button', { name: 'Italic', pressed: true })).toBeDisabled()
+  },
 }
 
 export const Narrow = {
