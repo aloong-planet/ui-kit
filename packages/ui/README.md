@@ -55,6 +55,18 @@ It loads no React, and resolves `system` against the system appearance at the mo
 whose content security policy allows only `script-src 'self'` passes the preference from its main process and applies
 it in its preload script.
 
+## Collapsible details
+
+```tsx
+import { Collapsible } from '@aloong-planet/ui'
+
+<Collapsible label="Build details" defaultOpen>
+  <p>{build.summary}</p>
+</Collapsible>
+```
+
+With neither `open` nor `defaultOpen`, the disclosure starts closed. Pass `open` to control it from the app. The optional `onOpenChange` callback reports the state the user requested. Closing unmounts the detail, so keep any draft or cached result your app needs across openings in the parent.
+
 ## Toasts
 
 Render the Toaster once, anywhere in your app's tree, with the label screen readers announce for the region the toasts
