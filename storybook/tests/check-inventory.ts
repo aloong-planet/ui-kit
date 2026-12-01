@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { parser } from '@lezer/markdown'
 import { composeStory, type Meta, type StoryObj } from '@storybook/react-vite'
 import { cache } from 'storybook/internal/common'
 import { buildIndex } from 'storybook/internal/core-server'
@@ -65,16 +66,40 @@ it('checks the component titles and Sizes stories in the configured Storybook in
   expect(issues, issues.join('\n')).toEqual([])
 }, 30_000)
 
+function inventoryText(markdown: string) {
+  let result = ''
+  let start = 0
+  parser.parse(markdown).iterate({
+    enter({ name, from, to }) {
+      if (!['FencedCode', 'CodeBlock', 'CommentBlock', 'Comment'].includes(name)) return
+      // Keep source line numbers for table diagnostics.
+      result += markdown.slice(start, from) + markdown.slice(from, to).replace(/[^\n]/g, '')
+      start = to
+      return false
+    },
+  })
+  return result + markdown.slice(start)
+}
+
 // Exercise the same document reads and comparisons with a small public API and three stale lists.
 const fixture = {
-  'README.md': '<!-- It provides the following components (button and alert). -->\nIt provides the following components (button).',
+  'README.md': [
+    '<!-- It provides the following components (button and alert). -->', '',
+    '```md', 'It provides the following components (button and alert).', '```', '',
+    'It provides the following components (button).',
+  ].join('\n'),
   'docs/specs/components.md': [
     '<!--', '| Kit component | Counterpart |', '|---|---|', '| Alert | Alert |', '| Button | Button |', '-->', '',
+    '~~~~md', '| Kit component | Counterpart |', '|---|---|', '| Button | Button |', '~~~~', '',
     '| Kit component | Counterpart |', '|---|---|', '| Alert | Alert |', '',
     '### components::REQ-002 Button', '| Size | Box |', '|---|---|', '| `lg` | 44px |', '',
     '| Variant | Look |', '|---|---|', '| `primary` | Primary |',
   ].join('\n'),
-  'packages/ui/README.md': '<!-- Use `size="lg"` on a `primary` text button. -->\nUse `size="lg"` on a `ghost` text button.',
+  'packages/ui/README.md': [
+    '<!-- Use `size="lg"` on a `primary` text button. -->', '',
+    '    Use `size="lg"` on a `primary` text button.', '',
+    'Use `size="lg"` on a `ghost` text button.',
+  ].join('\n'),
 }
 
 it.each(['repository', 'fixture'] as const)('checks the three document inventories (%s)', async input => {
@@ -84,7 +109,7 @@ it.each(['repository', 'fixture'] as const)('checks the three document inventori
   ])
   async function doc(path: keyof typeof fixture) {
     const text = input === 'repository' ? await readFile(resolve(root, path), 'utf8') : fixture[path]
-    return text.replace(/<!--[\s\S]*?(?:-->|$)/g, comment => comment.replace(/[^\n]/g, ''))
+    return inventoryText(text)
   }
   const names = [...components.keys()]
   const issues: string[] = []
