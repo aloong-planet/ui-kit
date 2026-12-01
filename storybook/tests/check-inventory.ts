@@ -71,7 +71,7 @@ function inventoryText(markdown: string) {
   let start = 0
   parser.parse(markdown).iterate({
     enter({ name, from, to }) {
-      if (!['FencedCode', 'CodeBlock', 'CommentBlock', 'Comment'].includes(name)) return
+      if (!['FencedCode', 'CodeBlock', 'HTMLBlock', 'CommentBlock', 'Comment'].includes(name)) return
       // Keep source line numbers for table diagnostics.
       result += markdown.slice(start, from) + markdown.slice(from, to).replace(/[^\n]/g, '')
       start = to
@@ -85,11 +85,13 @@ function inventoryText(markdown: string) {
 const fixture = {
   'README.md': [
     '<!-- It provides the following components (button and alert). -->', '',
+    '<div>', '<!-- It provides the following components (button and alert). -->', '</div>', '',
     '```md', 'It provides the following components (button and alert).', '```', '',
     'It provides the following components (button).',
   ].join('\n'),
   'docs/specs/components.md': [
     '<!--', '| Kit component | Counterpart |', '|---|---|', '| Alert | Alert |', '| Button | Button |', '-->', '',
+    '<div>', '<!--', '| Kit component | Counterpart |', '|---|---|', '| Button | Button |', '-->', '</div>', '',
     '~~~~md', '| Kit component | Counterpart |', '|---|---|', '| Button | Button |', '~~~~', '',
     '| Kit component | Counterpart |', '|---|---|', '| Alert | Alert |', '',
     '### components::REQ-002 Button', '| Size | Box |', '|---|---|', '| `lg` | 44px |', '',
@@ -97,6 +99,7 @@ const fixture = {
   ].join('\n'),
   'packages/ui/README.md': [
     '<!-- Use `size="lg"` on a `primary` text button. -->', '',
+    '<div>', '<!-- Use `size="lg"` on a `primary` text button. -->', '</div>', '',
     '    Use `size="lg"` on a `primary` text button.', '',
     'Use `size="lg"` on a `ghost` text button.',
   ].join('\n'),

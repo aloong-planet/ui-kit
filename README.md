@@ -39,6 +39,9 @@ pnpm --filter @aloong-planet/ui-storybook exec playwright install chromium
 | `pnpm test` | Runs both packages' tests with Vitest, in Node and in headless Chromium; every story runs as a test |
 | `pnpm --filter @aloong-planet/ui-storybook build-storybook` | Builds a static Storybook into `storybook/storybook-static` |
 
+Keep the two README inventories in Markdown paragraphs and the spec inventories in Markdown tables.
+The inventory check skips code blocks, HTML blocks and comments.
+
 CI's Kit checks job runs `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm check:tokens`, `pnpm check:inventory`
 and `pnpm test`, in that order, on Node 26. Changes to either README or the component spec also select Kit checks.
 
