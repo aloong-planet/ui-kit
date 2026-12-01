@@ -89,7 +89,11 @@ export const Sizes: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
       {boxVariants.map((variant) => (
-        <div key={variant} className="flex items-center gap-3">
+        <div key={variant} className="flex flex-wrap items-center gap-3">
+          <Button data-button={`${variant} lg`} variant={variant} size="lg">
+            <Plus />
+            New project
+          </Button>
           <Button data-button={`${variant} default`} variant={variant}>
             <Plus />
             New project
@@ -112,6 +116,7 @@ export const Sizes: Story = {
   // the two icon sizes are square, and the icon before a text button's label has its size and its gap to the label
   play: async ({ canvasElement }) => {
     const sizes = {
+      lg: { width: undefined, height: 44, fontSize: '15px', radius: '7px', icon: { size: 16, gap: 6 } },
       default: { width: undefined, height: 28, fontSize: '12.5px', radius: '7px', icon: { size: 14, gap: 5 } },
       sm: { width: undefined, height: 22, fontSize: '11px', radius: '7px', icon: { size: 12, gap: 4 } },
       icon: { width: 28, height: 28, fontSize: undefined, radius: '7px', icon: undefined },
@@ -130,6 +135,9 @@ export const Sizes: Story = {
           fontSize: expected.fontSize ?? style.fontSize,
           radius: expected.radius,
         })
+        if (size === 'lg') {
+          await expect([style.minWidth, style.paddingLeft, style.paddingRight]).toEqual(['44px', '16px', '16px'])
+        }
         if (!expected.icon) continue
         // The gap runs from the icon's right edge to the left edge of the label's text
         const icon = element.querySelector('svg')
@@ -147,6 +155,17 @@ export const Sizes: Story = {
       }
     }
   },
+}
+
+// components::REQ-002/AC-05
+export const NarrowRow: Story = {
+  render: () => (
+    <div className="flex w-64 max-w-full items-center gap-2 border border-dashed border-border-strong p-2">
+      <Button data-button="short" size="lg">1</Button>
+      <Button data-button="long" variant="primary" size="lg">Open the next project in the list</Button>
+      <Button data-button="next" className="shrink-0">Next</Button>
+    </div>
+  ),
 }
 
 // components::REQ-002/AC-03: an icon-only button is named by the text the caller passes, and the button hides its
@@ -195,7 +214,7 @@ export const Disabled: StoryObj<{ onClick: () => void }> = {
         <Button data-button="default" disabled onClick={onClick}>
           Cancel
         </Button>
-        <Button data-button="primary" variant="primary" disabled onClick={onClick}>
+        <Button data-button="primary" variant="primary" size="lg" disabled onClick={onClick}>
           Save changes
         </Button>
         <Button data-button="danger" variant="danger" disabled onClick={onClick}>

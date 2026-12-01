@@ -28,6 +28,7 @@ const buttonVariants = cva(
       size: {
         default: "",
         sm: "",
+        lg: "",
         icon: "",
         "icon-sm": "",
       },
@@ -39,7 +40,7 @@ const buttonVariants = cva(
     compoundVariants: [
       {
         variant: ["default", "primary", "danger", "ghost"],
-        size: ["default", "sm"],
+        size: ["default", "sm", "lg"],
         class: "inline-block truncate text-center align-middle [&>svg]:inline-block [&>svg]:align-middle",
       },
       {
@@ -51,6 +52,11 @@ const buttonVariants = cva(
         variant: ["default", "primary", "danger", "ghost"],
         size: "sm",
         class: "h-5.5 rounded-md px-2.5 text-xs leading-5 [&>svg]:me-1 [&_svg:not([class*='size-'])]:size-3",
+      },
+      {
+        variant: ["default", "primary", "danger", "ghost"],
+        size: "lg",
+        class: "h-11 min-w-11 rounded-md px-4 text-lg leading-10.5 [&>svg]:me-1.5 [&_svg:not([class*='size-'])]:size-4",
       },
       {
         variant: ["default", "primary", "danger", "ghost"],
@@ -84,7 +90,7 @@ type BoxVariant = { variant?: "default" | "primary" | "danger" | "ghost" }
 // button's accessible name is `aria-label`, which its sizes require, so a missing one fails the type check.
 type TextButtonProps = BaseProps &
   BoxVariant & {
-    size?: "default" | "sm"
+    size?: "default" | "sm" | "lg"
     children: ReactNode
     "aria-label"?: string
   }
