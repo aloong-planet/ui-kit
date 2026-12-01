@@ -34,6 +34,7 @@
     "lucide-react": "^1.72.0"
   },
   "devDependencies": {
+    "@lezer/markdown": "^1.8.3",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

@@ -63,6 +63,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm check:tokens
+      - run: pnpm check:inventory
       - run: pnpm --filter @aloong-planet/ui-storybook exec playwright install --with-deps chromium
       - run: pnpm test
 

@@ -8,7 +8,9 @@ working-language = "en"
 enabled = false
 
 [enumeration-wording-gate]
-enabled = false
+enabled = true
+source = "storybook/tests/check-inventory.ts"
+enforced-by = ["pnpm check:inventory"]
 
 [lint]
 enabled = true
