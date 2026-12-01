@@ -19,8 +19,13 @@ afterEach(unmount)
 test('a selectable card inside a toggle group follows its caller for both its pressed state and its appearance', async () => {
   const requests: boolean[] = []
   const groupChange = vi.fn()
-  const view = (pressed: boolean) => <ToggleGroup value={[]} onValueChange={groupChange}>
-    <Card variant="selectable" data-card="archive" pressed={pressed} onPressedChange={(next) => requests.push(next)}>
+  const view = (pressed: boolean, disabled = false) => <ToggleGroup value={[]} disabled={disabled} onValueChange={groupChange}>
+    <Card variant="selectable" data-card="archive" pressed={pressed}
+      style={(state) => ({ fontWeight: state.pressed && !state.disabled ? 700 : 400 })}
+      onPressedChange={(next, details) => {
+        expect(details.isCanceled).toBe(false)
+        requests.push(next)
+      }}>
       <CardTitle data-part="title">Archive</CardTitle>
       <CardDescription data-part="description">Older files</CardDescription>
     </Card>
@@ -29,6 +34,13 @@ test('a selectable card inside a toggle group follows its caller for both its pr
   const element = card(canvas, 'archive')
   expect(element).toHaveAttribute('aria-pressed', 'true')
   expect(look(element)).toEqual(pressedLook())
+  expect(element.style.fontWeight).toBe('700')
+  await userEvent.tab()
+  expect(document.activeElement).toBe(element)
+  const focus = getComputedStyle(element)
+  expect([focus.outlineStyle, focus.outlineWidth, focus.outlineOffset, focus.outlineColor]).toEqual([
+    'solid', '2px', '2px', computed('color', 'var(--ring)'),
+  ])
   await userEvent.click(element)
   expect(requests).toEqual([false])
   expect(element).toHaveAttribute('aria-pressed', 'true')
@@ -41,38 +53,31 @@ test('a selectable card inside a toggle group follows its caller for both its pr
   await userEvent.keyboard('{Enter}')
   expect(requests).toEqual([false, true])
   expect(element).toHaveAttribute('aria-pressed', 'false')
-  expect(groupChange).not.toHaveBeenCalled()
-})
-
-test('an uncontrolled card honors cancellation and a disabled group while keeping its own selection', async () => {
-  const requests: boolean[] = []
-  const groupChange = vi.fn()
-  const view = (disabled: boolean) => <ToggleGroup value={[]} disabled={disabled} onValueChange={groupChange}>
-    <Card variant="selectable" data-card="archive" defaultPressed
-      style={({ pressed, disabled }) => ({ fontWeight: pressed && !disabled ? 700 : 400 })}
-      onPressedChange={(next, details) => {
-        requests.push(next)
-        if (requests.length === 1) details.cancel()
-      }}>
-      Archive
-    </Card>
-  </ToggleGroup>
-  const element = card(mount(view(false)), 'archive')
-  expect(element).toHaveAttribute('aria-pressed', 'true')
-  expect(element.style.fontWeight).toBe('700')
-  await userEvent.click(element)
-  expect(element).toHaveAttribute('aria-pressed', 'true')
-  rerender(view(true))
+  expect(element.style.fontWeight).toBe('400')
+  rerender(view(true, true))
   expect(element).toHaveAttribute('aria-disabled', 'true')
   expect(element.style.fontWeight).toBe('400')
   await userEvent.keyboard(' ')
-  expect(requests).toEqual([false])
-  rerender(view(false))
-  await userEvent.click(element)
-  expect(requests).toEqual([false, false])
-  expect(element).toHaveAttribute('aria-pressed', 'false')
-  expect(element.style.fontWeight).toBe('400')
+  expect(requests).toEqual([false, true])
   expect(groupChange).not.toHaveBeenCalled()
+})
+
+test('a single-select group moves selection between cards without an explicit pressed state', async () => {
+  const groupChange = vi.fn<(values: string[]) => void>()
+  const canvas = mount(<ToggleGroup onValueChange={groupChange}>
+    <Card variant="selectable" data-card="archive">Archive</Card>
+    <Card variant="selectable" data-card="inbox">Inbox</Card>
+  </ToggleGroup>)
+  const archive = card(canvas, 'archive')
+  const inbox = card(canvas, 'inbox')
+  await userEvent.click(archive)
+  expect(archive).toHaveAttribute('aria-pressed', 'true')
+  await userEvent.click(inbox)
+  expect(archive).toHaveAttribute('aria-pressed', 'false')
+  expect(inbox).toHaveAttribute('aria-pressed', 'true')
+  const selections = groupChange.mock.calls.map(([values]) => values)
+  expect(selections).toEqual([[expect.any(String)], [expect.any(String)]])
+  expect(selections[0]).not.toEqual(selections[1])
 })
 
 // The `onPressedChange` the Selectable story reports to, cleared of what earlier tests recorded on it

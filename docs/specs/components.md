@@ -141,13 +141,10 @@ value is none of its options (components::REQ-016).
 
 ### components::REQ-006 Card
 
-A card is made of parts, each optional, stacked in this order: a header, holding a title, a description under the
-title, and an action at the header's top-right corner beside them; the content; and a footer, its items in a row. The
-parts stand apart from each other and from the card's top and bottom edges by the spacing of its size, and the
-header, the content and the footer keep that spacing from the side edges. A header the caller gives `border-b`, or a
-footer given `border-t`, keeps the spacing between that border and its own text; a border given with any other class
-gets none. The card's text is in `text-sm`, with `rounded-lg` corners; the title is in `text-sm` semibold, the
-description in `text-xs` and `--muted-foreground`.
+A card stacks an optional header, content and footer in that order. The header's title, description and action
+are each optional. Footer items sit in a row. A header with `border-b` or a footer with `border-t` keeps the
+size's spacing between its text and that border. Other border classes add no spacing. The card has `rounded-lg`
+corners and `text-sm` text, a semibold title and a `text-xs` description in `--muted-foreground`.
 
 | Size | Spacing |
 |---|---|
@@ -160,12 +157,13 @@ description in `text-xs` and `--muted-foreground`.
 | `selectable` | As `default`, as a button; under the pointer, a `--primary` border and the wash; when selected, also a 1px `--primary` ring and its title in `--primary` |
 | `dashed` | `--background` ground, 1px dashed `--border-strong` border, `--muted-foreground` text — for empty states and notes |
 
-A card is `default` unless the caller names another variant. A `selectable` card starts unpressed unless the
-caller passes whether it is pressed.
+A card is `default` unless the caller names another variant.
 
 - components::REQ-006/AC-01: Each variant renders as its row describes.
 - components::REQ-006/AC-02: A `selectable` card is a button that reports whether it is pressed, and takes
-  keyboard focus.
+  keyboard focus. With `pressed`, its state and look follow the prop even in a toggle group. Activation requests
+  `!pressed` through `onPressedChange`. Without `pressed`, selection follows the group, or, for a standalone card,
+  starts at `defaultPressed` (false by default) and toggles unless canceled.
 - components::REQ-006/AC-03: Each size spaces the parts apart, and from the card's edges, by its row's spacing.
 - components::REQ-006/AC-04: The header shows the title, the description under it, and the action at its top-right
   corner; the title is in `text-sm` semibold, the description in `text-xs` and `--muted-foreground`.
