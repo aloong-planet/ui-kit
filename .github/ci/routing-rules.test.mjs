@@ -19,6 +19,9 @@ test('each pattern of routing.json routes a real path to the scopes written here
     ['CLAUDE.md', []],
     ['capabilities.toml', []],
     ['docs/specs/theming.md', ['kit']],
+    ['README.md', ['kit']],
+    ['packages/ui/README.md', ['kit']],
+    ['docs/specs/components.md', ['kit']],
     ['docs/specs/package.md', []],
     ['packages/ui/src/index.ts', ['kit']],
     ['storybook/.storybook/main.ts', ['kit']]

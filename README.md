@@ -3,7 +3,7 @@
 React components and themes built on shadcn/ui (Base UI), styled by your app's own Tailwind CSS v4.
 
 The kit is one npm package, `@aloong-planet/ui`, which carries the components and the theme stylesheet; an app
-installs it and compiles the styles with its own Tailwind CSS v4. It provides fifteen components (button, search box,
+installs it and compiles the styles with its own Tailwind CSS v4. It provides the following components (button, search box,
 select, segmented control, card, badge, tooltip, drawer, confirm dialog, toast, skeleton, tabs, collapsible, in-page alert and toggle) and three themes
 (purple, blue and amber), each in light and dark. It requires React 19.
 
@@ -35,11 +35,12 @@ pnpm --filter @aloong-planet/ui-storybook exec playwright install chromium
 | `pnpm typecheck` | Type-checks both packages. The stories type-check against the built package, so run `pnpm build` first |
 | `pnpm lint` | Runs ESLint over the repository and fails on any warning |
 | `pnpm check:tokens` | Checks the theme stylesheet's tokens against the token table in [`docs/specs/theming.md`](docs/specs/theming.md) and against their Tailwind mapping, and checks the component source against the tokens and the scale |
+| `pnpm check:inventory` | After `pnpm build`, compares the component lists in this README, the component spec and Storybook with the public exports. Checks named size tables, rendered Sizes stories and the package README's large Button variants. |
 | `pnpm test` | Runs both packages' tests with Vitest, in Node and in headless Chromium; every story runs as a test |
 | `pnpm --filter @aloong-planet/ui-storybook build-storybook` | Builds a static Storybook into `storybook/storybook-static` |
 
-CI's Kit checks job runs `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm check:tokens` and `pnpm test`, in that
-order, on Node 26.
+CI's Kit checks job runs `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm check:tokens`, `pnpm check:inventory`
+and `pnpm test`, in that order, on Node 26. Changes to either README or the component spec also select Kit checks.
 
 ## Specs
 
