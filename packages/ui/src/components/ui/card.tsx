@@ -1,7 +1,8 @@
+import { createChangeEventDetails } from "@base-ui/react/internals/createBaseUIEventDetails"
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { createContext, useContext, type ComponentProps, type ReactNode } from "react"
+import { createContext, useContext, useId, useState, type ComponentProps, type ReactNode } from "react"
 
 // components::REQ-006, restyled from shadcn/ui's Mira card to the kit's look and scale (components::CON-003): a card
 // and the parts it stacks, each optional — a header (a title, a description under it and an action at its top-right
@@ -69,20 +70,38 @@ type SelectableCardProps = CardBase &
 
 export type CardProps = StaticCardProps | SelectableCardProps
 
+function SelectableCard({
+  className, variant, size = "default", pressed, defaultPressed = false, onPressedChange, style, ...toggleProps
+}: SelectableCardProps) {
+  const [localPressed, setLocalPressed] = useState(defaultPressed)
+  const isPressed = pressed ?? localPressed
+  const value = useId()
+  return (
+    <CardSize.Provider value={size}>
+      <TogglePrimitive
+        value={value}
+        className={cn(cardVariants({ variant, size }), className)}
+        nativeButton={false}
+        render={<div />}
+        aria-pressed={isPressed}
+        data-pressed={isPressed ? "" : undefined}
+        style={typeof style === "function" ? ({ disabled }) => style({ disabled, pressed: isPressed }) : style}
+        {...toggleProps}
+        onPressedChange={(_, groupRequest) => {
+          // Keep the group's keyboard and disabled behavior. Activation changes only the card's selection.
+          groupRequest.cancel()
+          const next = !isPressed
+          const details = createChangeEventDetails(groupRequest.reason, groupRequest.event, groupRequest.trigger)
+          onPressedChange?.(next, details)
+          if (pressed === undefined && !details.isCanceled) setLocalPressed(next)
+        }}
+      />
+    </CardSize.Provider>
+  )
+}
+
 function Card(props: CardProps) {
-  if (props.variant === "selectable") {
-    const { className, variant, size = "default", ...toggleProps } = props
-    return (
-      <CardSize.Provider value={size}>
-        <TogglePrimitive
-          className={cn(cardVariants({ variant, size }), className)}
-          nativeButton={false}
-          render={<div />}
-          {...toggleProps}
-        />
-      </CardSize.Provider>
-    )
-  }
+  if (props.variant === "selectable") return <SelectableCard {...props} />
   const { className, variant = "default", size = "default", ...divProps } = props
   return (
     <CardSize.Provider value={size}>

@@ -1,6 +1,8 @@
 // The Card's stories (stories/components-card.stories.tsx) under a real pointer and keyboard: Playwright's, which the
 // browser treats as the user's, so it applies `:hover` and `:focus-visible` as it would for a person. Each story is
 // rendered as Storybook renders it, inside the toolbar's ThemeProvider.
+import { Card, CardDescription, CardTitle } from '@aloong-planet/ui'
+import { ToggleGroup } from '@base-ui/react/toggle-group'
 import { composeStories } from '@storybook/react-vite'
 import { afterEach, expect, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
@@ -8,11 +10,70 @@ import preview from '../.storybook/preview'
 import * as stories from '../stories/components-card.stories'
 import { card, defaultLook, hoveredLook, look, part, pressedLook } from '../stories/support/card'
 import { computed } from '../stories/support/computed'
-import { mount, unmount } from './support/mount'
+import { mount, rerender, unmount } from './support/mount'
 
 const { Selectable, Disabled, Image } = composeStories(stories, preview)
 
 afterEach(unmount)
+
+test('a selectable card inside a toggle group follows its caller for both its pressed state and its appearance', async () => {
+  const requests: boolean[] = []
+  const groupChange = vi.fn()
+  const view = (pressed: boolean) => <ToggleGroup value={[]} onValueChange={groupChange}>
+    <Card variant="selectable" data-card="archive" pressed={pressed} onPressedChange={(next) => requests.push(next)}>
+      <CardTitle data-part="title">Archive</CardTitle>
+      <CardDescription data-part="description">Older files</CardDescription>
+    </Card>
+  </ToggleGroup>
+  const canvas = mount(view(true))
+  const element = card(canvas, 'archive')
+  expect(element).toHaveAttribute('aria-pressed', 'true')
+  expect(look(element)).toEqual(pressedLook())
+  await userEvent.click(element)
+  expect(requests).toEqual([false])
+  expect(element).toHaveAttribute('aria-pressed', 'true')
+  await userEvent.unhover(element)
+  rerender(view(false))
+  expect(card(canvas, 'archive')).toBe(element)
+  expect(element).toHaveAttribute('aria-pressed', 'false')
+  expect(look(element)).toEqual(defaultLook())
+  expect(document.activeElement).toBe(element)
+  await userEvent.keyboard('{Enter}')
+  expect(requests).toEqual([false, true])
+  expect(element).toHaveAttribute('aria-pressed', 'false')
+  expect(groupChange).not.toHaveBeenCalled()
+})
+
+test('an uncontrolled card honors cancellation and a disabled group while keeping its own selection', async () => {
+  const requests: boolean[] = []
+  const groupChange = vi.fn()
+  const view = (disabled: boolean) => <ToggleGroup value={[]} disabled={disabled} onValueChange={groupChange}>
+    <Card variant="selectable" data-card="archive" defaultPressed
+      style={({ pressed, disabled }) => ({ fontWeight: pressed && !disabled ? 700 : 400 })}
+      onPressedChange={(next, details) => {
+        requests.push(next)
+        if (requests.length === 1) details.cancel()
+      }}>
+      Archive
+    </Card>
+  </ToggleGroup>
+  const element = card(mount(view(false)), 'archive')
+  expect(element).toHaveAttribute('aria-pressed', 'true')
+  expect(element.style.fontWeight).toBe('700')
+  await userEvent.click(element)
+  expect(element).toHaveAttribute('aria-pressed', 'true')
+  rerender(view(true))
+  expect(element).toHaveAttribute('aria-disabled', 'true')
+  expect(element.style.fontWeight).toBe('400')
+  await userEvent.keyboard(' ')
+  expect(requests).toEqual([false])
+  rerender(view(false))
+  await userEvent.click(element)
+  expect(requests).toEqual([false, false])
+  expect(element).toHaveAttribute('aria-pressed', 'false')
+  expect(element.style.fontWeight).toBe('400')
+  expect(groupChange).not.toHaveBeenCalled()
+})
 
 // The `onPressedChange` the Selectable story reports to, cleared of what earlier tests recorded on it
 function reported() {
