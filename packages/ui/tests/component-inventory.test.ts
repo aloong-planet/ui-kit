@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { publicComponents } from '../scripts/public-components.ts'
-import { compareComponents, compareMembers, readmeComponents, specColumn } from '../scripts/component-inventory.ts'
+import { compareComponents, compareMembers, readmeComponents, specColumn, specTables } from '../scripts/component-inventory.ts'
 
 it('reports a missing component and the member repeated in its place', () => {
   const list = readmeComponents('It provides the following components (button, search box,\nbutton and in-page alert).')
@@ -15,6 +15,17 @@ it('reports a missing component and the member repeated in its place', () => {
 it('accepts a new public member and the component spellings used in prose', () => {
   const list = readmeComponents('It provides the following components (search box, in-page\nalert and calendar).')
   expect(compareComponents(['SearchBox', 'Alert', 'Calendar'], list)).toEqual([])
+})
+
+it('requires the README declaration and its members in the same paragraph', () => {
+  expect(() => readmeComponents('It provides the following components\n\n(button and alert).')).toThrow('missing component list')
+})
+
+it('reads Markdown tables with optional outer pipes and rejects a second inventory', () => {
+  const table = 'Kit component | Counterpart\n---|---\nButton | Button'
+  expect(specColumn(specTables(table), 'Kit component')).toEqual(['Button'])
+  const other = '| Kit component | Counterpart |\n|---|---|\n| Obsolete | Button |'
+  expect(() => specColumn(specTables(`${other}\n\n${table}`), 'Kit component')).toThrow('duplicate')
 })
 
 it('includes the sizes and variants from every public overload', async () => {
@@ -45,5 +56,5 @@ it.each([
     '### components::REQ-006 Card', ...(rows ? ['| Size | Spacing |', '|---|---|', rows] : []), '',
     '| Variant | Look |', '|---|---|', '| `dashed` | Dashed border |',
   ].join('\n')
-  expect(compareMembers(['default', 'sm'], specColumn(spec, 'Size', 'Card'))).toEqual(problems)
+  expect(compareMembers(['default', 'sm'], specColumn(specTables(spec), 'Size', 'Card'))).toEqual(problems)
 })

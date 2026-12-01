@@ -2,12 +2,11 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { parser, Table } from '@lezer/markdown'
 import { composeStory, type Meta, type StoryObj } from '@storybook/react-vite'
 import { cache } from 'storybook/internal/common'
 import { buildIndex } from 'storybook/internal/core-server'
 import { beforeAll, expect, it, vi } from 'vitest'
-import { compareComponents, compareMembers, componentKey, readmeComponents, specColumn } from '../../packages/ui/scripts/component-inventory'
+import { compareComponents, compareMembers, componentKey, largeButtonVariants, readmeComponents, specColumn, specTables } from '../../packages/ui/scripts/component-inventory'
 import { publicComponents, type ComponentInventory } from '../../packages/ui/scripts/public-components'
 import preview from '../.storybook/preview'
 
@@ -66,27 +65,6 @@ it('checks the component titles and Sizes stories in the configured Storybook in
   expect(issues, issues.join('\n')).toEqual([])
 }, 30_000)
 
-const markdownParser = parser.configure(Table)
-
-function inventoryText(markdown: string, source: 'readme' | 'spec') {
-  let result = ''
-  let start = 0
-  markdownParser.parse(markdown).iterate({
-    enter({ node, name, from, to }) {
-      if (node.parent?.name === 'Document') {
-        // Spec headings delimit the scope of each size or variant table.
-        if (source === 'readme' && name === 'Paragraph') return
-        if (source === 'spec' && (name === 'Table' || name.startsWith('ATXHeading'))) return
-      } else if (!['Comment', 'HTMLTag', 'ProcessingInstruction', 'URL', 'LinkTitle'].includes(name)) return
-      // Keep source line numbers for table diagnostics.
-      result += markdown.slice(start, from) + markdown.slice(from, to).replace(/[^\n]/g, '')
-      start = to
-      return false
-    },
-  })
-  return result + markdown.slice(start)
-}
-
 // Exercise the same document reads and comparisons with a small public API and three stale lists.
 const fixture = {
   'README.md': [
@@ -123,8 +101,7 @@ it.each(['repository', 'fixture'] as const)('checks the three document inventori
     ['Button', { sizes: ['lg'], buttonVariants: new Map([['primary', new Set(['lg'])]]) }],
   ])
   async function doc(path: keyof typeof fixture) {
-    const text = input === 'repository' ? await readFile(resolve(root, path), 'utf8') : fixture[path]
-    return inventoryText(text, path === 'docs/specs/components.md' ? 'spec' : 'readme')
+    return input === 'repository' ? readFile(resolve(root, path), 'utf8') : fixture[path]
   }
   const names = [...components.keys()]
   const issues: string[] = []
@@ -132,7 +109,7 @@ it.each(['repository', 'fixture'] as const)('checks the three document inventori
     for (const problem of problems) issues.push(`${source}: ${problem}`)
   }
   report('README.md', compareComponents(names, readmeComponents(await doc('README.md'))))
-  const spec = await doc('docs/specs/components.md')
+  const spec = specTables(await doc('docs/specs/components.md'))
   report('docs/specs/components.md (Kit component)', compareComponents(names, specColumn(spec, 'Kit component')))
   for (const [name, inventory] of components) {
     report(`docs/specs/components.md (${name} Size)`, compareMembers(inventory.sizes, specColumn(spec, 'Size', name)))
@@ -140,9 +117,7 @@ it.each(['repository', 'fixture'] as const)('checks the three document inventori
   const variants = components.get('Button')?.buttonVariants
   if (variants) {
     report('docs/specs/components.md (Button Variant)', compareMembers([...variants.keys()], specColumn(spec, 'Variant', 'Button')))
-    const text = await doc('packages/ui/README.md')
-    const variantsForLarge = text.match(/Use `size="lg"` on a ([^.]+?) text button/)?.[1] ?? ''
-    const listed = variantsForLarge.split(/,\s*(?:or\s+)?|\s+or\s+/).map(name => name.trim().replace(/^`([^`]+)`$/, '$1'))
+    const listed = largeButtonVariants(await doc('packages/ui/README.md'))
     report('packages/ui/README.md (Button lg)', compareMembers([...variants].filter(([, sizes]) => sizes.has('lg')).map(([variant]) => variant), listed))
   }
   const expected = input === 'repository' ? [] : [
