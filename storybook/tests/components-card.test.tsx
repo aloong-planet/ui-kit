@@ -80,6 +80,22 @@ test('a single-select group moves selection between cards without an explicit pr
   expect(selections[0]).not.toEqual(selections[1])
 })
 
+test('a standalone card stays selected when its caller cancels a release', async () => {
+  const requests: boolean[] = []
+  const canvas = mount(<Card variant="selectable" defaultPressed data-card="archive" onPressedChange={(next, details) => {
+    requests.push(next)
+    if (requests.length === 1) details.cancel()
+  }}>Archive</Card>)
+  const archive = card(canvas, 'archive')
+  expect(archive).toHaveAttribute('aria-pressed', 'true')
+  await userEvent.click(archive)
+  expect(requests).toEqual([false])
+  expect(archive).toHaveAttribute('aria-pressed', 'true')
+  await userEvent.click(archive)
+  expect(requests).toEqual([false, false])
+  expect(archive).toHaveAttribute('aria-pressed', 'false')
+})
+
 // The `onPressedChange` the Selectable story reports to, cleared of what earlier tests recorded on it
 function reported() {
   const spy = Selectable.args.onPressedChange

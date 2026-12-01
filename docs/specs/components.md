@@ -144,7 +144,7 @@ value is none of its options (components::REQ-016).
 A card stacks an optional header, content and footer in that order. The header's title, description and action
 are each optional. Footer items sit in a row. A header with `border-b` or a footer with `border-t` keeps the
 size's spacing between its text and that border. Other border classes add no spacing. The card has `rounded-lg`
-corners and `text-sm` text, a semibold title and a `text-xs` description in `--muted-foreground`.
+corners and `text-sm` text.
 
 | Size | Spacing |
 |---|---|
@@ -162,8 +162,9 @@ A card is `default` unless the caller names another variant.
 - components::REQ-006/AC-01: Each variant renders as its row describes.
 - components::REQ-006/AC-02: A `selectable` card is a button that reports whether it is pressed, and takes
   keyboard focus. With `pressed`, its state and look follow the prop even in a toggle group. Activation requests
-  `!pressed` through `onPressedChange`. Without `pressed`, selection follows the group, or, for a standalone card,
-  starts at `defaultPressed` (false by default) and toggles unless canceled.
+  the opposite value through `onPressedChange` without changing group selection or firing the group's `onValueChange`.
+  Without `pressed`, selection follows the group. A standalone uncontrolled card starts at `defaultPressed`
+  (false by default) and toggles unless the caller cancels the request.
 - components::REQ-006/AC-03: Each size spaces the parts apart, and from the card's edges, by its row's spacing.
 - components::REQ-006/AC-04: The header shows the title, the description under it, and the action at its top-right
   corner; the title is in `text-sm` semibold, the description in `text-xs` and `--muted-foreground`.
@@ -575,8 +576,8 @@ specs; see `AGENTS.md`).
 - **The card keeps shadcn/ui's parts and sizes**: a header with a title, a description and an action, the content
   and a footer, at two spacings. An app gets a ready layout for what a card holds. The owner's choice. Rejected: one
   container, the app laying out its content.
-- **Each component without a named variant takes its base form**: a `default` card, a `neutral` badge, the plain
-  skeleton and `page` tabs; the other variants are opt-in. A status colour is chosen on purpose; GitHub Primer's
+- **Each component without a named variant takes its base form**: components::REQ-006 defines the card's base form.
+  Badges default to `neutral`, skeletons to plain and tabs to `page`. A status colour is chosen on purpose; GitHub Primer's
   Label likewise defaults to its `default` variant, drawn with no ground and the default text and border colours, and
   Atlassian's Lozenge to its `default` appearance, which its `neutral` maps to. Base UI's components have no
   variants of their own, so none conflicts. Rejected: requiring a variant on every use.
