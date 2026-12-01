@@ -1,6 +1,7 @@
 // Prose uses spaced names and calls Alert an in-page alert. Size and variant values are case-sensitive.
 export function componentKey(name: string) {
-  return name.toLowerCase().replace(/^in-page alert$/, 'alert').replaceAll(/\s/g, '')
+  const key = name.toLowerCase().replaceAll(/\s/g, '')
+  return key === 'in-pagealert' ? 'alert' : key
 }
 
 export function compareMembers(expected: string[], actual: string[], key = (name: string) => name) {

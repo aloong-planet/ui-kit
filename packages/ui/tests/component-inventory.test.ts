@@ -1,4 +1,8 @@
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { publicComponents } from '../scripts/public-components.ts'
 import { compareComponents, compareMembers, readmeComponents, specColumn } from '../scripts/component-inventory.ts'
 
 it('reports a missing component and the member repeated in its place', () => {
@@ -9,8 +13,26 @@ it('reports a missing component and the member repeated in its place', () => {
 })
 
 it('accepts a new public member and the component spellings used in prose', () => {
-  const list = readmeComponents('It provides the following components (search box, in-page alert and calendar).')
+  const list = readmeComponents('It provides the following components (search box, in-page\nalert and calendar).')
   expect(compareComponents(['SearchBox', 'Alert', 'Calendar'], list)).toEqual([])
+})
+
+it('includes the sizes and variants from every public overload', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'ui-public-api-'))
+  try {
+    const dir = join(root, 'packages/ui')
+    await mkdir(join(dir, 'src'), { recursive: true })
+    await writeFile(join(dir, 'tsconfig.json'), JSON.stringify({ compilerOptions: { strict: true, types: [], noLib: true } }))
+    await writeFile(join(dir, 'src/index.ts'), [
+      "export declare function Button(props: { variant: 'primary', size: 'sm' }): unknown",
+      "export declare function Button(props: { size: 'lg' }): unknown",
+    ].join('\n'))
+    const button = publicComponents(root).get('Button')
+    expect(button?.sizes).toEqual(['sm', 'lg'])
+    expect(button?.buttonVariants).toEqual(new Map([['primary', new Set(['sm'])], ['default', new Set(['lg'])]]))
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
 })
 
 it.each([

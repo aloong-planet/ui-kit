@@ -37,12 +37,13 @@ export function publicComponents(root: string) {
       components.set('Toast', { sizes: [], buttonVariants: new Map() })
       continue
     }
-    const signature = checker.getTypeOfSymbolAtLocation(symbol, source).getCallSignatures()[0]
-    if (!signature) throw new Error(`packages/ui/src/index.ts: unrecognized public value ${name}`)
+    const signatures = checker.getTypeOfSymbolAtLocation(symbol, source).getCallSignatures()
+    if (!signatures.length) throw new Error(`packages/ui/src/index.ts: unrecognized public value ${name}`)
     const sizes = new Set<string>()
     const buttonVariants = new Map<string, Set<string>>()
-    const parameter = signature.parameters[0]
-    if (parameter) for (const branch of members(checker.getTypeOfSymbolAtLocation(parameter, source))) {
+    const branches = signatures.flatMap(({ parameters: [props] }) =>
+      props ? members(checker.getTypeOfSymbolAtLocation(props, source)) : [])
+    for (const branch of branches) {
       const literals = (property: string) => {
         const prop = checker.getPropertyOfType(branch, property)
         if (!prop) return []
@@ -56,7 +57,9 @@ export function publicComponents(root: string) {
       }
       const branchSizes = literals('size')
       for (const size of branchSizes) sizes.add(size)
-      if (name === 'Button') for (const variant of literals('variant')) {
+      if (name !== 'Button') continue
+      const variants = literals('variant')
+      for (const variant of variants.length ? variants : ['default']) {
         const allowed = buttonVariants.get(variant) ?? new Set<string>()
         for (const size of branchSizes) allowed.add(size)
         buttonVariants.set(variant, allowed)

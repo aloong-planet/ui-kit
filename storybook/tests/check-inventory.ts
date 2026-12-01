@@ -2,13 +2,15 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { readCsf } from 'storybook/internal/csf-tools'
-import { expect, it, vi } from 'vitest'
+import { composeStory, type Meta, type StoryObj } from '@storybook/react-vite'
+import { cache } from 'storybook/internal/common'
+import { buildIndex } from 'storybook/internal/core-server'
+import { beforeAll, expect, it, vi } from 'vitest'
 import { compareComponents, compareMembers, componentKey, readmeComponents, specColumn } from '../../packages/ui/scripts/component-inventory'
 import { publicComponents, type ComponentInventory } from '../../packages/ui/scripts/public-components'
+import preview from '../.storybook/preview'
 
-// Render the Sizes story with recording stand-ins at the public component boundary. This runs
-// loops, conditions and story wrappers as written, without counting unrelated children or labels.
+// Record props at the public component boundary while Storybook supplies args and decorators.
 const { samples } = vi.hoisted(() => ({ samples: new Map<string, { variant?: string, size?: string }[]>() }))
 vi.mock('@aloong-planet/ui', async importOriginal => {
   const kit = await importOriginal<typeof import('@aloong-planet/ui')>()
@@ -23,11 +25,12 @@ vi.mock('@aloong-planet/ui', async importOriginal => {
 })
 
 const root = resolve(import.meta.dirname, '../..')
-const storyModules = import.meta.glob<{ Sizes?: { render?: () => ReactNode } }>('../stories/**/*.stories.{ts,tsx}')
+let api: Map<string, ComponentInventory>
+beforeAll(() => { api = publicComponents(root) })
 
-function storySizes(name: string, inventory: ComponentInventory, render?: () => ReactNode) {
+function storySizes(name: string, inventory: ComponentInventory, story: ReactNode) {
   samples.clear()
-  if (render) renderToStaticMarkup(createElement(render))
+  renderToStaticMarkup(story)
   const seen = samples.get(name) ?? []
   if (name === 'Button') {
     const combinations = [...inventory.buttonVariants].flatMap(([variant, sizes]) =>
@@ -38,45 +41,63 @@ function storySizes(name: string, inventory: ComponentInventory, render?: () => 
   return compareMembers(inventory.sizes, [...new Set(seen.map(({ size = 'default' }) => size))])
 }
 
-it('matches the component and size inventories to the public kit', async () => {
-  const api = publicComponents(root)
+it('checks the component titles and Sizes stories in the configured Storybook index', async () => {
+  const index = await buildIndex({ configDir: resolve(root, 'storybook/.storybook'), ignorePreview: true, cache })
+  const stories = Object.values(index.entries).filter(entry => entry.type === 'story')
+    .filter(entry => entry.subtype === 'story' && entry.title.startsWith('Components/'))
   const names = [...api.keys()]
+  const storyName = (title: string) => title.slice('Components/'.length)
+  const titlesByFile = new Map(stories.map(entry => [entry.importPath, storyName(entry.title)]))
+  const issues = compareComponents(names, [...titlesByFile.values()]).map(problem => `Storybook Components titles: ${problem}`)
+  for (const [name, inventory] of api) {
+    if (!inventory.sizes.length) continue
+    const sizes = stories.filter(entry => componentKey(storyName(entry.title)) === componentKey(name) && entry.exportName === 'Sizes')
+    if (sizes.length !== 1) {
+      issues.push(`${name}: expected one indexed Sizes story, found ${sizes.length}`)
+      continue
+    }
+    const { importPath, title } = sizes[0]
+    const path = resolve(root, 'storybook', importPath)
+    const module = await import(/* @vite-ignore */ path) as { default: Meta, Sizes: StoryObj }
+    const Sizes = composeStory(module.Sizes, { ...module.default, title }, preview, 'Sizes')
+    for (const problem of storySizes(name, inventory, createElement(Sizes))) issues.push(`${importPath} Sizes: ${problem}`)
+  }
+  expect(issues, issues.join('\n')).toEqual([])
+}, 30_000)
+
+// Exercise the same document reads and comparisons with a small public API and three stale lists.
+const fixture = {
+  'README.md': '<!-- It provides the following components (button and alert). -->\nIt provides the following components (button).',
+  'docs/specs/components.md': [
+    '<!--', '| Kit component | Counterpart |', '|---|---|', '| Alert | Alert |', '| Button | Button |', '-->', '',
+    '| Kit component | Counterpart |', '|---|---|', '| Alert | Alert |', '',
+    '### components::REQ-002 Button', '| Size | Box |', '|---|---|', '| `lg` | 44px |', '',
+    '| Variant | Look |', '|---|---|', '| `primary` | Primary |',
+  ].join('\n'),
+  'packages/ui/README.md': '<!-- Use `size="lg"` on a `primary` text button. -->\nUse `size="lg"` on a `ghost` text button.',
+}
+
+it.each(['repository', 'fixture'] as const)('checks the three document inventories (%s)', async input => {
+  const components = input === 'repository' ? api : new Map<string, ComponentInventory>([
+    ['Alert', { sizes: [], buttonVariants: new Map() }],
+    ['Button', { sizes: ['lg'], buttonVariants: new Map([['primary', new Set(['lg'])]]) }],
+  ])
+  async function doc(path: keyof typeof fixture) {
+    const text = input === 'repository' ? await readFile(resolve(root, path), 'utf8') : fixture[path]
+    return text.replace(/<!--[\s\S]*?(?:-->|$)/g, comment => comment.replace(/[^\n]/g, ''))
+  }
+  const names = [...components.keys()]
   const issues: string[] = []
   function report(source: string, problems: string[]) {
     for (const problem of problems) issues.push(`${source}: ${problem}`)
   }
-  const doc = (path: string) => readFile(resolve(root, path), 'utf8')
   report('README.md', compareComponents(names, readmeComponents(await doc('README.md'))))
   const spec = await doc('docs/specs/components.md')
   report('docs/specs/components.md (Kit component)', compareComponents(names, specColumn(spec, 'Kit component')))
-
-  const storyNames: string[] = []
-  for (const path of Object.keys(storyModules)) {
-    const file = resolve(import.meta.dirname, path)
-    const csf = (await readCsf(file, { makeTitle: title => title })).parse()
-    const title = csf.meta.title
-    if (!title) throw new Error(`${path}: expected a CSF title`)
-    if (!title.startsWith('Components/')) continue
-    const indexed = csf.indexInputs.filter(input => input.type === 'story')
-    if (!indexed.length) issues.push(`${path}: no indexed component stories`)
-    const storyName = title.slice('Components/'.length)
-    storyNames.push(storyName)
-    const name = names.find(candidate => componentKey(candidate) === componentKey(storyName))
-    if (!name) continue
-    const inventory = api.get(name)!
-    if (!inventory.sizes.length) continue
-    if (!indexed.some(input => input.exportName === 'Sizes')) {
-      issues.push(`${path}: missing indexed Sizes story`)
-      continue
-    }
-    const { Sizes } = await storyModules[path]()
-    report(`${path} Sizes`, storySizes(name, inventory, Sizes?.render))
-  }
-  report('Storybook Components titles', compareComponents(names, storyNames))
-  for (const [name, inventory] of api) {
+  for (const [name, inventory] of components) {
     report(`docs/specs/components.md (${name} Size)`, compareMembers(inventory.sizes, specColumn(spec, 'Size', name)))
   }
-  const variants = api.get('Button')?.buttonVariants
+  const variants = components.get('Button')?.buttonVariants
   if (variants) {
     report('docs/specs/components.md (Button Variant)', compareMembers([...variants.keys()], specColumn(spec, 'Variant', 'Button')))
     const text = await doc('packages/ui/README.md')
@@ -84,5 +105,9 @@ it('matches the component and size inventories to the public kit', async () => {
     const listed = variantsForLarge.split(/,\s*(?:or\s+)?|\s+or\s+/).map(name => name.trim().replace(/^`([^`]+)`$/, '$1'))
     report('packages/ui/README.md (Button lg)', compareMembers([...variants].filter(([, sizes]) => sizes.has('lg')).map(([variant]) => variant), listed))
   }
-  expect(issues, issues.join('\n')).toEqual([])
-}, 30_000)
+  const expected = input === 'repository' ? [] : [
+    'README.md: missing Alert', 'docs/specs/components.md (Kit component): missing Button',
+    'packages/ui/README.md (Button lg): unexpected ghost', 'packages/ui/README.md (Button lg): missing primary',
+  ]
+  expect(issues, issues.join('\n')).toEqual(expected)
+})
