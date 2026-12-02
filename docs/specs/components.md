@@ -141,13 +141,10 @@ value is none of its options (components::REQ-016).
 
 ### components::REQ-006 Card
 
-A card is made of parts, each optional, stacked in this order: a header, holding a title, a description under the
-title, and an action at the header's top-right corner beside them; the content; and a footer, its items in a row. The
-parts stand apart from each other and from the card's top and bottom edges by the spacing of its size, and the
-header, the content and the footer keep that spacing from the side edges. A header the caller gives `border-b`, or a
-footer given `border-t`, keeps the spacing between that border and its own text; a border given with any other class
-gets none. The card's text is in `text-sm`, with `rounded-lg` corners; the title is in `text-sm` semibold, the
-description in `text-xs` and `--muted-foreground`.
+A card stacks an optional header, content and footer in that order. The header's title, description and action
+are each optional. Footer items sit in a row. A header with `border-b` or a footer with `border-t` keeps the
+size's spacing between its text and that border. Other border classes add no spacing. The card has `rounded-lg`
+corners and `text-sm` text.
 
 | Size | Spacing |
 |---|---|
@@ -160,12 +157,14 @@ description in `text-xs` and `--muted-foreground`.
 | `selectable` | As `default`, as a button; under the pointer, a `--primary` border and the wash; when selected, also a 1px `--primary` ring and its title in `--primary` |
 | `dashed` | `--background` ground, 1px dashed `--border-strong` border, `--muted-foreground` text — for empty states and notes |
 
-A card is `default` unless the caller names another variant. A `selectable` card starts unpressed unless the
-caller passes whether it is pressed.
+A card is `default` unless the caller names another variant.
 
 - components::REQ-006/AC-01: Each variant renders as its row describes.
 - components::REQ-006/AC-02: A `selectable` card is a button that reports whether it is pressed, and takes
-  keyboard focus.
+  keyboard focus. With `pressed`, its state and look follow the prop even in a toggle group. Activation requests
+  the opposite value through `onPressedChange` without changing group selection or firing the group's `onValueChange`.
+  Without `pressed`, selection follows the group. A standalone uncontrolled card starts at `defaultPressed`
+  (false by default) and toggles unless the caller cancels the request.
 - components::REQ-006/AC-03: Each size spaces the parts apart, and from the card's edges, by its row's spacing.
 - components::REQ-006/AC-04: The header shows the title, the description under it, and the action at its top-right
   corner; the title is in `text-sm` semibold, the description in `text-xs` and `--muted-foreground`.
@@ -577,8 +576,8 @@ specs; see `AGENTS.md`).
 - **The card keeps shadcn/ui's parts and sizes**: a header with a title, a description and an action, the content
   and a footer, at two spacings. An app gets a ready layout for what a card holds. The owner's choice. Rejected: one
   container, the app laying out its content.
-- **Each component without a named variant takes its base form**: a `default` card, a `neutral` badge, the plain
-  skeleton and `page` tabs; the other variants are opt-in. A status colour is chosen on purpose; GitHub Primer's
+- **Default variants** (components::REQ-006, components::REQ-007, components::REQ-012, components::REQ-013).
+  A status colour is chosen on purpose; GitHub Primer's
   Label likewise defaults to its `default` variant, drawn with no ground and the default text and border colours, and
   Atlassian's Lozenge to its `default` appearance, which its `neutral` maps to. Base UI's components have no
   variants of their own, so none conflicts. Rejected: requiring a variant on every use.
