@@ -68,7 +68,7 @@ an existing token.
 |---|---|
 | `--background` | The page; the ground of regular buttons, select triggers, dashed cards, the selected page tab and a segment under the pointer |
 | `--foreground` | Body text |
-| `--card` | Cards, the search box and the pill tabs |
+| `--card` | Cards, the search box, the text field and the pill tabs |
 | `--card-foreground` | Text on cards |
 | `--popover` | Floating surfaces: select popups, drawers, dialogs |
 | `--popover-foreground` | Text on select popups, drawers and dialogs |
@@ -88,7 +88,7 @@ an existing token.
 | `--ring` | The keyboard focus ring and a focused field's border |
 | `--success` / `--success-foreground` | Success toasts and badges |
 | `--warning` / `--warning-foreground` | Warning badges |
-| `--error` / `--error-foreground` | Error toasts and [in-page alerts](inline-alert.md) |
+| `--error` / `--error-foreground` | Error toasts and [in-page alerts](inline-alert.md); `--error-foreground` also colours an invalid [text field](text-field.md)'s border and its message |
 | `--note` / `--note-foreground` | Note badges |
 | `--risk` / `--risk-foreground` | The dashed border and the text of a risk badge |
 | `--tooltip` / `--tooltip-foreground` | Tooltips, an inverse surface: the colour of `--foreground` as their ground and of `--background` as their text, in every theme and in light and dark |

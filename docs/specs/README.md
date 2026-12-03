@@ -19,3 +19,4 @@ that spec's file.
 | [Collapsible](collapsible.md) | A labelled button that opens and closes its own details |
 | [Toggle](toggle.md) | A standalone button with a stable name and a pressed state |
 | [In-page alert](inline-alert.md) | Persistent messages in the page that can be announced without interrupting reading |
+| [Text field](text-field.md) | A labelled single-line field that shows the app's error message under it |
