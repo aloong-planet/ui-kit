@@ -48,7 +48,7 @@ and `pnpm test`, in that order, on Node 26. Changes to either README or the comp
 ## Specs
 
 What the kit does, the terms it uses and the decisions behind it are written in [`docs/specs/`](docs/specs/README.md),
-one spec per feature: the package, theming and the components.
+one spec per feature, each listed in its index.
 
 ## License
 

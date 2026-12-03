@@ -11,8 +11,8 @@ to show what is wrong with what was typed.
 
 ## Solution
 
-`TextField` is a single-line text field with a visible label above it. When the app passes an error message, the
-message shows under the field, the field is marked invalid, and a screen reader is told of the message.
+`TextField` is a single-line text field with a visible label above it, and it shows the app's error message under
+the field, so that the person and a screen reader are told what is wrong with the value.
 
 ## Functional Requirements
 
@@ -75,9 +75,9 @@ decision carries its reason and the alternative it rejected (this repository kee
 `AGENTS.md`).
 
 - **One component whose props carry the label and the message.** The kit draws the label and the message and links
-  them to the field, so the type check requires the label (components::CON-001) and no app can leave the message
-  unlinked. Rejected: shadcn/ui's compound field parts (a field, a label, an input and an error part), which each app
-  would assemble and link itself.
+  them to the field, so the type check requires the label ([components::CON-001](components.md)) and no app can leave
+  the message unlinked. Rejected: shadcn/ui's compound field parts (a field, a label, an input and an error part), which
+  each app would assemble and link itself.
 - **The field is named by its visible label and takes no `aria-label`.** The name a screen reader reads is then the
   text on the screen. Rejected: a name passed apart from the label, which can differ from what is shown; a field
   named only by `aria-label` is the search box's case.
