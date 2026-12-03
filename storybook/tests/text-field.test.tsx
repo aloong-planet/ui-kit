@@ -1,6 +1,5 @@
-// The TextField under a real pointer and keyboard (Playwright's), which the browser treats as the user's, so it applies
-// `:focus` as it would for a person. The stories are rendered as Storybook renders them, inside the toolbar's
-// ThemeProvider; the other tests render a field of their own, as an app would.
+// The TextField under Playwright's pointer and keyboard. The stories are rendered as Storybook renders them, inside the
+// toolbar's ThemeProvider; the other tests render a field of their own, as an app would.
 // Gap: what a screen reader actually says, and when, needs a live VoiceOver trial; these tests check the field's
 // semantics (its name, description, invalid state and polite region), from which a screen reader announces.
 import { TextField, type TextFieldProps } from '@aloong-planet/ui'
@@ -74,6 +73,23 @@ test('a click on the label moves the focus into the field', async () => {
   expect(document.activeElement).toBe(field(canvas))
 })
 
+// text-field::REQ-001/AC-05: the label, the box and the message span the width `className` gives the field, and
+// without it the width of the field's container (400px here), whatever the label's own length
+test.each([
+  [undefined, 400],
+  ['w-64', 256],
+] as const)('with className %s, the label, the box and the message span %ipx', (className, width) => {
+  const canvas = mount(
+    <div style={{ width: 400 }}>
+      <TextField label="Name" className={className} error="Enter a name." />
+    </div>,
+  )
+  const element = field(canvas)
+  const label = within(canvas).getByText('Name')
+  const message = within(canvas).getByText('Enter a name.')
+  expect([label, element, message].map((part) => part.getBoundingClientRect().width)).toEqual([width, width, width])
+})
+
 // text-field::REQ-001/AC-03: typing reports each value typed; the field shows the app's value, so an app that keeps
 // its value refuses the typing
 test('a field holding the app\'s value reports what is typed and shows only what the app passes', async () => {
@@ -138,20 +154,21 @@ test('a message appears, changes and goes in a polite region that is there befor
   const element = field(canvas)
   const region = canvas.querySelector('[aria-live]')
   if (!region) throw new Error('no live region before the first message')
-  expect({
-    live: region.getAttribute('aria-live'),
-    atomic: region.getAttribute('aria-atomic'),
-    alerts: canvas.querySelectorAll('[role="alert"], [aria-live="assertive"]').length,
-  }).toEqual({ live: 'polite', atomic: 'true', alerts: 0 })
   const observer = new MutationObserver(() => {})
   observer.observe(region, { childList: true, subtree: true, characterData: true })
+  // Polite and whole, with no interrupting role or live value anywhere in the field, and relevant to additions and text
+  // only (ARIA's default when `aria-relevant` is absent), so a removal is not announced
   const state = () => ({
     region: canvas.querySelector('[aria-live]') === region,
+    live: [region.getAttribute('aria-live'), region.getAttribute('aria-atomic')],
+    relevant: (region.getAttribute('aria-relevant') ?? 'additions text').split(/\s+/).sort(),
+    interrupting: canvas.querySelectorAll('[role="alert"], [role="alertdialog"], [aria-live="assertive"]').length,
     shown: region.textContent,
     invalid: element.getAttribute('aria-invalid'),
     changed: observer.takeRecords().length > 0,
   })
-  expect(state()).toEqual({ region: true, shown: '', invalid: null, changed: false })
+  const quiet = { region: true, live: ['polite', 'true'], relevant: ['additions', 'text'], interrupting: 0 }
+  expect(state()).toEqual({ ...quiet, shown: '', invalid: null, changed: false })
   for (const [error, expected] of [
     ['Enter a name.', { shown: 'Enter a name.', invalid: 'true', changed: true }],
     ['Taken.', { shown: 'Taken.', invalid: 'true', changed: true }],
@@ -159,7 +176,7 @@ test('a message appears, changes and goes in a polite region that is there befor
     ['', { shown: '', invalid: null, changed: true }],
   ] as const) {
     rerender(view(error))
-    expect({ error, ...state() }).toEqual({ error, region: true, ...expected })
+    expect({ error, ...state() }).toEqual({ error, ...quiet, ...expected })
     expect(element).toHaveAccessibleDescription(expected.shown)
   }
   observer.disconnect()

@@ -10,7 +10,7 @@ import { useId } from "react"
 // Disabled, the whole field, its label and message included, is muted and lets the pointer through
 // (text-field::REQ-003/AC-07). No colour changes with a transition (components::REQ-001/AC-04).
 const rootClass = "min-w-0 has-disabled:pointer-events-none has-disabled:opacity-45"
-const labelClass = "mb-1 block w-fit max-w-full text-sm font-semibold wrap-anywhere text-foreground"
+const labelClass = "mb-1 block text-sm font-semibold wrap-anywhere text-foreground"
 const fieldClass =
   "block h-7 w-full min-w-0 rounded-md border border-input bg-card px-2.75 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring aria-invalid:border-error-foreground aria-invalid:focus:ring-1 aria-invalid:focus:ring-error-foreground aria-invalid:focus:ring-inset"
 const messageClass = "mt-1 text-xs wrap-anywhere text-error-foreground"

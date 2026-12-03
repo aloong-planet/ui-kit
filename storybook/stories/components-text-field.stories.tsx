@@ -1,7 +1,6 @@
 // text-field::REQ-001 to REQ-003 on the TextField, in a consumer of the kit. The owner confirms the TextField's look on
-// these stories, switching the theme and light/dark with the toolbar (components::CON-002). Focus, the pointer and the
-// keyboard are checked in tests/text-field.test.tsx, since a play function's events do not make the browser apply
-// `:focus` the way a person's do.
+// these stories, switching the theme and light/dark with the toolbar (components::CON-002). Focus, clicks, typing and
+// the message's region are checked in tests/text-field.test.tsx, with Playwright's pointer and keyboard.
 import { TextField, type TextFieldProps } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
@@ -75,15 +74,8 @@ export const Empty: Story = {
 
 export const WithValue: Story = {
   name: 'With value',
+  // The value the story holds, typed over in Storybook; text-field::REQ-001/AC-03 is checked in tests/text-field.test.tsx
   render: () => <HeldField className="w-64" label="Name" initial="agent-shed" />,
-  // text-field::REQ-001/AC-03: the field shows the value the app holds, in the sans-serif stack by default
-  play: async ({ canvas }) => {
-    const field = canvas.getByRole('textbox', { name: 'Name' })
-    await expect({ value: (field as HTMLInputElement).value, font: getComputedStyle(field).fontFamily }).toEqual({
-      value: 'agent-shed',
-      font: sans,
-    })
-  },
 }
 
 export const WithError: Story = {
