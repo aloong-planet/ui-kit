@@ -4,7 +4,7 @@ React components and themes built on shadcn/ui (Base UI), styled by your app's o
 
 The kit is one npm package, `@aloong-planet/ui`, which carries the components and the theme stylesheet; an app
 installs it and compiles the styles with its own Tailwind CSS v4. It provides the following components (button, search box,
-select, segmented control, card, badge, tooltip, drawer, confirm dialog, toast, skeleton, tabs, collapsible, in-page alert and toggle) and three themes
+select, segmented control, card, badge, tooltip, drawer, confirm dialog, toast, skeleton, tabs, collapsible, in-page alert, toggle and text field) and three themes
 (purple, blue and amber), each in light and dark. It requires React 19.
 
 How to set up and use the package in an app is in the package's own readme,
@@ -48,7 +48,7 @@ and `pnpm test`, in that order, on Node 26. Changes to either README or the comp
 ## Specs
 
 What the kit does, the terms it uses and the decisions behind it are written in [`docs/specs/`](docs/specs/README.md),
-one spec per feature: the package, theming and the components.
+one spec per feature, each listed in its index.
 
 ## License
 

@@ -20,6 +20,7 @@ export { SegmentedControl, type SegmentedControlProps } from './components/ui/se
 export { Select, type SelectProps } from './components/ui/select'
 export { Skeleton, type SkeletonProps } from './components/ui/skeleton'
 export { Tabs, type TabsProps } from './components/ui/tabs'
+export { TextField, type TextFieldProps } from './components/ui/text-field'
 export { toast, Toaster, type ToasterProps } from './components/ui/toast'
 export { Toggle, type ToggleProps } from './components/ui/toggle'
 export { Tooltip, type TooltipProps } from './components/ui/tooltip'

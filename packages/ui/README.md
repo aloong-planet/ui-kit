@@ -87,6 +87,30 @@ import { Toggle } from '@aloong-planet/ui'
 
 Keep the text label the same in both states. `onPressedChange` reports the state the user requested. When you pass `pressed`, your app decides whether to apply that request. To let the button manage its own state, omit `pressed`. It starts off by default. Set `defaultPressed` to `true` to start it pressed.
 
+## Text fields
+
+```tsx
+import { TextField } from '@aloong-planet/ui'
+
+<TextField
+  ref={nameField}
+  label={dict.name}
+  value={name}
+  onValueChange={setName}
+  onKeyDown={(event) => { if (event.key === 'Enter') start() }}
+  error={name ? undefined : dict.enterName}
+  autoComplete="off"
+  spellCheck={false}
+  monospace
+/>
+```
+
+`label` is required: it is shown above the field and is the field's name, so the field takes no `aria-label`. Every
+other prop of a text input reaches the input, `ref` included, so your app can call `focus()` and `select()` on it.
+`className` sets the field's width. Pass the message as `error` while the value cannot be accepted: it shows under the
+field, marks the field invalid, describes it, and is announced politely when it appears or changes. An empty string is
+no error. `monospace` sets the typed text and the placeholder in `font-mono`.
+
 ## In-page errors
 
 ```tsx

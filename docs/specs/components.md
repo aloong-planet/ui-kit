@@ -12,7 +12,8 @@ look would copy those inconsistencies along with it.
 ## Solution
 
 The kit supplies themed controls, content containers and feedback. Its shared requirements also apply to
-[Collapsible](collapsible.md), [Alert](inline-alert.md) and [Toggle](toggle.md). Each component has one standard form.
+[Collapsible](collapsible.md), [Alert](inline-alert.md), [Toggle](toggle.md) and [Text field](text-field.md). Each
+component has one standard form.
 
 ## Terms
 
@@ -29,8 +30,9 @@ Applies to every interactive component in this spec.
 
 - components::REQ-001/AC-01: Keyboard focus shows a 2px `--ring` outline. It sits 2px outside the element,
   except inside a container that clips its children (the segmented control), where it sits 2px inside.
-  Pointer focus shows no outline. The search box shows its focus on its border instead, whether the keyboard or the
-  pointer focused it (components::REQ-003/AC-02).
+  Pointer focus shows no outline. The search box and the [text field](text-field.md) show their focus on their border
+  instead, whether the keyboard or the pointer focused them (components::REQ-003/AC-02,
+  [text-field::REQ-003/AC-02](text-field.md)).
 - components::REQ-001/AC-02: A disabled control shows its muted look, the control at 45% opacity, does not react
   to hover, and cannot be activated by pointer or keyboard.
 - components::REQ-001/AC-03: Select popups, drawers and dialogs use the `--popover` ground and a 1px
@@ -40,7 +42,8 @@ Applies to every interactive component in this spec.
   recolours every component at once ([theming](theming.md) `theming::REQ-003/AC-03`).
 - components::REQ-001/AC-05: The labels of buttons, select triggers and options, segments, tabs and badges
   stay on one line and are cut with an ellipsis when the space runs out; the text of toasts, tooltips,
-  dialogs and drawers wraps. Disclosure labels follow [collapsible::REQ-001/AC-08](collapsible.md) instead.
+  dialogs and drawers wraps. Disclosure labels follow [collapsible::REQ-001/AC-08](collapsible.md), and a text field's
+  label and message [text-field::REQ-003/AC-05](text-field.md), instead.
 - components::REQ-001/AC-06: The floating surfaces stand in one order, front to back: a tooltip; the toasts; then
   select popups, drawers and confirm dialogs with their scrims, the one opened last in front. A toast raised while a
   drawer or a confirm dialog is open shows over it, and a press on the toast leaves the drawer or the dialog open.
@@ -406,6 +409,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Collapsible | `collapsible` |
 | Alert | `alert` |
 | Toggle | `toggle` |
+| Text field | `field` and `input` |
 | Search box | `input-group` |
 | Select | `select` |
 | Segmented control | `toggle-group`, with the behaviour of Base UI's radio group (`RadioGroup`, `Radio`) |
@@ -452,11 +456,7 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
   data fetched at run time: the type check lets any string through as the selected value, and rejects only a value the
   options' types rule out (components::REQ-004/AC-09, components::REQ-005/AC-06, components::REQ-013/AC-05).
 - **A select, a segmented control or tabs given a value none of their options holds** at run time, through options
-  typed only as `string` or options that changed under a value the app stored: the value stays as the app passed it
-  and no change is reported; no option, segment or tab shows as selected, no tab's panel shows, and the select's
-  trigger shows no text; Tab still reaches the segmented control's first segment and the first tab, and selects
-  neither; a segmented control in a form submits nothing under its name; in development a console warning names the
-  component and the value (components::REQ-016).
+  typed only as `string` or options that changed under a value the app stored: components::REQ-016.
 - **Something interactive inside a `selectable` card**, such as a button in its action: not supported. The card is a
   button itself, and a control inside a button cannot be used reliably by pointer, keyboard or screen reader; a card
   that needs an action of its own is a `default` card.
@@ -499,9 +499,9 @@ specs; see `AGENTS.md`).
   drift apart. Rejected: several forms of a component for the same purpose.
 - **A filled `primary` button.** Apps need a prominent main action; its text takes the card colour, which
   reads on the brand colour in every theme. Rejected: outlined buttons only.
-- **Button heights align controls that sit side by side.** Icon-only and text buttons, search boxes, select triggers,
-  segmented controls and tabs line up in toolbars, forms and rows at 28px beside a `default` button (a `page` tab)
-  or 22px beside an `sm` one (a `pill` tab). Rejected: a 32px `icon`
+- **Button heights align controls that sit side by side.** Icon-only and text buttons, search boxes, text fields,
+  select triggers, segmented controls and tabs line up in toolbars, forms and rows at 28px beside a `default` button
+  (a `page` tab) or 22px beside an `sm` one (a `pill` tab). Rejected: a 32px `icon`
   button, which stands above the 28px text buttons beside it, and fields, triggers, segmented controls and tabs of 29
   to 35px.
 - **The segmented control is a radio group.** It is one choice among mutually exclusive options that the user cannot
