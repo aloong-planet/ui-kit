@@ -160,6 +160,15 @@ function DayButton({ day, modifiers, ...props }: DayButtonProps) {
 
 const components = { DayButton }
 
+/**
+ * Whether `locale` writes a year before its month, as the caption row orders the year and month dropdowns
+ * (date-picker::REQ-002/AC-05): true for "2026年12月", false for "Dec 2026".
+ */
+export function writesYearFirst(locale: string): boolean {
+  const parts = new Intl.DateTimeFormat(locale, { year: "numeric", month: "short" }).formatToParts(firstOfMonth(2000, 0))
+  return parts.findIndex((part) => part.type === "year") < parts.findIndex((part) => part.type === "month")
+}
+
 // date-picker::REQ-005/AC-01, AC-03, AC-04 and REQ-002/AC-05: what `Intl` writes in the language passed, and the order
 // in which the language writes a year and a month
 function datesIn(locale: string) {
@@ -170,8 +179,6 @@ function datesIn(locale: string) {
   const monthOfYear = new Intl.DateTimeFormat(locale, { year: "numeric", month: "long" })
   const year = new Intl.DateTimeFormat(locale, { year: "numeric" })
   const month = new Intl.DateTimeFormat(locale, { month: "short" })
-  const parts = new Intl.DateTimeFormat(locale, { year: "numeric", month: "short" }).formatToParts(firstOfMonth(2000, 0))
-  const yearFirst = parts.findIndex((part) => part.type === "year") < parts.findIndex((part) => part.type === "month")
   const formatters: Partial<Formatters> = {
     formatCaption: (date) => monthOfYear.format(date),
     formatDay: (date) => dayNumber.format(date.getDate()),
@@ -182,7 +189,7 @@ function datesIn(locale: string) {
     labelDayButton: (date) => fullDate.format(date),
     labelWeekday: (date) => weekdayName.format(date),
   }
-  return { formatters, labels, yearFirst, year: (value: number) => year.format(firstOfMonth(value, 0)), month: (value: number) => month.format(firstOfMonth(2000, value)) }
+  return { formatters, labels, yearFirst: writesYearFirst(locale), year: (value: number) => year.format(firstOfMonth(value, 0)), month: (value: number) => month.format(firstOfMonth(2000, value)) }
 }
 
 type CalendarProps = {

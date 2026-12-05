@@ -96,7 +96,7 @@ test('a press on the trigger opens and closes the popup, the keys open it, and a
 test('a press on the selected day reports it again and closes the popup', async () => {
   const onValueChange = vi.fn<(day: Date) => void>()
   const today = new Date()
-  const canvas = mount(<DatePicker {...base} onValueChange={onValueChange} />)
+  const canvas = mount(<DatePicker {...base} toYear={today.getFullYear()} onValueChange={onValueChange} />)
   await userEvent.click(ownDay(await open(canvas), today.getDate()))
   await vi.waitFor(() => expect(isOpen()).toBe(false))
   expect(reported(onValueChange)).toEqual([[today.getFullYear(), today.getMonth() + 1, today.getDate(), 0, 0, 0, 0]])
@@ -191,7 +191,8 @@ test('the month buttons and the page keys show the months and years before and a
 
 // date-picker::REQ-003/AC-03, AC-04: the year dropdown lists the years given, earliest first, and the month dropdown the
 // twelve months; choosing either shows that month and leaves the popup open; the previous-month button does nothing on
-// January of the first year and the next-month button nothing on December of the last, both announced as disabled
+// January of the first year and the next-month button nothing on December of the last, both announced as disabled and,
+// by components::REQ-001/AC-02, faded to 45% with no wash under the pointer
 test('the dropdowns jump to a year and a month within the years given, where the month buttons stop', async () => {
   const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />)
   const surface = await open(canvas)
@@ -208,16 +209,21 @@ test('the dropdowns jump to a year and a month within the years given, where the
   expect({ open: isOpen(), shown: shownMonth(surface) }).toEqual({ open: true, shown: 'December 2021' })
   await userEvent.selectOptions(year, '2020')
   await userEvent.selectOptions(month, '0')
-  const previous = monthButton(surface, 'Previous month')
-  await userEvent.click(previous, { force: true })
-  const first = { shown: shownMonth(surface), disabled: previous.getAttribute('aria-disabled') }
+  // A month button at the end of the years: what a press shows, how it is announced, and its look under the pointer
+  const stopped = async (button: HTMLElement) => {
+    await userEvent.click(button, { force: true })
+    await userEvent.hover(button, { force: true })
+    const style = getComputedStyle(button)
+    return { shown: shownMonth(surface), disabled: button.getAttribute('aria-disabled'), look: [style.opacity, style.backgroundColor] }
+  }
+  const first = await stopped(monthButton(surface, 'Previous month'))
   await userEvent.selectOptions(year, '2027')
   await userEvent.selectOptions(month, '11')
-  const next = monthButton(surface, 'Next month')
-  await userEvent.click(next, { force: true })
-  expect({ first, last: { shown: shownMonth(surface), disabled: next.getAttribute('aria-disabled') }, open: isOpen() }).toEqual({
-    first: { shown: 'January 2020', disabled: 'true' },
-    last: { shown: 'December 2027', disabled: 'true' },
+  const last = await stopped(monthButton(surface, 'Next month'))
+  const faded = ['0.45', computed('color', 'transparent')]
+  expect({ first, last, open: isOpen() }).toEqual({
+    first: { shown: 'January 2020', disabled: 'true', look: faded },
+    last: { shown: 'December 2027', disabled: 'true', look: faded },
     open: true,
   })
 })
@@ -258,7 +264,7 @@ test('a picker without a value starts at the current day or at none, and keeps t
   const today = new Date()
   // A day of the current month other than the current day
   const other = today.getDate() === 1 ? 2 : 1
-  const canvas = mount(<DatePicker {...base} />)
+  const canvas = mount(<DatePicker {...base} toYear={today.getFullYear()} />)
   let surface = await open(canvas)
   const atFirst = selectedDays(surface).map(() => ownDay(surface, today.getDate()).closest('[aria-selected="true"]') !== null)
   await userEvent.click(ownDay(surface, other))
@@ -267,8 +273,30 @@ test('a picker without a value starts at the current day or at none, and keeps t
   const chosen = { count: selectedDays(surface).length, isOther: ownDay(surface, other).closest('[aria-selected="true"]') !== null }
   await userEvent.keyboard('{Escape}')
   unmount()
-  const none = selectedDays(await open(mount(<DatePicker {...base} defaultValue={null} />)))
+  const none = selectedDays(await open(mount(<DatePicker {...base} toYear={today.getFullYear()} defaultValue={null} />)))
   expect({ atFirst, chosen, none }).toEqual({ atFirst: [true], chosen: { count: 1, isOther: true }, none: [] })
+})
+
+// date-picker::REQ-004/AC-07: the current day is the browser's date when the popup opens, not when the picker was put on
+// the page or last opened: a picker left on the page past midnight marks and focuses the new day
+test('the current day is the date when the popup opens', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    vi.setSystemTime(new Date(2026, 11, 16, 23, 59))
+    const canvas = mount(<DatePicker {...base} defaultValue={null} />)
+    const current = (surface: HTMLElement) => [surface.querySelector('[aria-current="date"]')?.getAttribute('aria-label'), focusedName()]
+    const before = current(await open(canvas))
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(isOpen()).toBe(false))
+    vi.setSystemTime(new Date(2026, 11, 17, 0, 1))
+    const after = current(await open(canvas))
+    expect({ before, after }).toEqual({
+      before: ['Wednesday, December 16, 2026', 'Wednesday, December 16, 2026'],
+      after: ['Thursday, December 17, 2026', 'Thursday, December 17, 2026'],
+    })
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 // date-picker::REQ-004/AC-04: on opening, the focus goes to the selected day in the month shown, otherwise the current
@@ -293,9 +321,11 @@ test('on opening, the focus goes to the selected day, else the current day, else
 })
 
 // date-picker::REQ-004/AC-05 and Failure modes "the arrow keys past the first or last day": the arrows move a day and
-// a week, Home and End to the week's Monday and Sunday, across into the next month; on the last day the popup can show,
-// the focus stays
-test('the arrow keys, Home and End move the focus across the days and stop at the last day', async () => {
+// a week, Home and End to the week's Monday and Sunday, across into the next month; on the last and on the first day
+// the popup can show, the focus stays. date-picker::REQ-003/AC-04 by the keyboard: the page keys show no month after
+// December of `toYear` or before January of `fromYear`, and the days of the year after or before, in the last and first
+// rows, are not offered.
+test('the arrow keys, Home and End move the focus across the days and stop at the last and the first day', async () => {
   const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />)
   const surface = await open(canvas)
   const moves: (string | null)[] = []
@@ -310,9 +340,16 @@ test('the arrow keys, Home and End move the focus across the days and stop at th
   moves.push(focusedName(), shownMonth(across))
   await userEvent.keyboard('{Escape}')
   unmount()
+  // The days offered that fall in `year`
+  const offered = (surface: HTMLElement, year: number) => days(surface).filter((button) => button.getAttribute('aria-label')?.endsWith(`, ${year}`)).length
   const last = await open(mount(<DatePicker {...base} defaultValue={new Date(2027, 11, 31)} />))
-  await userEvent.keyboard('{ArrowRight}{ArrowDown}')
-  moves.push(focusedName(), shownMonth(last))
+  await userEvent.keyboard('{ArrowRight}{ArrowDown}{PageDown}{Shift>}{PageDown}{/Shift}')
+  moves.push(focusedName(), shownMonth(last), `${offered(last, 2028)} days of 2028`)
+  await userEvent.keyboard('{Escape}')
+  unmount()
+  const first = await open(mount(<DatePicker {...base} defaultValue={new Date(2020, 0, 1)} />))
+  await userEvent.keyboard('{ArrowLeft}{ArrowUp}{PageUp}{Shift>}{PageUp}{/Shift}')
+  moves.push(focusedName(), shownMonth(first), `${offered(first, 2019)} days of 2019`)
   expect(moves).toEqual([
     'Thursday, December 17, 2026',
     'Thursday, December 24, 2026',
@@ -324,6 +361,10 @@ test('the arrow keys, Home and End move the focus across the days and stop at th
     'January 2027',
     'Friday, December 31, 2027',
     'December 2027',
+    '0 days of 2028',
+    'Wednesday, January 1, 2020',
+    'January 2020',
+    '0 days of 2019',
   ])
 })
 
@@ -413,6 +454,32 @@ test('the trigger is announced as opening a dialog, expanded while open', async 
     ['dialog', 'false'],
     ['dialog', 'true'],
   ])
+})
+
+// date-picker::REQ-001/AC-02 while open: the trigger shows the select trigger's open look, a `--primary` border and the
+// wash, with its chevron turned 180°; at rest, none of them
+test('while the popup is open, the trigger shows a --primary border and the wash, its chevron turned', async () => {
+  const canvas = mount(
+    <div className="flex gap-3">
+      <DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />
+      <button type="button">Elsewhere</button>
+    </div>,
+  )
+  const trigger = opener(canvas)
+  const look = () => {
+    const chevron = trigger.querySelector('svg')
+    if (!chevron) throw new Error('no chevron')
+    const style = getComputedStyle(trigger)
+    return { ground: style.backgroundColor, border: style.borderTopColor, chevron: getComputedStyle(chevron).rotate }
+  }
+  const atRest = look()
+  await open(canvas)
+  // The pointer is moved off the trigger, so the look is the open one and not the hovered one
+  await userEvent.hover(within(canvas).getByRole('button', { name: 'Elsewhere' }))
+  expect({ atRest, open: look() }).toEqual({
+    atRest: { ground: computed('color', 'var(--background)'), border: computed('color', 'var(--border-strong)'), chevron: 'none' },
+    open: { ground: computed('color', 'var(--accent)'), border: computed('color', 'var(--primary)'), chevron: '180deg' },
+  })
 })
 
 // date-picker::REQ-001/AC-05: a disabled picker keeps its look under the pointer, and neither a click nor the keyboard

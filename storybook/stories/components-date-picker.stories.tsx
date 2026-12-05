@@ -26,8 +26,8 @@ const chinese = { popup: '选择日期', previousMonth: '上个月', nextMonth: 
 const longDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
 
 // A date picker as an app uses one: the selected day held in the app's state and changed by `onValueChange`, beside a
-// select and a button of its height. The tests read `onValueChange` to see what the picker reported, and the button's
-// `onClick` to see that a click outside the open popup reaches it.
+// select and a button of its height. `onValueChange` and the button's `onClick` are logged in Storybook's actions panel,
+// where the owner sees what the picker reported and that a click outside the open popup reaches the button.
 export const Default: StoryObj<{ onValueChange: (day: Date) => void; onClick: () => void }> = {
   args: { onValueChange: fn(), onClick: fn() },
   render: function Render({ onValueChange, onClick }) {
@@ -119,13 +119,17 @@ export const Open: Story = {
       clippingAncestors: [],
     })
 
-    // The caption row, left to right, and its controls' boxes
+    // The caption row: the month buttons at its ends with the dropdowns between them (which of the two comes first is
+    // the language's, checked in packages/ui/tests/date-picker-caption.test.ts and tests/date-picker.test.tsx), and its
+    // controls' boxes
     const previous = monthButton(surface, 'Previous month')
     const next = monthButton(surface, 'Next month')
     const year = within(surface).getByRole('combobox', { name: 'Year' })
     const month = within(surface).getByRole('combobox', { name: 'Month' })
-    const lefts = [previous, month, year, next].map((element) => element.getBoundingClientRect().left)
-    await expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
+    const between = [year, month].map((element) => element.getBoundingClientRect())
+    await expect(
+      between.every((rect) => rect.left > previous.getBoundingClientRect().right && rect.right < next.getBoundingClientRect().left),
+    ).toBe(true)
     const ghost = getComputedStyle(previous)
     await expect({
       buttons: [previous, next].map((element) => [element.getBoundingClientRect().width, element.getBoundingClientRect().height]),
@@ -182,21 +186,24 @@ export const Open: Story = {
   },
 }
 
-// The popup open in Chinese: the year before the month in the caption, the weekdays and the dropdowns' values written
-// by the browser in Chinese (date-picker::REQ-002/AC-05, REQ-005/AC-01, AC-04)
+// The popup open in Chinese, for the owner to confirm its look: the year before the month in the caption, the weekdays
+// and the dropdowns' values written by the browser in Chinese (date-picker::REQ-002/AC-05, REQ-005/AC-01, AC-04; checked
+// in tests/date-picker.test.tsx)
 export const Chinese: Story = {
   render: () => (
     <DatePicker label="2026年12月16日" locale="zh-CN" labels={chinese} fromYear={2020} toYear={2030} defaultValue={new Date(2026, 11, 16)} />
   ),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: '2026年12月16日' }))
-    const surface = await calendar()
-    const previous = monthButton(surface, '上个月')
-    const next = monthButton(surface, '下个月')
-    const year = within(surface).getByRole('combobox', { name: '年' })
-    const month = within(surface).getByRole('combobox', { name: '月' })
-    const lefts = [previous, year, month, next].map((element) => element.getBoundingClientRect().left)
-    await expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
+  },
+}
+
+// date-picker::REQ-003/AC-04: the popup on January of the first year, for the owner to confirm the disabled
+// previous-month button's faded look (components::REQ-001/AC-02)
+export const FirstMonth: Story = {
+  render: () => <DatePicker label="January 1, 2020" locale="en-US" labels={english} fromYear={2020} toYear={2030} defaultValue={new Date(2020, 0, 1)} />,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'January 1, 2020' }))
   },
 }
 
@@ -266,8 +273,8 @@ export const InScrollingArea: Story = {
   ),
 }
 
-// date-picker::REQ-001/AC-05: a disabled date picker shows its muted look; `onValueChange` is read by the tests to see
-// that no day gets chosen
+// date-picker::REQ-001/AC-05: a disabled date picker shows its muted look; `onValueChange` is logged in Storybook's
+// actions panel, where the owner sees that no day gets chosen
 export const Disabled: StoryObj<{ onValueChange: (day: Date) => void }> = {
   args: { onValueChange: fn() },
   render: ({ onValueChange }) => (
