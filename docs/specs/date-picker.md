@@ -23,7 +23,7 @@ and closes the popup.
   required: it is the trigger's text and its accessible name, and omitting it fails the type check.
 - date-picker::REQ-001/AC-02: The trigger has the look and height of the select's trigger
   ([components::REQ-004/AC-01](components.md), [components::REQ-004/AC-06](components.md)), its text in the place of
-  the selected option's label; its chevron turns 180° while the popup is open.
+  the selected option's label.
 - date-picker::REQ-001/AC-03: The trigger is announced as a button that opens a dialog.
 - date-picker::REQ-001/AC-04: `className?: string` sets the trigger's width and place in the layout.
 - date-picker::REQ-001/AC-05: With `disabled`, the trigger follows [components::REQ-001/AC-02](components.md) and the
@@ -111,7 +111,7 @@ and closes the popup.
   `--primary-foreground` text in a heavier weight, under the pointer as well. The current day, when not selected, has
   its number in `--primary` in a heavier weight.
 - date-picker::REQ-006/AC-07: Keyboard focus on a day, a button or a dropdown shows the outline of
-  [components::REQ-001/AC-01](components.md); pointer focus shows none.
+  [components::REQ-001/AC-01](components.md).
 - date-picker::REQ-006/AC-08: Where the caption row is wider than the grid of days, as the year and month written in
   Chinese make it, the popup is as wide as the caption row and the grid stands centred under it.
 
@@ -153,7 +153,7 @@ rejected (this repository keeps decisions in its specs; see `AGENTS.md`).
 - **The app passes the first and the last year** (date-picker::REQ-003/AC-04). A birthday, a plan and a bill need
   different ranges, and react-day-picker's default range ends with the current year, which leaves out next year's
   plans. The owner's choice. Rejected: a fixed wide range in the kit.
-- **The language's own names, from the browser** (date-picker::CON-001). A month of days carries some forty words —
+- **The language's own names, from the browser** (date-picker::CON-001). A month of days carries dozens of words —
   seven weekdays, twelve months, the caption and every day's spoken date — that every app would otherwise write out
   the same, while the actions' names stay the app's like any other text. The app passes a language tag and needs no
   dependency of its own. The owner's choice. Rejected: the app passing react-day-picker's locale objects, which would

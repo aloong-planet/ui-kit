@@ -66,12 +66,12 @@ an existing token.
 
 | Kit token | What it colours |
 |---|---|
-| `--background` | The page; the ground of regular buttons, select triggers, dashed cards, the selected page tab and a segment under the pointer |
+| `--background` | The page; the ground of regular buttons, select triggers, date picker triggers and dropdowns, dashed cards, the selected page tab and a segment under the pointer |
 | `--foreground` | Body text |
 | `--card` | Cards, the search box, the text field and the pill tabs |
 | `--card-foreground` | Text on cards |
-| `--popover` | Floating surfaces: select popups, drawers, dialogs |
-| `--popover-foreground` | Text on select popups, drawers and dialogs |
+| `--popover` | Floating surfaces: select popups, date picker popups, drawers, dialogs |
+| `--popover-foreground` | Text on select popups, date picker popups, drawers and dialogs |
 | `--primary` | The brand colour: selected text, the primary button's fill |
 | `--primary-foreground` | Text and icons on a `--primary` fill |
 | `--primary-strong` | The deeper brand text: the selected option's label, the selected pill tab |
@@ -83,7 +83,7 @@ an existing token.
 | `--destructive` | The danger button's fill |
 | `--destructive-foreground` | Text on it |
 | `--border` | Dividers, card borders, the rule and the selected tab's border of page tabs, the ground of the muted badge, skeleton blocks |
-| `--border-strong` | Borders of controls, of select popups, drawers and dialogs, of `neutral` and `dashed` badges and of dashed cards; the deep skeleton block |
+| `--border-strong` | Borders of controls, of select popups, date picker popups, drawers and dialogs, of `neutral` and `dashed` badges and of dashed cards; the deep skeleton block |
 | `--input` | Borders of text fields |
 | `--ring` | The keyboard focus ring and a focused field's border |
 | `--success` / `--success-foreground` | Success toasts and badges |
