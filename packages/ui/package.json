@@ -31,7 +31,8 @@
     "@base-ui/react": "^1.9.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
-    "lucide-react": "^1.72.0"
+    "lucide-react": "^1.72.0",
+    "react-day-picker": "^10.0.2"
   },
   "devDependencies": {
     "@lezer/markdown": "^1.8.3",
