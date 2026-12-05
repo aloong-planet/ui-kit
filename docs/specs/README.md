@@ -20,3 +20,4 @@ that spec's file.
 | [Toggle](toggle.md) | A standalone button with a stable name and a pressed state |
 | [In-page alert](inline-alert.md) | Persistent messages in the page that can be announced without interrupting reading |
 | [Text field](text-field.md) | A labelled single-line field that shows the app's error message under it |
+| [Date picker](date-picker.md) | A button that opens a month of days, to page or jump to any year and month and choose a day |

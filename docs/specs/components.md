@@ -12,7 +12,8 @@ look would copy those inconsistencies along with it.
 ## Solution
 
 The kit supplies themed controls, content containers and feedback. Its shared requirements also apply to
-[Collapsible](collapsible.md), [Alert](inline-alert.md), [Toggle](toggle.md) and [Text field](text-field.md). Each
+[Collapsible](collapsible.md), [Alert](inline-alert.md), [Toggle](toggle.md), [Text field](text-field.md) and
+[Date picker](date-picker.md). Each
 component has one standard form.
 
 ## Terms
@@ -20,7 +21,8 @@ component has one standard form.
 - **Variant**: a form of a component the caller chooses for a different purpose (a danger button, a pill
   tab). Another way of drawing the same thing for the same purpose is not a variant.
 - **Wash**: the pale `--accent` ground of a hovered or selected item ([theming](theming.md) `theming::REQ-004`).
-- **Floating surface**: a select popup, a tooltip, a toast, a drawer or a dialog.
+- **Floating surface**: a select popup, a date picker's popup ([date picker](date-picker.md)), a tooltip, a toast, a
+  drawer or a dialog.
 
 ## Functional Requirements
 
@@ -421,6 +423,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Toast | `toast` |
 | Skeleton | `skeleton` |
 | Tabs | `tabs` |
+| Date picker | `calendar` and `popover` |
 
 ### components::CON-004 Components read only tokens (direct acceptance)
 
@@ -466,12 +469,10 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
 - **`page` tabs on a surface other than the page's ground**, such as inside a card: the selected tab keeps its
   `--background` ground, which joins a panel on the page's `--background` but not one on a `--card` ground; the tabs
   are drawn for the page (components::REQ-013).
-- **The selected segment activated again**: it stays selected (components::REQ-005/AC-05).
-- **A click outside an open select popup**: the popup closes and the click acts on what it lands on
-  (components::REQ-004/AC-05, components::REQ-004/AC-08).
-- **A `link` button given a size**: the type check fails (components::REQ-002/AC-04).
-- **A select whose options do not fit the window**: the popup scrolls inside its own height
-  (components::REQ-004/AC-02).
+- **The selected segment activated again**: components::REQ-005/AC-05.
+- **A click outside an open select popup**: components::REQ-004/AC-05, components::REQ-004/AC-08.
+- **A `link` button given a size**: components::REQ-002/AC-04.
+- **A select whose options do not fit the window**: components::REQ-004/AC-02.
 - **Keyboard focus leaving a tooltip's trigger while the pointer rests on the trigger or on the tooltip**: the tooltip
   stays open until the pointer has left both (components::REQ-008/AC-01, components::REQ-008/AC-03).
 - **A tooltip's trigger inside a container whose rules select its children**, such as Tailwind's `space-x-*`,
