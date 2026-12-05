@@ -111,6 +111,33 @@ other prop of a text input reaches the input, `ref` included, so your app can ca
 field, marks the field invalid, describes it, and is announced politely when it appears or changes. An empty string is
 no error. `monospace` sets the typed text and the placeholder in `font-mono`.
 
+## Date pickers
+
+```tsx
+import { DatePicker } from '@aloong-planet/ui'
+
+<DatePicker
+  label={day ? formatDay(day) : dict.chooseDay}
+  locale="zh-CN"
+  labels={{ popup: dict.chooseDay, previousMonth: dict.previousMonth, nextMonth: dict.nextMonth, year: dict.year, month: dict.month }}
+  fromYear={2000}
+  toYear={2030}
+  value={day}
+  onValueChange={setDay}
+/>
+```
+
+`label` is the trigger's text and name, and your app writes it, the chosen day included. `locale` is a BCP 47
+language tag: the browser writes the weekday and month names, the year and each day's spoken date in it; `labels`
+names the popup and its controls. The popup shows the years from `fromYear` to `toYear`, both included, and opens on
+`defaultMonth`'s month if given, else on the selected day's, else on the current month. The week starts on Monday;
+`weekStartsOn` (0 for Sunday to 6) changes it.
+
+`onValueChange` receives the chosen day as a `Date` at local midnight, every time a day is chosen, the selected day
+included, so an app that opens what is on a day can open it again. Pass `value`, a `Date` or `null` for no day, to
+hold the selection in your app; without it the picker holds its own, starting at `defaultValue` (a `Date` or `null`),
+and at the current day when neither is given.
+
 ## In-page errors
 
 ```tsx

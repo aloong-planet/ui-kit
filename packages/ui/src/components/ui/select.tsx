@@ -1,41 +1,22 @@
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 import { Check, ChevronDown } from "lucide-react"
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { useCloseOnOutsideScroll } from "../../hooks/use-close-on-outside-scroll"
 import { useValueNoneOfOptionsWarning } from "../../hooks/use-value-none-of-options-warning"
 import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
+import { chevronClass, popupPlacement, positionerClass, surfaceClass, triggerClass, valueClass } from "../../lib/select-look"
 
-// components::REQ-004, restyled from shadcn/ui's Mira select to the kit's look and scale (components::CON-003).
+// components::REQ-004, restyled from shadcn/ui's Mira select to the kit's look and scale (components::CON-003). The
+// trigger's look and the popup's place and surface are in lib/select-look.ts, shared with the date picker.
 //
-// The trigger is 28px tall, as tall as a `default` button, and shows the selected option's label, cut with an
-// ellipsis when it does not fit (components::REQ-001/AC-05), in a `--background` ground with a 1px `--border-strong`
-// border; under the pointer and while open, a `--primary` border and the wash, and its chevron turns 180° while open.
-// Keyboard focus draws a 2px `--ring` outline 2px outside it, pointer focus none (components::REQ-001/AC-01); disabled,
-// it is muted and lets the pointer through (components::REQ-001/AC-02). No colour changes with a transition
-// (components::REQ-001/AC-04).
-const triggerClass =
-  "group inline-flex h-7 max-w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-md border border-border-strong bg-background px-3 text-sm text-foreground outline-none select-none hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring data-disabled:pointer-events-none data-disabled:opacity-45 data-popup-open:border-primary data-popup-open:bg-accent"
-const valueClass = "min-w-0 flex-1 truncate text-left font-semibold"
-const chevronClass = "size-3.5 shrink-0 text-muted-foreground group-data-popup-open:rotate-180"
-
-// The popup opens 6px below the trigger, or above it when there is not room below (Base UI flips it), with its left
-// edge on the trigger's. It is at least as wide as the trigger and as wide as its longest option, within the room
-// from the trigger's left edge to the window's right edge, and scrolls inside its own height when its options do not
-// fit (components::REQ-004/AC-02, AC-07). It is a floating surface: `--popover` ground, 1px `--border-strong` border,
-// `--shadow-pop` (components::REQ-001/AC-03). Base UI renders it in a portal at the end of the page, out of any
-// ancestor of the trigger that clips, and moves it with its trigger when the window is resized
-// (components::REQ-014/AC-02).
-const popupSide = "bottom"
-const popupAlign = "start"
-const popupOffset = 6
-// Base UI flips a select popup to the other side when there is not room on its own, and by default also shifts it
-// along the trigger to fit the window, which moves a popup wider than the room to the trigger's right off the
-// trigger's left edge. The shift is turned off, so the room to the right is what `--available-width` measures and a
-// longer option is cut instead.
-const popupCollisionAvoidance = { side: "flip", align: "none", fallbackAxisSide: "none" } as const
-const positionerClass = "z-50"
-const popupClass =
-  "max-h-(--available-height) w-max max-w-(--available-width) min-w-(--anchor-width) overflow-y-auto rounded-lg border border-border-strong bg-popover p-1 text-popover-foreground shadow-pop outline-none"
+// The popup is at least as wide as the trigger and as wide as its longest option, within the room from the trigger's
+// left edge to the window's right edge, where a longer option is cut, and scrolls inside its own height when its
+// options do not fit (components::REQ-004/AC-02, AC-07).
+const popupClass = cn(
+  "max-h-(--available-height) w-max max-w-(--available-width) min-w-(--anchor-width) overflow-y-auto p-1",
+  surfaceClass,
+)
 
 // An option under the pointer or the keyboard highlight shows the wash; the selected one shows its label in
 // `--primary-strong` and a check in `--primary`. Every option keeps the check's room after its label, so labels stay
@@ -46,12 +27,6 @@ const itemTextClass = "min-w-0 flex-1 truncate"
 const checkSlotClass = "inline-flex size-3.5 shrink-0"
 const checkClass = "size-3.5 text-primary"
 const separatorClass = "mx-2 my-1 h-px bg-border"
-
-// components::REQ-014/AC-01: while the popup is open, a scroll anywhere outside it closes it; a scroll of its own list
-// does not. A resize of the window moves the popup instead (Base UI), and the browser fires a scroll when a resize
-// clamps a scrolled area to its new size, which is not the user scrolling: scrolls within this many milliseconds of a
-// resize are taken as the resize's.
-const resizeScrollWindow = 150
 
 type Option<V extends string> = { value: V; label: ReactNode }
 
@@ -104,25 +79,8 @@ function Select<V extends string>({
   useValueNoneOfOptionsWarning("Select", value ?? selected, values)
   const [open, setOpen] = useState(false)
   const popupRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return undefined
-    let resizedAt = Number.NEGATIVE_INFINITY
-    const onResize = () => {
-      resizedAt = performance.now()
-    }
-    const onScroll = (event: Event) => {
-      if (performance.now() - resizedAt < resizeScrollWindow) return
-      if (event.target instanceof Node && popupRef.current?.contains(event.target)) return
-      setOpen(false)
-    }
-    window.addEventListener("resize", onResize)
-    document.addEventListener("scroll", onScroll, true)
-    return () => {
-      window.removeEventListener("resize", onResize)
-      document.removeEventListener("scroll", onScroll, true)
-    }
-  }, [open])
+  // A scroll outside the open popup closes it; a scroll of its own list does not
+  useCloseOnOutsideScroll(open, popupRef, setOpen)
 
   return (
     <SelectPrimitive.Root<V>
@@ -152,14 +110,7 @@ function Select<V extends string>({
         <ChevronDown aria-hidden className={chevronClass} />
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Positioner
-          side={popupSide}
-          sideOffset={popupOffset}
-          align={popupAlign}
-          alignItemWithTrigger={false}
-          collisionAvoidance={popupCollisionAvoidance}
-          className={positionerClass}
-        >
+        <SelectPrimitive.Positioner {...popupPlacement} alignItemWithTrigger={false} className={positionerClass}>
           <SelectPrimitive.Popup ref={popupRef} className={popupClass}>
             <SelectPrimitive.List>
               {lists.map((list, index) => (
