@@ -80,8 +80,8 @@ export const Default: StoryObj<{ onValueChange: (day: Date) => void; onClick: ()
   },
 }
 
-// The popup open in English, for the owner to confirm its look. date-picker::REQ-002/AC-02 to AC-05 and REQ-006/AC-01 to
-// AC-05: 6px below the trigger on its left edge, a floating surface that nothing clips, with 10px of padding and
+// The popup open in English, for the owner to confirm its look. date-picker::REQ-002/AC-02 to AC-05, REQ-006/AC-01 to
+// AC-05 and AC-08: 6px below the trigger on its left edge, a floating surface that nothing clips, with 10px of padding and
 // `rounded-lg` corners; the caption row holds the previous-month button, the month, the year and the next-month button,
 // 8px above the weekday row; six rows of seven days, 28px squares 4px apart and centred under the caption row, the days
 // of the months before and after muted.

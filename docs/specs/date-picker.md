@@ -112,6 +112,8 @@ and closes the popup.
   its number in `--primary` in a heavier weight.
 - date-picker::REQ-006/AC-07: Keyboard focus on a day, a button or a dropdown shows the outline of
   [components::REQ-001/AC-01](components.md); pointer focus shows none.
+- date-picker::REQ-006/AC-08: Where the caption row is wider than the grid of days, as the year and month written in
+  Chinese make it, the popup is as wide as the caption row and the grid stands centred under it.
 
 ## Constraints
 
