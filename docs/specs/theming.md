@@ -105,11 +105,11 @@ and in dark ([selection look](selection-look.md)).
 | `--shadow-pop` | The shadow of every floating surface |
 | `--scrollbar-thumb` / `--scrollbar-thumb-hover` | The scrollbar thumb at rest and under the pointer, the same in every theme |
 | `--choice` / `--choice-border` / `--choice-hover` | A choice at rest, its border, and its ground under the pointer |
-| `--chosen` / `--chosen-border` / `--chosen-shadow` | A chosen choice's ground, border and shadow |
+| `--chosen` / `--chosen-border` / `--shadow-chosen` | A chosen choice's ground, border and shadow |
 | `--trigger` / `--trigger-border` / `--trigger-hover` / `--trigger-hover-border` | A trigger's ground and border at rest and under the pointer |
-| `--trigger-open` / `--trigger-open-border` / `--trigger-open-shadow` | A trigger's ground, border and shadow while its popup is open |
-| `--selected-day-shadow` | The shadow of the date picker's selected day |
-| `--focus-glow` | The glow around keyboard focus: none in `lifted` |
+| `--trigger-open` / `--trigger-open-border` / `--shadow-trigger-open` | A trigger's ground, border and shadow while its popup is open |
+| `--shadow-selected-day` | The shadow of the date picker's selected day |
+| `--shadow-focus` | The glow around keyboard focus: none in `lifted` |
 
 `@aloong-planet/ui/theme.css` also maps each general token into Tailwind's theme, so that a consumer can use
 it in utility classes (`bg-primary`, `text-muted-foreground`, `border-border-strong`), and colours the page
