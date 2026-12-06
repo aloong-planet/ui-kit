@@ -14,8 +14,8 @@
 // - theming::REQ-004/AC-02: every token has its entry in Tailwind's theme, set to the token itself (`--color-<name>`,
 //   or the token's own name for a `--shadow-` token), so its utilities compile to it.
 // - theming::REQ-010/AC-06: `scrollbar-width` and `scrollbar-color` appear only inside the Firefox-only block.
-// The component source, every file under src/components: each class in it is judged by the CSS Tailwind compiles it
-// to with this stylesheet, so it is caught whatever form it is written in; the strings it writes, its imports, its
+// The component source, every file under src/components and src/lib (the classes shared between components): each
+// class in it is judged by the CSS Tailwind compiles it to with this stylesheet, so it is caught whatever form it is written in; the strings it writes, its imports, its
 // style objects and the colour attributes of its elements are read too.
 // - components::CON-004: in any declaration, no colour literal, no named or system colour, no colour of Tailwind's own
 //   theme, no general token changed by a modifier, and no variable but a general token, one of Tailwind's own or, in a
@@ -280,12 +280,12 @@ function sourceFiles(dir: string): string[] {
   })
 }
 
-const componentsDir = fileURLToPath(new URL('../src/components', import.meta.url))
-const componentFiles = sourceFiles(componentsDir)
+const sourceRoot = fileURLToPath(new URL('../', import.meta.url))
+const componentFiles = ['src/components', 'src/lib'].flatMap((dir) => sourceFiles(join(sourceRoot, dir)))
 for (const path of componentFiles) {
   const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const where = (node: ts.Node) =>
-    `${path.slice(path.indexOf('src/components'))}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}`
+    `${path.slice(sourceRoot.length)}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}`
   const report = (node: ts.Node, problem: string) => problems.push(`${where(node)}: ${problem}`)
 
   const visit = (node: ts.Node) => {
@@ -362,7 +362,7 @@ console.log(
     'the Firefox-only block',
 )
 console.log(
-  `src/components: ${componentFiles.length} file(s) use only the tokens and the scale ` +
+  `src/components and src/lib: ${componentFiles.length} file(s) use only the tokens and the scale ` +
     `(${scaleList('text', themeNames.text)}; ${scaleList('rounded', themeNames.radius)}; ` +
     `${scaleList('font', themeNames.font)}), with no colour transition and no branch on the theme, light/dark or the look`,
 )
