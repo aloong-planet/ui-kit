@@ -725,8 +725,10 @@ test.each([
 // stands with its right edge on the trigger's (a 160px trigger 20px from the right of a 400px window); where that would
 // cross the left edge (a 96px trigger in the middle of a 320px window), it stands within the window, on one of its
 // edges. Neither scrolls the page sideways. Base UI puts the popup on a whole pixel while its width, set by the today
-// button's text, need not be whole, so its edges are measured to the nearest pixel.
+// button's text, need not be whole, so its edges are measured to the nearest pixel; adding 0 makes the -0 that a
+// fraction below 0 rounds to (as on CI's Linux Chromium) the 0 that toEqual expects.
 test('a popup that would cross the window\'s right edge lines up with the trigger\'s right edge, or keeps within the window', async () => {
+  const px = (length: number) => Math.round(length) + 0
   const place = async (width: number, justifyContent: string, triggerWidth: number) => {
     await page.viewport(width, viewport.height)
     const canvas = mount(
@@ -741,8 +743,8 @@ test('a popup that would cross the window\'s right edge lines up with the trigge
     const box = surface.getBoundingClientRect()
     const placed = {
       crossesFromLeftEdge: trigger.left + box.width > window.innerWidth,
-      fromTriggerRight: Math.round(trigger.right - box.right),
-      fromWindow: Math.round(Math.min(box.left, window.innerWidth - box.right)),
+      fromTriggerRight: px(trigger.right - box.right),
+      fromWindow: px(Math.min(box.left, window.innerWidth - box.right)),
       scrollX: window.scrollX,
       open: isOpen(),
     }
