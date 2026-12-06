@@ -1,4 +1,4 @@
-// components::REQ-015/AC-02: each value of the toolbar's theme and mode reaches the root element through the
+// components::REQ-015/AC-02: each value of the toolbar's theme, mode and look reaches the root element through the
 // ThemeProvider every story renders in. A story's `globals` set the toolbar values it opens with. The tests run with a
 // dark system appearance (vite.config.ts), so `light` and `system` give different roots. These stories show no kit
 // component, so they are hidden from the sidebar (`!dev`) and run only as tests.
@@ -19,12 +19,13 @@ type Story = StoryObj<typeof meta>
 const root = document.documentElement
 const systemIsDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches
 
-export const OffersEveryThemeAndMode: Story = {
+export const OffersEveryThemeModeAndLook: Story = {
   play: async () => {
     const values = (name: string) =>
       (preview.globalTypes?.[name]?.toolbar?.items as { value: string }[] | undefined)?.map((item) => item.value)
     await expect(values('theme')).toEqual(['purple', 'blue', 'amber'])
     await expect(values('mode')).toEqual(['system', 'light', 'dark'])
+    await expect(values('look')).toEqual(['lifted', 'glass'])
   },
 }
 
@@ -51,5 +52,15 @@ export const PurpleAndSystem: Story = {
     await expect(systemIsDark()).toBe(true)
     await expect(root.getAttribute('data-theme')).toBe('purple')
     await expect(root.classList.contains('dark')).toBe(true)
+    // The toolbar's look opens on lifted
+    await expect(root.getAttribute('data-look')).toBe('lifted')
+  },
+}
+
+export const GlassLook: Story = {
+  globals: { theme: 'blue', mode: 'light', look: 'glass' },
+  play: async () => {
+    await expect(root.getAttribute('data-look')).toBe('glass')
+    await expect(root.getAttribute('data-theme')).toBe('blue')
   },
 }

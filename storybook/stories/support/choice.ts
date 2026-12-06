@@ -4,7 +4,6 @@
 import { computed } from './computed'
 import { castShadows } from './floating'
 
-const root = document.documentElement
 
 /** The shadows a computed `box-shadow` casts, none for `none` */
 export function cast(shadow: string): string[] {
@@ -46,6 +45,7 @@ export function triggerIn(state: 'rest' | 'hover' | 'open'): { ground: string; b
 
 /** What `read` gives in the lifted and in the glass look; the root's look is put back afterwards */
 export function inEachLook<T>(read: () => T): { lifted: T; glass: T } {
+  const root = document.documentElement
   const before = root.getAttribute('data-look')
   try {
     root.setAttribute('data-look', 'lifted')
