@@ -129,6 +129,10 @@ test('rest, hover, keyboard focus and pressed styling follow the active theme', 
   await userEvent.click(on)
   expect(document.activeElement).toBe(on)
   expect(getComputedStyle(on).outlineStyle).toBe('none')
+  // selection-look::REQ-001/AC-02, REQ-002/AC-02: under the pointer, with keyboard focus elsewhere, the unpressed toggle
+  // takes a choice's ground under the pointer
+  await userEvent.hover(off)
+  expect(inEachLook(() => boxLook(off))).toEqual(inEachLook(() => choiceIn('hover')))
   // selection-look::REQ-001/AC-01, REQ-002/AC-01: at rest, with neither the pointer nor keyboard focus on it, the
   // unpressed toggle is a choice at rest
   await userEvent.unhover(off)

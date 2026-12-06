@@ -66,7 +66,9 @@ test('an unselected pill under the pointer takes a choice\'s ground and --foregr
 })
 
 // selection-look::REQ-003/AC-02 on a pill: keyboard focus on a pill that is not selected gives it its ground under the
-// pointer. The arrow keys select the tab they reach, so the app moves the selection away from the focused pill.
+// pointer. The arrow keys select the tab they reach, so the app moves the selection away from the focused pill. The
+// pointer is moved off the pill, where an earlier test may have left it, so that the look read is the one keyboard
+// focus gives.
 test('keyboard focus on an unselected pill gives it its ground under the pointer', async () => {
   const pills = [
     { value: 'all', label: 'All', panel: <p>Every conversation.</p> },
@@ -78,7 +80,12 @@ test('keyboard focus on an unselected pill gives it its ground under the pointer
   const all = tab(canvas, 'All')
   expect(document.activeElement).toBe(all)
   rerender(view('open'))
-  expect({ focused: document.activeElement === all, selected: all.getAttribute('aria-selected') }).toEqual({ focused: true, selected: 'false' })
+  await userEvent.unhover(all)
+  expect({ focused: document.activeElement === all, selected: all.getAttribute('aria-selected'), hovered: all.matches(':hover') }).toEqual({
+    focused: true,
+    selected: 'false',
+    hovered: false,
+  })
   expect(inEachLook(() => boxLook(all))).toEqual(inEachLook(() => choiceIn('hover', true)))
 })
 

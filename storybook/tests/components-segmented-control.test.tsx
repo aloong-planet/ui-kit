@@ -52,7 +52,8 @@ test('an unselected segment under the pointer takes a choice\'s ground, the sele
 
 // selection-look::REQ-003/AC-02 on a segment: keyboard focus on a segment that is not selected gives it its ground
 // under the pointer. The arrow keys select the segment they reach, so the app moves the selection away from the
-// focused segment.
+// focused segment. The pointer is moved off the segment, where an earlier test may have left it, so that the ground
+// read is the one keyboard focus gives.
 test('keyboard focus on an unselected segment gives it its ground under the pointer', async () => {
   const view = (value: 'day' | 'week' | 'month') => (
     <SegmentedControl aria-label="Range" options={ranges} value={value} onValueChange={() => {}} />
@@ -62,7 +63,12 @@ test('keyboard focus on an unselected segment gives it its ground under the poin
   const week = segment(canvas, 'Week')
   expect(document.activeElement).toBe(week)
   rerender(view('day'))
-  expect({ focused: document.activeElement === week, checked: week.getAttribute('aria-checked') }).toEqual({ focused: true, checked: 'false' })
+  await userEvent.unhover(week)
+  expect({ focused: document.activeElement === week, checked: week.getAttribute('aria-checked'), hovered: week.matches(':hover') }).toEqual({
+    focused: true,
+    checked: 'false',
+    hovered: false,
+  })
   expect(inEachLook(() => boxLook(week).ground)).toEqual(inEachLook(() => choiceIn('hover').ground))
 })
 

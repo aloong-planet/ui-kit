@@ -2,8 +2,9 @@
 // `:hover` and `:focus-visible` as it would for a person. Each test renders a date picker of its own, as an app would,
 // styled by Storybook's stylesheet, which is written as a consumer app's; the scroll and resize tests render the
 // InScrollingArea story.
-// Gap: a dropdown while its list is open keeps its look at rest or under the pointer (selection-look, the boundary on a
-// dropdown): the list is the system's own, outside the page, which a test cannot open.
+// Gap: a dropdown whose list is open while the pointer is elsewhere (selection-look, the boundary on a dropdown while
+// its list is open): the tests open the list with a click, and while it is open a pointer move does not reach the page,
+// so the dropdown stays under the pointer. A test that opens the list from the keyboard would reach it.
 // Gap: what a screen reader actually says, and when, needs a live VoiceOver trial; these tests check the semantics a
 // screen reader announces from (the dialog's name, each day's name, `aria-selected`, `aria-current`).
 // Gap: that the month's number behind the days (date-picker::REQ-006/AC-11) is painted above the popup's ground rather
@@ -621,15 +622,26 @@ test('the trigger shows its look at rest and while the popup is open, its chevro
 })
 
 // date-picker::REQ-006/AC-03 and selection-look::REQ-005, in either look: a dropdown is drawn as a trigger at rest and
-// under the pointer
-test('a dropdown is drawn as a trigger at rest and under the pointer', async () => {
+// under the pointer, and keeps its look under the pointer while a click has its list open, not the open look of the
+// select's and the date picker's triggers (selection-look, the boundary on a dropdown while its list is open). Its one
+// shadow then is the glow of its focus, shown exactly when the browser counts the focus as keyboard focus
+// (`:focus-visible`).
+test('a dropdown is drawn as a trigger at rest and under the pointer, and keeps that look while its list is open', async () => {
   const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
   const year = within(surface).getByRole('combobox', { name: 'Year' })
   const atRest = inEachLook(() => boxLook(year))
   await userEvent.hover(year)
-  expect({ atRest, hovered: inEachLook(() => boxLook(year)) }).toEqual({
+  const hovered = inEachLook(() => boxLook(year))
+  await userEvent.click(year)
+  const focusShown = year.matches(':focus-visible')
+  const listOpen = { open: year.matches(':open'), looks: inEachLook(() => boxLook(year)) }
+  expect({ atRest, hovered, listOpen }).toEqual({
     atRest: inEachLook(() => triggerIn('rest')),
     hovered: inEachLook(() => triggerIn('hover')),
+    listOpen: {
+      open: true,
+      looks: inEachLook(() => ({ ...triggerIn('hover'), shadow: focusShown ? cast(computed('box-shadow', 'var(--shadow-focus)')) : [] })),
+    },
   })
 })
 
