@@ -11,6 +11,7 @@ import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-search-box.stories'
 import { computed } from '../stories/support/computed'
+import { focusGlow, shownGlow } from './support/focus'
 import { mount, unmount } from './support/mount'
 
 const { Default, Disabled } = composeStories(stories, preview)
@@ -23,8 +24,9 @@ function field(canvas: HTMLElement): HTMLInputElement {
   return element
 }
 
-// components::REQ-003/AC-02 and the search box's exception in components::REQ-001/AC-01: focus from the keyboard and
-// focus from the pointer each turn the border `--ring` and show no outline
+// components::REQ-003/AC-02, the search box's exception in components::REQ-001/AC-01, and selection-look::REQ-007:
+// focus from the keyboard and focus from the pointer each turn the border `--ring` and show no outline, and the glow in
+// the glass look
 test('focus from the keyboard or the pointer turns the border --ring, with no outline', async () => {
   const canvas = mount(<Default />)
   const element = field(canvas)
@@ -32,17 +34,19 @@ test('focus from the keyboard or the pointer turns the border --ring, with no ou
   expect(getComputedStyle(element).borderTopColor).not.toBe(ring)
   await userEvent.tab()
   expect(document.activeElement).toBe(element)
-  expect({ border: getComputedStyle(element).borderTopColor, outline: getComputedStyle(element).outlineStyle }).toEqual({
+  expect({ border: getComputedStyle(element).borderTopColor, outline: getComputedStyle(element).outlineStyle, glow: focusGlow(element) }).toEqual({
     border: ring,
     outline: 'none',
+    glow: shownGlow,
   })
   element.blur()
   expect(getComputedStyle(element).borderTopColor).not.toBe(ring)
   await userEvent.click(element)
   expect(document.activeElement).toBe(element)
-  expect({ border: getComputedStyle(element).borderTopColor, outline: getComputedStyle(element).outlineStyle }).toEqual({
+  expect({ border: getComputedStyle(element).borderTopColor, outline: getComputedStyle(element).outlineStyle, glow: focusGlow(element) }).toEqual({
     border: ring,
     outline: 'none',
+    glow: shownGlow,
   })
 })
 

@@ -17,6 +17,7 @@ import * as stories from '../stories/components-date-picker.stories'
 import { computed } from '../stories/support/computed'
 import { calendar, days, isOpen, monthButton, shownMonth } from '../stories/support/date-picker'
 import { frames } from '../stories/support/frames'
+import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
 const { InScrollingArea } = composeStories(stories, preview)
@@ -918,22 +919,29 @@ test('the month shown\'s number stands behind the six rows of days, under them a
   })
 })
 
-// date-picker::REQ-006/AC-07: keyboard focus on a day and on a dropdown shows a 2px `--ring` outline 2px outside it; the
-// day focused as the popup opens from a press on the trigger shows none
-test('keyboard focus outlines a day and a dropdown in --ring, and focus from the pointer does not', async () => {
+// date-picker::REQ-006/AC-07: keyboard focus on a day, on the selected day (in its text's colour, on its fill) and on a
+// dropdown; the day focused as the popup opens from a press on the trigger shows none
+test('keyboard focus outlines a day, the selected day and a dropdown, and focus from the pointer does not', async () => {
   const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />)
   await open(canvas)
-  const outline = (element: Element | null) => {
-    if (!element) throw new Error('nothing focused')
-    const style = getComputedStyle(element)
-    return [style.outlineStyle, style.outlineWidth, style.outlineColor, style.outlineOffset]
+  const focused = () => {
+    if (!document.activeElement) throw new Error('nothing focused')
+    return document.activeElement
   }
-  const fromPointer = outline(document.activeElement)
+  const fromPointer = getComputedStyle(focused()).outlineStyle
   await userEvent.keyboard('{ArrowRight}')
-  const day = outline(document.activeElement)
+  const day = keyboardFocus(focused())
+  await userEvent.keyboard('{ArrowLeft}')
+  const selected = focused()
+  const selectedFocus = keyboardFocus(selected)
   // The day is the popup's last control, so Tab moves on to its first, a dropdown (date-picker::REQ-002/AC-05, AC-07)
   await userEvent.keyboard('{Tab}')
-  const dropdown = [document.activeElement?.tagName, ...outline(document.activeElement)]
-  const ring = ['solid', '2px', computed('color', 'var(--ring)'), '2px']
-  expect({ fromPointer: fromPointer[0], day, dropdown }).toEqual({ fromPointer: 'none', day: ring, dropdown: ['SELECT', ...ring] })
+  const dropdown = { tag: focused().tagName, focus: keyboardFocus(focused()) }
+  const isSelected = selected.closest('[role="gridcell"]')?.getAttribute('aria-selected')
+  expect({ fromPointer, day, selected: [selected.getAttribute('aria-label'), isSelected, selectedFocus], dropdown }).toEqual({
+    fromPointer: 'none',
+    day: shownFocus(),
+    selected: ['Wednesday, December 16, 2026', 'true', shownFocus(getComputedStyle(selected).color)],
+    dropdown: { tag: 'SELECT', focus: shownFocus() },
+  })
 })

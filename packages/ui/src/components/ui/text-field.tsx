@@ -1,6 +1,7 @@
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "cn"
 import { useId } from "react"
+import { fieldFocusClass } from "../../lib/focus"
 
 // text-field::REQ-003, restyled from shadcn/ui's Mira field and input to the kit's look and scale (components::CON-003),
 // with the search box's box (text-field::REQ-003/AC-01). Focus turns the border `--ring` with no outline
@@ -11,8 +12,10 @@ import { useId } from "react"
 // (text-field::REQ-003/AC-07). No colour changes with a transition (components::REQ-001/AC-04).
 const rootClass = "min-w-0 has-disabled:pointer-events-none has-disabled:opacity-45"
 const labelClass = "mb-1 block text-sm font-semibold wrap-anywhere text-foreground"
-const fieldClass =
-  "block h-7 w-full min-w-0 rounded-md border border-input bg-card px-2.75 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring aria-invalid:border-error-foreground aria-invalid:focus:ring-1 aria-invalid:focus:ring-error-foreground aria-invalid:focus:ring-inset"
+const fieldClass = cn(
+  "block h-7 w-full min-w-0 rounded-md border border-input bg-card px-2.75 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring aria-invalid:border-error-foreground aria-invalid:focus:ring-1 aria-invalid:focus:ring-error-foreground aria-invalid:focus:ring-inset",
+  fieldFocusClass,
+)
 const messageClass = "mt-1 text-xs wrap-anywhere text-error-foreground"
 
 type InputProps = Omit<

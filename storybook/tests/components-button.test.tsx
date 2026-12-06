@@ -9,6 +9,7 @@ import preview from '../.storybook/preview'
 import * as stories from '../stories/components-button.stories'
 import { button } from '../stories/support/button'
 import { computed } from '../stories/support/computed'
+import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, unmount } from './support/mount'
 
 const { Variants, Sizes, NarrowRow, Disabled } = composeStories(stories, preview)
@@ -97,32 +98,25 @@ test('a narrow row keeps the short target, full accessible label and separate hi
   await userEvent.tab()
   await userEvent.tab()
   expect(document.activeElement).toBe(long)
-  expect([style.outlineWidth, style.outlineStyle, style.outlineOffset, style.outlineColor]).toEqual([
-    '2px', 'solid', '2px', computed('color', 'var(--ring)'),
-  ])
+  // A `primary` button: the outline in its text's colour
+  expect(keyboardFocus(long)).toEqual(shownFocus(getComputedStyle(long).color))
   await userEvent.click(next)
   await userEvent.click(long)
   expect(document.activeElement).toBe(long)
   expect(style.outlineStyle).toBe('none')
 })
 
-// components::REQ-001/AC-01: keyboard focus shows a 2px `--ring` outline 2px outside each variant; focus from the
-// pointer shows none
-test('keyboard focus outlines every variant in --ring 2px outside it, and pointer focus does not', async () => {
+// components::REQ-001/AC-01 and selection-look::REQ-007: keyboard focus shows its outline on each variant, in the
+// text's colour on the solid fills of `primary` and `danger`, and the glow in glass; focus from the pointer shows none
+test('keyboard focus outlines every variant, in its text colour on a solid fill, and pointer focus does not', async () => {
   const canvas = mount(<Variants />)
-  const ring = computed('color', 'var(--ring)')
+  const onFill = ['primary', 'danger']
   for (const name of variants) {
     const element = button(canvas, name)
     await userEvent.tab()
     expect(document.activeElement).toBe(element)
-    const style = getComputedStyle(element)
-    expect({ name, style: style.outlineStyle, width: style.outlineWidth, colour: style.outlineColor, offset: style.outlineOffset }).toEqual({
-      name,
-      style: 'solid',
-      width: '2px',
-      colour: ring,
-      offset: '2px',
-    })
+    const colour = onFill.includes(name) ? getComputedStyle(element).color : undefined
+    expect({ name, focus: keyboardFocus(element) }).toEqual({ name, focus: shownFocus(colour) })
   }
   for (const name of variants) {
     const element = button(canvas, name)

@@ -1,6 +1,7 @@
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "cn"
 import { useEffect, useLayoutEffect, useRef } from "react"
+import { focusVisibleClass } from "../../lib/focus"
 
 // components::REQ-011, restyled from shadcn/ui's Mira toast to the kit's look and scale (components::CON-003).
 //
@@ -41,8 +42,8 @@ const limit = Number.POSITIVE_INFINITY
 // More toasts than the window holds (components::REQ-011/AC-08): the column is at most as tall as the window, keeps
 // 18px above its top toast as below its bottom one, and scrolls once they overflow it. Drawn from the bottom up, it
 // starts at the newest. The wheel over a toast scrolls it, while the column itself still takes no pointer, and a toast
-// the keyboard reaches is scrolled into view 18px inside it. The 18px also leave room for the toasts' shadows and focus
-// outline, which the scrolling column clips. The browser's own scroll anchoring is off: Safari has none, so `Column`
+// the keyboard reaches is scrolled into view 18px inside it. The 18px also leave room for the toasts' shadows and the
+// glow of their keyboard focus (selection-look::REQ-007), which the scrolling column clips. The browser's own scroll anchoring is off: Safari has none, so `Column`
 // holds the toasts in view in place itself, the same way in every browser, Chromium included, where the tests run.
 //
 // The column stands in front of the select popup, the drawer and the confirm dialog, which open after the Toaster
@@ -54,10 +55,11 @@ const viewportClass =
 // (components::REQ-011/AC-05, components::REQ-001/AC-03). Its text wraps within 440px (components::REQ-001/AC-05). It
 // has no close button (components::REQ-011/AC-02) and does not move as it appears or leaves; it follows the pointer
 // while it is swiped, down or to the right, Base UI's directions (components::REQ-011/AC-07). Base UI makes a toast
-// focusable, so it shows the keyboard focus outline of components::REQ-001/AC-01, which needs `outline-solid` besides
-// `outline-2` after `outline-none`.
-const toastClass =
-  "pointer-events-auto max-w-[440px] translate-x-(--toast-swipe-movement-x) translate-y-(--toast-swipe-movement-y) rounded-lg border px-4 py-2.5 text-sm shadow-pop outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
+// focusable, so it shows the keyboard focus of components::REQ-001/AC-01.
+const toastClass = cn(
+  "pointer-events-auto max-w-[440px] translate-x-(--toast-swipe-movement-x) translate-y-(--toast-swipe-movement-y) rounded-lg border px-4 py-2.5 text-sm shadow-pop outline-none select-none",
+  focusVisibleClass,
+)
 const variantClass: Record<Variant, string> = {
   success: "border-success-foreground bg-success text-success-foreground",
   error: "border-error-foreground bg-error text-error-foreground",

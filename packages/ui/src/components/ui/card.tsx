@@ -3,6 +3,7 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { createContext, useContext, useId, type ComponentProps, type ReactNode } from "react"
+import { focusVisibleClass } from "../../lib/focus"
 
 // components::REQ-006, restyled from shadcn/ui's Mira card to the kit's look and scale (components::CON-003): a card
 // and the parts it stacks, each optional — a header (a title, a description under it and an action at its top-right
@@ -31,8 +32,7 @@ const slot = {
 // `selectable`). The ring is drawn on a layer over the card's children, since an inset shadow on the card itself is
 // painted under them and an image at the card's edge would hide it: the layer covers the card's border box with the
 // card's corners and draws a 2px inset ring, and the card clips it to the inside of its border, which leaves the
-// ring's inner 1px. Keyboard focus shows a 2px `--ring` outline 2px outside the card, pointer focus none
-// (components::REQ-001/AC-01); disabled, the card is muted and lets the pointer through (components::REQ-001/AC-02).
+// ring's inner 1px. Keyboard focus by components::REQ-001/AC-01; disabled, the card is muted and lets the pointer through (components::REQ-001/AC-02).
 // No colour changes with a transition (components::REQ-001/AC-04).
 const cardVariants = cva(
   "group/card flex flex-col overflow-hidden rounded-lg border text-sm has-[>img:first-child]:pt-0 has-[>img:last-child]:pb-0",
@@ -41,7 +41,7 @@ const cardVariants = cva(
       variant: {
         default: "border-border bg-card text-card-foreground",
         selectable:
-          "cursor-pointer border-border bg-card text-card-foreground outline-none select-none hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring data-disabled:pointer-events-none data-disabled:opacity-45 relative after:pointer-events-none after:absolute after:-inset-px after:rounded-lg data-pressed:border-primary data-pressed:bg-accent data-pressed:after:inset-ring-2 data-pressed:after:inset-ring-primary",
+          ["cursor-pointer border-border bg-card text-card-foreground outline-none select-none hover:border-primary hover:bg-accent data-disabled:pointer-events-none data-disabled:opacity-45 relative after:pointer-events-none after:absolute after:-inset-px after:rounded-lg data-pressed:border-primary data-pressed:bg-accent data-pressed:after:inset-ring-2 data-pressed:after:inset-ring-primary", focusVisibleClass],
         dashed: "border-dashed border-border-strong bg-background text-muted-foreground",
       },
       size: {

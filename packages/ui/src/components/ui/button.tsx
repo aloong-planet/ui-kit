@@ -2,21 +2,23 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import type { ReactNode } from "react"
+import { focusOnFillClass, focusVisibleClass } from "../../lib/focus"
 
 // components::REQ-002, restyled from shadcn/ui's Mira button to the kit's look and scale (components::CON-003).
-// Shared by every variant: keyboard focus shows a 2px `--ring` outline 2px outside the button while pointer focus shows
-// none (components::REQ-001/AC-01), a disabled button is muted and lets the pointer through, so it shows no hover and
-// takes no click (components::REQ-001/AC-02), and no colour changes with a transition, so a theme switch recolours the
-// button at once (components::REQ-001/AC-04). Focus sets `outline-solid` besides `outline-2`: `outline-none` leaves
-// the outline style variable that `outline-2` reads at `none`, and the outline would not show.
+// Shared by every variant: keyboard focus (components::REQ-001/AC-01, lib/focus.ts), in the text's colour on the solid
+// fills; a disabled button is muted and lets the pointer through (components::REQ-001/AC-02); and no colour changes
+// with a transition (components::REQ-001/AC-04).
 const buttonVariants = cva(
-  "max-w-full min-w-0 cursor-pointer border whitespace-nowrap outline-none select-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none",
+  [
+    "max-w-full min-w-0 cursor-pointer border whitespace-nowrap outline-none select-none disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none",
+    focusVisibleClass,
+  ],
   {
     variants: {
       variant: {
         default: "border-border-strong bg-background text-foreground hover:border-primary hover:bg-accent",
-        primary: "border-primary bg-primary text-primary-foreground",
-        danger: "border-destructive bg-destructive text-destructive-foreground",
+        primary: ["border-primary bg-primary text-primary-foreground", focusOnFillClass],
+        danger: ["border-destructive bg-destructive text-destructive-foreground", focusOnFillClass],
         ghost: "border-transparent bg-transparent text-muted-foreground hover:bg-accent hover:text-primary",
         // Inline text: no box of its own, so it takes the font of the text around it. Like any button it cannot wrap
         // with its sentence, so a label longer than the line is cut with an ellipsis (components::REQ-001/AC-05). It

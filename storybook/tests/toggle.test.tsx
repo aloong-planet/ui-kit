@@ -7,6 +7,7 @@ import { isOpen, tooltip } from '../stories/support/tooltip'
 import { within } from 'storybook/test'
 import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
 afterEach(unmount)
@@ -115,7 +116,7 @@ test('rest, hover, keyboard focus and pressed styling follow the active theme', 
       const pressed = getComputedStyle(on)
       expect(rest.backgroundColor).toBe(computed('color', 'var(--background)'))
       expect(rest.color).toBe(computed('color', 'var(--foreground)'))
-      expect([rest.outlineWidth, rest.outlineStyle, rest.outlineOffset, rest.outlineColor]).toEqual(['2px', 'solid', '2px', computed('color', 'var(--ring)')])
+      expect(keyboardFocus(off)).toEqual(shownFocus())
       expect([pressed.backgroundColor, pressed.color, pressed.borderTopColor]).toEqual([
         computed('color', 'var(--accent)'), computed('color', 'var(--accent-foreground)'), computed('color', 'var(--primary)'),
       ])

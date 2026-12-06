@@ -11,6 +11,7 @@ import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-segmented-control.stories'
 import { computed } from '../stories/support/computed'
+import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, unmount } from './support/mount'
 import { checked, segment } from './support/segmented-control'
 
@@ -95,20 +96,14 @@ test('activating the selected segment again leaves it selected', async () => {
   expect(onValueChange.mock.calls.filter(([value]) => value !== 'week')).toEqual([])
 })
 
-// components::REQ-001/AC-01: keyboard focus shows a 2px `--ring` outline 2px inside the segment, so it stays within the
-// segment's box, which the container clips; focus from the pointer shows none
-test('keyboard focus outlines the segment in --ring 2px inside it, and pointer focus does not', async () => {
+// components::REQ-001/AC-01 and selection-look::REQ-007: keyboard focus on the segment; focus from the pointer shows
+// none
+test('keyboard focus outlines the segment, and pointer focus does not', async () => {
   const canvas = mount(<Default />)
   const week = segment(canvas, 'Week')
   await userEvent.tab()
   expect(document.activeElement).toBe(week)
-  const style = getComputedStyle(week)
-  expect({ style: style.outlineStyle, width: style.outlineWidth, colour: style.outlineColor, offset: style.outlineOffset }).toEqual({
-    style: 'solid',
-    width: '2px',
-    colour: computed('color', 'var(--ring)'),
-    offset: '-2px',
-  })
+  expect(keyboardFocus(week)).toEqual(shownFocus())
   const day = segment(canvas, 'Day')
   await userEvent.click(day)
   expect(document.activeElement).toBe(day)

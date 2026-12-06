@@ -1,6 +1,7 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cn } from "cn"
 import { useState } from "react"
+import { focusVisibleClass } from "../../lib/focus"
 
 export type ToggleProps = {
   children: string
@@ -28,7 +29,8 @@ function Toggle({ children, className, defaultPressed, pressed, onPressedChange,
       className={cn(
         "inline-block h-7 max-w-full min-w-0 cursor-pointer truncate rounded-md border border-border-strong bg-background px-2 text-center align-middle text-sm leading-6.5 font-normal text-foreground outline-none select-none",
         "hover:bg-accent aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-accent-foreground",
-        "focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45",
+        focusVisibleClass,
+        "disabled:pointer-events-none disabled:opacity-45",
         className,
       )}
     >

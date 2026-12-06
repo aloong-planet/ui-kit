@@ -1,4 +1,5 @@
 import { cn } from "cn"
+import { focusVisibleClass } from "./focus"
 
 // The select's trigger and the place of its popup, kept here because the date picker shares them: its trigger has the
 // select trigger's look (date-picker::REQ-001/AC-02), its year and month dropdowns the trigger's box
@@ -8,10 +9,12 @@ import { cn } from "cn"
 // components::REQ-004, restyled from shadcn/ui's Mira select to the kit's look and scale (components::CON-003).
 //
 // The box is 28px tall, as tall as a `default` button, in a `--background` ground with a 1px `--border-strong` border;
-// under the pointer, a `--primary` border and the wash. Keyboard focus draws a 2px `--ring` outline 2px outside it,
-// pointer focus none (components::REQ-001/AC-01). No colour changes with a transition (components::REQ-001/AC-04).
-export const fieldBoxClass =
-  "h-7 rounded-md border border-border-strong bg-background text-sm text-foreground outline-none hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
+// under the pointer, a `--primary` border and the wash. Keyboard focus by components::REQ-001/AC-01. No colour changes
+// with a transition (components::REQ-001/AC-04).
+export const fieldBoxClass = cn(
+  "h-7 rounded-md border border-border-strong bg-background text-sm text-foreground outline-none hover:border-primary hover:bg-accent",
+  focusVisibleClass,
+)
 
 // The trigger shows the selected option's label, cut with an ellipsis when it does not fit (components::REQ-001/AC-05),
 // in the box above; while open, a `--primary` border and the wash, and its chevron turns 180°. Disabled, it is muted and

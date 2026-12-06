@@ -4,6 +4,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { DayPicker, type ClassNames, type DayButtonProps, type Formatters, type Labels } from "react-day-picker"
 import { useCloseOnOutsideScroll } from "../../hooks/use-close-on-outside-scroll"
+import { focusOnFillClass, focusVisibleClass } from "../../lib/focus"
 import { chevronClass, fieldBoxClass, popupPlacement, positionerClass, surfaceClass, triggerClass, valueClass } from "../../lib/select-look"
 import { Button } from "./button"
 
@@ -205,12 +206,11 @@ const watermarkBaseline = "central"
 
 // date-picker::REQ-006/AC-05 to AC-07, AC-10: a day is a 28px square with `rounded-md` corners and its number centred.
 // Under the pointer it shows the wash; the selected day has a `--primary` ground under the pointer as well, so it is
-// not given the wash; `lookClasses` holds each look and `dayLook` picks one. Keyboard focus draws the 2px `--ring`
-// outline 2px outside it, pointer focus none.
-const dayClass =
-  "grid size-7 cursor-pointer place-items-center rounded-md text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
+// not given the wash; `lookClasses` holds each look and `dayLook` picks one. Keyboard focus by components::REQ-001/AC-01,
+// on the selected day's fill in its text's colour.
+const dayClass = cn("grid size-7 cursor-pointer place-items-center rounded-md text-sm outline-none", focusVisibleClass)
 const lookClasses = {
-  selected: "bg-primary font-semibold text-primary-foreground",
+  selected: cn("bg-primary font-semibold text-primary-foreground", focusOnFillClass),
   today: "hover:bg-accent font-semibold text-primary",
   todayWeekend: "hover:bg-accent font-semibold text-weekend",
   outside: "hover:bg-accent text-muted-foreground",

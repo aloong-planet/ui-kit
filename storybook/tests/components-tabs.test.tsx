@@ -11,6 +11,7 @@ import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-tabs.stories'
 import { computed } from '../stories/support/computed'
+import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, unmount } from './support/mount'
 import { shown, tab } from './support/tabs'
 
@@ -28,11 +29,6 @@ function reported() {
 function look(element: Element) {
   const style = getComputedStyle(element)
   return { ground: style.backgroundColor, border: style.borderTopColor, text: style.color, weight: style.fontWeight }
-}
-
-function outline(element: Element) {
-  const style = getComputedStyle(element)
-  return { style: style.outlineStyle, width: style.outlineWidth, colour: style.outlineColor, offset: style.outlineOffset }
 }
 
 // components::REQ-013/AC-01 under the pointer, for each variant: an unselected tab shows `--foreground` text and keeps
@@ -89,17 +85,16 @@ test('a click selects a tab of uncontrolled tabs and shows its panel', async () 
   expect(shown(canvas)).toEqual({ selected: ['Open3'], panels: ['The conversations still open.'] })
 })
 
-// components::REQ-001/AC-01: keyboard focus shows a 2px `--ring` outline 2px outside the tab, and on the panel when Tab
-// moves on to it; focus from the pointer shows none
-test('keyboard focus outlines a tab and the panel in --ring 2px outside them, and pointer focus does not', async () => {
+// components::REQ-001/AC-01 and selection-look::REQ-007: keyboard focus on the tab, and on the panel when Tab moves on
+// to it; focus from the pointer shows none
+test('keyboard focus outlines a tab and the panel, and pointer focus does not', async () => {
   const canvas = mount(<Page />)
-  const ring = { style: 'solid', width: '2px', colour: computed('color', 'var(--ring)'), offset: '2px' }
   await userEvent.tab()
-  expect(outline(tab(canvas, 'Overview'))).toEqual(ring)
+  expect(keyboardFocus(tab(canvas, 'Overview'))).toEqual(shownFocus())
   await userEvent.tab()
   const panel = canvas.querySelector('[role="tabpanel"]')
   expect(document.activeElement).toBe(panel)
-  expect(panel && outline(panel)).toEqual(ring)
+  expect(panel && keyboardFocus(panel)).toEqual(shownFocus())
   const activity = tab(canvas, 'Activity')
   await userEvent.click(activity)
   expect(document.activeElement).toBe(activity)

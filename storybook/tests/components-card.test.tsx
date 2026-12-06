@@ -10,6 +10,7 @@ import preview from '../.storybook/preview'
 import * as stories from '../stories/components-card.stories'
 import { card, defaultLook, hoveredLook, look, part, pressedLook } from '../stories/support/card'
 import { computed } from '../stories/support/computed'
+import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
 const { Selectable, Disabled, Image } = composeStories(stories, preview)
@@ -37,10 +38,7 @@ test('a selectable card inside a toggle group follows its caller for both its pr
   expect(element.style.fontWeight).toBe('700')
   await userEvent.tab()
   expect(document.activeElement).toBe(element)
-  const focus = getComputedStyle(element)
-  expect([focus.outlineStyle, focus.outlineWidth, focus.outlineOffset, focus.outlineColor]).toEqual([
-    'solid', '2px', '2px', computed('color', 'var(--ring)'),
-  ])
+  expect(keyboardFocus(element)).toEqual(shownFocus())
   await userEvent.click(element)
   expect(requests).toEqual([false])
   expect(element).toHaveAttribute('aria-pressed', 'true')
@@ -128,22 +126,15 @@ test('a selectable card under the pointer shows a --primary border and the wash,
   expect(onPressedChange.mock.calls.map(([value]) => value)).toEqual([true, false])
 })
 
-// components::REQ-006/AC-02 and components::REQ-001/AC-01: Tab reaches a selectable card, where keyboard focus shows a
-// 2px `--ring` outline 2px outside the card; Space and Enter press and release it as they do a button; focus from the
-// pointer shows no outline
-test('keyboard focus outlines a selectable card in --ring 2px outside it, and Space and Enter press it', async () => {
+// components::REQ-006/AC-02 and components::REQ-001/AC-01: Tab reaches a selectable card, which shows keyboard focus;
+// Space and Enter press and release it as they do a button; focus from the pointer shows no outline
+test('keyboard focus outlines a selectable card, and Space and Enter press it', async () => {
   const onPressedChange = reported()
   const canvas = mount(<Selectable />)
   const plain = card(canvas, 'plain')
   await userEvent.tab()
   expect(document.activeElement).toBe(plain)
-  const style = getComputedStyle(plain)
-  expect({ style: style.outlineStyle, width: style.outlineWidth, colour: style.outlineColor, offset: style.outlineOffset }).toEqual({
-    style: 'solid',
-    width: '2px',
-    colour: computed('color', 'var(--ring)'),
-    offset: '2px',
-  })
+  expect(keyboardFocus(plain)).toEqual(shownFocus())
   await userEvent.keyboard(' ')
   expect(pressedStates(canvas)).toEqual(['true', 'true'])
   await userEvent.keyboard('{Enter}')

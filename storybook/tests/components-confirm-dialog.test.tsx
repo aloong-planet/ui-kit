@@ -8,9 +8,9 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-confirm-dialog.stories'
-import { computed } from '../stories/support/computed'
 import { isOpen, opened } from '../stories/support/dialog'
 import { button } from './support/button'
+import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, unmount } from './support/mount'
 
 const { Default, InsideDrawer, LongBody } = composeStories(stories, preview)
@@ -170,49 +170,6 @@ test('the wheel scrolls a long body to its last line', async () => {
   await vi.waitFor(() => expect(below()).toBe(false))
 })
 
-// A confirm dialog whose body holds a control of the caller's, at the body's edge
-function ControlInBody() {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <Button onClick={() => setOpen(true)}>Open the question</Button>
-      <ConfirmDialog
-        open={open}
-        onOpenChange={setOpen}
-        title="Delete the project?"
-        cancelLabel="Cancel"
-        confirmLabel="Delete"
-        destructive
-        onConfirm={() => {}}
-      >
-        <Button>Keep its files</Button>
-      </ConfirmDialog>
-    </>
-  )
-}
-
-// components::REQ-001/AC-01: a control the caller puts at the edge of the body shows its whole focus ring, 2px outside
-// it, though the body scrolls and so clips what is drawn outside it
-test('a control at the edge of the body shows its whole focus ring', async () => {
-  const canvas = mount(<ControlInBody />)
-  const { box } = await openByKeyboard(canvas)
-  await userEvent.tab({ shift: true })
-  const control = button(box, 'Keep its files')
-  expect(document.activeElement).toBe(control)
-  const style = getComputedStyle(control)
-  const reach = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth)
-  const rect = control.getBoundingClientRect()
-  const clip = control.parentElement?.getBoundingClientRect()
-  if (!clip) throw new Error('no body around the control')
-  expect({
-    reach,
-    left: rect.left - reach >= clip.left,
-    top: rect.top - reach >= clip.top,
-    right: rect.right + reach <= clip.right,
-    bottom: rect.bottom + reach <= clip.bottom,
-  }).toEqual({ reach: 4, left: true, top: true, right: true, bottom: true })
-})
-
 // components::REQ-010/AC-09: Esc in a dialog opened from inside an open drawer closes only the dialog, returning focus
 // to the drawer's button that opened it; the next Esc closes the drawer
 test('Esc closes a dialog opened inside a drawer and leaves the drawer open', async () => {
@@ -238,24 +195,20 @@ test('Esc closes a dialog opened inside a drawer and leaves the drawer open', as
   await vi.waitFor(() => expect({ drawer: isOpen('dialog'), focus: document.activeElement }).toEqual({ drawer: false, focus: opener }))
 })
 
-// components::REQ-001/AC-01 on the dialog: opened from the keyboard, cancel takes focus with the 2px `--ring` outline
-// 2px outside it; opened by the pointer, without one. Each opens a dialog on a fresh page: Chromium carries a focus
+// components::REQ-001/AC-01 on the dialog: opened from the keyboard, cancel takes focus showing keyboard focus; opened
+// by the pointer, without an outline. Each opens a dialog on a fresh page: Chromium carries a focus
 // ring over from an element that showed one to the next element focused by script.
 test.each([
-  ['the keyboard', openByKeyboard, { focused: true, style: 'solid', width: '2px', ring: true, offset: '2px' }],
-  ['the pointer', openByPointer, { focused: true, style: 'none' }],
-])('opened by %s, cancel takes focus with the outline keyboard focus shows, or without it', async (_, open, expected) => {
+  ['the keyboard', openByKeyboard, true],
+  ['the pointer', openByPointer, false],
+])('opened by %s, cancel takes focus with the outline keyboard focus shows, or without it', async (_, open, keyboard) => {
   const canvas = mount(<Default />)
   const { box } = await open(canvas)
   const cancel = button(box, 'Cancel')
-  const style = getComputedStyle(cancel)
   expect({
     focused: document.activeElement === cancel,
-    style: style.outlineStyle,
-    width: style.outlineWidth,
-    ring: style.outlineColor === computed('color', 'var(--ring)'),
-    offset: style.outlineOffset,
-  }).toMatchObject(expected)
+    focus: keyboard ? keyboardFocus(cancel) : getComputedStyle(cancel).outlineStyle,
+  }).toEqual({ focused: true, focus: keyboard ? shownFocus() : 'none' })
 })
 
 // A page whose confirm dialog sits in a view that a link in the dialog's body leaves, as an app leaves the view holding

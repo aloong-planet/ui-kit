@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { useState, type ReactNode } from "react"
 import { useValueNoneOfOptionsWarning } from "../../hooks/use-value-none-of-options-warning"
+import { focusVisibleClass } from "../../lib/focus"
 import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
 
 // components::REQ-005, restyled from shadcn/ui's Mira toggle-group and toggle to the kit's look and scale, on Base UI's
@@ -22,7 +23,7 @@ const groupClass =
   "inline-flex max-w-full min-w-0 overflow-hidden rounded-md border border-border-strong data-disabled:pointer-events-none data-disabled:opacity-45"
 
 const segmentVariants = cva(
-  "block min-w-0 cursor-pointer truncate border-border-strong text-center text-muted-foreground outline-none select-none not-first:border-l focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring data-checked:bg-accent data-checked:font-semibold data-checked:text-accent-foreground data-unchecked:hover:bg-background data-unchecked:hover:text-foreground",
+  ["block min-w-0 cursor-pointer truncate border-border-strong text-center text-muted-foreground outline-none select-none not-first:border-l data-checked:bg-accent data-checked:font-semibold data-checked:text-accent-foreground data-unchecked:hover:bg-background data-unchecked:hover:text-foreground", focusVisibleClass],
   {
     variants: {
       // The line height fills the box inside the container's border, which centres the label
