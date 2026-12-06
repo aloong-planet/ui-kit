@@ -190,7 +190,8 @@ const gridAreaClass = "relative isolate flow-root mx-auto w-fit"
 // spacing, and is painted under the grid. Six rows of 28px days 4px apart are 188px tall and seven are 220px wide; its
 // number is as tall as the rows, the date picker's exception to theming::REQ-008/AC-01, and is drawn as an SVG text so
 // that it is laid out in those 188px rather than in a line of type. A number wider than the rows is not cut. An SVG
-// text takes the pointer over a box wider and taller than its glyphs, so the drawing lets the pointer through.
+// text takes the pointer over the box of its line, wider and taller than its glyphs, which reaches up past the weekday
+// row into the caption row's buttons: the drawing lets the pointer through.
 const watermarkClass = "pointer-events-none absolute inset-x-0 top-5 bottom-0 -z-10 overflow-visible"
 const watermarkTextClass = "fill-accent-strong font-semibold"
 const rowsWidth = 220

@@ -855,10 +855,11 @@ function watermark(surface: HTMLElement): SVGTextElement {
   return text
 }
 
-// date-picker::REQ-006/AC-11: the month shown's number follows the month shown; it covers the six rows of days, as tall
-// as they are, in `--accent-strong` and the heavier weight; it is under the days, so a day over it is on top, and takes
-// no pointer, so it is not among what the pointer reaches there; and it is hidden from screen readers. Its digits are
-// checked with the day numbers' in Egyptian Arabic.
+// date-picker::REQ-006/AC-11: the month shown's number follows the month shown; it covers the six rows of days, centred
+// on them (its text's box, to half a pixel) and as tall as they are, in `--accent-strong` and the heavier weight, not
+// cut at the rows' edges; it is under the days, so a day over it is on top, and takes no pointer, so it is not among
+// what the pointer reaches there; and it is hidden from screen readers. Its digits are checked with the day numbers' in
+// Egyptian Arabic.
 test('the month shown\'s number stands behind the six rows of days, under them and hidden from screen readers', async () => {
   const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
   const text = watermark(surface)
@@ -873,6 +874,10 @@ test('the month shown\'s number stands behind the six rows of days, under them a
   }
   const box = drawing.getBoundingClientRect()
   const style = getComputedStyle(text)
+  const number = text.getBoundingClientRect()
+  const centred =
+    Math.abs(number.left + number.width / 2 - (rows.left + rows.right) / 2) < 0.5 &&
+    Math.abs(number.top + number.height / 2 - (rows.top + rows.bottom) / 2) < 0.5
   // A day over the number: what is on top at its centre, and whether the drawing is among what the pointer reaches
   const over = day(surface, 'Wednesday, December 9, 2026')
   const centre = over.getBoundingClientRect()
@@ -884,16 +889,20 @@ test('the month shown\'s number stands behind the six rows of days, under them a
   expect({
     numbers: [december, watermark(surface).textContent],
     box: { left: box.left, top: box.top, right: box.right, bottom: box.bottom },
+    centred,
     fontSize: style.fontSize,
     look: [style.fill, style.fontWeight],
+    overflow: getComputedStyle(drawing).overflow,
     onTop: onTop === over,
     takesPointer,
     hidden: drawing.getAttribute('aria-hidden'),
   }).toEqual({
     numbers: ['12', '1'],
     box: rows,
+    centred: true,
     fontSize: '188px',
     look: [computed('color', 'var(--accent-strong)'), '600'],
+    overflow: 'visible',
     onTop: true,
     takesPointer: false,
     hidden: 'true',
