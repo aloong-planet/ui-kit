@@ -4,7 +4,7 @@
 
 ## What happened
 
-components::REQ-001/AC-01 says keyboard focus shows a 2px outline 2px outside the element. A button the caller put in
+components::REQ-001/AC-01 said keyboard focus shows a 2px outline 2px outside the element. A button the caller put in
 the confirm dialog's body, at the body's edge, showed only the right side of its ring when focused from the keyboard.
 
 ## Root cause
