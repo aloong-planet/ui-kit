@@ -84,8 +84,8 @@ export const Default: StoryObj<{ onValueChange: (day: Date) => void; onClick: ()
 // AC-05, AC-08 and AC-09: 6px below the trigger on its left edge, a floating surface that nothing clips, with 10px of
 // padding and `rounded-lg` corners; the caption row holds the month and the year at its start and the previous-month,
 // today and next-month buttons at its end, 8px above the weekday row; six rows of seven days, 28px squares 4px apart
-// and centred under the caption row, the days of the months before and after muted. The weekend in the theme colour
-// and the month's number behind the days (REQ-006/AC-10, AC-11) are checked in tests/date-picker.test.tsx.
+// and centred under the caption row, the days of the months before and after muted. The weekend in red and the
+// month's number behind the days (REQ-006/AC-10, AC-11) are checked in tests/date-picker.test.tsx.
 export const Open: Story = {
   render: () => (
     <DatePicker label="December 16, 2026" locale="en-US" labels={english} fromYear={2020} toYear={2030} defaultValue={new Date(2026, 11, 16)} />
@@ -122,8 +122,10 @@ export const Open: Story = {
 
     // The caption row: the dropdowns at its start and the previous-month, today and next-month buttons at its end, on
     // one line (which dropdown comes first is the language's, checked in packages/ui/tests/date-picker-caption.test.ts
-    // and tests/date-picker.test.tsx), and its controls' boxes; the today button a `ghost` text button of the kit's
-    // default height, drawn as the month buttons (date-picker::REQ-006/AC-09, components::REQ-002)
+    // and tests/date-picker.test.tsx), and its controls' boxes; each dropdown's value 8px in from its start and its
+    // chevron 8px in from its end (date-picker::REQ-006/AC-03); the today button a `ghost` text button of the kit's
+    // default height, drawn as the month buttons, with 8px each side of its text and against the month buttons on
+    // either side (date-picker::REQ-006/AC-09, components::REQ-002)
     const previous = monthButton(surface, 'Previous month')
     const next = monthButton(surface, 'Next month')
     const today = within(surface).getByRole('button', { name: 'Today' })
@@ -153,6 +155,12 @@ export const Open: Story = {
       today: { height: 28, look: look(next) },
     })
     const ghost = getComputedStyle(previous)
+    const chevron = (element: HTMLElement) => {
+      const found = element.nextElementSibling
+      if (!found) throw new Error('no chevron')
+      return found.getBoundingClientRect()
+    }
+    const todayBox = today.getBoundingClientRect()
     await expect({
       buttons: [previous, next].map((element) => [element.getBoundingClientRect().width, element.getBoundingClientRect().height]),
       buttonGround: ghost.backgroundColor,
@@ -160,6 +168,12 @@ export const Open: Story = {
         const dropdown = getComputedStyle(element)
         return [element.getBoundingClientRect().height, dropdown.backgroundColor, dropdown.borderTopColor, dropdown.fontSize]
       }),
+      dropdownInsets: [year, month].map((element) => [
+        getComputedStyle(element).paddingLeft,
+        element.getBoundingClientRect().right - chevron(element).right,
+      ]),
+      todayPadding: [getComputedStyle(today).paddingLeft, getComputedStyle(today).paddingRight],
+      todayAgainst: [todayBox.left - previous.getBoundingClientRect().right, next.getBoundingClientRect().left - todayBox.right],
     }).toEqual({
       buttons: [
         [28, 28],
@@ -167,6 +181,9 @@ export const Open: Story = {
       ],
       buttonGround: computed('color', 'transparent'),
       dropdowns: Array(2).fill([28, computed('color', 'var(--background)'), computed('color', 'var(--border-strong)'), '12.5px']),
+      dropdownInsets: Array(2).fill(['8px', 8]),
+      todayPadding: ['8px', '8px'],
+      todayAgainst: [0, 0],
     })
 
     // The weekday row and the days
@@ -286,12 +303,13 @@ export const NearRightEdge: Story = {
   },
 }
 
-// date-picker::REQ-002/AC-10: a popup wider than the window, in French, whose word for today is longer, on the "Small
-// mobile" viewport (320px wide), for the owner to see the month buttons and the today button on a second line at the
-// caption row's end; tests/date-picker.test.tsx checks where they stand.
+// date-picker::REQ-002/AC-10: a popup wider than the window, in French, whose word for today is longer, in a window
+// 280px wide (its caption row needs 298px on one line, so it fits the "Small mobile" viewport's 320px), for the owner
+// to see the month buttons and the today button on a second line at the caption row's end; tests/date-picker.test.tsx
+// checks where they stand.
 const french = { popup: 'Choisir un jour', previousMonth: 'Mois précédent', nextMonth: 'Mois suivant', year: 'Année', month: 'Mois', today: 'Aujourd’hui' }
 export const NarrowWindow: Story = {
-  globals: { viewport: { value: 'mobile1', isRotated: false } },
+  globals: { viewport: { value: '280-568', isRotated: false } },
   render: () => <DatePicker label="16 décembre 2026" locale="fr-FR" labels={french} fromYear={2020} toYear={2030} defaultValue={new Date(2026, 11, 16)} />,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: '16 décembre 2026' }))

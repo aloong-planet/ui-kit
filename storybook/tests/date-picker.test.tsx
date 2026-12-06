@@ -762,11 +762,11 @@ test('a popup that would cross the window\'s right edge lines up with the trigge
   })
 })
 
-// date-picker::REQ-002/AC-10: in a window 320px wide, a picker in French, whose caption row needs 350px on one line,
+// date-picker::REQ-002/AC-10: in a window 280px wide, a picker in French, whose caption row needs 298px on one line,
 // opens a popup as wide as the window, with the month buttons and the today button on a second line 4px under the
 // dropdowns, at its end; the page does not scroll sideways
 test('a popup wider than the window is as wide as it, with the buttons on a second line of the caption row', async () => {
-  await page.viewport(320, viewport.height)
+  await page.viewport(280, viewport.height)
   const french = { ...labels, today: 'Aujourd’hui' }
   const surface = await open(mount(<DatePicker {...base} locale="fr-FR" labels={french} defaultValue={new Date(2026, 11, 16)} />))
   const box = surface.getBoundingClientRect()
@@ -824,26 +824,31 @@ test('a day under the pointer shows the wash, the selected day keeps its fill, t
 })
 
 // date-picker::REQ-006/AC-10 with REQ-005/AC-05, wired to the grid: in a week that starts on Sunday, the weekday names
-// of the first and the last columns are in `--primary` and the others muted, and the month's own Saturday 19 December
-// is in `--primary` in the regular weight while Friday 18 stays in `--foreground`. Which column each weekend day falls
-// in, and which look wins on a weekend day, are checked in packages/ui/tests/date-picker-weekend.test.ts. The clock is
-// set on a Wednesday, so neither day is the current day.
-test('in a week from Sunday, the weekend columns\' names and the month\'s own weekend days are in --primary', async () => {
+// of the first and the last columns are in `--weekend` and the others muted; with the clock on Saturday 19 December,
+// that day, the current day, is in `--weekend` in the heavier weight, the month's own Sunday 20 in `--weekend` in the
+// regular weight, Friday 18 in `--foreground`, and Sunday 29 November, of the month before, in `--weekend-muted`.
+// Which column each weekend day falls in, and which look wins on a weekend day, are checked in
+// packages/ui/tests/date-picker-weekend.test.ts.
+test('in a week from Sunday, the weekend columns\' names and weekend days are in the weekend colours', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   try {
-    vi.setSystemTime(new Date(2026, 11, 16, 12))
+    vi.setSystemTime(new Date(2026, 11, 19, 12))
     const surface = await open(mount(<DatePicker {...base} weekStartsOn={0} defaultValue={new Date(2026, 11, 1)} />))
     const look = (element: HTMLElement) => [getComputedStyle(element).color, getComputedStyle(element).fontWeight]
-    const primary = computed('color', 'var(--primary)')
+    const weekend = computed('color', 'var(--weekend)')
     const muted = computed('color', 'var(--muted-foreground)')
     expect({
       names: [...surface.querySelectorAll<HTMLElement>('th')].map((cell) => [cell.textContent, getComputedStyle(cell).color]),
-      saturday: look(ownDay(surface, 19)),
+      current: look(ownDay(surface, 19)),
+      sunday: look(ownDay(surface, 20)),
       friday: look(ownDay(surface, 18)),
+      before: look(day(surface, 'Sunday, November 29, 2026')),
     }).toEqual({
-      names: [['S', primary], ['M', muted], ['T', muted], ['W', muted], ['T', muted], ['F', muted], ['S', primary]],
-      saturday: [primary, '400'],
+      names: [['S', weekend], ['M', muted], ['T', muted], ['W', muted], ['T', muted], ['F', muted], ['S', weekend]],
+      current: [weekend, '600'],
+      sunday: [weekend, '400'],
       friday: [computed('color', 'var(--foreground)'), '400'],
+      before: [computed('color', 'var(--weekend-muted)'), '400'],
     })
   } finally {
     vi.useRealTimers()
@@ -857,11 +862,11 @@ function watermark(surface: HTMLElement): SVGTextElement {
   return text
 }
 
-// date-picker::REQ-006/AC-11: the month shown's number follows the month shown; it covers the six rows of days, centred
-// on them (its text's box, to half a pixel) and as tall as they are, in `--accent-strong` and the heavier weight, not
-// cut at the rows' edges; it is under the days, so a day over it is on top, and takes no pointer, so it is not among
-// what the pointer reaches there; and it is hidden from screen readers. Its digits are checked with the day numbers' in
-// Egyptian Arabic.
+// date-picker::REQ-006/AC-11: the month shown's number follows the month shown; its drawing covers the six rows of
+// days, the number centred on them (its text's box, to half a pixel) and its type two thirds as tall as they are, in
+// `--accent-strong` and the heavier weight, not cut at the rows' edges; it is under the days, so a day over it is on
+// top, and takes no pointer, so it is not among what the pointer reaches there; and it is hidden from screen readers.
+// Its digits are checked with the day numbers' in Egyptian Arabic.
 test('the month shown\'s number stands behind the six rows of days, under them and hidden from screen readers', async () => {
   const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
   const text = watermark(surface)
@@ -881,9 +886,10 @@ test('the month shown\'s number stands behind the six rows of days, under them a
     Math.abs(number.left + number.width / 2 - (rows.left + rows.right) / 2) < 0.5 &&
     Math.abs(number.top + number.height / 2 - (rows.top + rows.bottom) / 2) < 0.5
   // A day over the number: what is on top at its centre, and whether the drawing is among what the pointer reaches
-  const over = day(surface, 'Wednesday, December 9, 2026')
+  const over = day(surface, 'Thursday, December 17, 2026')
   const centre = over.getBoundingClientRect()
   const point = [centre.left + centre.width / 2, centre.top + centre.height / 2] as const
+  const overNumber = point[0] > number.left && point[0] < number.right && point[1] > number.top && point[1] < number.bottom
   const onTop = document.elementFromPoint(...point)
   const takesPointer = document.elementsFromPoint(...point).some((element) => drawing.contains(element))
   const december = text.textContent
@@ -895,6 +901,7 @@ test('the month shown\'s number stands behind the six rows of days, under them a
     fontSize: style.fontSize,
     look: [style.fill, style.fontWeight],
     overflow: getComputedStyle(drawing).overflow,
+    overNumber,
     onTop: onTop === over,
     takesPointer,
     hidden: drawing.getAttribute('aria-hidden'),
@@ -902,9 +909,10 @@ test('the month shown\'s number stands behind the six rows of days, under them a
     numbers: ['12', '1'],
     box: rows,
     centred: true,
-    fontSize: '188px',
+    fontSize: '125.333px',
     look: [computed('color', 'var(--accent-strong)'), '600'],
     overflow: 'visible',
+    overNumber: true,
     onTop: true,
     takesPointer: false,
     hidden: 'true',

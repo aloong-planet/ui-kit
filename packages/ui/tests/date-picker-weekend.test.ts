@@ -15,14 +15,17 @@ test.each([
   expect(weekendColumns(weekStartsOn)).toEqual(columns)
 })
 
-// date-picker::REQ-006/AC-10 and its exceptions: a weekend day selected is filled (REQ-006/AC-06), the current day on a
-// weekend is the current day's (REQ-006/AC-06), and a weekend day of the months before and after is muted
-// (REQ-006/AC-05); a weekend day of the month's own is the weekend's, a weekday the month's own
+// date-picker::REQ-006/AC-10 and the looks it stands against: a weekend day selected is filled (REQ-006/AC-06); the
+// current day on a weekend is in the weekend's colour in the heavier weight, in the month shown or in the months before
+// and after; a weekend day of the months before and after is in the muted weekend colour, a weekday of those months
+// muted (REQ-006/AC-05); a weekend day of the month's own is the weekend's, a weekday the month's own
 test.each([
   ['a selected weekend day that is the current day', { selected: true, today: true, outside: false, weekend: true }, 'selected'],
-  ['the current day on a weekend', { selected: false, today: true, outside: false, weekend: true }, 'today'],
-  ['the current day in the month after', { selected: false, today: true, outside: true, weekend: false }, 'today'],
-  ['a weekend day of the month after', { selected: false, today: false, outside: true, weekend: true }, 'outside'],
+  ['the current day on a weekend', { selected: false, today: true, outside: false, weekend: true }, 'todayWeekend'],
+  ['the current day on a weekend of the month after', { selected: false, today: true, outside: true, weekend: true }, 'todayWeekend'],
+  ['the current day on a weekday of the month after', { selected: false, today: true, outside: true, weekend: false }, 'today'],
+  ['a weekend day of the month after', { selected: false, today: false, outside: true, weekend: true }, 'outsideWeekend'],
+  ['a weekday of the month after', { selected: false, today: false, outside: true, weekend: false }, 'outside'],
   ['a weekend day of the month', { selected: false, today: false, outside: false, weekend: true }, 'weekend'],
   ['a weekday of the month', { selected: false, today: false, outside: false, weekend: false }, 'own'],
 ] as const)('%s has the look of %s', (_, day, look) => {
