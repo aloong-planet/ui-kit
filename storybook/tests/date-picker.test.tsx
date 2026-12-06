@@ -185,6 +185,16 @@ test('the today button stands 8px under the grid, at the end of its row, drawn a
   })
 })
 
+// date-picker::REQ-002/AC-04 and REQ-006/AC-05: six rows of seven 28px days in December of `toYear`, whose last row
+// holds only days after it, which the popup does not show (date-picker::REQ-003/AC-04)
+test('the grid keeps six rows of days in the last month of the years given', async () => {
+  const surface = await open(mount(<DatePicker {...base} fromYear={2000} toYear={2010} defaultValue={new Date(2010, 11, 31)} />))
+  const rows = [...surface.querySelectorAll('tr')].filter((row) => row.querySelector('[role="gridcell"]'))
+  expect(rows.map((row) => [row.querySelectorAll('[role="gridcell"]').length, row.getBoundingClientRect().height])).toEqual(
+    Array(6).fill([7, 28]),
+  )
+})
+
 // date-picker::REQ-002/AC-06: Esc closes the popup with the focus back on the trigger; a click outside closes it and
 // reaches what it lands on, once
 test('Esc closes the popup onto the trigger, and a click outside closes it and acts on what it lands on', async () => {

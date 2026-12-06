@@ -145,7 +145,9 @@ const classNames: Partial<ClassNames> = {
   month_grid: "-m-1 border-separate border-spacing-1",
   // date-picker::REQ-006/AC-04
   weekday: "w-7 p-0 text-center text-xs leading-4 font-normal text-muted-foreground",
-  day: "p-0",
+  // date-picker::REQ-002/AC-04: react-day-picker leaves a day after December of `toYear` without a button, so a cell
+  // is as tall as a day itself and a row of such days keeps its height
+  day: "h-7 p-0",
 }
 
 // date-picker::REQ-006/AC-05 to AC-07: a day is a 28px square with `rounded-md` corners and its number centred. Under
