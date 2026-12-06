@@ -119,7 +119,7 @@ import { DatePicker } from '@aloong-planet/ui'
 <DatePicker
   label={day ? formatDay(day) : dict.chooseDay}
   locale="zh-CN"
-  labels={{ popup: dict.chooseDay, previousMonth: dict.previousMonth, nextMonth: dict.nextMonth, year: dict.year, month: dict.month }}
+  labels={{ popup: dict.chooseDay, previousMonth: dict.previousMonth, nextMonth: dict.nextMonth, year: dict.year, month: dict.month, today: dict.today }}
   fromYear={2000}
   toYear={2030}
   value={day}

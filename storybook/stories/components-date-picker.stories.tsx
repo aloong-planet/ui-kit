@@ -19,8 +19,8 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-const english = { popup: 'Choose a day', previousMonth: 'Previous month', nextMonth: 'Next month', year: 'Year', month: 'Month' }
-const chinese = { popup: '选择日期', previousMonth: '上个月', nextMonth: '下个月', year: '年', month: '月' }
+const english = { popup: 'Choose a day', previousMonth: 'Previous month', nextMonth: 'Next month', year: 'Year', month: 'Month', today: 'Today' }
+const chinese = { popup: '选择日期', previousMonth: '上个月', nextMonth: '下个月', year: '年', month: '月', today: '今天' }
 
 // The trigger's text an app passes: the chosen day in words, or a prompt when none is chosen
 const longDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
@@ -260,6 +260,16 @@ export const NearRightEdge: Story = {
   ),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'December 16, 2026' }))
+    await calendar()
+  },
+}
+
+// date-picker::REQ-004/AC-08: a picker whose years end before the current day's year, its today button disabled, for
+// the owner to see; tests/date-picker.test.tsx checks when the button is disabled.
+export const TodayOutsideYears: Story = {
+  render: () => <DatePicker label="No day chosen" locale="en-US" labels={english} fromYear={2000} toYear={2010} defaultValue={null} />,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'No day chosen' }))
     await calendar()
   },
 }

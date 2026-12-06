@@ -27,7 +27,7 @@ afterEach(async () => {
   await page.viewport(viewport.width, viewport.height)
 })
 
-const labels = { popup: 'Choose a day', previousMonth: 'Previous month', nextMonth: 'Next month', year: 'Year', month: 'Month' }
+const labels = { popup: 'Choose a day', previousMonth: 'Previous month', nextMonth: 'Next month', year: 'Year', month: 'Month', today: 'Today' }
 // What every picker here is given unless a test says otherwise
 const base = { label: 'Pick a day', locale: 'en-US', labels, fromYear: 2020, toYear: 2027 }
 
@@ -120,6 +120,70 @@ test.each([
   })
 })
 
+// date-picker::REQ-004/AC-08, AC-07: the clock passes midnight between the opening and the press; by the pointer while
+// another month is shown, and by Enter after Tab from the grid's day while the current day is the selected one
+test.each([
+  ['the pointer, January shown', 'pointer', new Date(2026, 0, 5)],
+  ['Tab and Enter, the current day selected', 'keyboard', new Date(2026, 11, 16)],
+] as const)('the today button chooses the current day by %s', async (_, by, selected) => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    vi.setSystemTime(new Date(2026, 11, 16, 23, 59))
+    const onValueChange = vi.fn<(day: Date) => void>()
+    const canvas = mount(<DatePicker {...base} defaultValue={selected} onValueChange={onValueChange} />)
+    const surface = await open(canvas)
+    vi.setSystemTime(new Date(2026, 11, 17, 0, 1))
+    const button = within(surface).getByRole('button', { name: 'Today' })
+    if (by === 'pointer') {
+      await userEvent.click(button)
+    } else {
+      await userEvent.keyboard('{Tab}')
+      if (document.activeElement !== button) throw new Error('Tab from the grid did not reach the today button')
+      await userEvent.keyboard('{Enter}')
+    }
+    await vi.waitFor(() => expect(isOpen()).toBe(false))
+    expect({ reported: reported(onValueChange), focused: document.activeElement === opener(canvas) }).toEqual({
+      reported: [[2026, 12, 16, 0, 0, 0, 0]],
+      focused: true,
+    })
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+// date-picker::REQ-004/AC-08 and the failure mode "The current day outside `fromYear` to `toYear`", wired to the
+// button: years that end before the current day's. The rule's cases are in packages/ui/tests/date-picker-today.test.ts.
+test('the today button is disabled when the years given end before the current day', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    vi.setSystemTime(new Date(2026, 11, 16, 12))
+    const surface = await open(mount(<DatePicker {...base} fromYear={2020} toYear={2025} />))
+    expect(within(surface).getByRole<HTMLButtonElement>('button', { name: 'Today' }).disabled).toBe(true)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+// date-picker::REQ-006/AC-09: measured from the last row of days and against the next-month button, a `ghost` button
+// (date-picker::REQ-006/AC-02); 28px is the kit's default text button's height (components::REQ-002)
+test('the today button stands 8px under the grid, at the end of its row, drawn as the month buttons', async () => {
+  const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
+  const today = within(surface).getByRole('button', { name: 'Today' })
+  const next = within(surface).getByRole('button', { name: 'Next month' })
+  const box = today.getBoundingClientRect()
+  const lastRow = Math.max(...[...surface.querySelectorAll('[role="gridcell"] button')].map((button) => button.getBoundingClientRect().bottom))
+  const look = (button: HTMLElement) => {
+    const style = getComputedStyle(button)
+    return [style.color, style.backgroundColor, style.borderTopColor]
+  }
+  expect({ gap: box.top - lastRow, fromEnd: next.getBoundingClientRect().right - box.right, height: box.height, look: look(today) }).toEqual({
+    gap: 8,
+    fromEnd: 0,
+    height: 28,
+    look: look(next),
+  })
+})
+
 // date-picker::REQ-002/AC-06: Esc closes the popup with the focus back on the trigger; a click outside closes it and
 // reaches what it lands on, once
 test('Esc closes the popup onto the trigger, and a click outside closes it and acts on what it lands on', async () => {
@@ -144,7 +208,7 @@ test('Esc closes the popup onto the trigger, and a click outside closes it and a
 })
 
 // date-picker::REQ-002/AC-07: Tab and Shift+Tab, pressed more times than the popup has controls, keep the focus among
-// its five: the two month buttons, the two dropdowns and the grid's focused day
+// its six: the two month buttons, the two dropdowns, the grid's focused day and the today button
 test.each([
   ['Tab', '{Tab}'],
   ['Shift+Tab', '{Shift>}{Tab}{/Shift}'],
@@ -152,14 +216,14 @@ test.each([
   const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />)
   const surface = await open(canvas)
   const reached = new Set<Element>()
-  for (let press = 0; press < 7; press++) {
+  for (let press = 0; press < 8; press++) {
     await userEvent.keyboard(key)
     const focused = document.activeElement
     if (!focused || !surface.contains(focused)) throw new Error(`the focus left the popup on press ${press + 1}`)
     reached.add(focused)
   }
-  expect([...reached].map((element) => element.getAttribute('aria-label')).sort()).toEqual(
-    ['Month', 'Next month', 'Previous month', 'Wednesday, December 16, 2026', 'Year'].sort(),
+  expect([...reached].map((element) => element.getAttribute('aria-label') ?? element.textContent).sort()).toEqual(
+    ['Month', 'Next month', 'Previous month', 'Today', 'Wednesday, December 16, 2026', 'Year'].sort(),
   )
 })
 
@@ -418,7 +482,7 @@ test('a day of the month before, in the first row, can be chosen', async () => {
 // date-picker::REQ-005/AC-01, AC-03, AC-04 and REQ-002/AC-05 in Chinese: the narrow weekday names, the year before the
 // month, the dropdowns' values, each day named by its full date with its weekday, the selected day's cell selected
 test('a picker in Chinese writes the weekdays, the caption and the days\' names in Chinese', async () => {
-  const chinese = { popup: '选择日期', previousMonth: '上个月', nextMonth: '下个月', year: '年份', month: '月份' }
+  const chinese = { popup: '选择日期', previousMonth: '上个月', nextMonth: '下个月', year: '年份', month: '月份', today: '今天' }
   const canvas = mount(
     <DatePicker label="选一天" locale="zh-CN" labels={chinese} fromYear={2020} toYear={2027} defaultValue={new Date(2026, 11, 16)} />,
   )
@@ -476,9 +540,9 @@ test('the current day is announced as the current date', async () => {
   expect({ count: current.length, isToday: current[0] === ownDay(surface, today.getDate()) }).toEqual({ count: 1, isToday: true })
 })
 
-// date-picker::REQ-005/AC-02: the labels name the popup, the two month buttons and the two dropdowns
-test('the labels name the popup, the month buttons and the dropdowns', async () => {
-  const named = { popup: 'Pick the day of the visit', previousMonth: 'Earlier', nextMonth: 'Later', year: 'Which year', month: 'Which month' }
+// date-picker::REQ-005/AC-02: the labels name the popup, the two month buttons, the two dropdowns and the today button
+test('the labels name the popup, the month buttons, the dropdowns and the today button', async () => {
+  const named = { popup: 'Pick the day of the visit', previousMonth: 'Earlier', nextMonth: 'Later', year: 'Which year', month: 'Which month', today: 'Back to today' }
   const canvas = mount(<DatePicker {...base} labels={named} defaultValue={new Date(2026, 11, 16)} />)
   await userEvent.click(opener(canvas))
   await calendar()
@@ -487,7 +551,8 @@ test('the labels name the popup, the month buttons and the dropdowns', async () 
     popup: screen.queryAllByRole('dialog', { name: 'Pick the day of the visit' }).length,
     buttons: [screen.queryAllByRole('button', { name: 'Earlier' }).length, screen.queryAllByRole('button', { name: 'Later' }).length],
     dropdowns: [screen.queryAllByRole('combobox', { name: 'Which year' }).length, screen.queryAllByRole('combobox', { name: 'Which month' }).length],
-  }).toEqual({ popup: 1, buttons: [1, 1], dropdowns: [1, 1] })
+    today: screen.queryAllByRole('button', { name: 'Back to today' }).length,
+  }).toEqual({ popup: 1, buttons: [1, 1], dropdowns: [1, 1], today: 1 })
 })
 
 // date-picker::REQ-005/AC-05: the week starts on Monday unless the app passes another first day

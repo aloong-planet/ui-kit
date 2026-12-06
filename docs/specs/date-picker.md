@@ -12,8 +12,8 @@ step or two, and choose a day with the pointer, the keyboard or a screen reader.
 ## Solution
 
 `DatePicker` is a button showing the app's text. It opens a popup holding one month of days, with the previous and the
-next month beside its caption and a year and a month to choose directly. A press on a day chooses it, tells the app,
-and closes the popup.
+next month beside its caption, a year and a month to choose directly, and a button that chooses the current day. A
+press on a day chooses it, tells the app, and closes the popup.
 
 ## Functional Requirements
 
@@ -39,7 +39,7 @@ and closes the popup.
   draws a select popup, stands where [components::REQ-001/AC-06](components.md) puts select popups, and follows its
   trigger as [components::REQ-014](components.md) states for a select popup.
 - date-picker::REQ-002/AC-04: The popup is a dialog named by `labels.popup`. From top to bottom it holds the caption
-  row, the row of weekday names and six rows of seven days.
+  row, the row of weekday names, six rows of seven days and the today button's row.
 - date-picker::REQ-002/AC-05: The caption row holds, from left to right, the previous-month button, the year and the
   month in the order the language writes a year and a month, and the next-month button.
 - date-picker::REQ-002/AC-06: Esc closes the popup and moves the focus to the trigger; a click outside closes it and
@@ -88,15 +88,18 @@ and closes the popup.
 - date-picker::REQ-004/AC-07: A day is a calendar day in the browser's time zone: the picker reads the year, month and
   day of a `Date` there, and reports the chosen day as a `Date` at its local midnight. The current day is the
   browser's date when the popup opens.
+- date-picker::REQ-004/AC-08: A press on the today button, or Enter or Space on it, does what
+  date-picker::REQ-004/AC-01 states for a press on the current day, whichever month is shown. The button is disabled
+  when the current day's year is before `fromYear` or after `toYear`.
 
 ### date-picker::REQ-005 The words
 
 - date-picker::REQ-005/AC-01: `locale: string`, a BCP 47 language tag, is required; omitting it fails the type check.
   The weekday names, the day numbers, the year and month in the caption and in the dropdowns, the grid's name and
   each day's accessible name are written by the browser's `Intl` in that language.
-- date-picker::REQ-005/AC-02: `labels` is required with `popup`, `previousMonth`, `nextMonth`, `year` and `month`, all
-  strings: the popup's name, the two buttons' accessible names and the two dropdowns' accessible names. Omitting
-  `labels` or any of them fails the type check.
+- date-picker::REQ-005/AC-02: `labels` is required with `popup`, `previousMonth`, `nextMonth`, `year`, `month` and
+  `today`, all strings: the popup's name, the two month buttons' accessible names, the two dropdowns' accessible names
+  and the today button's text, which is its accessible name. Omitting `labels` or any of them fails the type check.
 - date-picker::REQ-005/AC-03: Each day's accessible name is its full date with its weekday; the selected day is
   announced as selected and the current day as the current date.
 - date-picker::REQ-005/AC-04: The weekday names are the narrow names (`Intl`'s `narrow` weekday) and the month names
@@ -125,6 +128,8 @@ and closes the popup.
   [components::REQ-001/AC-01](components.md).
 - date-picker::REQ-006/AC-08: Where the caption row is wider than the grid of days, as the year and month written in
   Chinese make it, the popup is as wide as the caption row and the grid stands centred under it.
+- date-picker::REQ-006/AC-09: The today button is a `ghost` text button ([components::REQ-002](components.md)) at the
+  end of a row 8px under the grid, its end under the next-month button's.
 
 ## Constraints
 
@@ -148,6 +153,7 @@ announces is the app's.
 - **No room below the trigger**: date-picker::REQ-002/AC-02.
 - **No room below or above the trigger**: date-picker::REQ-002/AC-09.
 - **No room right of the trigger's left edge**: date-picker::REQ-002/AC-08.
+- **The current day outside `fromYear` to `toYear`**: date-picker::REQ-004/AC-08.
 
 ## Implementation Decisions
 
@@ -196,6 +202,10 @@ rejected (this repository keeps decisions in its specs; see `AGENTS.md`).
   default.
 - **A month button keeps the focus when it becomes disabled** (date-picker::REQ-003/AC-07), so the focus stays where
   the user put it. Rejected: a disabled button out of the Tab order, with the focus moved to the grid.
+- **A today button that chooses the current day and closes the popup** (date-picker::REQ-004/AC-08), as the browser's
+  own date picker and Ant Design's do, in one press. It is disabled, not hidden, where the popup cannot show the
+  current day, so the popup keeps its height; and its text is the app's, as `Intl` writes the word for today in lower
+  case. Rejected: a button that only shows the current month, leaving the press on the day to do.
 - **Six rows of days in every month** (date-picker::REQ-002/AC-04). The popup keeps its height as the months change, so
   a popup opened above its trigger does not move away from it. Rejected: as many rows as the month needs.
 - **The selected day is filled, the current day only coloured** (date-picker::REQ-006/AC-06). The fill reads as the
@@ -211,5 +221,4 @@ rejected (this repository keeps decisions in its specs; see `AGENTS.md`).
   or an option added later without breaking a caller.
 - **Days that cannot be chosen** within the years given, and **marks on days** (holidays, events, lunar dates): no
   consumer needs them yet.
-- **A today button, clearing the selection from the popup, typing a date, and week numbers**: not part of the first
-  release's look.
+- **Clearing the selection from the popup, typing a date, and week numbers**: not part of the first release's look.

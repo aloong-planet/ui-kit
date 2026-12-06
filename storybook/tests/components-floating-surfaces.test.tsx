@@ -29,7 +29,7 @@ const sorts = [
   { value: 'created', label: 'Date created' },
 ] as const
 
-const dayLabels = { popup: 'Choose a day', previousMonth: 'Previous month', nextMonth: 'Next month', year: 'Year', month: 'Month' }
+const dayLabels = { popup: 'Choose a day', previousMonth: 'Previous month', nextMonth: 'Next month', year: 'Year', month: 'Month', today: 'Today' }
 
 // An app with every floating surface of the kit: a tooltip on a button, a select, a date picker, a drawer and a confirm
 // dialog each opened by a button, and its one Toaster, with a button that raises a toast. The controls stand in a column

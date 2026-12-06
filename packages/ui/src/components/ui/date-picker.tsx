@@ -10,7 +10,8 @@ import { Button } from "./button"
 // date-picker::REQ-001 to REQ-006, built on react-day-picker after shadcn/ui's Mira `calendar` and `popover`, in the
 // kit's look and scale (components::CON-003). The trigger is the select's trigger and the popup opens where a select
 // popup opens and is drawn as one (lib/select-look.ts). The caption row (the month buttons and the year and month
-// dropdowns) is the kit's own; react-day-picker draws the grid of days and moves the focus in it.
+// dropdowns) and the today row under the grid are the kit's own; react-day-picker draws the grid of days and moves the
+// focus in it.
 
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
@@ -22,6 +23,8 @@ type Words = {
   nextMonth: string
   year: string
   month: string
+  // date-picker::REQ-004/AC-08, REQ-005/AC-02: the today button's text
+  today: string
 }
 
 type BaseProps = {
@@ -80,6 +83,11 @@ export function openingMonth({
   return firstOfMonth(month.getFullYear(), month.getMonth())
 }
 
+/** Whether the today button can be pressed (date-picker::REQ-004/AC-08). */
+export function canChooseToday({ today, fromYear, toYear }: { today: Date; fromYear: number; toYear: number }): boolean {
+  return today.getFullYear() >= fromYear && today.getFullYear() <= toYear
+}
+
 // The popup: a floating surface with 10px of padding, the caption row 8px above the weekday row
 // (date-picker::REQ-002/AC-03, REQ-006/AC-01). Nothing moves as it opens or closes (components::REQ-001/AC-04). Where
 // it fits neither below nor above its trigger, it is as tall as the room Base UI measures on the side it opens and its
@@ -113,6 +121,11 @@ const dropdownChevronClass = "pointer-events-none absolute end-3 top-1/2 size-3.
 const monthButtonVariant = "ghost"
 const monthButtonSize = "icon"
 const monthButtonClass = "data-disabled:pointer-events-none data-disabled:opacity-45"
+
+// date-picker::REQ-006/AC-09. The grid's negative margin puts its last row of days on this row's top margin, so the
+// margin is the whole gap.
+const todayRowClass = "mt-2 flex justify-end"
+const todayButtonVariant = "ghost"
 
 // The keys of the two dropdowns, which the caption row orders by the language
 const yearKey = "year"
@@ -314,6 +327,17 @@ function Calendar({ locale, labels, fromYear, toYear, weekStartsOn, defaultMonth
         classNames={classNames}
         components={components}
       />
+      {/* date-picker::REQ-004/AC-08: `today` is the day the grid marks as current. Unlike the month buttons, this one
+          cannot become disabled while the popup is open, so a disabled one leaves the Tab order. */}
+      <div className={todayRowClass}>
+        <Button
+          variant={todayButtonVariant}
+          disabled={!canChooseToday({ today, fromYear, toYear })}
+          onClick={() => onChoose(localDay(today))}
+        >
+          {labels.today}
+        </Button>
+      </div>
     </>
   )
 }

@@ -6,7 +6,7 @@ import { DatePicker, type DatePickerProps } from '@aloong-planet/ui'
 declare const day: Date | null
 declare const setDay: (day: Date) => void
 
-const labels = { popup: 'Choose a day', previousMonth: 'Previous month', nextMonth: 'Next month', year: 'Year', month: 'Month' }
+const labels = { popup: 'Choose a day', previousMonth: 'Previous month', nextMonth: 'Next month', year: 'Year', month: 'Month', today: 'Today' }
 const picker = { label: 'December 2026', locale: 'en-US', labels, fromYear: 2020, toYear: 2030 } satisfies DatePickerProps
 
 // The props without one of them, and the labels without one of theirs
@@ -48,6 +48,8 @@ export const examples = <>
   <DatePicker {...picker} labels={labelsWithout('year')} />
   {/* @ts-expect-error The month dropdown needs its name. */}
   <DatePicker {...picker} labels={labelsWithout('month')} />
+  {/* @ts-expect-error The today button needs its text. */}
+  <DatePicker {...picker} labels={labelsWithout('today')} />
   {/* @ts-expect-error A week starts on a day from Sunday, 0, to Saturday, 6. */}
   <DatePicker {...picker} weekStartsOn={7} />
   {/* @ts-expect-error The selected day is the app's or the picker's, not both. */}
