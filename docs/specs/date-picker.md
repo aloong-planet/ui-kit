@@ -185,10 +185,11 @@ rejected (this repository keeps decisions in its specs; see `AGENTS.md`).
 - **The popup keeps the keyboard inside it and lets the pointer act outside** (date-picker::REQ-002/AC-06, AC-07). The
   WAI-ARIA APG's date picker dialog keeps Tab inside the dialog, and the select's popup lets a click outside act on
   what it lands on. Rejected: a modal popup that blocks the page, and a popup Tab leaves without closing.
-- **The popup keeps within the window** (date-picker::REQ-002/AC-08, AC-09), placed as Base UI places a popover: an
-  edge lined up with the trigger's first, then moved in. A popup that runs off the window cannot be reached without
-  scrolling the page, which closes it (date-picker::REQ-002/AC-03). Rejected: the select's width limit as well as its
-  height limit, which would cut the grid's columns.
+- **The popup keeps within the window** (date-picker::REQ-002/AC-08, AC-09) by Base UI's alignment flip and shift: an
+  edge lined up with the trigger's first, then moved in, with no room kept at the sides so that a popup that fits keeps
+  an edge on its trigger's even where the trigger touches the window's edge. A popup that runs off the window cannot be
+  reached without scrolling the page, which closes it (date-picker::REQ-002/AC-03). Rejected: the select's width limit
+  as well as its height limit, which would cut the grid's columns.
 - **The day numbers in the language's digits** (date-picker::REQ-005/AC-01), as `Intl` writes the year and the spoken
   dates, so the popup does not mix two sets of digits. An app that wants Latin digits in a language whose default is
   another passes a tag that says so, such as `ar-EG-u-nu-latn`. Rejected: Latin digits always, react-day-picker's
