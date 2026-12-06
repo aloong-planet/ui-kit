@@ -7,7 +7,7 @@ import { applyTheme } from '@aloong-planet/ui/apply-theme'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
 import { computed } from './support/computed'
-import { tokenValues } from './theming-token-values'
+import { lookValues, tokenValues } from './theming-token-values'
 
 // Every general token with a colour, then its background, text and border utilities, written out in full so that
 // Tailwind finds and compiles them
@@ -64,7 +64,7 @@ type Story = StoryObj<typeof meta>
 const root = document.documentElement
 
 function propertyOf(token: string): 'color' | 'box-shadow' {
-  return token === '--shadow-pop' ? 'box-shadow' : 'color'
+  return token.startsWith('--shadow-') ? 'box-shadow' : 'color'
 }
 
 function utility(canvas: HTMLElement, name: string): Element {
@@ -163,6 +163,47 @@ export const ValuesInEveryThemeAndLightDark: Story = {
       }
     }
     await expect(Object.keys(tokenValues['purple-light'])).toHaveLength(37)
+    await expect(mismatches).toEqual([])
+  },
+}
+
+// The states of the root contract with a look, each theme and light/dark in each look, and a root without `data-look`
+const lookStates = [
+  ...(['purple', 'blue', 'amber'] as const).flatMap((theme) =>
+    (['light', 'dark'] as const).flatMap((mode) =>
+      (['lifted', 'glass'] as const).map((look) => ({
+        name: `${theme} ${mode} ${look}`,
+        values: lookValues(tokenValues[`${theme}-${mode}`], look, mode === 'dark'),
+        write: () => applyTheme(theme, mode, look),
+      })),
+    ),
+  ),
+  {
+    name: 'purple light, no data-look',
+    values: lookValues(tokenValues['purple-light'], 'lifted', false),
+    write: () => {
+      applyTheme('purple', 'light', 'glass')
+      root.removeAttribute('data-look')
+    },
+  },
+]
+
+// theming::REQ-003/AC-04 and REQ-004/AC-01: every look token takes its value for the look in force, from the general
+// tokens of the theme and light/dark in force; a root without `data-look` gets the lifted values
+export const LookValuesInEveryThemeLightDarkAndLook: Story = {
+  tags: ['!dev'],
+  render: () => <div />,
+  play: async () => {
+    const mismatches: string[] = []
+    for (const { name, values, write } of lookStates) {
+      write()
+      for (const [token, value] of Object.entries(values)) {
+        const actual = computed(propertyOf(token), `var(${token})`)
+        const expected = computed(propertyOf(token), value)
+        if (actual !== expected) mismatches.push(`${name}: ${token} is ${actual}, not ${expected}`)
+      }
+    }
+    await expect(Object.keys(lookStates[0].values)).toHaveLength(15)
     await expect(mismatches).toEqual([])
   },
 }
