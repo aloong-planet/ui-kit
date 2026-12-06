@@ -122,8 +122,8 @@ and closes the popup.
 - date-picker::REQ-006/AC-02: The previous- and next-month buttons are `ghost` `icon` buttons
   ([components::REQ-002](components.md)) holding a left and a right chevron.
 - date-picker::REQ-006/AC-03: Each dropdown shows its value and a 14px chevron in the look and height of the select's
-  trigger ([components::REQ-004/AC-01](components.md), [components::REQ-004/AC-06](components.md)), its value 8px in
-  from its start and its chevron 8px in from its end.
+  trigger ([components::REQ-004/AC-01](components.md), [components::REQ-004/AC-06](components.md)), with 8px of
+  padding before its value and its chevron 8px in from the dropdown's end.
 - date-picker::REQ-006/AC-04: The weekday names are `text-xs` in `--muted-foreground`, each centred over its column.
 - date-picker::REQ-006/AC-05: A day is a 28 × 28px button with `rounded-md` corners and its number centred in
   `text-sm`; the days stand 4px apart in both directions. The month's own days are in `--foreground`, the days from
@@ -136,7 +136,7 @@ and closes the popup.
 - date-picker::REQ-006/AC-08: Where the caption row is wider than the grid of days, the popup is as wide as the
   caption row and the grid stands centred under it.
 - date-picker::REQ-006/AC-09: The today button is a `ghost` text button ([components::REQ-002](components.md)) with
-  8px each side of its text, and stands against the month buttons on either side of it.
+  8px of horizontal padding, and stands against the month buttons on either side of it.
 - date-picker::REQ-006/AC-10: The weekday names of Saturday and Sunday, in whichever columns
   date-picker::REQ-005/AC-05 puts them, and the numbers of the month's own Saturdays and Sundays are in `--weekend`,
   and the numbers of the Saturdays and Sundays of the months before and after in `--weekend-muted`, in the regular

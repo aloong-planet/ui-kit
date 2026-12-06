@@ -113,8 +113,8 @@ const dropdownsClass = "flex items-center gap-1"
 const buttonsClass = "ms-auto flex items-center"
 
 // date-picker::REQ-006/AC-03: a dropdown is the system's own `<select>`, drawn in the select trigger's box with its value
-// and a 14px chevron. The chevron stands 8px in from the right edge and the value stops 2px before it, closer than in
-// the trigger, so the caption row is no wider than it needs.
+// and a 14px chevron. The end padding is the chevron's inset and width and 2px more, so the value stops 2px before the
+// chevron.
 const dropdownClass = cn("cursor-pointer appearance-none ps-2 pe-6 font-semibold", fieldBoxClass)
 const dropdownRootClass = "relative inline-flex"
 const dropdownChevronClass = "pointer-events-none absolute end-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
@@ -126,8 +126,7 @@ const monthButtonVariant = "ghost"
 const monthButtonSize = "icon"
 const monthButtonClass = "data-disabled:pointer-events-none data-disabled:opacity-45"
 
-// date-picker::REQ-006/AC-09: 8px each side of its text rather than the text button's 14px, so that it stands close to
-// the month buttons beside it
+// date-picker::REQ-006/AC-09: `px-2` in place of the text button's own padding
 const todayButtonVariant = "ghost"
 const todayButtonClass = "px-2"
 
@@ -146,9 +145,9 @@ export function weekendColumns(weekStartsOn: Weekday): number[] {
   return [6, 0].map((weekday) => ((weekday - weekStartsOn + 7) % 7) + 1).sort((a, b) => a - b)
 }
 
-// date-picker::REQ-006/AC-10: the weekday names of Saturday and Sunday in `--weekend`. react-day-picker gives a
-// weekday name's cell no date, so the two are coloured by their column; Tailwind compiles only a class name written
-// whole, so the class of each column is written out.
+// date-picker::REQ-006/AC-10: the weekday names of Saturday and Sunday. react-day-picker gives a weekday name's cell
+// no date, so the two are coloured by their column; Tailwind compiles only a class name written whole, so the class of
+// each column is written out.
 const weekendColumnClasses = [
   "nth-1:text-weekend",
   "nth-2:text-weekend",
@@ -190,10 +189,10 @@ const gridAreaClass = "relative isolate flow-root mx-auto w-fit"
 
 // date-picker::REQ-006/AC-11: the watermark covers the six rows of days, under the 16px weekday row and its 4px
 // spacing, and is painted under the grid. Six rows of 28px days 4px apart are 188px tall and seven are 220px wide; its
-// number's type is two thirds as tall as the rows, the date picker's exception to theming::REQ-008/AC-01, and is drawn
-// as an SVG text so that it is laid out in those 188px rather than in a line of type. A number wider than the rows is not cut. An SVG
-// text takes the pointer over the box of its line, wider and taller than its glyphs, which reaches up past the weekday
-// row into the caption row's buttons: the drawing lets the pointer through.
+// number's size, a fraction of the rows' height, is the date picker's exception to theming::REQ-008/AC-01, and it is
+// drawn as an SVG text so that it is laid out in those 188px rather than in a line of type. A number wider than the
+// rows is not cut. An SVG text takes the pointer over the box of its line, wider and taller than its glyphs, which
+// reaches up past the weekday row into the caption row's buttons: the drawing lets the pointer through.
 const watermarkClass = "pointer-events-none absolute inset-x-0 top-5 bottom-0 -z-10 overflow-visible"
 const watermarkTextClass = "fill-accent-strong font-semibold"
 const rowsWidth = 220
@@ -206,10 +205,8 @@ const watermarkBaseline = "central"
 
 // date-picker::REQ-006/AC-05 to AC-07, AC-10: a day is a 28px square with `rounded-md` corners and its number centred.
 // Under the pointer it shows the wash; the selected day has a `--primary` ground under the pointer as well, so it is
-// not given the wash; the current day, when not selected, has its number in `--primary`, or in `--weekend` on a
-// Saturday or Sunday; the days of the months before and after are muted, their Saturdays and Sundays in
-// `--weekend-muted`; the month's own Saturdays and Sundays are in `--weekend`. The selected day and the current day are
-// in a heavier weight. Keyboard focus draws the 2px `--ring` outline 2px outside it, pointer focus none.
+// not given the wash; `lookClasses` holds each look and `dayLook` picks one. Keyboard focus draws the 2px `--ring`
+// outline 2px outside it, pointer focus none.
 const dayClass =
   "grid size-7 cursor-pointer place-items-center rounded-md text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
 const lookClasses = {
@@ -224,8 +221,8 @@ const lookClasses = {
 
 /**
  * Which look a day takes, the first that applies of: selected, the current day, a day of the months before and after,
- * a day of the month's own; the last three in their weekend colour on a Saturday or Sunday (date-picker::REQ-006/AC-05,
- * AC-06, AC-10).
+ * a day of the month's own; the last three each with a look of their own for a Saturday or Sunday
+ * (date-picker::REQ-006/AC-05, AC-06, AC-10).
  */
 export function dayLook(day: { selected: boolean; today: boolean; outside: boolean; weekend: boolean }): keyof typeof lookClasses {
   if (day.selected) return "selected"

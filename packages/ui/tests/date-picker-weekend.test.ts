@@ -15,10 +15,8 @@ test.each([
   expect(weekendColumns(weekStartsOn)).toEqual(columns)
 })
 
-// date-picker::REQ-006/AC-10 and the looks it stands against: a weekend day selected is filled (REQ-006/AC-06); the
-// current day on a weekend is in the weekend's colour in the heavier weight, in the month shown or in the months before
-// and after; a weekend day of the months before and after is in the muted weekend colour, a weekday of those months
-// muted (REQ-006/AC-05); a weekend day of the month's own is the weekend's, a weekday the month's own
+// date-picker::REQ-006/AC-10 with REQ-006/AC-05 and AC-06: the look a day takes, for each mix of selected, the current
+// day, a day of the months before and after, and a Saturday or Sunday that decides it
 test.each([
   ['a selected weekend day that is the current day', { selected: true, today: true, outside: false, weekend: true }, 'selected'],
   ['the current day on a weekend', { selected: false, today: true, outside: false, weekend: true }, 'todayWeekend'],

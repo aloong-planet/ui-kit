@@ -84,8 +84,8 @@ export const Default: StoryObj<{ onValueChange: (day: Date) => void; onClick: ()
 // AC-05, AC-08 and AC-09: 6px below the trigger on its left edge, a floating surface that nothing clips, with 10px of
 // padding and `rounded-lg` corners; the caption row holds the month and the year at its start and the previous-month,
 // today and next-month buttons at its end, 8px above the weekday row; six rows of seven days, 28px squares 4px apart
-// and centred under the caption row, the days of the months before and after muted. The weekend in red and the
-// month's number behind the days (REQ-006/AC-10, AC-11) are checked in tests/date-picker.test.tsx.
+// and centred under the caption row, the days of the months before and after muted. The weekend days' colours and
+// the month's number behind the days (REQ-006/AC-10, AC-11) are checked in tests/date-picker.test.tsx.
 export const Open: Story = {
   render: () => (
     <DatePicker label="December 16, 2026" locale="en-US" labels={english} fromYear={2020} toYear={2030} defaultValue={new Date(2026, 11, 16)} />
@@ -122,10 +122,9 @@ export const Open: Story = {
 
     // The caption row: the dropdowns at its start and the previous-month, today and next-month buttons at its end, on
     // one line (which dropdown comes first is the language's, checked in packages/ui/tests/date-picker-caption.test.ts
-    // and tests/date-picker.test.tsx), and its controls' boxes; each dropdown's value 8px in from its start and its
-    // chevron 8px in from its end (date-picker::REQ-006/AC-03); the today button a `ghost` text button of the kit's
-    // default height, drawn as the month buttons, with 8px each side of its text and against the month buttons on
-    // either side (date-picker::REQ-006/AC-09, components::REQ-002)
+    // and tests/date-picker.test.tsx), and its controls' boxes; each dropdown's padding and chevron inset
+    // (date-picker::REQ-006/AC-03); the today button a `ghost` text button of the kit's default height, drawn as the
+    // month buttons, with its padding and its place against them (date-picker::REQ-006/AC-09, components::REQ-002)
     const previous = monthButton(surface, 'Previous month')
     const next = monthButton(surface, 'Next month')
     const today = within(surface).getByRole('button', { name: 'Today' })

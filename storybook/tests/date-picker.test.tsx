@@ -823,11 +823,10 @@ test('a day under the pointer shows the wash, the selected day keeps its fill, t
   }
 })
 
-// date-picker::REQ-006/AC-10 with REQ-005/AC-05, wired to the grid: in a week that starts on Sunday, the weekday names
-// of the first and the last columns are in `--weekend` and the others muted; with the clock on Saturday 19 December,
-// that day, the current day, is in `--weekend` in the heavier weight, the month's own Sunday 20 in `--weekend` in the
-// regular weight, Friday 18 in `--foreground`, and Sunday 29 November, of the month before, in `--weekend-muted`.
-// Which column each weekend day falls in, and which look wins on a weekend day, are checked in
+// date-picker::REQ-006/AC-10 with REQ-005/AC-05, wired to the grid, in a week from Sunday with the clock on Saturday 19
+// December 2026: the weekday names of each column, the current day on a weekend (19), a weekend day and a weekday of
+// the month (Sunday 20, Friday 18), and a weekend day of the month before (Sunday 29 November). Which column each
+// weekend day falls in, and which look wins on a weekend day, are checked in
 // packages/ui/tests/date-picker-weekend.test.ts.
 test('in a week from Sunday, the weekend columns\' names and weekend days are in the weekend colours', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -863,7 +862,7 @@ function watermark(surface: HTMLElement): SVGTextElement {
 }
 
 // date-picker::REQ-006/AC-11: the month shown's number follows the month shown; its drawing covers the six rows of
-// days, the number centred on them (its text's box, to half a pixel) and its type two thirds as tall as they are, in
+// days, the number centred on them (its text's box, to half a pixel) and of the size AC-11 gives it, in
 // `--accent-strong` and the heavier weight, not cut at the rows' edges; it is under the days, so a day over it is on
 // top, and takes no pointer, so it is not among what the pointer reaches there; and it is hidden from screen readers.
 // Its digits are checked with the day numbers' in Egyptian Arabic.
