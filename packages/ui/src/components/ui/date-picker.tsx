@@ -10,8 +10,7 @@ import { Button } from "./button"
 // date-picker::REQ-001 to REQ-006, built on react-day-picker after shadcn/ui's Mira `calendar` and `popover`, in the
 // kit's look and scale (components::CON-003). The trigger is the select's trigger and the popup opens where a select
 // popup opens and is drawn as one (lib/select-look.ts). The caption row (the year and month dropdowns, the month buttons
-// and the today button) and the watermark behind the days are the kit's own; react-day-picker draws the grid of days
-// and moves the focus in it.
+// and the today button) is the kit's own; react-day-picker draws the grid of days and moves the focus in it.
 
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
@@ -181,27 +180,8 @@ function gridClassNames(weekStartsOn: Weekday): Partial<ClassNames> {
 // date-picker::REQ-006/AC-10: the days that are Saturday and Sunday, Sunday being 0
 const modifiers = { weekend: { dayOfWeek: [0, 6] } }
 
-// date-picker::REQ-006/AC-08: the grid and the watermark behind its days, centred under the caption row when the row is
-// wider. The wrapper stacks its own content, so the watermark, put under the grid, stays above the popup's ground; and
-// it keeps the grid's negative margin inside it, so that its box, like the grid's, runs from the weekday row to the last
-// row of days.
-const gridAreaClass = "relative isolate flow-root mx-auto w-fit"
-
-// date-picker::REQ-006/AC-11: the watermark covers the six rows of days, under the 16px weekday row and its 4px
-// spacing, and is painted under the grid. Six rows of 28px days 4px apart are 188px tall and seven are 220px wide; its
-// number's size, a fraction of the rows' height, is the date picker's exception to theming::REQ-008/AC-01, and it is
-// drawn as an SVG text so that it is laid out in those 188px rather than in a line of type. A number wider than the
-// rows is not cut. An SVG text takes the pointer over the box of its line, wider and taller than its glyphs, which
-// reaches up past the weekday row into the caption row's buttons: the drawing lets the pointer through.
-const watermarkClass = "pointer-events-none absolute inset-x-0 top-5 bottom-0 -z-10 overflow-visible"
-const watermarkTextClass = "fill-accent-strong font-semibold"
-const rowsWidth = 220
-const rowsHeight = 188
-const watermarkViewBox = `0 0 ${rowsWidth} ${rowsHeight}`
-const watermarkSize = (rowsHeight * 2) / 3
-// The number's middle on the middle of the rows
-const watermarkAnchor = "middle"
-const watermarkBaseline = "central"
+// date-picker::REQ-006/AC-08
+const gridAreaClass = "mx-auto w-fit"
 
 // date-picker::REQ-006/AC-05 to AC-07, AC-10: a day is a 28px square with `rounded-md` corners and its number centred.
 // Under the pointer it shows the wash; the selected day has a `--primary` ground under the pointer as well, so it is
@@ -271,8 +251,8 @@ export function writesYearFirst(locale: string): boolean {
   return parts.findIndex((part) => part.type === "year") < parts.findIndex((part) => part.type === "month")
 }
 
-// date-picker::REQ-005/AC-01, AC-03, AC-04, REQ-002/AC-05 and REQ-006/AC-11: what `Intl` writes in the language passed,
-// the order in which the language writes a year and a month, and the month's number in the language's digits
+// date-picker::REQ-005/AC-01, AC-03, AC-04 and REQ-002/AC-05: what `Intl` writes in the language passed, and the order
+// in which the language writes a year and a month
 function datesIn(locale: string) {
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "narrow" })
   const weekdayName = new Intl.DateTimeFormat(locale, { weekday: "long" })
@@ -297,7 +277,6 @@ function datesIn(locale: string) {
     yearFirst: writesYearFirst(locale),
     year: (value: number) => year.format(firstOfMonth(value, 0)),
     month: (value: number) => month.format(firstOfMonth(2000, value)),
-    monthNumber: (value: number) => dayNumber.format(value + 1),
   }
 }
 
@@ -424,18 +403,6 @@ function Calendar({ locale, labels, fromYear, toYear, weekStartsOn, defaultMonth
           components={components}
           modifiers={modifiers}
         />
-        <svg aria-hidden className={watermarkClass} viewBox={watermarkViewBox}>
-          <text
-            className={watermarkTextClass}
-            x={rowsWidth / 2}
-            y={rowsHeight / 2}
-            fontSize={watermarkSize}
-            textAnchor={watermarkAnchor}
-            dominantBaseline={watermarkBaseline}
-          >
-            {dates.monthNumber(monthIndex)}
-          </text>
-        </svg>
       </div>
     </>
   )
