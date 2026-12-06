@@ -1,14 +1,18 @@
 // `pnpm check:tokens`: checks the token blocks of theme.css against the root contract (theming::REQ-003) and their
 // Tailwind mapping, and the component source against the tokens and the scale, and fails listing every problem it
-// finds. The general tokens are read from the token table of theming::REQ-004 in docs/specs/theming.md.
+// finds. The tokens, general and look tokens, are read from the token table of theming::REQ-004 in
+// docs/specs/theming.md.
 // theme.css:
-// - theming::REQ-004/AC-01: every general token is defined for every theme and for light and dark. `:root` (purple
-//   light) and `:root.dark` (purple dark) each declare every token; a theme's light and dark blocks declare the same
-//   tokens, so a token that changes with the theme in one cannot fall back to purple in the other.
-// - Every token declaration is a general token of the table in one of those blocks, or `--radius` in `:root`, so a
-//   misspelt or misplaced one, which would leave the real token on its purple value, is reported.
-// - theming::REQ-004/AC-02: every general token has its entry in Tailwind's theme, set to the token itself
-//   (`--color-<name>`, or `--shadow-pop` for the shadow), so its utilities compile to it.
+// - theming::REQ-004/AC-01: every token is defined for every theme and for light and dark, and every look token for
+//   each look. `:root` (purple light, lifted) and `:root.dark` (purple dark, lifted) each declare every token; a
+//   theme's light and dark blocks declare the same tokens, so a token that changes with the theme in one cannot fall
+//   back to purple in the other; the glass blocks, light and dark, each declare every look token. A look token takes
+//   its value from the general tokens of the theme in force, so the theme blocks declare none, and the glass blocks
+//   declare only look tokens.
+// - Every token declaration is a token of the table in one of those blocks, or `--radius` in `:root`, so a misspelt
+//   or misplaced one, which would leave the real token on its purple or lifted value, is reported.
+// - theming::REQ-004/AC-02: every token has its entry in Tailwind's theme, set to the token itself (`--color-<name>`,
+//   or the token's own name for a `--shadow-` token), so its utilities compile to it.
 // - theming::REQ-010/AC-06: `scrollbar-width` and `scrollbar-color` appear only inside the Firefox-only block.
 // The component source, every file under src/components: each class in it is judged by the CSS Tailwind compiles it
 // to with this stylesheet, so it is caught whatever form it is written in; the strings it writes, its imports, its
@@ -16,8 +20,9 @@
 // - components::CON-004: in any declaration, no colour literal, no named or system colour, no colour of Tailwind's own
 //   theme, no general token changed by a modifier, and no variable but a general token, one of Tailwind's own or, in a
 //   width or a height, one of the lengths Base UI sets on a popup's positioner (a colour property set to anything else
-//   is reported too); and no branch on the theme or on light/dark (a selector or condition on `.dark`, `data-theme` or
-//   `prefers-color-scheme`, the class `dark` or `dataset.theme` in script, the theming modules).
+//   is reported too); and no branch on the theme, on light/dark or on the look (a selector or condition on `.dark`,
+//   `data-theme`, `data-look` or `prefers-color-scheme`, the class `dark`, `dataset.theme` or `dataset.look` in script,
+//   the theming modules).
 // - components::REQ-001/AC-04: no transition of a colour property or of `all`.
 // - theming::REQ-008/AC-01: font families, font sizes and radii only from the scale theme.css defines.
 import { readdirSync, readFileSync } from 'node:fs'
@@ -26,17 +31,19 @@ import { fileURLToPath } from 'node:url'
 import { parse, type AtRule, type Node, type Rule } from 'postcss'
 import { __unstable__loadDesignSystem } from 'tailwindcss'
 import ts from 'typescript'
-import { tableTokens, TokenTableError } from './token-table.ts'
+import { lookTokens, tableTokens, TokenTableError } from './token-table.ts'
 
-// The general tokens: the Kit token column of the token table under theming::REQ-004 in docs/specs/theming.md, one
-// or more tokens to a row. The check reads the spec itself, so a row added to the table is checked like the others; a
-// table it cannot read stops it at once.
+// The tokens: the Kit token column of the token table under theming::REQ-004 in docs/specs/theming.md, one or more
+// tokens to a row, the look tokens those of the rows from `--choice` on. The check reads the spec itself, so a row
+// added to the table is checked like the others; a table it cannot read stops it at once.
 const specFile = fileURLToPath(new URL('../../../docs/specs/theming.md', import.meta.url))
-const tokens = readTokens(readFileSync(specFile, 'utf8').split(/\r?\n/))
+const specLines = readFileSync(specFile, 'utf8').split(/\r?\n/)
+const tokens = readTokens(tableTokens)
+const looks = readTokens(lookTokens)
 
-function readTokens(lines: string[]): string[] {
+function readTokens(read: (lines: string[]) => string[]): string[] {
   try {
-    return tableTokens(lines)
+    return read(specLines)
   } catch (error) {
     if (!(error instanceof TokenTableError)) throw error
     console.error(`docs/specs/theming.md:${error.line}: ${error.message}`)
@@ -53,7 +60,9 @@ const themeBlocks = ['blue', 'amber'].map((theme) => [
   `:root[data-theme="${theme}"]`,
   `:root.dark[data-theme="${theme}"]`,
 ])
-const blocks = [...rootBlocks, ...themeBlocks.flat()]
+// lifted is the root's own look; glass overrides it, in light and in dark
+const lookBlocks = [':root[data-look="glass"]', ':root.dark[data-look="glass"]']
+const blocks = [...rootBlocks, ...themeBlocks.flat(), ...lookBlocks]
 const firefoxOnly = 'not selector(::-webkit-scrollbar)'
 
 const file = fileURLToPath(new URL('../src/theme.css', import.meta.url))
@@ -85,12 +94,20 @@ sheet.walkDecls(/^--/, (decl) => {
     return
   }
   if (!set) problems.push(`${at(decl)}: ${decl.prop} is declared outside the token blocks (${blocks.join(', ')})`)
-  else if (!tokens.includes(decl.prop)) problems.push(`${at(decl)}: ${decl.prop} in ${block} is not a general token`)
+  else if (!tokens.includes(decl.prop)) problems.push(`${at(decl)}: ${decl.prop} in ${block} is not a token of the table`)
+  else if (lookBlocks.includes(block ?? '') && !looks.includes(decl.prop))
+    problems.push(`${at(decl)}: ${decl.prop} in ${block} is not a look token`)
+  else if (themeBlocks.flat().includes(block ?? '') && looks.includes(decl.prop))
+    problems.push(`${at(decl)}: ${decl.prop} in ${block} is a look token, which takes its value from the general tokens`)
   else set.add(decl.prop)
 })
 
 for (const block of rootBlocks) {
   const missing = tokens.filter((token) => !declared.get(block)?.has(token))
+  if (missing.length > 0) problems.push(`${block} does not declare ${missing.join(', ')}`)
+}
+for (const block of lookBlocks) {
+  const missing = looks.filter((token) => !declared.get(block)?.has(token))
   if (missing.length > 0) problems.push(`${block} does not declare ${missing.join(', ')}`)
 }
 for (const [light, dark] of themeBlocks) {
@@ -102,8 +119,8 @@ for (const [light, dark] of themeBlocks) {
   if (onlyLight.length > 0) problems.push(`${dark} does not declare ${onlyLight.join(', ')}, which ${light} declares`)
   if (onlyDark.length > 0) problems.push(`${light} does not declare ${onlyDark.join(', ')}, which ${dark} declares`)
 }
-// theming::REQ-004/AC-02: each general token has its entry in Tailwind's theme, set to the token itself, so that its
-// utilities compile to it: `--color-<name>` for a colour, and the shadow token under its own name
+// theming::REQ-004/AC-02: each token has its entry in Tailwind's theme, set to the token itself, so that its
+// utilities compile to it: `--color-<name>` for a colour, and a shadow token under its own name
 for (const token of tokens) {
   const entry = token.startsWith('--shadow-') ? token : `--color-${token.slice('--'.length)}`
   const entries = mapping.get(entry) ?? []
@@ -192,7 +209,7 @@ const coloursNamedIn = (value: string) =>
   [...value.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|url\([^)]*\)/gi, '').matchAll(/(?<![\w-])[a-z]+(?![\w(-])/gi)]
     .map(([word]) => word)
     .filter((word) => namedColours.has(word.toLowerCase()))
-const themeBranch = /\.dark\b|data-theme|prefers-color-scheme/
+const themeBranch = /\.dark\b|data-theme|data-look|prefers-color-scheme/
 const colourProperty = /(^|-)colou?r$|^(fill|stroke|background)$/
 const colourKeyword = /^(transparent|currentcolor|inherit|initial|unset|revert|none)$/i
 const colourTransition =
@@ -210,11 +227,11 @@ const translateProperty = /^--tw-translate-[xy]$/
 // What is wrong with one declaration a component sets, if anything
 function declarationProblems({ prop, value, context }: Declaration): string[] {
   const found: string[] = []
-  if (context.some((condition) => themeBranch.test(condition))) found.push('branches on the theme or on light/dark')
+  if (context.some((condition) => themeBranch.test(condition))) found.push('branches on the theme, light/dark or the look')
   if (colourLiteral.test(value)) found.push(`sets ${prop} to a colour literal, ${value}`)
   const named = coloursNamedIn(value)
   if (named.length > 0) found.push(`sets ${prop} to a named colour, ${named.join(', ')}`)
-  // A variable is a general token, or one of Tailwind's own: its utilities' `--tw-*` and the variables of its theme.
+  // A variable is a token of the table, or one of Tailwind's own: its utilities' `--tw-*` and the variables of its theme.
   // Any other is read without knowing what it holds, so it fails whatever the property.
   for (const [, name] of value.matchAll(/var\((--[\w-]+)/g)) {
     const themeValue = themeValues.get(name)
@@ -222,13 +239,13 @@ function declarationProblems({ prop, value, context }: Declaration): string[] {
       if (!themeNames.color.has(name.slice('--color-'.length)))
         found.push(`sets ${prop} to ${name}, a colour of Tailwind's theme`)
     } else if (tokens.includes(name) || name === scaleBase || name.startsWith('--tw-')) {
-      // a general token, the base of the radius steps, or a variable of a Tailwind utility
+      // a token of the table, the base of the radius steps, or a variable of a Tailwind utility
     } else if (positionerLengths.has(name) && sizeProperty.test(prop)) {
       // a length Base UI sets on a popup's positioner, sizing the popup
     } else if (swipeLengths.has(name) && translateProperty.test(prop)) {
       // a length Base UI sets on a toast while it is swiped, moving the toast
     } else if (themeValue === undefined)
-      found.push(`sets ${prop} to ${name}, which is neither a general token nor a variable of Tailwind's`)
+      found.push(`sets ${prop} to ${name}, which is neither a token of the table nor a variable of Tailwind's`)
     else if (colourLiteral.test(themeValue) || coloursNamedIn(themeValue).length > 0)
       found.push(`sets ${prop} to ${name}, a variable of Tailwind's theme that holds a colour`)
   }
@@ -239,7 +256,7 @@ function declarationProblems({ prop, value, context }: Declaration): string[] {
     !colourLiteral.test(value) &&
     named.length === 0
   )
-    found.push(`sets ${prop} to ${value}, which is not a general token`)
+    found.push(`sets ${prop} to ${value}, which is not a token of the table`)
   if (prop === 'font-size' && !fontSizes.has(value))
     found.push(`sets a font size off the scale (${scaleList('text', themeNames.text)})`)
   if ((prop === 'font-family' && !fontFamilies.has(value)) || prop === 'font')
@@ -275,26 +292,30 @@ for (const path of componentFiles) {
     // An import of the theming modules, whose only use in a component would be to branch on the theme
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) {
       const specifier = (node.moduleSpecifier as ts.StringLiteral).text
-      if (themingModule.test(specifier)) report(node, `imports ${specifier}, a branch on the theme or on light/dark`)
+      if (themingModule.test(specifier)) report(node, `imports ${specifier}, a branch on the theme, light/dark or the look`)
       return
     }
-    // A string: a colour literal, a branch on the theme or on light/dark in script (`data-theme`, the media query,
-    // the class `dark`), and each class in it, by the CSS Tailwind compiles it to
+    // A string: a colour literal, a branch on the theme, light/dark or the look in script (`data-theme`, `data-look`,
+    // the media query, the class `dark`), and each class in it, by the CSS Tailwind compiles it to
     if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {
       const text = node.text
       const words = text.split(/\s+/).filter(Boolean)
       if (colourLiteral.test(text)) report(node, `"${text}" writes a colour literal`)
-      if (/data-theme|prefers-color-scheme/.test(text) || words.includes('dark'))
-        report(node, `"${text}" branches on the theme or on light/dark`)
+      if (/data-theme|data-look|prefers-color-scheme/.test(text) || words.includes('dark'))
+        report(node, `"${text}" branches on the theme, light/dark or the look`)
       const compiled = designSystem.candidatesToCss(words)
       words.forEach((word, i) => {
         const css = compiled[i]
         if (css) for (const decl of declarations(css)) for (const problem of declarationProblems(decl)) report(node, `\`${word}\` ${problem}`)
       })
     }
-    // `dataset.theme` read in script
-    if (ts.isPropertyAccessExpression(node) && node.name.text === 'theme' && /\bdataset$/.test(node.expression.getText(source)))
-      report(node, 'reads dataset.theme, a branch on the theme')
+    // `dataset.theme` or `dataset.look` read in script
+    if (
+      ts.isPropertyAccessExpression(node) &&
+      (node.name.text === 'theme' || node.name.text === 'look') &&
+      /\bdataset$/.test(node.expression.getText(source))
+    )
+      report(node, `reads dataset.${node.name.text}, a branch on the ${node.name.text}`)
     // A style object: an object given to a `style` attribute or under a `style` key
     const styleObject =
       node.parent &&
@@ -336,11 +357,12 @@ if (problems.length > 0) {
   process.exit(1)
 }
 console.log(
-  `theme.css: the ${tokens.length} general tokens of the spec's token table, in ${blocks.length} blocks and each ` +
-    "with its entry in Tailwind's theme; no standard scrollbar property outside the Firefox-only block",
+  `theme.css: the ${tokens.length - looks.length} general and ${looks.length} look tokens of the spec's token table, ` +
+    `in ${blocks.length} blocks and each with its entry in Tailwind's theme; no standard scrollbar property outside ` +
+    'the Firefox-only block',
 )
 console.log(
-  `src/components: ${componentFiles.length} file(s) use only general tokens and the scale ` +
+  `src/components: ${componentFiles.length} file(s) use only the tokens and the scale ` +
     `(${scaleList('text', themeNames.text)}; ${scaleList('rounded', themeNames.radius)}; ` +
-    `${scaleList('font', themeNames.font)}), with no colour transition and no branch on the theme or light/dark`,
+    `${scaleList('font', themeNames.font)}), with no colour transition and no branch on the theme, light/dark or the look`,
 )
