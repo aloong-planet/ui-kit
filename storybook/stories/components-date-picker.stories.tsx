@@ -265,7 +265,7 @@ export const NearRightEdge: Story = {
 }
 
 // date-picker::REQ-004/AC-08: a picker whose years end before the current day's year, its today button disabled, for
-// the owner to see; tests/date-picker.test.tsx checks when the button is disabled.
+// the owner to see; packages/ui/tests/date-picker-today.test.ts checks when the button is disabled.
 export const TodayOutsideYears: Story = {
   render: () => <DatePicker label="No day chosen" locale="en-US" labels={english} fromYear={2000} toYear={2010} defaultValue={null} />,
   play: async ({ canvas }) => {

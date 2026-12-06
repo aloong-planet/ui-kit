@@ -121,10 +121,11 @@ test.each([
 })
 
 // date-picker::REQ-004/AC-08, AC-07: the clock passes midnight between the opening and the press; by the pointer while
-// another month is shown, and by Enter after Tab from the grid's day while the current day is the selected one
+// another month is shown, and by Enter or Space after Tab from the grid's day while the current day is the selected one
 test.each([
   ['the pointer, January shown', 'pointer', new Date(2026, 0, 5)],
-  ['Tab and Enter, the current day selected', 'keyboard', new Date(2026, 11, 16)],
+  ['Tab and Enter, the current day selected', '{Enter}', new Date(2026, 11, 16)],
+  ['Tab and Space, the current day selected', ' ', new Date(2026, 11, 16)],
 ] as const)('the today button chooses the current day by %s', async (_, by, selected) => {
   vi.useFakeTimers({ toFake: ['Date'] })
   try {
@@ -139,7 +140,7 @@ test.each([
     } else {
       await userEvent.keyboard('{Tab}')
       if (document.activeElement !== button) throw new Error('Tab from the grid did not reach the today button')
-      await userEvent.keyboard('{Enter}')
+      await userEvent.keyboard(by)
     }
     await vi.waitFor(() => expect(isOpen()).toBe(false))
     expect({ reported: reported(onValueChange), focused: document.activeElement === opener(canvas) }).toEqual({
@@ -208,23 +209,30 @@ test('Esc closes the popup onto the trigger, and a click outside closes it and a
 })
 
 // date-picker::REQ-002/AC-07: Tab and Shift+Tab, pressed more times than the popup has controls, keep the focus among
-// its six: the two month buttons, the two dropdowns, the grid's focused day and the today button
+// its six: the two month buttons, the two dropdowns, the grid's focused day and the today button. The clock is set
+// within the years given, where the today button can be pressed (date-picker::REQ-004/AC-08).
 test.each([
   ['Tab', '{Tab}'],
   ['Shift+Tab', '{Shift>}{Tab}{/Shift}'],
 ])('%s keeps the focus inside the open popup', async (_, key) => {
-  const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />)
-  const surface = await open(canvas)
-  const reached = new Set<Element>()
-  for (let press = 0; press < 8; press++) {
-    await userEvent.keyboard(key)
-    const focused = document.activeElement
-    if (!focused || !surface.contains(focused)) throw new Error(`the focus left the popup on press ${press + 1}`)
-    reached.add(focused)
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    vi.setSystemTime(new Date(2026, 11, 16, 12))
+    const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />)
+    const surface = await open(canvas)
+    const reached = new Set<Element>()
+    for (let press = 0; press < 8; press++) {
+      await userEvent.keyboard(key)
+      const focused = document.activeElement
+      if (!focused || !surface.contains(focused)) throw new Error(`the focus left the popup on press ${press + 1}`)
+      reached.add(focused)
+    }
+    expect([...reached].map((element) => element.getAttribute('aria-label') ?? element.textContent).sort()).toEqual(
+      ['Month', 'Next month', 'Previous month', 'Today', 'Wednesday, December 16, 2026', 'Year'].sort(),
+    )
+  } finally {
+    vi.useRealTimers()
   }
-  expect([...reached].map((element) => element.getAttribute('aria-label') ?? element.textContent).sort()).toEqual(
-    ['Month', 'Next month', 'Previous month', 'Today', 'Wednesday, December 16, 2026', 'Year'].sort(),
-  )
 })
 
 // date-picker::REQ-003/AC-02, AC-06: the next- and previous-month buttons show the month after and before; in the

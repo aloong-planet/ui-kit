@@ -327,8 +327,8 @@ function Calendar({ locale, labels, fromYear, toYear, weekStartsOn, defaultMonth
         classNames={classNames}
         components={components}
       />
-      {/* date-picker::REQ-004/AC-08: `today` is the day the grid marks as current. Unlike the month buttons, this one
-          cannot become disabled while the popup is open, so a disabled one leaves the Tab order. */}
+      {/* date-picker::REQ-004/AC-08: `today` is the day the grid marks as current. Unlike the month buttons, nothing
+          done in the popup disables this one, so a disabled one leaves the Tab order. */}
       <div className={todayRowClass}>
         <Button
           variant={todayButtonVariant}

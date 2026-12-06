@@ -203,9 +203,9 @@ rejected (this repository keeps decisions in its specs; see `AGENTS.md`).
 - **A month button keeps the focus when it becomes disabled** (date-picker::REQ-003/AC-07), so the focus stays where
   the user put it. Rejected: a disabled button out of the Tab order, with the focus moved to the grid.
 - **A today button that chooses the current day and closes the popup** (date-picker::REQ-004/AC-08), as the browser's
-  own date picker and Ant Design's do, in one press. It is disabled, not hidden, where the popup cannot show the
-  current day, so the popup keeps its height; and its text is the app's, as `Intl` writes the word for today in lower
-  case. Rejected: a button that only shows the current month, leaving the press on the day to do.
+  own date picker and Ant Design's do, in one press, and disabled, not hidden, where the popup cannot show the current
+  day, as theirs are. Its text is the app's, as `Intl` writes the word for today in lower case. Rejected: a button that
+  only shows the current month, leaving the press on the day to do.
 - **Six rows of days in every month** (date-picker::REQ-002/AC-04). The popup keeps its height as the months change, so
   a popup opened above its trigger does not move away from it. Rejected: as many rows as the month needs.
 - **The selected day is filled, the current day only coloured** (date-picker::REQ-006/AC-06). The fill reads as the
