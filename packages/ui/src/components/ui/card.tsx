@@ -1,7 +1,8 @@
+import { createChangeEventDetails } from "@base-ui/react/internals/createBaseUIEventDetails"
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { createContext, useContext, type ComponentProps, type ReactNode } from "react"
+import { createContext, useContext, useId, type ComponentProps, type ReactNode } from "react"
 
 // components::REQ-006, restyled from shadcn/ui's Mira card to the kit's look and scale (components::CON-003): a card
 // and the parts it stacks, each optional — a header (a title, a description under it and an action at its top-right
@@ -69,20 +70,39 @@ type SelectableCardProps = CardBase &
 
 export type CardProps = StaticCardProps | SelectableCardProps
 
-function Card(props: CardProps) {
-  if (props.variant === "selectable") {
-    const { className, variant, size = "default", ...toggleProps } = props
-    return (
-      <CardSize.Provider value={size}>
-        <TogglePrimitive
-          className={cn(cardVariants({ variant, size }), className)}
-          nativeButton={false}
-          render={<div />}
-          {...toggleProps}
-        />
-      </CardSize.Provider>
-    )
+function SelectableCard({
+  className, variant, size = "default", pressed, onPressedChange, style, ...toggleProps
+}: SelectableCardProps) {
+  const value = useId()
+  // The primitive reads selection from its group. An explicit pressed prop belongs to the Card's caller.
+  const controlledProps = pressed === undefined ? {} : {
+    "aria-pressed": pressed,
+    "data-pressed": pressed ? "" : undefined,
+    style: typeof style === "function" ? (state: TogglePrimitive.State) => style({ ...state, pressed }) : style,
+    onPressedChange: ((_, request) => {
+      request.cancel()
+      onPressedChange?.(!pressed, createChangeEventDetails(request.reason, request.event, request.trigger))
+    }) satisfies NonNullable<TogglePrimitive.Props["onPressedChange"]>,
   }
+  return (
+    <CardSize.Provider value={size}>
+      <TogglePrimitive
+        value={value}
+        className={cn(cardVariants({ variant, size }), className)}
+        nativeButton={false}
+        render={<div />}
+        pressed={pressed}
+        style={style}
+        onPressedChange={onPressedChange}
+        {...toggleProps}
+        {...controlledProps}
+      />
+    </CardSize.Provider>
+  )
+}
+
+function Card(props: CardProps) {
+  if (props.variant === "selectable") return <SelectableCard {...props} />
   const { className, variant = "default", size = "default", ...divProps } = props
   return (
     <CardSize.Provider value={size}>
