@@ -9,9 +9,9 @@ import { Button } from "./button"
 
 // date-picker::REQ-001 to REQ-006, built on react-day-picker after shadcn/ui's Mira `calendar` and `popover`, in the
 // kit's look and scale (components::CON-003). The trigger is the select's trigger and the popup opens where a select
-// popup opens and is drawn as one (lib/select-look.ts). The caption row (the month buttons and the year and month
-// dropdowns) and the today row under the grid are the kit's own; react-day-picker draws the grid of days and moves the
-// focus in it.
+// popup opens and is drawn as one (lib/select-look.ts). The caption row (the year and month dropdowns, the month buttons
+// and the today button) and the watermark behind the days are the kit's own; react-day-picker draws the grid of days
+// and moves the focus in it.
 
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
@@ -91,9 +91,10 @@ export function canChooseToday({ today, fromYear, toYear }: { today: Date; fromY
 // The popup: a floating surface with 10px of padding, the caption row 8px above the weekday row
 // (date-picker::REQ-002/AC-03, REQ-006/AC-01). Nothing moves as it opens or closes (components::REQ-001/AC-04). Where
 // it fits neither below nor above its trigger, it is as tall as the room Base UI measures on the side it opens and its
-// days scroll inside it (date-picker::REQ-002/AC-09), as the select's options do; its width is never limited, which
-// would cut the grid's columns.
-const popupClass = cn("max-h-(--available-height) overflow-y-auto p-2.5", surfaceClass)
+// days scroll inside it (date-picker::REQ-002/AC-09), as the select's options do. It is at most as wide as the window
+// (date-picker::REQ-002/AC-10): with the alignment shift on, the width Base UI measures is the window's, whichever side
+// of it the trigger stands.
+const popupClass = cn("max-h-(--available-height) max-w-(--available-width) overflow-y-auto p-2.5", surfaceClass)
 
 // The popup opens where a select popup opens (date-picker::REQ-002/AC-02), except at the window's edges: the select
 // turns off Base UI's alignment flip and shift, the date picker keeps them, so a popup that would cross the right edge
@@ -105,8 +106,11 @@ const placement = {
   collisionAvoidance: { ...popupPlacement.collisionAvoidance, align: "flip" },
   collisionPadding: { top: 5, right: 0, bottom: 5, left: 0 },
 } as const
-const captionClass = "mb-2 flex items-center justify-between gap-1"
+// date-picker::REQ-002/AC-05: the dropdowns at the caption row's start, the month buttons and the today button at its
+// end; on a popup narrower than the row the buttons wrap to a second line, at its end (date-picker::REQ-002/AC-10)
+const captionClass = "mb-2 flex flex-wrap items-center gap-1"
 const dropdownsClass = "flex items-center gap-1"
+const buttonsClass = "ms-auto flex items-center gap-1"
 
 // date-picker::REQ-006/AC-03: a dropdown is the system's own `<select>`, drawn in the select trigger's box with its value
 // and a 14px chevron. The chevron stands 12px in from the right edge, as in the trigger, and the value stops 10px before
@@ -122,9 +126,7 @@ const monthButtonVariant = "ghost"
 const monthButtonSize = "icon"
 const monthButtonClass = "data-disabled:pointer-events-none data-disabled:opacity-45"
 
-// date-picker::REQ-006/AC-09. The grid's negative margin puts its last row of days on this row's top margin, so the
-// margin is the whole gap.
-const todayRowClass = "mt-2 flex justify-end"
+// date-picker::REQ-006/AC-09
 const todayButtonVariant = "ghost"
 
 // The keys of the two dropdowns, which the caption row orders by the language
@@ -134,34 +136,95 @@ const monthKey = "month"
 // One day is chosen at a time
 const selectionMode = "single"
 
-// The grid: seven 28px columns 4px apart, and the rows 4px apart (date-picker::REQ-006/AC-05). A table spaces its
-// cells from its own edges as well as from each other; its negative margin puts the outer cells on the popup's padding.
-// The caption row is wider than the grid in some languages (the year and month as Chinese writes them need 237px, the
-// grid 220px), and the popup is as wide as the wider of the two: the grid is centred under the caption row. The weekday
-// row is 16px tall, a whole number of pixels, so that a popup opened above its trigger stands a whole 6px from it.
-const classNames: Partial<ClassNames> = {
-  root: "mx-auto w-fit",
-  month_caption: "sr-only",
-  month_grid: "-m-1 border-separate border-spacing-1",
-  // date-picker::REQ-006/AC-04
-  weekday: "w-7 p-0 text-center text-xs leading-4 font-normal text-muted-foreground",
-  // date-picker::REQ-002/AC-04: react-day-picker leaves a day after December of `toYear` without a button, so a cell
-  // is as tall as a day itself and a row of such days keeps its height
-  day: "h-7 p-0",
+/**
+ * The columns, counted from 1, of Saturday and Sunday in a week that starts on `weekStartsOn`, Sunday being 0
+ * (date-picker::REQ-005/AC-05, REQ-006/AC-10).
+ */
+export function weekendColumns(weekStartsOn: Weekday): number[] {
+  return [6, 0].map((weekday) => ((weekday - weekStartsOn + 7) % 7) + 1).sort((a, b) => a - b)
 }
 
-// date-picker::REQ-006/AC-05 to AC-07: a day is a 28px square with `rounded-md` corners and its number centred. Under
-// the pointer it shows the wash; the selected day has a `--primary` ground under the pointer as well, so it is not
-// given the wash; the current day, when not selected, has its number in `--primary`; the days of the months before
-// and after are muted. The selected day and the current day are in a heavier weight. Keyboard focus draws the 2px
-// `--ring` outline 2px outside it, pointer focus none.
+// date-picker::REQ-006/AC-10: the weekday names of Saturday and Sunday in `--primary`. react-day-picker gives a weekday
+// name's cell no date, so the two are coloured by their column; Tailwind compiles only a class name written whole, so
+// the class of each column is written out.
+const weekendColumnClasses = [
+  "nth-1:text-primary",
+  "nth-2:text-primary",
+  "nth-3:text-primary",
+  "nth-4:text-primary",
+  "nth-5:text-primary",
+  "nth-6:text-primary",
+  "nth-7:text-primary",
+]
+
+// The grid: seven 28px columns 4px apart, and the rows 4px apart (date-picker::REQ-006/AC-05). A table spaces its
+// cells from its own edges as well as from each other; its negative margin puts the outer cells on the popup's padding,
+// so the grid's box runs from the first column to the last and from the weekday row to the last row of days. The
+// weekday row is 16px tall, a whole number of pixels, so that a popup opened above its trigger stands a whole 6px from
+// it.
+function gridClassNames(weekStartsOn: Weekday): Partial<ClassNames> {
+  return {
+    month_caption: "sr-only",
+    month_grid: "-m-1 border-separate border-spacing-1",
+    // date-picker::REQ-006/AC-04
+    weekday: cn(
+      "w-7 p-0 text-center text-xs leading-4 font-normal text-muted-foreground",
+      weekendColumns(weekStartsOn).map((column) => weekendColumnClasses[column - 1]),
+    ),
+    // date-picker::REQ-002/AC-04: react-day-picker leaves a day after December of `toYear` without a button, so a
+    // cell is as tall as a day itself and a row of such days keeps its height
+    day: "h-7 p-0",
+  }
+}
+
+// date-picker::REQ-006/AC-10: the days that are Saturday and Sunday, Sunday being 0
+const modifiers = { weekend: { dayOfWeek: [0, 6] } }
+
+// date-picker::REQ-006/AC-08: the grid and the watermark behind its days, centred under the caption row when the row is
+// wider. The wrapper stacks its own content, so the watermark, put under the grid, stays above the popup's ground; and
+// it keeps the grid's negative margin inside it, so that its box, like the grid's, runs from the weekday row to the last
+// row of days.
+const gridAreaClass = "relative isolate flow-root mx-auto w-fit"
+
+// date-picker::REQ-006/AC-11: the watermark covers the six rows of days, under the 16px weekday row and its 4px
+// spacing, and is painted under the grid. Six rows of 28px days 4px apart are 188px tall and seven are 220px wide; its
+// number is as tall as the rows, the date picker's exception to theming::REQ-008/AC-01, and is drawn as an SVG text so
+// that it is laid out in those 188px rather than in a line of type. A number wider than the rows is not cut. An SVG
+// text takes the pointer over a box wider and taller than its glyphs, so the drawing lets the pointer through.
+const watermarkClass = "pointer-events-none absolute inset-x-0 top-5 bottom-0 -z-10 overflow-visible"
+const watermarkTextClass = "fill-accent-strong font-semibold"
+const rowsWidth = 220
+const rowsHeight = 188
+const watermarkViewBox = `0 0 ${rowsWidth} ${rowsHeight}`
+// The number's middle on the middle of the rows
+const watermarkAnchor = "middle"
+const watermarkBaseline = "central"
+
+// date-picker::REQ-006/AC-05 to AC-07, AC-10: a day is a 28px square with `rounded-md` corners and its number centred.
+// Under the pointer it shows the wash; the selected day has a `--primary` ground under the pointer as well, so it is
+// not given the wash; the current day, when not selected, has its number in `--primary`; the days of the months before
+// and after are muted; the month's own Saturdays and Sundays are in `--primary`. The selected day and the current day
+// are in a heavier weight. Keyboard focus draws the 2px `--ring` outline 2px outside it, pointer focus none.
 const dayClass =
   "grid size-7 cursor-pointer place-items-center rounded-md text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
-const selectedDayClass = "bg-primary font-semibold text-primary-foreground"
-const otherDayClass = "hover:bg-accent"
-const todayClass = "font-semibold text-primary"
-const outsideDayClass = "text-muted-foreground"
-const ownDayClass = "text-foreground"
+const lookClasses = {
+  selected: "bg-primary font-semibold text-primary-foreground",
+  today: "hover:bg-accent font-semibold text-primary",
+  outside: "hover:bg-accent text-muted-foreground",
+  weekend: "hover:bg-accent text-primary",
+  own: "hover:bg-accent text-foreground",
+}
+
+/**
+ * Which look a day takes, the first that applies of: selected, the current day, a day of the months before and after,
+ * a Saturday or Sunday, a day of the month's own (date-picker::REQ-006/AC-05, AC-06, AC-10).
+ */
+export function dayLook(day: { selected: boolean; today: boolean; outside: boolean; weekend: boolean }): keyof typeof lookClasses {
+  if (day.selected) return "selected"
+  if (day.today) return "today"
+  if (day.outside) return "outside"
+  return day.weekend ? "weekend" : "own"
+}
 
 // The button of a day. react-day-picker moves the focus by marking a day focused, and the day's button takes the focus
 // when it is marked. The current day is announced as the current date (date-picker::REQ-005/AC-03); the selected day is
@@ -179,9 +242,14 @@ function DayButton({ day, modifiers, ...props }: DayButtonProps) {
       aria-current={modifiers.today ? "date" : undefined}
       className={cn(
         dayClass,
-        modifiers.selected
-          ? selectedDayClass
-          : [otherDayClass, modifiers.today ? todayClass : day.outside ? outsideDayClass : ownDayClass],
+        lookClasses[
+          dayLook({
+            selected: Boolean(modifiers.selected),
+            today: Boolean(modifiers.today),
+            outside: day.outside,
+            weekend: Boolean(modifiers.weekend),
+          })
+        ],
       )}
     />
   )
@@ -198,8 +266,8 @@ export function writesYearFirst(locale: string): boolean {
   return parts.findIndex((part) => part.type === "year") < parts.findIndex((part) => part.type === "month")
 }
 
-// date-picker::REQ-005/AC-01, AC-03, AC-04 and REQ-002/AC-05: what `Intl` writes in the language passed, and the order
-// in which the language writes a year and a month
+// date-picker::REQ-005/AC-01, AC-03, AC-04, REQ-002/AC-05 and REQ-006/AC-11: what `Intl` writes in the language passed,
+// the order in which the language writes a year and a month, and the month's number in the language's digits
 function datesIn(locale: string) {
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "narrow" })
   const weekdayName = new Intl.DateTimeFormat(locale, { weekday: "long" })
@@ -218,7 +286,14 @@ function datesIn(locale: string) {
     labelDayButton: (date) => fullDate.format(date),
     labelWeekday: (date) => weekdayName.format(date),
   }
-  return { formatters, labels, yearFirst: writesYearFirst(locale), year: (value: number) => year.format(firstOfMonth(value, 0)), month: (value: number) => month.format(firstOfMonth(2000, value)) }
+  return {
+    formatters,
+    labels,
+    yearFirst: writesYearFirst(locale),
+    year: (value: number) => year.format(firstOfMonth(value, 0)),
+    month: (value: number) => month.format(firstOfMonth(2000, value)),
+    monthNumber: (value: number) => dayNumber.format(value + 1),
+  }
 }
 
 type CalendarProps = {
@@ -238,6 +313,7 @@ function Calendar({ locale, labels, fromYear, toYear, weekStartsOn, defaultMonth
   const [today] = useState(() => new Date())
   const [month, setMonth] = useState(() => openingMonth({ defaultMonth, selected, today, fromYear, toYear }))
   const dates = useMemo(() => datesIn(locale), [locale])
+  const classNames = useMemo(() => gridClassNames(weekStartsOn), [weekStartsOn])
   const year = month.getFullYear()
   const monthIndex = month.getMonth()
   const first = year === fromYear && monthIndex === 0
@@ -282,63 +358,78 @@ function Calendar({ locale, labels, fromYear, toYear, weekStartsOn, defaultMonth
   return (
     <>
       <div className={captionClass}>
-        <Button
-          variant={monthButtonVariant}
-          size={monthButtonSize}
-          aria-label={labels.previousMonth}
-          className={monthButtonClass}
-          disabled={first}
-          focusableWhenDisabled
-          onClick={() => setMonth(firstOfMonth(year, monthIndex - 1))}
-        >
-          <ChevronLeft />
-        </Button>
         <div className={dropdownsClass}>{dates.yearFirst ? [yearDropdown, monthDropdown] : [monthDropdown, yearDropdown]}</div>
-        <Button
-          variant={monthButtonVariant}
-          size={monthButtonSize}
-          aria-label={labels.nextMonth}
-          className={monthButtonClass}
-          disabled={last}
-          focusableWhenDisabled
-          onClick={() => setMonth(firstOfMonth(year, monthIndex + 1))}
-        >
-          <ChevronRight />
-        </Button>
+        <div className={buttonsClass}>
+          <Button
+            variant={monthButtonVariant}
+            size={monthButtonSize}
+            aria-label={labels.previousMonth}
+            className={monthButtonClass}
+            disabled={first}
+            focusableWhenDisabled
+            onClick={() => setMonth(firstOfMonth(year, monthIndex - 1))}
+          >
+            <ChevronLeft />
+          </Button>
+          {/* date-picker::REQ-004/AC-08: `today` is the day the grid marks as current. Unlike the month buttons,
+              nothing done in the popup disables this one, so a disabled one leaves the Tab order. */}
+          <Button
+            variant={todayButtonVariant}
+            disabled={!canChooseToday({ today, fromYear, toYear })}
+            onClick={() => onChoose(localDay(today))}
+          >
+            {labels.today}
+          </Button>
+          <Button
+            variant={monthButtonVariant}
+            size={monthButtonSize}
+            aria-label={labels.nextMonth}
+            className={monthButtonClass}
+            disabled={last}
+            focusableWhenDisabled
+            onClick={() => setMonth(firstOfMonth(year, monthIndex + 1))}
+          >
+            <ChevronRight />
+          </Button>
+        </div>
       </div>
-      <DayPicker
-        mode={selectionMode}
-        // A press on the selected day chooses it again rather than clearing it (date-picker::REQ-004/AC-01)
-        required
-        selected={selected ?? undefined}
-        onSelect={(day) => onChoose(localDay(day))}
-        month={month}
-        onMonthChange={setMonth}
-        startMonth={firstOfMonth(fromYear, 0)}
-        endMonth={firstOfMonth(toYear, 11)}
-        today={today}
-        weekStartsOn={weekStartsOn}
-        // date-picker::REQ-002/AC-04, REQ-004/AC-06: six rows in every month, the days of the months before and after
-        // shown and chosen like the month's own
-        fixedWeeks
-        showOutsideDays
-        hideNavigation
-        lang={locale}
-        formatters={dates.formatters}
-        labels={dates.labels}
-        classNames={classNames}
-        components={components}
-      />
-      {/* date-picker::REQ-004/AC-08: `today` is the day the grid marks as current. Unlike the month buttons, nothing
-          done in the popup disables this one, so a disabled one leaves the Tab order. */}
-      <div className={todayRowClass}>
-        <Button
-          variant={todayButtonVariant}
-          disabled={!canChooseToday({ today, fromYear, toYear })}
-          onClick={() => onChoose(localDay(today))}
-        >
-          {labels.today}
-        </Button>
+      <div className={gridAreaClass}>
+        <DayPicker
+          mode={selectionMode}
+          // A press on the selected day chooses it again rather than clearing it (date-picker::REQ-004/AC-01)
+          required
+          selected={selected ?? undefined}
+          onSelect={(day) => onChoose(localDay(day))}
+          month={month}
+          onMonthChange={setMonth}
+          startMonth={firstOfMonth(fromYear, 0)}
+          endMonth={firstOfMonth(toYear, 11)}
+          today={today}
+          weekStartsOn={weekStartsOn}
+          // date-picker::REQ-002/AC-04, REQ-004/AC-06: six rows in every month, the days of the months before and after
+          // shown and chosen like the month's own
+          fixedWeeks
+          showOutsideDays
+          hideNavigation
+          lang={locale}
+          formatters={dates.formatters}
+          labels={dates.labels}
+          classNames={classNames}
+          components={components}
+          modifiers={modifiers}
+        />
+        <svg aria-hidden className={watermarkClass} viewBox={watermarkViewBox}>
+          <text
+            className={watermarkTextClass}
+            x={rowsWidth / 2}
+            y={rowsHeight / 2}
+            fontSize={rowsHeight}
+            textAnchor={watermarkAnchor}
+            dominantBaseline={watermarkBaseline}
+          >
+            {dates.monthNumber(monthIndex)}
+          </text>
+        </svg>
       </div>
     </>
   )

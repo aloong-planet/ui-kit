@@ -72,14 +72,14 @@ an existing token.
 | `--card-foreground` | Text on cards |
 | `--popover` | Floating surfaces: select popups, date picker popups, drawers, dialogs |
 | `--popover-foreground` | Text on select popups, date picker popups, drawers and dialogs |
-| `--primary` | The brand colour: selected text, the primary button's fill |
+| `--primary` | The brand colour: selected text, the primary button's fill, the date picker's current day and weekend days |
 | `--primary-foreground` | Text and icons on a `--primary` fill |
 | `--primary-strong` | The deeper brand text: the selected option's label, the selected pill tab |
 | `--muted` | Quiet grounds |
 | `--muted-foreground` | Secondary text, placeholders, icons at rest |
 | `--accent` | The hover wash, and the wash of a selected segment, pill tab or selectable card, and of a badge |
 | `--accent-foreground` | Text on the `--accent` wash when selected |
-| `--accent-strong` | The selected-row wash, one step deeper than hover |
+| `--accent-strong` | The selected-row wash, one step deeper than hover; the date picker's month number behind its days |
 | `--destructive` | The danger button's fill |
 | `--destructive-foreground` | Text on it |
 | `--border` | Dividers, card borders, the rule and the selected tab's border of page tabs, the ground of the muted badge, skeleton blocks |

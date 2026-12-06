@@ -11,9 +11,10 @@ step or two, and choose a day with the pointer, the keyboard or a screen reader.
 
 ## Solution
 
-`DatePicker` is a button showing the app's text. It opens a popup holding one month of days, with the previous and the
-next month beside its caption, a year and a month to choose directly, and a button that chooses the current day. A
-press on a day chooses it, tells the app, and closes the popup.
+`DatePicker` is a button showing the app's text. It opens a popup holding one month of days, its weekends in the theme
+colour and the month's number faint behind them. Above the days are a year and a month to choose directly, the
+previous and the next month, and a button that chooses the current day. A press on a day chooses it, tells the app,
+and closes the popup.
 
 ## Functional Requirements
 
@@ -39,9 +40,10 @@ press on a day chooses it, tells the app, and closes the popup.
   draws a select popup, stands where [components::REQ-001/AC-06](components.md) puts select popups, and follows its
   trigger as [components::REQ-014](components.md) states for a select popup.
 - date-picker::REQ-002/AC-04: The popup is a dialog named by `labels.popup`. From top to bottom it holds the caption
-  row, the row of weekday names, six rows of seven days and the today button's row.
-- date-picker::REQ-002/AC-05: The caption row holds, from left to right, the previous-month button, the year and the
-  month in the order the language writes a year and a month, and the next-month button.
+  row, the row of weekday names and six rows of seven days.
+- date-picker::REQ-002/AC-05: The caption row holds at its start the year and the month, in the order the language
+  writes a year and a month, and at its end the previous-month button, the today button and the next-month button, in
+  that order.
 - date-picker::REQ-002/AC-06: Esc closes the popup and moves the focus to the trigger; a click outside closes it and
   acts on the element it lands on, as it would with the popup closed.
 - date-picker::REQ-002/AC-07: While the popup is open, Tab and Shift+Tab move the focus among its controls and the
@@ -51,6 +53,9 @@ press on a day chooses it, tells the app, and closes the popup.
   edge, it moves sideways until it stands on the window's edge.
 - date-picker::REQ-002/AC-09: Where the popup fits neither below nor above its trigger, it opens on the side with more
   room and ends 5px inside the window, its content scrolling inside it.
+- date-picker::REQ-002/AC-10: Where the popup, its caption row on one line, would be wider than the window, it is as
+  wide as the window, and the caption row puts the previous-month, today and next-month buttons on a second line 4px
+  under the year and the month, at its end.
 
 ### date-picker::REQ-003 The month shown
 
@@ -95,8 +100,9 @@ press on a day chooses it, tells the app, and closes the popup.
 ### date-picker::REQ-005 The words
 
 - date-picker::REQ-005/AC-01: `locale: string`, a BCP 47 language tag, is required; omitting it fails the type check.
-  The weekday names, the day numbers, the year and month in the caption and in the dropdowns, the grid's name and
-  each day's accessible name are written by the browser's `Intl` in that language.
+  The weekday names, the day numbers, the year and month in the caption and in the dropdowns, the month's number
+  behind the days, the grid's name and each day's accessible name are written by the browser's `Intl` in that
+  language.
 - date-picker::REQ-005/AC-02: `labels` is required with `popup`, `previousMonth`, `nextMonth`, `year`, `month` and
   `today`, all strings: the popup's name, the two month buttons' accessible names, the two dropdowns' accessible names
   and the today button's text, which is its accessible name. Omitting `labels` or any of them fails the type check.
@@ -126,10 +132,19 @@ press on a day chooses it, tells the app, and closes the popup.
   its number in `--primary` in a heavier weight.
 - date-picker::REQ-006/AC-07: Keyboard focus on a day, a button or a dropdown shows the outline of
   [components::REQ-001/AC-01](components.md).
-- date-picker::REQ-006/AC-08: Where the caption row is wider than the grid of days, as the year and month written in
-  Chinese make it, the popup is as wide as the caption row and the grid stands centred under it.
-- date-picker::REQ-006/AC-09: The today button is a `ghost` text button ([components::REQ-002](components.md)) at the
-  end of a row 8px under the grid, its end under the next-month button's.
+- date-picker::REQ-006/AC-08: Where the caption row is wider than the grid of days, the popup is as wide as the
+  caption row and the grid stands centred under it.
+- date-picker::REQ-006/AC-09: The today button is a `ghost` text button ([components::REQ-002](components.md)).
+- date-picker::REQ-006/AC-10: The weekday names of Saturday and Sunday, in whichever columns
+  date-picker::REQ-005/AC-05 puts them, and the numbers of the month's own Saturdays and Sundays are in `--primary` in
+  the regular weight, in place of the colours of date-picker::REQ-006/AC-04 and AC-05. A Saturday or Sunday that is
+  selected or is the current day takes the look of date-picker::REQ-006/AC-06, and one of the months before and after
+  the look of date-picker::REQ-006/AC-05.
+- date-picker::REQ-006/AC-11: Behind the six rows of days stands the number of the month shown
+  (date-picker::REQ-005/AC-01), centred on them and as tall as they are, in `--accent-strong` and the heavier weight
+  of date-picker::REQ-006/AC-06; it is not cut where it is wider than the rows. It is under the days, takes no pointer,
+  and is hidden from screen readers. Its size is the date picker's exception to
+  [theming::REQ-008/AC-01](theming.md).
 
 ## Constraints
 
@@ -137,8 +152,8 @@ press on a day chooses it, tells the app, and closes the popup.
 
 Applies to: the date picker. The date picker's exception to [components::CON-001](components.md): the names of
 weekdays and months, the day numbers, the year, and the spoken form of each day are written by the browser's `Intl` in
-the language the app passes (date-picker::REQ-005/AC-01), not passed by the app; every other text the picker shows or
-announces is the app's.
+the language the app passes (date-picker::REQ-005/AC-01), not passed by the app, and so is the month's number behind
+the days; every other text the picker shows or announces is the app's.
 
 ## Failure modes and boundaries
 
@@ -153,6 +168,8 @@ announces is the app's.
 - **No room below the trigger**: date-picker::REQ-002/AC-02.
 - **No room below or above the trigger**: date-picker::REQ-002/AC-09.
 - **No room right of the trigger's left edge**: date-picker::REQ-002/AC-08.
+- **A window narrower than the popup**, as a long word for today in a small window makes it:
+  date-picker::REQ-002/AC-10.
 - **The current day outside `fromYear` to `toYear`**: date-picker::REQ-004/AC-08.
 
 ## Implementation Decisions
@@ -191,11 +208,13 @@ rejected (this repository keeps decisions in its specs; see `AGENTS.md`).
 - **The popup keeps the keyboard inside it and lets the pointer act outside** (date-picker::REQ-002/AC-06, AC-07). The
   WAI-ARIA APG's date picker dialog keeps Tab inside the dialog, and the select's popup lets a click outside act on
   what it lands on. Rejected: a modal popup that blocks the page, and a popup Tab leaves without closing.
-- **The popup keeps within the window** (date-picker::REQ-002/AC-08, AC-09) by Base UI's alignment flip and shift: an
-  edge lined up with the trigger's first, then moved in, with no room kept at the sides so that a popup that fits keeps
-  an edge on its trigger's even where the trigger touches the window's edge. A popup that runs off the window cannot be
-  reached without scrolling the page, which closes it (date-picker::REQ-002/AC-03). Rejected: the select's width limit
-  as well as its height limit, which would cut the grid's columns.
+- **The popup keeps within the window** (date-picker::REQ-002/AC-08 to AC-10) by Base UI's alignment flip and shift:
+  an edge lined up with the trigger's first, then moved in, with no room kept at the sides so that a popup that fits
+  keeps an edge on its trigger's even where the trigger touches the window's edge. A popup that runs off the window
+  cannot be reached without scrolling the page, which closes it (date-picker::REQ-002/AC-03). A popup wider than the
+  window wraps its caption row, whose length the app's word for today sets, rather than cut the grid's columns, so
+  every control stays on screen. Rejected: a popup running past a narrow window's edge; a tighter caption row, which a
+  longer word for today outgrows; and a cut word for today.
 - **The day numbers in the language's digits** (date-picker::REQ-005/AC-01), as `Intl` writes the year and the spoken
   dates, so the popup does not mix two sets of digits. An app that wants Latin digits in a language whose default is
   another passes a tag that says so, such as `ar-EG-u-nu-latn`. Rejected: Latin digits always, react-day-picker's
@@ -206,6 +225,22 @@ rejected (this repository keeps decisions in its specs; see `AGENTS.md`).
   own date picker and Ant Design's do, in one press, and disabled, not hidden, where the popup cannot show the current
   day, as theirs are. Its text is the app's, as `Intl` writes the word for today in lower case. Rejected: a button that
   only shows the current month, leaving the press on the day to do.
+- **The today button between the month buttons, at the end of the caption row, the year and the month at its start**
+  (date-picker::REQ-002/AC-05), at the top of the popup as calendars place it: Element Plus's and Naive UI's calendars
+  put their today button between the previous- and next-month buttons, at the end of the row that names the month.
+  The owner's choice. Rejected: the today button after the next-month button, apart from the month buttons, as Arco
+  Design's calendar places it; and a row of its own, under the grid or above the caption row.
+- **Saturday and Sunday in the theme colour** (date-picker::REQ-006/AC-10), so the working days and the weekend read
+  apart at a glance, with no colour added to the kit. The owner's choice. They are Saturday and Sunday whichever day
+  the week starts on, as the owner named them; a weekend day of the months before and after stays muted, so a day in
+  the theme colour is one of the month's own. Rejected: red weekends, as printed calendars have, which would add a
+  colour to every theme while red means an error or a danger in the kit; muted weekends, as iOS's calendar has, which
+  would read as days of the months before and after; and a wash over the weekend columns, as macOS's calendar has,
+  which would hide the wash under the pointer.
+- **The month's number faint behind the days** (date-picker::REQ-006/AC-11), so the month shown reads at a glance
+  without reading the caption. The owner's choice. In `--accent-strong`, not `--accent`: a day over the number shows
+  `--accent` under the pointer, which an `--accent` number would hide. Rejected: the month's short name, whose length
+  changes with the language.
 - **Six rows of days in every month** (date-picker::REQ-002/AC-04). The popup keeps its height as the months change, so
   a popup opened above its trigger does not move away from it. Rejected: as many rows as the month needs.
 - **The selected day is filled, the current day only coloured** (date-picker::REQ-006/AC-06). The fill reads as the
@@ -222,3 +257,5 @@ rejected (this repository keeps decisions in its specs; see `AGENTS.md`).
 - **Days that cannot be chosen** within the years given, and **marks on days** (holidays, events, lunar dates): no
   consumer needs them yet.
 - **Clearing the selection from the popup, typing a date, and week numbers**: not part of the first release's look.
+- **A weekend other than Saturday and Sunday**, or one that follows the language: no consumer needs one yet; an option
+  for it can be added later without breaking a caller.

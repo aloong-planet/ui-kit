@@ -128,11 +128,11 @@ import { DatePicker } from '@aloong-planet/ui'
 ```
 
 `label` is the trigger's text and name, and your app writes it, the chosen day included. `locale` is a BCP 47
-language tag: the browser writes the weekday and month names, the day numbers, the year and each day's spoken date in
-it, in its digits (a tag such as `ar-EG-u-nu-latn` asks for Latin ones); `labels` names the popup and its controls.
-The popup shows the years from `fromYear` to `toYear`, both included, and opens on `defaultMonth`'s month if given,
-else on the selected day's, else on the current month. The week starts on Monday;
-`weekStartsOn` (0 for Sunday to 6) changes it.
+language tag: the browser writes the weekday and month names, the day numbers, the year, the month's number behind
+the days and each day's spoken date in it, in its digits (a tag such as `ar-EG-u-nu-latn` asks for Latin ones);
+`labels` names the popup and its controls. The popup shows the years from `fromYear` to `toYear`, both included, and
+opens on `defaultMonth`'s month if given, else on the selected day's, else on the current month. The week starts on
+Monday; `weekStartsOn` (0 for Sunday to 6) changes it.
 
 `onValueChange` receives the chosen day as a `Date` at local midnight, every time a day is chosen, the selected day
 included, so an app that opens what is on a day can open it again. Pass `value`, a `Date` or `null` for no day, to

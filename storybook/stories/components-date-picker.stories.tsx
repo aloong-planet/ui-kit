@@ -81,10 +81,11 @@ export const Default: StoryObj<{ onValueChange: (day: Date) => void; onClick: ()
 }
 
 // The popup open in English, for the owner to confirm its look. date-picker::REQ-002/AC-02 to AC-05, REQ-006/AC-01 to
-// AC-05 and AC-08: 6px below the trigger on its left edge, a floating surface that nothing clips, with 10px of padding and
-// `rounded-lg` corners; the caption row holds the previous-month button, the month, the year and the next-month button,
-// 8px above the weekday row; six rows of seven days, 28px squares 4px apart and centred under the caption row, the days
-// of the months before and after muted.
+// AC-05, AC-08 and AC-09: 6px below the trigger on its left edge, a floating surface that nothing clips, with 10px of
+// padding and `rounded-lg` corners; the caption row holds the month and the year at its start and the previous-month,
+// today and next-month buttons at its end, 8px above the weekday row; six rows of seven days, 28px squares 4px apart
+// and centred under the caption row, the days of the months before and after muted. The weekend in the theme colour
+// and the month's number behind the days (REQ-006/AC-10, AC-11) are checked in tests/date-picker.test.tsx.
 export const Open: Story = {
   render: () => (
     <DatePicker label="December 16, 2026" locale="en-US" labels={english} fromYear={2020} toYear={2030} defaultValue={new Date(2026, 11, 16)} />
@@ -119,17 +120,38 @@ export const Open: Story = {
       clippingAncestors: [],
     })
 
-    // The caption row: the month buttons at its ends with the dropdowns between them (which of the two comes first is
-    // the language's, checked in packages/ui/tests/date-picker-caption.test.ts and tests/date-picker.test.tsx), and its
-    // controls' boxes
+    // The caption row: the dropdowns at its start and the previous-month, today and next-month buttons at its end, on
+    // one line (which dropdown comes first is the language's, checked in packages/ui/tests/date-picker-caption.test.ts
+    // and tests/date-picker.test.tsx), and its controls' boxes; the today button a `ghost` text button of the kit's
+    // default height, drawn as the month buttons (date-picker::REQ-006/AC-09, components::REQ-002)
     const previous = monthButton(surface, 'Previous month')
     const next = monthButton(surface, 'Next month')
+    const today = within(surface).getByRole('button', { name: 'Today' })
     const year = within(surface).getByRole('combobox', { name: 'Year' })
     const month = within(surface).getByRole('combobox', { name: 'Month' })
-    const between = [year, month].map((element) => element.getBoundingClientRect())
-    await expect(
-      between.every((rect) => rect.left > previous.getBoundingClientRect().right && rect.right < next.getBoundingClientRect().left),
-    ).toBe(true)
+    const caption = surface.firstElementChild?.getBoundingClientRect()
+    if (!caption) throw new Error('no caption row')
+    const controls = [month, year, previous, today, next].map((element) => ({
+      name: element.getAttribute('aria-label') ?? element.textContent,
+      rect: element.getBoundingClientRect(),
+    }))
+    const look = (element: HTMLElement) => {
+      const style = getComputedStyle(element)
+      return [style.color, style.backgroundColor, style.borderTopColor]
+    }
+    await expect({
+      order: [...controls].sort((a, b) => a.rect.left - b.rect.left).map((control) => control.name),
+      middles: new Set(controls.map((control) => control.rect.top + control.rect.height / 2)).size,
+      fromStart: controls[0].rect.left - caption.left,
+      fromEnd: caption.right - controls[4].rect.right,
+      today: { height: today.getBoundingClientRect().height, look: look(today) },
+    }).toEqual({
+      order: ['Month', 'Year', 'Previous month', 'Today', 'Next month'],
+      middles: 1,
+      fromStart: 0,
+      fromEnd: 0,
+      today: { height: 28, look: look(next) },
+    })
     const ghost = getComputedStyle(previous)
     await expect({
       buttons: [previous, next].map((element) => [element.getBoundingClientRect().width, element.getBoundingClientRect().height]),
@@ -152,8 +174,6 @@ export const Open: Story = {
     const weekdays = [...grid.querySelectorAll<HTMLElement>('th')]
     const all = days(surface)
     const rects = all.map((day) => day.getBoundingClientRect())
-    const caption = previous.parentElement?.getBoundingClientRect()
-    if (!caption) throw new Error('no caption row')
     await expect({
       weekdays: weekdays.length,
       weekdayText: [getComputedStyle(weekdays[0]).fontSize, getComputedStyle(weekdays[0]).color],
@@ -163,9 +183,10 @@ export const Open: Story = {
       radius: getComputedStyle(all[0]).borderTopLeftRadius,
       across: rects[1].left - rects[0].right,
       down: rects[7].top - rects[0].bottom,
-      // 10px of padding inside the 1px border, from the caption row's ends; the grid centred
+      // 10px of padding inside the 1px border, from the caption row's ends; the grid centred, to a fraction of a pixel
+      // where the popup's width, set by the today button's text, is not whole
       captionInset: [caption.left - box.left, box.right - caption.right],
-      centred: rects[0].left - box.left - (box.right - rects[6].right),
+      centred: Math.abs(rects[0].left - box.left - (box.right - rects[6].right)) < 0.1,
       outside: getComputedStyle(all[0]).color,
       own: getComputedStyle(all[1]).color,
     }).toEqual({
@@ -178,7 +199,7 @@ export const Open: Story = {
       across: 4,
       down: 4,
       captionInset: [11, 11],
-      centred: 0,
+      centred: true,
       // December 2026 starts on a Tuesday, so its first row opens with Monday 30 November
       outside: computed('color', 'var(--muted-foreground)'),
       own: computed('color', 'var(--foreground)'),
@@ -207,7 +228,8 @@ export const FirstMonth: Story = {
   },
 }
 
-// date-picker::REQ-005/AC-05: a week that starts on Sunday
+// date-picker::REQ-005/AC-05: a week that starts on Sunday, Sunday and Saturday in its first and last columns in the
+// theme colour (date-picker::REQ-006/AC-10)
 export const SundayFirst: Story = {
   render: () => (
     <DatePicker
@@ -264,6 +286,19 @@ export const NearRightEdge: Story = {
   },
 }
 
+// date-picker::REQ-002/AC-10: a popup wider than the window, in French, whose word for today is longer, on the "Small
+// mobile" viewport (320px wide), for the owner to see the month buttons and the today button on a second line at the
+// caption row's end; tests/date-picker.test.tsx checks where they stand.
+const french = { popup: 'Choisir un jour', previousMonth: 'Mois précédent', nextMonth: 'Mois suivant', year: 'Année', month: 'Mois', today: 'Aujourd’hui' }
+export const NarrowWindow: Story = {
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+  render: () => <DatePicker label="16 décembre 2026" locale="fr-FR" labels={french} fromYear={2020} toYear={2030} defaultValue={new Date(2026, 11, 16)} />,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '16 décembre 2026' }))
+    await calendar()
+  },
+}
+
 // date-picker::REQ-004/AC-08: a picker whose years end before the current day's year, its today button disabled, for
 // the owner to see; packages/ui/tests/date-picker-today.test.ts checks when the button is disabled.
 export const TodayOutsideYears: Story = {
@@ -275,7 +310,7 @@ export const TodayOutsideYears: Story = {
 }
 
 // components::REQ-014 for the date picker (date-picker::REQ-002/AC-03): a date picker above an area that scrolls, on a
-// page that scrolls. The trigger is centred, so a narrower window moves it.
+// page that scrolls. The trigger is centred, so a window of another width moves it.
 export const InScrollingArea: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
