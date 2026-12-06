@@ -1,5 +1,5 @@
-// theming::REQ-007/AC-01: called before the first render, the apply function writes the final theme and light/dark on
-// the root element before anything on the page is parsed past it, so the first frame the browser paints already shows
+// theming::REQ-007/AC-01: called before the first render, the apply function writes the final theme, light/dark and
+// look on the root element before anything on the page is parsed past it, so the first frame the browser paints already shows
 // them. It is called from a script in the page's <head>, and from a script that runs as the document is created,
 // before it has a root element, as an Electron preload script does (Playwright's init scripts run at that point in
 // Chromium). The page loads the function as a consumer's build bundles it (support/bundle-apply-theme.ts), in a
@@ -25,7 +25,7 @@ afterAll(async () => {
 // A script that records the root element as it is when the parser reaches the script
 const recordRoot = `<script>
   const root = document.documentElement
-  window.rootSeen = { theme: root.getAttribute('data-theme'), dark: root.classList.contains('dark') }
+  window.rootSeen = { theme: root.getAttribute('data-theme'), dark: root.classList.contains('dark'), look: root.getAttribute('data-look') }
 </script>`
 
 async function darkPage(): Promise<Page> {
@@ -37,31 +37,31 @@ async function darkPage(): Promise<Page> {
 const rootSeen = (page: Page) =>
   page.evaluate(() => (window as unknown as { rootSeen: unknown }).rootSeen)
 
-test('a head script calling the apply function sets the theme and light/dark before the body is parsed', async () => {
+test('a head script calling the apply function sets the theme, light/dark and look before the body is parsed', async () => {
   const page = await darkPage()
   await page.setContent(`<!doctype html>
 <html>
   <head>
     <script>${script}</script>
-    <script>KitTheme.applyTheme('blue', 'system')</script>
+    <script>KitTheme.applyTheme('blue', 'system', 'glass')</script>
   </head>
   <body>
     ${recordRoot}
   </body>
 </html>`)
-  await expect(rootSeen(page)).resolves.toEqual({ theme: 'blue', dark: true })
+  await expect(rootSeen(page)).resolves.toEqual({ theme: 'blue', dark: true, look: 'glass' })
   await page.context().close()
 })
 
 const beforeTheRoot =
-  'called before the document has a root element, the apply function sets the theme and light/dark before the page ' +
+  'called before the document has a root element, the apply function sets the theme, light/dark and look before the page ' +
   'runs its first script'
 
 test(beforeTheRoot, async () => {
   const page = await darkPage()
   await page.addInitScript(`${script}
 window.hadNoRoot = document.documentElement === null
-KitTheme.applyTheme('amber', 'system')`)
+KitTheme.applyTheme('amber', 'system', 'glass')`)
   await page.route('http://kit.test/', (route) =>
     route.fulfill({
       contentType: 'text/html',
@@ -70,6 +70,6 @@ KitTheme.applyTheme('amber', 'system')`)
   )
   await page.goto('http://kit.test/')
   await expect(page.evaluate(() => (window as unknown as { hadNoRoot: boolean }).hadNoRoot)).resolves.toBe(true)
-  await expect(rootSeen(page)).resolves.toEqual({ theme: 'amber', dark: true })
+  await expect(rootSeen(page)).resolves.toEqual({ theme: 'amber', dark: true, look: 'glass' })
   await page.context().close()
 })

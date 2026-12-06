@@ -1,5 +1,5 @@
 // theming::REQ-001, REQ-002, REQ-006, REQ-007 and CON-001: the apply function and the ThemeProvider, as they write
-// the document's root element (theming::REQ-003). The system appearance is changed for real, through the browser's
+// the document's root element (theming::REQ-003), the look included. The system appearance is changed for real, through the browser's
 // colour-scheme emulation, so the page's own `prefers-color-scheme` media queries fire as they would on a change in
 // the operating system.
 import { act } from 'react'
@@ -7,7 +7,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { commands } from 'vitest/browser'
 import { ThemeProvider } from '../src'
-import { applyTheme, type Mode, type Theme } from '../src/apply-theme'
+import { applyTheme, type Look, type Mode, type Theme } from '../src/apply-theme'
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
@@ -36,11 +36,14 @@ async function setSystemAppearance(scheme: 'light' | 'dark'): Promise<void> {
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 let mounted: Root | undefined
 
-function render(theme: Theme, mode: Mode): void {
+function render(theme: Theme, mode: Mode, look?: Look): void {
   mounted ??= createRoot(document.body.appendChild(document.createElement('div')))
   const app = mounted
-  act(() => app.render(<ThemeProvider theme={theme} mode={mode} />))
+  act(() => app.render(<ThemeProvider theme={theme} mode={mode} look={look} />))
 }
+
+// The look the root element shows (theming::REQ-003)
+const rootLook = (): string | null => root.getAttribute('data-look')
 
 function unmount(): void {
   const app = mounted
@@ -56,12 +59,47 @@ afterEach(() => {
   unmount()
   document.body.replaceChildren()
   root.removeAttribute('data-theme')
+  root.removeAttribute('data-look')
   root.removeAttribute('class')
 })
 
 test.each(['purple', 'blue', 'amber'] as const)('the %s theme is written as the root data-theme', (theme) => {
   applyTheme(theme, 'light')
   expect(rootState()).toEqual({ theme, dark: false })
+})
+
+const looks = ['lifted', 'glass'] as const
+
+test.each(looks)('the %s look is written as the root data-look', (look) => {
+  applyTheme('blue', 'dark', look)
+  expect({ ...rootState(), look: rootLook() }).toEqual({ theme: 'blue', dark: true, look })
+})
+
+// Called again without a look on a root left glass, so that writing `lifted` and leaving the root alone tell apart
+test('the apply function given no look writes the lifted look', () => {
+  applyTheme('blue', 'light', 'glass')
+  applyTheme('blue', 'light')
+  expect(rootLook()).toBe('lifted')
+})
+
+test('the ThemeProvider writes its look on mount and when it changes, and lifted when it is not given', () => {
+  render('amber', 'light', 'glass')
+  const mountedLook = rootLook()
+  render('amber', 'light', 'lifted')
+  const changed = rootLook()
+  render('amber', 'light', 'glass')
+  render('amber', 'light')
+  expect([mountedLook, changed, rootLook()]).toEqual(['glass', 'lifted', 'lifted'])
+})
+
+// An unknown look, as read from damaged storage: each case starts from a root left glass
+test.each(['neon', null, ''])('given the look %j, both leave the root as for lifted', (look) => {
+  applyTheme('purple', 'light', 'glass')
+  expect(() => applyTheme('purple', 'light', look as Look)).not.toThrow()
+  const byFunction = rootLook()
+  render('purple', 'light', 'glass')
+  render('purple', 'light', look as Look)
+  expect([byFunction, rootLook()]).toEqual(['lifted', 'lifted'])
 })
 
 test('with mode system, the root follows a change of the system appearance while the page is open', async () => {
@@ -179,15 +217,17 @@ function rootAttributes(): Record<string, string | null> {
   return Object.fromEntries(root.getAttributeNames().map((name) => [name, root.getAttribute(name)]))
 }
 
-test.each(themes.flatMap((theme) => modes.map((mode) => ({ theme, mode }))))(
-  'the apply function and the ThemeProvider leave the same root for theme $theme and mode $mode',
-  async ({ theme, mode }) => {
+// The look not given as well as each look given
+test.each(themes.flatMap((theme) => modes.flatMap((mode) => [undefined, ...looks].map((look) => ({ theme, mode, look })))))(
+  'the apply function and the ThemeProvider leave the same root for theme $theme, mode $mode and look $look',
+  async ({ theme, mode, look }) => {
     await setSystemAppearance('dark')
-    applyTheme(theme, mode)
+    applyTheme(theme, mode, look)
     const byFunction = rootAttributes()
     root.removeAttribute('data-theme')
+    root.removeAttribute('data-look')
     root.removeAttribute('class')
-    render(theme, mode)
+    render(theme, mode, look)
     expect(rootAttributes()).toEqual(byFunction)
   },
 )
@@ -207,8 +247,8 @@ test(noStorage, async () => {
     vi.spyOn(Navigator.prototype, 'storage', 'get'),
   ]
   try {
-    for (const theme of themes) for (const mode of modes) applyTheme(theme, mode)
-    render('blue', 'system')
+    for (const theme of themes) for (const mode of modes) for (const look of looks) applyTheme(theme, mode, look)
+    render('blue', 'system', 'glass')
     await setSystemAppearance('dark')
     render('amber', 'light')
     unmount()
