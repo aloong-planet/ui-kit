@@ -53,8 +53,8 @@ general tokens; `purple` is the default.
 The theme, the effective light/dark and the look are written on the document's root element: the attribute
 `data-theme` holds the theme, the class `dark` is present exactly when the effective light/dark is dark, and the
 attribute `data-look` holds the look. The general tokens are defined for the root element as purple light, and
-overridden per `data-theme` value and under `dark`; the look tokens of theming::REQ-004 are defined for the root
-element as `lifted`, and overridden under `data-look` `glass`.
+overridden per `data-theme` value and under `dark`, except the look tokens of theming::REQ-004: they are defined for the
+root element as `lifted`, in light and under `dark`, and overridden under `data-look` `glass`.
 
 - theming::REQ-003/AC-01: A root element without `data-theme` gets the purple values.
 - theming::REQ-003/AC-02: With `dark` on the root element, every general token takes the dark value of the
@@ -68,8 +68,8 @@ element as `lifted`, and overridden under `data-look` `glass`.
 The general tokens use shadcn/ui's token names for every token the kit reads. A colour shadcn/ui has no
 token for is added the shadcn/ui way, as a `--<name>` / `--<name>-foreground` pair, or as a `-strong` step of
 an existing token. The look tokens, the rows from `--choice` on, have no shadcn/ui counterpart: each is named for
-what it draws, takes its value from the general tokens of the theme in force, and has a value for each look in light
-and in dark ([selection look](selection-look.md)).
+what it draws, takes its value from the other general tokens of the theme in force, and has a value for each look in
+light and in dark ([selection look](selection-look.md)).
 
 | Kit token | What it colours |
 |---|---|

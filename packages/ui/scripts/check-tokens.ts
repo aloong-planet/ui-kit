@@ -1,14 +1,14 @@
 // `pnpm check:tokens`: checks the token blocks of theme.css against the root contract (theming::REQ-003) and their
 // Tailwind mapping, and the component source against the tokens and the scale, and fails listing every problem it
-// finds. The tokens, general and look tokens, are read from the token table of theming::REQ-004 in
+// finds. The general tokens, the look tokens among them, are read from the token table of theming::REQ-004 in
 // docs/specs/theming.md.
 // theme.css:
 // - theming::REQ-004/AC-01: every token is defined for every theme and for light and dark, and every look token for
 //   each look. `:root` (purple light, lifted) and `:root.dark` (purple dark, lifted) each declare every token; a
 //   theme's light and dark blocks declare the same tokens, so a token that changes with the theme in one cannot fall
 //   back to purple in the other; the glass blocks, light and dark, each declare every look token. A look token takes
-//   its value from the general tokens of the theme in force, so the theme blocks declare none, and the glass blocks
-//   declare only look tokens.
+//   its value from the other general tokens of the theme in force, so the theme blocks declare none, and the glass
+//   blocks declare only look tokens.
 // - Every token declaration is a token of the table in one of those blocks, or `--radius` in `:root`, so a misspelt
 //   or misplaced one, which would leave the real token on its purple or lifted value, is reported.
 // - theming::REQ-004/AC-02: every token has its entry in Tailwind's theme, set to the token itself (`--color-<name>`,
@@ -98,7 +98,7 @@ sheet.walkDecls(/^--/, (decl) => {
   else if (lookBlocks.includes(block ?? '') && !looks.includes(decl.prop))
     problems.push(`${at(decl)}: ${decl.prop} in ${block} is not a look token`)
   else if (themeBlocks.flat().includes(block ?? '') && looks.includes(decl.prop))
-    problems.push(`${at(decl)}: ${decl.prop} in ${block} is a look token, which takes its value from the general tokens`)
+    problems.push(`${at(decl)}: ${decl.prop} in ${block} is a look token, which takes its value from the other general tokens`)
   else set.add(decl.prop)
 })
 
@@ -357,7 +357,7 @@ if (problems.length > 0) {
   process.exit(1)
 }
 console.log(
-  `theme.css: the ${tokens.length - looks.length} general and ${looks.length} look tokens of the spec's token table, ` +
+  `theme.css: the ${tokens.length} general tokens of the spec's token table, ${looks.length} of them look tokens, ` +
     `in ${blocks.length} blocks and each with its entry in Tailwind's theme; no standard scrollbar property outside ` +
     'the Firefox-only block',
 )

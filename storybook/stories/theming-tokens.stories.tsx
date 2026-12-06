@@ -48,6 +48,17 @@ const colourTokens = [
   '--overlay bg-overlay text-overlay border-overlay',
   '--scrollbar-thumb bg-scrollbar-thumb text-scrollbar-thumb border-scrollbar-thumb',
   '--scrollbar-thumb-hover bg-scrollbar-thumb-hover text-scrollbar-thumb-hover border-scrollbar-thumb-hover',
+  '--choice bg-choice text-choice border-choice',
+  '--choice-border bg-choice-border text-choice-border border-choice-border',
+  '--choice-hover bg-choice-hover text-choice-hover border-choice-hover',
+  '--chosen bg-chosen text-chosen border-chosen',
+  '--chosen-border bg-chosen-border text-chosen-border border-chosen-border',
+  '--trigger bg-trigger text-trigger border-trigger',
+  '--trigger-border bg-trigger-border text-trigger-border border-trigger-border',
+  '--trigger-hover bg-trigger-hover text-trigger-hover border-trigger-hover',
+  '--trigger-hover-border bg-trigger-hover-border text-trigger-hover-border border-trigger-hover-border',
+  '--trigger-open bg-trigger-open text-trigger-open border-trigger-open',
+  '--trigger-open-border bg-trigger-open-border text-trigger-open-border border-trigger-open-border',
 ].map((entry) => {
   const [token, bg, text, border] = entry.split(' ')
   return { token, bg, text, border }
@@ -119,7 +130,7 @@ export const Tokens: Story = {
   // The utilities in the toolbar's state. The sheet is what the owner switches with the toolbar, so checking it leaves
   // the root as the toolbar set it; the other state is checked by `UtilitiesFollowTheRoot`.
   play: async ({ canvasElement, globals }) => {
-    await expect(colourTokens).toHaveLength(36)
+    await expect(colourTokens).toHaveLength(47)
     await expect(utilityMismatches(canvasElement)).toEqual([])
     await expect(root.getAttribute('data-theme')).toBe(globals.theme)
   },
