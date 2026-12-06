@@ -84,8 +84,8 @@ export const Default: StoryObj<{ onValueChange: (day: Date) => void; onClick: ()
 // AC-05, AC-08 and AC-09: 6px below the trigger on its left edge, a floating surface that nothing clips, with 10px of
 // padding and `rounded-lg` corners; the caption row holds the month and the year at its start and the previous-month,
 // today and next-month buttons at its end, 8px above the weekday row; six rows of seven days, 28px squares 4px apart
-// and centred under the caption row, the days of the months before and after muted. The weekend days' colours and
-// the month's number behind the days (REQ-006/AC-10, AC-11) are checked in tests/date-picker.test.tsx.
+// and centred under the caption row, the days of the months before and after muted. The weekend days' colours
+// (REQ-006/AC-10) are checked in tests/date-picker.test.tsx.
 export const Open: Story = {
   render: () => (
     <DatePicker label="December 16, 2026" locale="en-US" labels={english} fromYear={2020} toYear={2030} defaultValue={new Date(2026, 11, 16)} />

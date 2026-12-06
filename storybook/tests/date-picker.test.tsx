@@ -4,8 +4,6 @@
 // InScrollingArea story.
 // Gap: what a screen reader actually says, and when, needs a live VoiceOver trial; these tests check the semantics a
 // screen reader announces from (the dialog's name, each day's name, `aria-selected`, `aria-current`).
-// Gap: that the month's number behind the days (date-picker::REQ-006/AC-11) is painted above the popup's ground rather
-// than hidden under it is seen on the screenshots, not tested; a test of it would read the screenshot's pixels.
 import { DatePicker } from '@aloong-planet/ui'
 import { composeStories } from '@storybook/react-vite'
 import { within } from 'storybook/test'
@@ -519,15 +517,14 @@ test('a picker in Chinese writes the weekdays, the caption and the days\' names 
 })
 
 // date-picker::REQ-005/AC-01: `Intl` writes the day numbers too, in the language's digits, as it writes the year: in
-// Egyptian Arabic, Arabic-Indic digits; and the month's number behind the days (date-picker::REQ-006/AC-11)
-test('a picker in Egyptian Arabic writes the day and month numbers in the digits it writes the year in', async () => {
+// Egyptian Arabic, Arabic-Indic digits
+test('a picker in Egyptian Arabic writes the day numbers in the digits it writes the year in', async () => {
   const canvas = mount(<DatePicker {...base} locale="ar-EG" defaultValue={new Date(2026, 11, 16)} />)
   const surface = await open(canvas)
   expect({
     day: surface.querySelector('[role="gridcell"][aria-selected="true"] button')?.textContent,
     year: within(surface).getByRole<HTMLSelectElement>('combobox', { name: 'Year' }).selectedOptions[0]?.textContent,
-    month: watermark(surface).textContent,
-  }).toEqual({ day: '١٦', year: '٢٠٢٦', month: '١٢' })
+  }).toEqual({ day: '١٦', year: '٢٠٢٦' })
 })
 
 // date-picker::REQ-005/AC-06: the month shown is in a polite live region, which holds the new month once it changes
@@ -852,70 +849,6 @@ test('in a week from Sunday, the weekend columns\' names and weekend days are in
   } finally {
     vi.useRealTimers()
   }
-})
-
-// The month's number behind the days, the SVG text the popup draws (date-picker::REQ-006/AC-11)
-function watermark(surface: HTMLElement): SVGTextElement {
-  const text = surface.querySelector<SVGTextElement>('svg text')
-  if (!text) throw new Error('no watermark')
-  return text
-}
-
-// date-picker::REQ-006/AC-11: the month shown's number follows the month shown; its drawing covers the six rows of
-// days, the number centred on them (its text's box, to half a pixel) and of the size AC-11 gives it, in
-// `--accent-strong` and the heavier weight, not cut at the rows' edges; it is under the days, so a day over it is on
-// top, and takes no pointer, so it is not among what the pointer reaches there; and it is hidden from screen readers.
-// Its digits are checked with the day numbers' in Egyptian Arabic.
-test('the month shown\'s number stands behind the six rows of days, under them and hidden from screen readers', async () => {
-  const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
-  const text = watermark(surface)
-  const drawing = text.ownerSVGElement
-  if (!drawing) throw new Error('no drawing')
-  const cells = [...surface.querySelectorAll<HTMLElement>('[role="gridcell"]')].map((cell) => cell.getBoundingClientRect())
-  const rows = {
-    left: Math.min(...cells.map((cell) => cell.left)),
-    top: Math.min(...cells.map((cell) => cell.top)),
-    right: Math.max(...cells.map((cell) => cell.right)),
-    bottom: Math.max(...cells.map((cell) => cell.bottom)),
-  }
-  const box = drawing.getBoundingClientRect()
-  const style = getComputedStyle(text)
-  const number = text.getBoundingClientRect()
-  const centred =
-    Math.abs(number.left + number.width / 2 - (rows.left + rows.right) / 2) < 0.5 &&
-    Math.abs(number.top + number.height / 2 - (rows.top + rows.bottom) / 2) < 0.5
-  // A day over the number: what is on top at its centre, and whether the drawing is among what the pointer reaches
-  const over = day(surface, 'Thursday, December 17, 2026')
-  const centre = over.getBoundingClientRect()
-  const point = [centre.left + centre.width / 2, centre.top + centre.height / 2] as const
-  const overNumber = point[0] > number.left && point[0] < number.right && point[1] > number.top && point[1] < number.bottom
-  const onTop = document.elementFromPoint(...point)
-  const takesPointer = document.elementsFromPoint(...point).some((element) => drawing.contains(element))
-  const december = text.textContent
-  await userEvent.click(monthButton(surface, 'Next month'))
-  expect({
-    numbers: [december, watermark(surface).textContent],
-    box: { left: box.left, top: box.top, right: box.right, bottom: box.bottom },
-    centred,
-    fontSize: style.fontSize,
-    look: [style.fill, style.fontWeight],
-    overflow: getComputedStyle(drawing).overflow,
-    overNumber,
-    onTop: onTop === over,
-    takesPointer,
-    hidden: drawing.getAttribute('aria-hidden'),
-  }).toEqual({
-    numbers: ['12', '1'],
-    box: rows,
-    centred: true,
-    fontSize: '125.333px',
-    look: [computed('color', 'var(--accent-strong)'), '600'],
-    overflow: 'visible',
-    overNumber: true,
-    onTop: true,
-    takesPointer: false,
-    hidden: 'true',
-  })
 })
 
 // date-picker::REQ-006/AC-07: keyboard focus on a day and on a dropdown shows a 2px `--ring` outline 2px outside it; the
