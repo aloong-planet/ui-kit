@@ -84,8 +84,8 @@ export const Default: StoryObj<{ onValueChange: (day: Date) => void; onClick: ()
 // AC-05, AC-08 and AC-09: 6px below the trigger on its left edge, a floating surface that nothing clips, with 10px of
 // padding and `rounded-lg` corners; the caption row holds the month and the year at its start and the previous-month,
 // today and next-month buttons at its end, 8px above the weekday row; six rows of seven days, 28px squares 4px apart
-// and centred under the caption row, the days of the months before and after muted. The weekend days' colours and
-// the month's number behind the days (REQ-006/AC-10, AC-11) are checked in tests/date-picker.test.tsx.
+// and centred under the caption row, the days of the months before and after muted. The weekend days' colours
+// (REQ-006/AC-10) are checked in tests/date-picker.test.tsx.
 export const Open: Story = {
   render: () => (
     <DatePicker label="December 16, 2026" locale="en-US" labels={english} fromYear={2020} toYear={2030} defaultValue={new Date(2026, 11, 16)} />
@@ -199,9 +199,10 @@ export const Open: Story = {
       radius: getComputedStyle(all[0]).borderTopLeftRadius,
       across: rects[1].left - rects[0].right,
       down: rects[7].top - rects[0].bottom,
-      // 10px of padding inside the 1px border, from the caption row's ends; the grid centred, to a fraction of a pixel
-      // where the popup's width, set by the today button's text, is not whole
+      // 10px of padding inside the 1px border, from the caption row's ends and under the last row of days; the grid
+      // centred, to a fraction of a pixel where the popup's width, set by the today button's text, is not whole
       captionInset: [caption.left - box.left, box.right - caption.right],
+      underLastRow: box.bottom - rects[41].bottom,
       centred: Math.abs(rects[0].left - box.left - (box.right - rects[6].right)) < 0.1,
       outside: getComputedStyle(all[0]).color,
       own: getComputedStyle(all[1]).color,
@@ -215,6 +216,7 @@ export const Open: Story = {
       across: 4,
       down: 4,
       captionInset: [11, 11],
+      underLastRow: 11,
       centred: true,
       // December 2026 starts on a Tuesday, so its first row opens with Monday 30 November
       outside: computed('color', 'var(--muted-foreground)'),

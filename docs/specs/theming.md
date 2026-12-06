@@ -86,7 +86,7 @@ light and in dark ([selection look](selection-look.md)).
 | `--muted-foreground` | Secondary text, placeholders, icons at rest |
 | `--accent` | The hover wash, and the wash of a badge |
 | `--accent-foreground` | Text on the `--accent` wash |
-| `--accent-strong` | The selected-row wash, one step deeper than hover; the date picker's month number behind its days |
+| `--accent-strong` | The selected-row wash, one step deeper than hover |
 | `--destructive` | The danger button's fill |
 | `--destructive-foreground` | Text on it |
 | `--border` | Dividers, card borders, the rule and the selected tab's border of page tabs, the ground of the muted badge, skeleton blocks |
