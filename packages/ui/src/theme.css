@@ -46,6 +46,8 @@
   --warning-foreground: #b3552f;
   --error: #fee2e2;
   --error-foreground: #991b1b;
+  --weekend: #991b1b;
+  --weekend-muted: #936262;
   --note: #fff6b8;
   --note-foreground: #5c5100;
   --risk: #d79a5b;
@@ -132,6 +134,8 @@
   --warning-foreground: #f0a884;
   --error: #2a1416;
   --error-foreground: #fca5a5;
+  --weekend: #fca5a5;
+  --weekend-muted: #b18b8b;
   --note: #3a3316;
   --note-foreground: #f0dd8a;
   --risk: #8a5f34;
@@ -217,6 +221,8 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-error: var(--error);
   --color-error-foreground: var(--error-foreground);
+  --color-weekend: var(--weekend);
+  --color-weekend-muted: var(--weekend-muted);
   --color-note: var(--note);
   --color-note-foreground: var(--note-foreground);
   --color-risk: var(--risk);

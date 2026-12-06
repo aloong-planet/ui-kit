@@ -14,6 +14,7 @@ export {
 } from './components/ui/card'
 export { Collapsible, type CollapsibleProps } from './components/ui/collapsible'
 export { ConfirmDialog, type ConfirmDialogProps } from './components/ui/confirm-dialog'
+export { DatePicker, type DatePickerProps } from './components/ui/date-picker'
 export { Drawer, type DrawerProps } from './components/ui/drawer'
 export { SearchBox, type SearchBoxProps } from './components/ui/search-box'
 export { SegmentedControl, type SegmentedControlProps } from './components/ui/segmented-control'
