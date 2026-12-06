@@ -11,8 +11,8 @@ step or two, and choose a day with the pointer, the keyboard or a screen reader.
 
 ## Solution
 
-`DatePicker` is a button showing the app's text. It opens a popup holding one month of days, its weekends in the theme
-colour and the month's number faint behind them. Above the days are a year and a month to choose directly, the
+`DatePicker` is a button showing the app's text. It opens a popup holding one month of days, its weekends in red and the
+month's number faint behind them. Above the days are a year and a month to choose directly, the
 previous and the next month, and a button that chooses the current day. A press on a day chooses it, tells the app,
 and closes the popup.
 
@@ -122,7 +122,8 @@ and closes the popup.
 - date-picker::REQ-006/AC-02: The previous- and next-month buttons are `ghost` `icon` buttons
   ([components::REQ-002](components.md)) holding a left and a right chevron.
 - date-picker::REQ-006/AC-03: Each dropdown shows its value and a 14px chevron in the look and height of the select's
-  trigger ([components::REQ-004/AC-01](components.md), [components::REQ-004/AC-06](components.md)).
+  trigger ([components::REQ-004/AC-01](components.md), [components::REQ-004/AC-06](components.md)), its value 8px in
+  from its start and its chevron 8px in from its end.
 - date-picker::REQ-006/AC-04: The weekday names are `text-xs` in `--muted-foreground`, each centred over its column.
 - date-picker::REQ-006/AC-05: A day is a 28 × 28px button with `rounded-md` corners and its number centred in
   `text-sm`; the days stand 4px apart in both directions. The month's own days are in `--foreground`, the days from
@@ -134,16 +135,19 @@ and closes the popup.
   [components::REQ-001/AC-01](components.md).
 - date-picker::REQ-006/AC-08: Where the caption row is wider than the grid of days, the popup is as wide as the
   caption row and the grid stands centred under it.
-- date-picker::REQ-006/AC-09: The today button is a `ghost` text button ([components::REQ-002](components.md)).
+- date-picker::REQ-006/AC-09: The today button is a `ghost` text button ([components::REQ-002](components.md)) with
+  8px each side of its text, and stands against the month buttons on either side of it.
 - date-picker::REQ-006/AC-10: The weekday names of Saturday and Sunday, in whichever columns
-  date-picker::REQ-005/AC-05 puts them, and the numbers of the month's own Saturdays and Sundays are in `--primary` in
-  the regular weight, in place of the colours of date-picker::REQ-006/AC-04 and AC-05. A Saturday or Sunday that is
-  selected or is the current day takes the look of date-picker::REQ-006/AC-06, and one of the months before and after
-  the look of date-picker::REQ-006/AC-05.
+  date-picker::REQ-005/AC-05 puts them, and the numbers of the month's own Saturdays and Sundays are in `--weekend`,
+  and the numbers of the Saturdays and Sundays of the months before and after in `--weekend-muted`, in the regular
+  weight, in place of the colours of date-picker::REQ-006/AC-04 and AC-05. The current day on a Saturday or Sunday has
+  its number in `--weekend` in the heavier weight, in place of the current day's `--primary` of
+  date-picker::REQ-006/AC-06; a selected Saturday or Sunday takes the selected day's look of
+  date-picker::REQ-006/AC-06.
 - date-picker::REQ-006/AC-11: Behind the six rows of days stands the number of the month shown
-  (date-picker::REQ-005/AC-01), centred on them and as tall as they are, in `--accent-strong` and the heavier weight
-  of date-picker::REQ-006/AC-06; it is not cut where it is wider than the rows. It is under the days, takes no pointer,
-  and is hidden from screen readers. Its size is the date picker's exception to
+  (date-picker::REQ-005/AC-01), centred on them, its type two thirds as tall as they are, in `--accent-strong` and the
+  heavier weight of date-picker::REQ-006/AC-06; it is not cut where it is wider than the rows. It is under the days,
+  takes no pointer, and is hidden from screen readers. Its size is the date picker's exception to
   [theming::REQ-008/AC-01](theming.md).
 
 ## Constraints
@@ -230,13 +234,14 @@ rejected (this repository keeps decisions in its specs; see `AGENTS.md`).
   put their today button between the previous- and next-month buttons, at the end of the row that names the month.
   The owner's choice. Rejected: the today button after the next-month button, apart from the month buttons, as Arco
   Design's calendar places it; and a row of its own, under the grid or above the caption row.
-- **Saturday and Sunday in the theme colour** (date-picker::REQ-006/AC-10), so the working days and the weekend read
-  apart at a glance, with no colour added to the kit. The owner's choice. They are Saturday and Sunday whichever day
-  the week starts on, as the owner named them; a weekend day of the months before and after stays muted, so a day in
-  the theme colour is one of the month's own. Rejected: red weekends, as printed calendars have, which would add a
-  colour to every theme while red means an error or a danger in the kit; muted weekends, as iOS's calendar has, which
-  would read as days of the months before and after; and a wash over the weekend columns, as macOS's calendar has,
-  which would hide the wash under the pointer.
+- **Saturday and Sunday in red** (date-picker::REQ-006/AC-10), as printed calendars have them, so the working days and
+  the weekend read apart at a glance. The owner's choice. They are Saturday and Sunday whichever day the week starts
+  on, as the owner named them; those of the months before and after are a greyer red, so the weekend columns read
+  through the whole grid while those days still read as another month's. The two reds are tokens of their own,
+  `--weekend` and `--weekend-muted` ([theming](theming.md)), rather than `--error-foreground`, whose red means an
+  error. Rejected: the theme colour, which marks the current day; muted weekends, as iOS's calendar has, which would
+  read as days of the months before and after; and a wash over the weekend columns, as macOS's calendar has, which
+  would hide the wash under the pointer.
 - **The month's number faint behind the days** (date-picker::REQ-006/AC-11), so the month shown reads at a glance
   without reading the caption. The owner's choice. In `--accent-strong`, not `--accent`: a day over the number shows
   `--accent` under the pointer, which an `--accent` number would hide. Rejected: the month's short name, whose length

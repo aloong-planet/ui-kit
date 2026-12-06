@@ -72,7 +72,7 @@ an existing token.
 | `--card-foreground` | Text on cards |
 | `--popover` | Floating surfaces: select popups, date picker popups, drawers, dialogs |
 | `--popover-foreground` | Text on select popups, date picker popups, drawers and dialogs |
-| `--primary` | The brand colour: selected text, the primary button's fill, the date picker's current day and weekend days |
+| `--primary` | The brand colour: selected text, the primary button's fill, the date picker's current day |
 | `--primary-foreground` | Text and icons on a `--primary` fill |
 | `--primary-strong` | The deeper brand text: the selected option's label, the selected pill tab |
 | `--muted` | Quiet grounds |
@@ -89,6 +89,7 @@ an existing token.
 | `--success` / `--success-foreground` | Success toasts and badges |
 | `--warning` / `--warning-foreground` | Warning badges |
 | `--error` / `--error-foreground` | Error toasts and [in-page alerts](inline-alert.md); `--error-foreground` also colours an invalid [text field](text-field.md)'s border and its message |
+| `--weekend` / `--weekend-muted` | The date picker's Saturdays and Sundays and their weekday names; `--weekend-muted` its Saturdays and Sundays of the months before and after; the same in every theme |
 | `--note` / `--note-foreground` | Note badges |
 | `--risk` / `--risk-foreground` | The dashed border and the text of a risk badge |
 | `--tooltip` / `--tooltip-foreground` | Tooltips, an inverse surface: the colour of `--foreground` as their ground and of `--background` as their text, in every theme and in light and dark |

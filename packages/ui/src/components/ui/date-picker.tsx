@@ -110,14 +110,14 @@ const placement = {
 // end; on a popup narrower than the row the buttons wrap to a second line, at its end (date-picker::REQ-002/AC-10)
 const captionClass = "mb-2 flex flex-wrap items-center gap-1"
 const dropdownsClass = "flex items-center gap-1"
-const buttonsClass = "ms-auto flex items-center gap-1"
+const buttonsClass = "ms-auto flex items-center"
 
 // date-picker::REQ-006/AC-03: a dropdown is the system's own `<select>`, drawn in the select trigger's box with its value
-// and a 14px chevron. The chevron stands 12px in from the right edge, as in the trigger, and the value stops 10px before
-// it, the trigger's gap.
-const dropdownClass = cn("cursor-pointer appearance-none ps-3 pe-9 font-semibold", fieldBoxClass)
+// and a 14px chevron. The chevron stands 8px in from the right edge and the value stops 2px before it, closer than in
+// the trigger, so the caption row is no wider than it needs.
+const dropdownClass = cn("cursor-pointer appearance-none ps-2 pe-6 font-semibold", fieldBoxClass)
 const dropdownRootClass = "relative inline-flex"
-const dropdownChevronClass = "pointer-events-none absolute end-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+const dropdownChevronClass = "pointer-events-none absolute end-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
 
 // date-picker::REQ-006/AC-02, REQ-003/AC-04: the month buttons are `ghost` `icon` buttons. On the first or the last month
 // they stay focusable, so the focus is not lost from a button that becomes disabled under it, and are announced as
@@ -126,8 +126,10 @@ const monthButtonVariant = "ghost"
 const monthButtonSize = "icon"
 const monthButtonClass = "data-disabled:pointer-events-none data-disabled:opacity-45"
 
-// date-picker::REQ-006/AC-09
+// date-picker::REQ-006/AC-09: 8px each side of its text rather than the text button's 14px, so that it stands close to
+// the month buttons beside it
 const todayButtonVariant = "ghost"
+const todayButtonClass = "px-2"
 
 // The keys of the two dropdowns, which the caption row orders by the language
 const yearKey = "year"
@@ -144,17 +146,17 @@ export function weekendColumns(weekStartsOn: Weekday): number[] {
   return [6, 0].map((weekday) => ((weekday - weekStartsOn + 7) % 7) + 1).sort((a, b) => a - b)
 }
 
-// date-picker::REQ-006/AC-10: the weekday names of Saturday and Sunday in `--primary`. react-day-picker gives a weekday
-// name's cell no date, so the two are coloured by their column; Tailwind compiles only a class name written whole, so
-// the class of each column is written out.
+// date-picker::REQ-006/AC-10: the weekday names of Saturday and Sunday in `--weekend`. react-day-picker gives a
+// weekday name's cell no date, so the two are coloured by their column; Tailwind compiles only a class name written
+// whole, so the class of each column is written out.
 const weekendColumnClasses = [
-  "nth-1:text-primary",
-  "nth-2:text-primary",
-  "nth-3:text-primary",
-  "nth-4:text-primary",
-  "nth-5:text-primary",
-  "nth-6:text-primary",
-  "nth-7:text-primary",
+  "nth-1:text-weekend",
+  "nth-2:text-weekend",
+  "nth-3:text-weekend",
+  "nth-4:text-weekend",
+  "nth-5:text-weekend",
+  "nth-6:text-weekend",
+  "nth-7:text-weekend",
 ]
 
 // The grid: seven 28px columns 4px apart, and the rows 4px apart (date-picker::REQ-006/AC-05). A table spaces its
@@ -188,8 +190,8 @@ const gridAreaClass = "relative isolate flow-root mx-auto w-fit"
 
 // date-picker::REQ-006/AC-11: the watermark covers the six rows of days, under the 16px weekday row and its 4px
 // spacing, and is painted under the grid. Six rows of 28px days 4px apart are 188px tall and seven are 220px wide; its
-// number is as tall as the rows, the date picker's exception to theming::REQ-008/AC-01, and is drawn as an SVG text so
-// that it is laid out in those 188px rather than in a line of type. A number wider than the rows is not cut. An SVG
+// number's type is two thirds as tall as the rows, the date picker's exception to theming::REQ-008/AC-01, and is drawn
+// as an SVG text so that it is laid out in those 188px rather than in a line of type. A number wider than the rows is not cut. An SVG
 // text takes the pointer over the box of its line, wider and taller than its glyphs, which reaches up past the weekday
 // row into the caption row's buttons: the drawing lets the pointer through.
 const watermarkClass = "pointer-events-none absolute inset-x-0 top-5 bottom-0 -z-10 overflow-visible"
@@ -197,33 +199,38 @@ const watermarkTextClass = "fill-accent-strong font-semibold"
 const rowsWidth = 220
 const rowsHeight = 188
 const watermarkViewBox = `0 0 ${rowsWidth} ${rowsHeight}`
+const watermarkSize = (rowsHeight * 2) / 3
 // The number's middle on the middle of the rows
 const watermarkAnchor = "middle"
 const watermarkBaseline = "central"
 
 // date-picker::REQ-006/AC-05 to AC-07, AC-10: a day is a 28px square with `rounded-md` corners and its number centred.
 // Under the pointer it shows the wash; the selected day has a `--primary` ground under the pointer as well, so it is
-// not given the wash; the current day, when not selected, has its number in `--primary`; the days of the months before
-// and after are muted; the month's own Saturdays and Sundays are in `--primary`. The selected day and the current day
-// are in a heavier weight. Keyboard focus draws the 2px `--ring` outline 2px outside it, pointer focus none.
+// not given the wash; the current day, when not selected, has its number in `--primary`, or in `--weekend` on a
+// Saturday or Sunday; the days of the months before and after are muted, their Saturdays and Sundays in
+// `--weekend-muted`; the month's own Saturdays and Sundays are in `--weekend`. The selected day and the current day are
+// in a heavier weight. Keyboard focus draws the 2px `--ring` outline 2px outside it, pointer focus none.
 const dayClass =
   "grid size-7 cursor-pointer place-items-center rounded-md text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
 const lookClasses = {
   selected: "bg-primary font-semibold text-primary-foreground",
   today: "hover:bg-accent font-semibold text-primary",
+  todayWeekend: "hover:bg-accent font-semibold text-weekend",
   outside: "hover:bg-accent text-muted-foreground",
-  weekend: "hover:bg-accent text-primary",
+  outsideWeekend: "hover:bg-accent text-weekend-muted",
+  weekend: "hover:bg-accent text-weekend",
   own: "hover:bg-accent text-foreground",
 }
 
 /**
  * Which look a day takes, the first that applies of: selected, the current day, a day of the months before and after,
- * a Saturday or Sunday, a day of the month's own (date-picker::REQ-006/AC-05, AC-06, AC-10).
+ * a day of the month's own; the last three in their weekend colour on a Saturday or Sunday (date-picker::REQ-006/AC-05,
+ * AC-06, AC-10).
  */
 export function dayLook(day: { selected: boolean; today: boolean; outside: boolean; weekend: boolean }): keyof typeof lookClasses {
   if (day.selected) return "selected"
-  if (day.today) return "today"
-  if (day.outside) return "outside"
+  if (day.today) return day.weekend ? "todayWeekend" : "today"
+  if (day.outside) return day.weekend ? "outsideWeekend" : "outside"
   return day.weekend ? "weekend" : "own"
 }
 
@@ -376,6 +383,7 @@ function Calendar({ locale, labels, fromYear, toYear, weekStartsOn, defaultMonth
               nothing done in the popup disables this one, so a disabled one leaves the Tab order. */}
           <Button
             variant={todayButtonVariant}
+            className={todayButtonClass}
             disabled={!canChooseToday({ today, fromYear, toYear })}
             onClick={() => onChoose(localDay(today))}
           >
@@ -424,7 +432,7 @@ function Calendar({ locale, labels, fromYear, toYear, weekStartsOn, defaultMonth
             className={watermarkTextClass}
             x={rowsWidth / 2}
             y={rowsHeight / 2}
-            fontSize={rowsHeight}
+            fontSize={watermarkSize}
             textAnchor={watermarkAnchor}
             dominantBaseline={watermarkBaseline}
           >
