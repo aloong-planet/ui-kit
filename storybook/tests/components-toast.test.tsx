@@ -112,8 +112,8 @@ test('a toast can be swiped away down or to the right', async () => {
 })
 
 // components::REQ-011/AC-10 and components::REQ-001/AC-01 on a toast: F6 moves the keyboard to the toasts' region, and
-// Tab from there to the newest toast and on to each older one in turn (Base UI); the toast with keyboard focus shows a
-// 2px `--ring` outline 2px outside it
+// Tab from there to the newest toast and on to each older one in turn (Base UI); the toast with keyboard focus shows the
+// keyboard focus of components::REQ-001/AC-01
 test('the keyboard reaches each toast, newest first, and the toast it is on shows the keyboard focus outline', async () => {
   mount(<Success />)
   toast.success('Saved the first file')

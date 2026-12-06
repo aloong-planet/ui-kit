@@ -18,13 +18,13 @@ Both steps go in your app's Tailwind CSS v4 entry stylesheet:
 
 Without the second step the components render unstyled, and nothing reports an error.
 
-## Theme and light/dark
+## Theme, light/dark and look
 
 ```tsx
 import { ThemeProvider } from '@aloong-planet/ui'
 
 root.render(
-  <ThemeProvider theme={settings.theme} mode={settings.mode}>
+  <ThemeProvider theme={settings.theme} mode={settings.mode} look={settings.look}>
     <App />
   </ThemeProvider>,
 )
@@ -33,22 +33,25 @@ root.render(
 - `theme` is `purple` (the default), `blue` or `amber`.
 - `mode` is `system`, `light` or `dark`. With `system`, light/dark follows the system appearance, also when it
   changes while the page is open.
+- `look` is `lifted` (the default) or `glass`, and sets how chosen items, items under the pointer and keyboard focus
+  are drawn: in `lifted` a choice sits recessed and the chosen one rises; in `glass` a choice is translucent, the
+  chosen one takes a tint of the theme's colour, and keyboard focus has a glow. The prop is optional.
 - The kit stores nothing. Your app reads the preference from its own settings, stores it, and passes it in. An
-  unknown value is taken as `purple` or `system`.
+  unknown value is taken as `purple`, `system` or `lifted`.
 - Use one ThemeProvider per document: every ThemeProvider writes the same root element, where the theme is the
-  `data-theme` attribute and light/dark is the class `dark`.
+  `data-theme` attribute, light/dark is the class `dark` and the look is the `data-look` attribute.
 
 ### Before the first frame
 
-A page that renders before the ThemeProvider mounts first shows the root's defaults: purple, and light unless the root
-already carries `dark`. To make the first frame show the final theme and light/dark, call the apply function before
-anything renders: in an Electron preload script, or in a classic (not `type="module"`) script in the page's `<head>`,
-bundled from this:
+A page that renders before the ThemeProvider mounts first shows the root's defaults: purple, `lifted`, and light unless
+the root already carries `dark`. To make the first frame show the final theme, light/dark and look, call the apply
+function before anything renders: in an Electron preload script, or in a classic (not `type="module"`) script in the
+page's `<head>`, bundled from this:
 
 ```ts
 import { applyTheme } from '@aloong-planet/ui/apply-theme'
 
-applyTheme(theme, mode)
+applyTheme(theme, mode, look) // look is optional: `lifted` when left out
 ```
 
 It loads no React, and resolves `system` against the system appearance at the moment of the call. An Electron app

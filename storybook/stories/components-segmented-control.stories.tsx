@@ -45,8 +45,7 @@ export const Default: StoryObj<{ onValueChange: (value: Range) => void }> = {
     )
   },
   // components::REQ-005/AC-01 at rest and AC-02, and package::REQ-002/AC-01: one group of mutually exclusive options
-  // under the name passed; the selected segment shows the wash, `--accent-foreground` text and a heavier weight, the
-  // others `--muted-foreground` text on no ground of their own
+  // under the name passed
   play: async ({ canvas }) => {
     const group = canvas.getByRole('radiogroup', { name: 'Range' })
     const segments = canvas.getAllByRole('radio')
@@ -124,9 +123,8 @@ export const Disabled: StoryObj<{ onValueChange: (value: Range) => void }> = {
   },
 }
 
-// components::REQ-001/AC-01: the look of keyboard focus, for the owner to confirm: the outline inside the segment, since
-// the container clips anything outside it. Focus moved by a script shows the keyboard's outline when no pointer has
-// been used on the page.
+// components::REQ-001/AC-01: the look of keyboard focus, for the owner to confirm. Focus moved by a script shows the
+// keyboard's outline when no pointer has been used on the page.
 export const KeyboardFocus: Story = {
   render: () => <SegmentedControl aria-label="Range" options={ranges} defaultValue="week" />,
   play: ({ canvas }) => {
