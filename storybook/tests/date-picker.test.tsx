@@ -163,14 +163,25 @@ test.each([
   )
 })
 
-// date-picker::REQ-003/AC-02: the next- and previous-month buttons show the month after and before; in the grid,
-// PageDown and PageUp move a month and Shift+PageDown and Shift+PageUp a year
+// date-picker::REQ-003/AC-02, AC-06: the next- and previous-month buttons show the month after and before; in the
+// grid, PageDown and PageUp, and Shift+→ and Shift+←, move a month, and Shift+PageDown and Shift+PageUp, and Shift+↓
+// and Shift+↑, a year
 test('the month buttons and the page keys show the months and years before and after', async () => {
   const canvas = mount(<DatePicker {...base} toYear={2030} defaultValue={new Date(2026, 11, 16)} />)
   // The popup opens with the focus on the selected day, in the grid
   const surface = await open(canvas)
   const months = [shownMonth(surface)]
-  for (const key of ['{PageDown}', '{Shift>}{PageDown}{/Shift}', '{PageUp}', '{Shift>}{PageUp}{/Shift}']) {
+  const keys = [
+    '{PageDown}',
+    '{Shift>}{PageDown}{/Shift}',
+    '{PageUp}',
+    '{Shift>}{PageUp}{/Shift}',
+    '{Shift>}{ArrowRight}{/Shift}',
+    '{Shift>}{ArrowDown}{/Shift}',
+    '{Shift>}{ArrowLeft}{/Shift}',
+    '{Shift>}{ArrowUp}{/Shift}',
+  ]
+  for (const key of keys) {
     await userEvent.keyboard(key)
     months.push(shownMonth(surface))
   }
@@ -179,6 +190,10 @@ test('the month buttons and the page keys show the months and years before and a
   await userEvent.click(monthButton(surface, 'Previous month'))
   months.push(shownMonth(surface))
   expect(months).toEqual([
+    'December 2026',
+    'January 2027',
+    'January 2028',
+    'December 2027',
     'December 2026',
     'January 2027',
     'January 2028',
@@ -225,6 +240,26 @@ test('the dropdowns jump to a year and a month within the years given, where the
     first: { shown: 'January 2020', disabled: 'true', look: faded },
     last: { shown: 'December 2027', disabled: 'true', look: faded },
     open: true,
+  })
+})
+
+// date-picker::REQ-003/AC-07: Enter on the previous-month button on February of the first year shows January and
+// disables the button under the focus, which keeps the focus, is announced as disabled, and stays where Tab and
+// Shift+Tab reach it
+test('a month button that becomes disabled under the focus keeps it and stays in the Tab order', async () => {
+  const canvas = mount(<DatePicker {...base} defaultMonth={new Date(2020, 1, 1)} defaultValue={null} />)
+  const surface = await open(canvas)
+  const previous = monthButton(surface, 'Previous month')
+  previous.focus()
+  await userEvent.keyboard('{Enter}')
+  const after = { shown: shownMonth(surface), focused: focusedName(), disabled: previous.getAttribute('aria-disabled') }
+  await userEvent.keyboard('{Tab}')
+  const next = focusedName()
+  await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+  expect({ after, next, back: focusedName() }).toEqual({
+    after: { shown: 'January 2020', focused: 'Previous month', disabled: 'true' },
+    next: 'Month',
+    back: 'Previous month',
   })
 })
 
@@ -409,6 +444,30 @@ test('a picker in Chinese writes the weekdays, the caption and the days\' names 
   })
 })
 
+// date-picker::REQ-005/AC-01: `Intl` writes the day numbers too, in the language's digits, as it writes the year: in
+// Egyptian Arabic, Arabic-Indic digits
+test('a picker in Egyptian Arabic writes the day numbers in the digits it writes the year in', async () => {
+  const canvas = mount(<DatePicker {...base} locale="ar-EG" defaultValue={new Date(2026, 11, 16)} />)
+  const surface = await open(canvas)
+  expect({
+    day: surface.querySelector('[role="gridcell"][aria-selected="true"] button')?.textContent,
+    year: within(surface).getByRole<HTMLSelectElement>('combobox', { name: 'Year' }).selectedOptions[0]?.textContent,
+  }).toEqual({ day: '١٦', year: '٢٠٢٦' })
+})
+
+// date-picker::REQ-005/AC-06: the month shown is in a polite live region, which holds the new month once it changes
+test('a change of the month shown is announced', async () => {
+  const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
+  const status = within(surface).getByRole('status')
+  const before = status.textContent
+  await userEvent.click(monthButton(surface, 'Next month'))
+  expect({ live: status.getAttribute('aria-live'), before, after: status.textContent }).toEqual({
+    live: 'polite',
+    before: 'December 2026',
+    after: 'January 2027',
+  })
+})
+
 // date-picker::REQ-005/AC-03: the current day's button is announced as the current date, and only it
 test('the current day is announced as the current date', async () => {
   const today = new Date()
@@ -540,6 +599,86 @@ test('a resize of the window moves the open popup with its trigger and leaves it
   await vi.waitFor(async () => {
     const box = (await calendar()).getBoundingClientRect()
     expect({ open: isOpen(), top: box.top - anchor.bottom, left: box.left - anchor.left }).toEqual({ open: true, top: 6, left: 0 })
+  })
+})
+
+// date-picker::REQ-002/AC-09: in a window 240px tall the popup fits neither below nor above a trigger 60px or 150px
+// down. It opens 6px from the trigger on the side with more room and ends 5px inside the window; the selected day, in
+// its fifth row, is scrolled into view inside it, not by scrolling the page, which would close it; and a scroll inside
+// the popup leaves it open.
+test.each([
+  { top: 60, side: 'below' },
+  { top: 150, side: 'above' },
+])('a popup taller than the room opens on the side with more, scrolling inside (trigger $top px down)', async ({ top, side }) => {
+  await page.viewport(viewport.width, 240)
+  const canvas = mount(
+    <div style={{ paddingTop: top }}>
+      <DatePicker {...base} defaultValue={new Date(2026, 11, 28)} />
+    </div>,
+  )
+  const surface = await open(canvas)
+  const trigger = opener(canvas).getBoundingClientRect()
+  const box = surface.getBoundingClientRect()
+  const chosen = day(surface, 'Monday, December 28, 2026').getBoundingClientRect()
+  const below = box.top >= trigger.bottom
+  const placed = {
+    side: below ? 'below' : 'above',
+    gap: below ? box.top - trigger.bottom : trigger.top - box.bottom,
+    edge: below ? window.innerHeight - box.bottom : box.top,
+    scrollY: window.scrollY,
+    focused: focusedName(),
+    inView: chosen.top >= box.top && chosen.bottom <= box.bottom,
+    scrolledInside: surface.scrollTop > 0,
+  }
+  surface.scrollTop = 0
+  await frames(3)
+  expect({ ...placed, openAfterInsideScroll: isOpen() }).toEqual({
+    side,
+    gap: 6,
+    edge: 5,
+    scrollY: 0,
+    focused: 'Monday, December 28, 2026',
+    inView: true,
+    scrolledInside: true,
+    openAfterInsideScroll: true,
+  })
+})
+
+// date-picker::REQ-002/AC-08: a popup that would cross the window's right edge with its left edge on the trigger's
+// stands with its right edge on the trigger's (a 160px trigger 20px from the right of a 400px window); where that would
+// cross the left edge (a 96px trigger in the middle of a 320px window), it stands within the window, on one of its
+// edges. Neither scrolls the page sideways.
+test('a popup that would cross the window\'s right edge lines up with the trigger\'s right edge, or keeps within the window', async () => {
+  const place = async (width: number, justifyContent: string, triggerWidth: number) => {
+    await page.viewport(width, viewport.height)
+    const canvas = mount(
+      <div style={{ display: 'flex', justifyContent, padding: '0 20px' }}>
+        <div style={{ width: triggerWidth }}>
+          <DatePicker {...base} className="w-full" defaultValue={new Date(2026, 11, 16)} />
+        </div>
+      </div>,
+    )
+    const surface = await open(canvas)
+    const trigger = opener(canvas).getBoundingClientRect()
+    const box = surface.getBoundingClientRect()
+    const placed = {
+      crossesFromLeftEdge: trigger.left + box.width > window.innerWidth,
+      fromTriggerRight: trigger.right - box.right,
+      fromWindow: Math.min(box.left, window.innerWidth - box.right),
+      scrollX: window.scrollX,
+      open: isOpen(),
+    }
+    unmount()
+    return placed
+  }
+  const atEdge = await place(400, 'flex-end', 160)
+  const narrow = await place(320, 'center', 96)
+  expect({
+    atEdge: { crosses: atEdge.crossesFromLeftEdge, fromTriggerRight: atEdge.fromTriggerRight, scrollX: atEdge.scrollX, open: atEdge.open },
+    narrow: { crosses: narrow.crossesFromLeftEdge, fromWindow: narrow.fromWindow, scrollX: narrow.scrollX, open: narrow.open },
+  }).toEqual({
+    atEdge: { crosses: true, fromTriggerRight: 0, scrollX: 0, open: true },
+    narrow: { crosses: true, fromWindow: 0, scrollX: 0, open: true },
   })
 })
 

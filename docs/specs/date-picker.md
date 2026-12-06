@@ -46,6 +46,11 @@ and closes the popup.
   acts on the element it lands on, as it would with the popup closed.
 - date-picker::REQ-002/AC-07: While the popup is open, Tab and Shift+Tab move the focus among its controls and the
   grid's focused day, and do not move it out of the popup.
+- date-picker::REQ-002/AC-08: Where the popup, its left edge on the trigger's (date-picker::REQ-002/AC-02), would
+  cross the window's right edge, its right edge stands on the trigger's; where that would cross the window's left
+  edge, it moves sideways until it stands on the window's edge.
+- date-picker::REQ-002/AC-09: Where the popup fits neither below nor above its trigger, it opens on the side with more
+  room and ends 5px inside the window, its content scrolling inside it.
 
 ### date-picker::REQ-003 The month shown
 
@@ -61,6 +66,10 @@ and closes the popup.
   button is disabled on January of `fromYear`, and the next-month button on December of `toYear`.
 - date-picker::REQ-003/AC-05: A month to open on that lies before January of `fromYear` opens January of `fromYear`;
   one after December of `toYear` opens December of `toYear`.
+- date-picker::REQ-003/AC-06: In the grid, Shift+← and Shift+→ show the month before and after, and Shift+↑ and
+  Shift+↓ the year before and after.
+- date-picker::REQ-003/AC-07: A month button that becomes disabled while it has the focus keeps the focus; a disabled
+  month button stays in the Tab order and is announced as disabled.
 
 ### date-picker::REQ-004 Choosing a day
 
@@ -83,8 +92,8 @@ and closes the popup.
 ### date-picker::REQ-005 The words
 
 - date-picker::REQ-005/AC-01: `locale: string`, a BCP 47 language tag, is required; omitting it fails the type check.
-  The weekday names, the year and month in the caption and in the dropdowns, the grid's name and each day's
-  accessible name are written by the browser's `Intl` in that language.
+  The weekday names, the day numbers, the year and month in the caption and in the dropdowns, the grid's name and
+  each day's accessible name are written by the browser's `Intl` in that language.
 - date-picker::REQ-005/AC-02: `labels` is required with `popup`, `previousMonth`, `nextMonth`, `year` and `month`, all
   strings: the popup's name, the two buttons' accessible names and the two dropdowns' accessible names. Omitting
   `labels` or any of them fails the type check.
@@ -94,6 +103,8 @@ and closes the popup.
   in the dropdown the short ones (`short` month).
 - date-picker::REQ-005/AC-05: `weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6`, Sunday being 0, sets the first column of
   the week; without it the week starts on Monday.
+- date-picker::REQ-005/AC-06: The month shown, as the grid's name writes it, is in a polite live region, so a screen
+  reader announces the month reached when it changes.
 
 ### date-picker::REQ-006 Look
 
@@ -120,9 +131,9 @@ and closes the popup.
 ### date-picker::CON-001 How a date is written (direct acceptance)
 
 Applies to: the date picker. The date picker's exception to [components::CON-001](components.md): the names of
-weekdays and months, the year, and the spoken form of each day are written by the browser's `Intl` in the language the
-app passes (date-picker::REQ-005/AC-01), not passed by the app; every other text the picker shows or announces is the
-app's.
+weekdays and months, the day numbers, the year, and the spoken form of each day are written by the browser's `Intl` in
+the language the app passes (date-picker::REQ-005/AC-01), not passed by the app; every other text the picker shows or
+announces is the app's.
 
 ## Failure modes and boundaries
 
@@ -135,6 +146,8 @@ app's.
 - **A trigger text longer than the trigger is wide**: [components::REQ-001/AC-05](components.md), as for a select's
   trigger.
 - **No room below the trigger**: date-picker::REQ-002/AC-02.
+- **No room below or above the trigger**: date-picker::REQ-002/AC-09.
+- **No room right of the trigger's left edge**: date-picker::REQ-002/AC-08.
 
 ## Implementation Decisions
 
@@ -172,6 +185,16 @@ rejected (this repository keeps decisions in its specs; see `AGENTS.md`).
 - **The popup keeps the keyboard inside it and lets the pointer act outside** (date-picker::REQ-002/AC-06, AC-07). The
   WAI-ARIA APG's date picker dialog keeps Tab inside the dialog, and the select's popup lets a click outside act on
   what it lands on. Rejected: a modal popup that blocks the page, and a popup Tab leaves without closing.
+- **The popup keeps within the window** (date-picker::REQ-002/AC-08, AC-09), placed as Base UI places a popover: an
+  edge lined up with the trigger's first, then moved in. A popup that runs off the window cannot be reached without
+  scrolling the page, which closes it (date-picker::REQ-002/AC-03). Rejected: the select's width limit as well as its
+  height limit, which would cut the grid's columns.
+- **The day numbers in the language's digits** (date-picker::REQ-005/AC-01), as `Intl` writes the year and the spoken
+  dates, so the popup does not mix two sets of digits. An app that wants Latin digits in a language whose default is
+  another passes a tag that says so, such as `ar-EG-u-nu-latn`. Rejected: Latin digits always, react-day-picker's
+  default.
+- **A month button keeps the focus when it becomes disabled** (date-picker::REQ-003/AC-07), so the focus stays where
+  the user put it. Rejected: a disabled button out of the Tab order, with the focus moved to the grid.
 - **Six rows of days in every month** (date-picker::REQ-002/AC-04). The popup keeps its height as the months change, so
   a popup opened above its trigger does not move away from it. Rejected: as many rows as the month needs.
 - **The selected day is filled, the current day only coloured** (date-picker::REQ-006/AC-06). The fill reads as the

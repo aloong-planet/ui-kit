@@ -249,6 +249,21 @@ export const NearBottom: Story = {
   },
 }
 
+// date-picker::REQ-002/AC-08: a trigger at the window's right edge opens its popup with the popup's right edge on its
+// own, for the owner to see; tests/date-picker.test.tsx checks where it stands. A window too short for the popup
+// (date-picker::REQ-002/AC-09) is seen by making the browser window short on this story or on Open.
+export const NearRightEdge: Story = {
+  render: () => (
+    <div className="fixed top-3 right-3">
+      <DatePicker label="December 16, 2026" locale="en-US" labels={english} fromYear={2020} toYear={2030} defaultValue={new Date(2026, 11, 16)} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'December 16, 2026' }))
+    await calendar()
+  },
+}
+
 // components::REQ-014 for the date picker (date-picker::REQ-002/AC-03): a date picker above an area that scrolls, on a
 // page that scrolls. The trigger is centred, so a narrower window moves it.
 export const InScrollingArea: Story = {

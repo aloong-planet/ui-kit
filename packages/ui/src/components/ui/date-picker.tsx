@@ -81,8 +81,22 @@ export function openingMonth({
 }
 
 // The popup: a floating surface with 10px of padding, the caption row 8px above the weekday row
-// (date-picker::REQ-002/AC-03, REQ-006/AC-01). Nothing moves as it opens or closes (components::REQ-001/AC-04).
-const popupClass = cn("p-2.5", surfaceClass)
+// (date-picker::REQ-002/AC-03, REQ-006/AC-01). Nothing moves as it opens or closes (components::REQ-001/AC-04). Where
+// it fits neither below nor above its trigger, it is as tall as the room Base UI measures on the side it opens and its
+// days scroll inside it (date-picker::REQ-002/AC-09), as the select's options do; its width is never limited, which
+// would cut the grid's columns.
+const popupClass = cn("max-h-(--available-height) overflow-y-auto p-2.5", surfaceClass)
+
+// The popup opens where a select popup opens (date-picker::REQ-002/AC-02), except at the window's edges: the select
+// turns off Base UI's alignment flip and shift, the date picker keeps them, so a popup that would cross the right edge
+// puts its right edge on the trigger's, and moves in from there to the window's edge if it must
+// (date-picker::REQ-002/AC-08). The room kept from the window's edges is Base UI's 5px above and below, and none at
+// the sides, so that a popup that fits keeps an edge on its trigger's even where the trigger touches the window's edge.
+const placement = {
+  ...popupPlacement,
+  collisionAvoidance: { ...popupPlacement.collisionAvoidance, align: "flip" },
+  collisionPadding: { top: 5, right: 0, bottom: 5, left: 0 },
+} as const
 const captionClass = "mb-2 flex items-center justify-between gap-1"
 const dropdownsClass = "flex items-center gap-1"
 
@@ -360,7 +374,7 @@ function DatePicker({
         <ChevronDown aria-hidden className={chevronClass} />
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Positioner {...popupPlacement} className={positionerClass}>
+        <PopoverPrimitive.Positioner {...placement} className={positionerClass}>
           <PopoverPrimitive.Popup
             ref={popupRef}
             aria-label={labels.popup}
