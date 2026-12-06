@@ -93,7 +93,7 @@ against its edge and an `18px` blur spread `2px` of `--primary` at 30% (40% in d
 ## Failure modes and boundaries
 
 - **A `selectable` card whose image runs to its edge** ([components::REQ-006/AC-05](components.md)): the focus outline
-  of components::REQ-001/AC-01 and the chosen border are drawn over the image.
+  of components::REQ-001/AC-01 is drawn over the image, and the image does not cover the chosen border.
 - **Keyboard focus on a chosen choice**: the choice keeps its chosen look, and the focus outline is drawn over it; in
   the `glass` look its shadow and the glow of selection-look::REQ-007 both show.
 - **A date picker dropdown while its list is open**: the list is the system's own, and the dropdown keeps its look at
