@@ -211,8 +211,8 @@ import { ConfirmDialog } from '@aloong-planet/ui'
 `theme.css` defines the general colour tokens under shadcn/ui's names (`--background`, `--primary`,
 `--muted-foreground`, …) for every theme and light/dark, and maps each into Tailwind's theme, so that utilities such
 as `bg-primary`, `text-muted-foreground`, `border-border-strong` and `shadow-pop` follow the theme. It also colours the
-page itself: the body's background is `--background` and its text `--foreground`. Switching the theme or light/dark
-recolours the page at once.
+page itself: the body's background is `--background` and its text `--foreground`. Switching the theme, light/dark or
+look redraws the page at once.
 
 ## Type and radius scale
 
