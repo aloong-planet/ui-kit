@@ -1,5 +1,5 @@
-// Choices as the components draw them in either look (selection-look::REQ-001 to REQ-004), read the same way in every
-// choice's stories and tests. The expected values come from the look tokens in force, whose values the tokens story
+// Choices and triggers as the components draw them in either look (selection-look::REQ-001 to REQ-005), read the same
+// way in every component's stories and tests. The expected values come from the look tokens in force, whose values the tokens story
 // checks (theming-tokens.stories.tsx).
 import { computed } from './computed'
 import { castShadows } from './floating'
@@ -11,8 +11,8 @@ export function cast(shadow: string): string[] {
   return shadow === 'none' ? [] : castShadows(shadow)
 }
 
-/** A choice's ground, border and the shadows it casts */
-export function choiceLook(element: Element): { ground: string; border: string[]; shadow: string[] } {
+/** The ground, border and shadows of a choice or a trigger */
+export function boxLook(element: Element): { ground: string; border: string[]; shadow: string[] } {
   const style = getComputedStyle(element)
   return { ground: style.backgroundColor, border: [style.borderTopWidth, style.borderTopColor], shadow: cast(style.boxShadow) }
 }
@@ -31,6 +31,16 @@ export function choiceIn(state: 'rest' | 'hover' | 'chosen', focused = false): {
       ...(focused ? cast(computed('box-shadow', 'var(--shadow-focus)')) : []),
       ...(state === 'chosen' ? cast(computed('box-shadow', 'var(--shadow-chosen)')) : []),
     ],
+  }
+}
+
+/** A trigger's look at rest, under the pointer or open, in the look in force */
+export function triggerIn(state: 'rest' | 'hover' | 'open'): { ground: string; border: string[]; shadow: string[] } {
+  const token = { rest: '--trigger', hover: '--trigger-hover', open: '--trigger-open' }[state]
+  return {
+    ground: computed('color', `var(${token})`),
+    border: ['1px', computed('color', `var(${token}-border)`)],
+    shadow: state === 'open' ? cast(computed('box-shadow', 'var(--shadow-trigger-open)')) : [],
   }
 }
 

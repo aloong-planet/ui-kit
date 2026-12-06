@@ -75,7 +75,7 @@ export const Default: StoryObj<{ onValueChange: (day: Date) => void; onClick: ()
     }
     await expect({ ...look(trigger), width: trigger.getBoundingClientRect().width }).toEqual({ ...look(select), width: 192 })
     await expect(look(trigger)).toEqual(
-      expect.objectContaining({ height: 28, ground: computed('color', 'var(--background)'), radius: '7px' }),
+      expect.objectContaining({ height: 28, ground: computed('color', 'var(--trigger)'), radius: '7px' }),
     )
   },
 }
@@ -179,7 +179,7 @@ export const Open: Story = {
         [28, 28],
       ],
       buttonGround: computed('color', 'transparent'),
-      dropdowns: Array(2).fill([28, computed('color', 'var(--background)'), computed('color', 'var(--border-strong)'), '12.5px']),
+      dropdowns: Array(2).fill([28, computed('color', 'var(--trigger)'), computed('color', 'var(--trigger-border)'), '12.5px']),
       dropdownInsets: Array(2).fill(['8px', 8]),
       todayPadding: ['8px', '8px'],
       todayAgainst: [0, 0],

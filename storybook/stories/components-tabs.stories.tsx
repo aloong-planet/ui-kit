@@ -7,7 +7,7 @@ import { Tabs, type TabsProps } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, fn } from 'storybook/test'
-import { choiceIn, choiceLook } from './support/choice'
+import { choiceIn, boxLook } from './support/choice'
 import { computed } from './support/computed'
 
 const meta = {
@@ -167,7 +167,7 @@ export const Pill: Story = {
     await expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false'])
     const text = (tab: HTMLElement) => [getComputedStyle(tab).color, getComputedStyle(tab).fontWeight]
     const muted = [computed('color', 'var(--muted-foreground)'), '600']
-    await expect({ looks: tabs.map(choiceLook), text: tabs.map(text) }).toEqual({
+    await expect({ looks: tabs.map(boxLook), text: tabs.map(text) }).toEqual({
       looks: [choiceIn('chosen'), choiceIn('rest'), choiceIn('rest')],
       text: [[computed('color', 'var(--primary-strong)'), '600'], muted, muted],
     })

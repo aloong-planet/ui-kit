@@ -10,7 +10,7 @@ import preview from '../.storybook/preview'
 import * as stories from '../stories/components-card.stories'
 import { card, hoveredLook, look, part, pressedLook, restLook } from '../stories/support/card'
 import { computed } from '../stories/support/computed'
-import { choiceIn, choiceLook, inEachLook } from '../stories/support/choice'
+import { choiceIn, boxLook, inEachLook } from '../stories/support/choice'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
@@ -41,7 +41,7 @@ test('a selectable card inside a toggle group follows its caller for both its pr
   expect(document.activeElement).toBe(element)
   expect(keyboardFocus(element)).toEqual(shownFocus())
   // Keyboard focus on a chosen choice: it keeps its chosen look, and in the glass look the glow shows with its shadow
-  expect(inEachLook(() => choiceLook(element))).toEqual(inEachLook(() => choiceIn('chosen', true)))
+  expect(inEachLook(() => boxLook(element))).toEqual(inEachLook(() => choiceIn('chosen', true)))
   await userEvent.click(element)
   expect(requests).toEqual([false])
   expect(element).toHaveAttribute('aria-pressed', 'true')

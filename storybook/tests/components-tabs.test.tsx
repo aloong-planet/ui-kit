@@ -10,7 +10,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-tabs.stories'
-import { choiceIn, choiceLook, inEachLook } from '../stories/support/choice'
+import { choiceIn, boxLook, inEachLook } from '../stories/support/choice'
 import { computed } from '../stories/support/computed'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
@@ -59,10 +59,10 @@ test('an unselected pill under the pointer takes a choice\'s ground and --foregr
   const all = tab(canvas, 'All')
   const open = tab(canvas, 'Open')
   await userEvent.hover(open)
-  expect(inEachLook(() => [choiceLook(open), choiceLook(all)])).toEqual(inEachLook(() => [choiceIn('hover'), choiceIn('chosen')]))
+  expect(inEachLook(() => [boxLook(open), boxLook(all)])).toEqual(inEachLook(() => [choiceIn('hover'), choiceIn('chosen')]))
   expect(getComputedStyle(open).color).toBe(computed('color', 'var(--foreground)'))
   await userEvent.hover(all)
-  expect(inEachLook(() => choiceLook(all))).toEqual(inEachLook(() => choiceIn('chosen')))
+  expect(inEachLook(() => boxLook(all))).toEqual(inEachLook(() => choiceIn('chosen')))
 })
 
 // selection-look::REQ-003/AC-02 on a pill: keyboard focus on a pill that is not selected gives it its ground under the
@@ -79,7 +79,7 @@ test('keyboard focus on an unselected pill gives it its ground under the pointer
   expect(document.activeElement).toBe(all)
   rerender(view('open'))
   expect({ focused: document.activeElement === all, selected: all.getAttribute('aria-selected') }).toEqual({ focused: true, selected: 'false' })
-  expect(inEachLook(() => choiceLook(all))).toEqual(inEachLook(() => choiceIn('hover', true)))
+  expect(inEachLook(() => boxLook(all))).toEqual(inEachLook(() => choiceIn('hover', true)))
 })
 
 // components::REQ-013/AC-02 and AC-03: Tab reaches the selected tab, the arrow keys move between the tabs and select

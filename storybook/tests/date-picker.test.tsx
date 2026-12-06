@@ -2,6 +2,8 @@
 // `:hover` and `:focus-visible` as it would for a person. Each test renders a date picker of its own, as an app would,
 // styled by Storybook's stylesheet, which is written as a consumer app's; the scroll and resize tests render the
 // InScrollingArea story.
+// Gap: a dropdown while its list is open keeps its look at rest or under the pointer (selection-look, the boundary on a
+// dropdown): the list is the system's own, outside the page, which a test cannot open.
 // Gap: what a screen reader actually says, and when, needs a live VoiceOver trial; these tests check the semantics a
 // screen reader announces from (the dialog's name, each day's name, `aria-selected`, `aria-current`).
 // Gap: that the month's number behind the days (date-picker::REQ-006/AC-11) is painted above the popup's ground rather
@@ -14,6 +16,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-date-picker.stories'
+import { boxLook, cast, inEachLook, triggerIn } from '../stories/support/choice'
 import { computed } from '../stories/support/computed'
 import { calendar, days, isOpen, monthButton, shownMonth } from '../stories/support/date-picker'
 import { frames } from '../stories/support/frames'
@@ -592,9 +595,9 @@ test('the trigger is announced as opening a dialog, expanded while open', async 
   ])
 })
 
-// date-picker::REQ-001/AC-02 while open: the trigger shows the select trigger's open look, a `--primary` border and the
-// wash, with its chevron turned 180°; at rest, none of them
-test('while the popup is open, the trigger shows a --primary border and the wash, its chevron turned', async () => {
+// date-picker::REQ-001/AC-02 and selection-look::REQ-005, in either look: the trigger at rest, and while the popup is
+// open, its chevron turned 180°
+test('the trigger shows its look at rest and while the popup is open, its chevron turned', async () => {
   const canvas = mount(
     <div className="flex gap-3">
       <DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />
@@ -602,19 +605,31 @@ test('while the popup is open, the trigger shows a --primary border and the wash
     </div>,
   )
   const trigger = opener(canvas)
-  const look = () => {
-    const chevron = trigger.querySelector('svg')
-    if (!chevron) throw new Error('no chevron')
-    const style = getComputedStyle(trigger)
-    return { ground: style.backgroundColor, border: style.borderTopColor, chevron: getComputedStyle(chevron).rotate }
+  const chevron = () => {
+    const icon = trigger.querySelector('svg')
+    if (!icon) throw new Error('no chevron')
+    return getComputedStyle(icon).rotate
   }
-  const atRest = look()
+  const atRest = { looks: inEachLook(() => boxLook(trigger)), chevron: chevron() }
   await open(canvas)
   // The pointer is moved off the trigger, so the look is the open one and not the hovered one
   await userEvent.hover(within(canvas).getByRole('button', { name: 'Elsewhere' }))
-  expect({ atRest, open: look() }).toEqual({
-    atRest: { ground: computed('color', 'var(--background)'), border: computed('color', 'var(--border-strong)'), chevron: 'none' },
-    open: { ground: computed('color', 'var(--accent)'), border: computed('color', 'var(--primary)'), chevron: '180deg' },
+  expect({ atRest, open: { looks: inEachLook(() => boxLook(trigger)), chevron: chevron() } }).toEqual({
+    atRest: { looks: inEachLook(() => triggerIn('rest')), chevron: 'none' },
+    open: { looks: inEachLook(() => triggerIn('open')), chevron: '180deg' },
+  })
+})
+
+// date-picker::REQ-006/AC-03 and selection-look::REQ-005, in either look: a dropdown is drawn as a trigger at rest and
+// under the pointer
+test('a dropdown is drawn as a trigger at rest and under the pointer', async () => {
+  const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
+  const year = within(surface).getByRole('combobox', { name: 'Year' })
+  const atRest = inEachLook(() => boxLook(year))
+  await userEvent.hover(year)
+  expect({ atRest, hovered: inEachLook(() => boxLook(year)) }).toEqual({
+    atRest: inEachLook(() => triggerIn('rest')),
+    hovered: inEachLook(() => triggerIn('hover')),
   })
 })
 
@@ -811,6 +826,9 @@ test('a day under the pointer shows the wash, the selected day keeps its fill, t
     await userEvent.hover(selected)
     const fill = computed('color', 'var(--primary)')
     const transparent = computed('color', 'transparent')
+    // selection-look::REQ-006: the selected day casts its shadow, in either look
+    const selectedShadow = inEachLook(() => cast(getComputedStyle(selected).boxShadow))
+    expect(selectedShadow).toEqual(inEachLook(() => cast(computed('box-shadow', 'var(--shadow-selected-day)'))))
     expect({ atRest, hovered, selected: look(selected) }).toEqual({
       atRest: {
         current: [transparent, computed('color', 'var(--primary)'), '600'],

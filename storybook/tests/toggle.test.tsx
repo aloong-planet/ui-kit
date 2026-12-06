@@ -7,7 +7,7 @@ import { isOpen, tooltip } from '../stories/support/tooltip'
 import { within } from 'storybook/test'
 import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { choiceIn, choiceLook, inEachLook } from '../stories/support/choice'
+import { choiceIn, boxLook, inEachLook } from '../stories/support/choice'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
@@ -118,10 +118,10 @@ test('rest, hover, keyboard focus and pressed styling follow the active theme', 
       expect(keyboardFocus(off)).toEqual(shownFocus())
       // selection-look::REQ-003/AC-02: keyboard focus gives the unpressed toggle its ground under the pointer; the pressed
       // one is chosen, under the pointer as well, its label semibold in `--primary-strong` (REQ-003/AC-01)
-      expect(inEachLook(() => [choiceLook(off), choiceLook(on)])).toEqual(inEachLook(() => [choiceIn('hover', true), choiceIn('chosen')]))
+      expect(inEachLook(() => [boxLook(off), boxLook(on)])).toEqual(inEachLook(() => [choiceIn('hover', true), choiceIn('chosen')]))
       expect([rest.color, pressed.color]).toEqual([computed('color', 'var(--foreground)'), computed('color', 'var(--primary-strong)')])
       await userEvent.hover(off)
-      expect(inEachLook(() => [choiceLook(off), choiceLook(on)])).toEqual(inEachLook(() => [choiceIn('hover', true), choiceIn('chosen')]))
+      expect(inEachLook(() => [boxLook(off), boxLook(on)])).toEqual(inEachLook(() => [choiceIn('hover', true), choiceIn('chosen')]))
       expect([pressed.fontWeight, rest.fontWeight]).toEqual(['600', '400'])
       expect([rest.transitionDuration, pressed.transitionDuration]).toEqual(['0s', '0s'])
     }
@@ -132,7 +132,7 @@ test('rest, hover, keyboard focus and pressed styling follow the active theme', 
   // selection-look::REQ-001/AC-01, REQ-002/AC-01: at rest, with neither the pointer nor keyboard focus on it, the
   // unpressed toggle is a choice at rest
   await userEvent.unhover(off)
-  expect(inEachLook(() => choiceLook(off))).toEqual(inEachLook(() => choiceIn('rest')))
+  expect(inEachLook(() => boxLook(off))).toEqual(inEachLook(() => choiceIn('rest')))
 })
 
 const { Narrow } = composeStories(stories, preview)

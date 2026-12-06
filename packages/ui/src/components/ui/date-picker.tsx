@@ -204,13 +204,13 @@ const watermarkSize = (rowsHeight * 2) / 3
 const watermarkAnchor = "middle"
 const watermarkBaseline = "central"
 
-// date-picker::REQ-006/AC-05 to AC-07, AC-10: a day is a 28px square with `rounded-md` corners and its number centred.
+// date-picker::REQ-006/AC-05 to AC-07, AC-10 and selection-look::REQ-006: a day is a 28px square with `rounded-md` corners and its number centred.
 // Under the pointer it shows the wash; the selected day has a `--primary` ground under the pointer as well, so it is
 // not given the wash; `lookClasses` holds each look and `dayLook` picks one. Keyboard focus by components::REQ-001/AC-01,
 // on the selected day's fill in its text's colour.
 const dayClass = cn("grid size-7 cursor-pointer place-items-center rounded-md text-sm outline-none", focusVisibleClass)
 const lookClasses = {
-  selected: cn("bg-primary font-semibold text-primary-foreground", focusOnFillClass),
+  selected: cn("bg-primary font-semibold text-primary-foreground shadow-selected-day", focusOnFillClass),
   today: "hover:bg-accent font-semibold text-primary",
   todayWeekend: "hover:bg-accent font-semibold text-weekend",
   outside: "hover:bg-accent text-muted-foreground",

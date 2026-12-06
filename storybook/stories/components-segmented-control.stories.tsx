@@ -7,7 +7,7 @@ import { SegmentedControl } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, fn } from 'storybook/test'
-import { choiceIn, choiceLook } from './support/choice'
+import { choiceIn, boxLook } from './support/choice'
 import { computed } from './support/computed'
 
 const meta = {
@@ -59,7 +59,7 @@ export const Default: StoryObj<{ onValueChange: (value: Range) => void }> = {
     // own; the selected one is chosen, its label semibold in `--primary-strong`
     const look = (segment: HTMLElement) => {
       const style = getComputedStyle(segment)
-      return { ...choiceLook(segment), text: style.color, weight: style.fontWeight }
+      return { ...boxLook(segment), text: style.color, weight: style.fontWeight }
     }
     const transparent = computed('color', 'transparent')
     const unselected = { ground: transparent, border: ['1px', transparent], shadow: [], text: computed('color', 'var(--muted-foreground)'), weight: '400' }
@@ -93,7 +93,7 @@ export const Sizes: Story = {
         size,
         height: group.getBoundingClientRect().height,
         fontSize: getComputedStyle(segment).fontSize,
-        look: choiceLook(group),
+        look: boxLook(group),
         radius: style.borderTopLeftRadius,
         room: style.padding,
         segmentRadius: getComputedStyle(segment).borderTopLeftRadius,
