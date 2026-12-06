@@ -8,8 +8,9 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-card.stories'
-import { card, defaultLook, hoveredLook, look, part, pressedLook } from '../stories/support/card'
+import { card, hoveredLook, look, part, pressedLook, restLook } from '../stories/support/card'
 import { computed } from '../stories/support/computed'
+import { choiceIn, choiceLook, inEachLook } from '../stories/support/choice'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
@@ -34,11 +35,13 @@ test('a selectable card inside a toggle group follows its caller for both its pr
   const canvas = mount(view(true))
   const element = card(canvas, 'archive')
   expect(element).toHaveAttribute('aria-pressed', 'true')
-  expect(look(element)).toEqual(pressedLook())
+  expect(inEachLook(() => look(element))).toEqual(inEachLook(pressedLook))
   expect(element.style.fontWeight).toBe('700')
   await userEvent.tab()
   expect(document.activeElement).toBe(element)
   expect(keyboardFocus(element)).toEqual(shownFocus())
+  // Keyboard focus on a chosen choice: it keeps its chosen look, and in the glass look the glow shows with its shadow
+  expect(inEachLook(() => choiceLook(element))).toEqual(inEachLook(() => choiceIn('chosen', true)))
   await userEvent.click(element)
   expect(requests).toEqual([false])
   expect(element).toHaveAttribute('aria-pressed', 'true')
@@ -46,7 +49,8 @@ test('a selectable card inside a toggle group follows its caller for both its pr
   rerender(view(false))
   expect(card(canvas, 'archive')).toBe(element)
   expect(element).toHaveAttribute('aria-pressed', 'false')
-  expect(look(element)).toEqual(defaultLook())
+  // Still focused from the keyboard: unpressed, it shows its ground under the pointer (selection-look::REQ-003/AC-02)
+  expect(look(element)).toEqual(hoveredLook())
   expect(document.activeElement).toBe(element)
   await userEvent.keyboard('{Enter}')
   expect(requests).toEqual([false, true])
@@ -104,25 +108,24 @@ function reported() {
 const pressedStates = (canvas: HTMLElement) =>
   ['plain', 'pressed'].map((name) => card(canvas, name).getAttribute('aria-pressed'))
 
-// components::REQ-006/AC-01 `selectable` under the pointer: an unpressed card shows a `--primary` border and the wash,
-// while the pressed one beside it keeps its ring and its `--primary` title, which the hovered one does not have, so
-// the two are told apart; the pressed card keeps its look under the pointer too. AC-02: a click presses a card and
-// another releases it, and the card reports each change.
-test('a selectable card under the pointer shows a --primary border and the wash, and a click presses and releases it', async () => {
+// components::REQ-006/AC-01 `selectable` under the pointer, in either look: an unpressed card shows a choice's ground
+// under the pointer, while the pressed one beside it stays chosen, under the pointer too. AC-02: a click presses a card
+// and another releases it, and the card reports each change.
+test('a selectable card under the pointer shows its ground under the pointer, and a click presses and releases it', async () => {
   const onPressedChange = reported()
   const canvas = mount(<Selectable />)
   const plain = card(canvas, 'plain')
   const pressed = card(canvas, 'pressed')
   await userEvent.hover(plain)
-  expect([look(plain), look(pressed)]).toEqual([hoveredLook(), pressedLook()])
+  expect(inEachLook(() => [look(plain), look(pressed)])).toEqual(inEachLook(() => [hoveredLook(), pressedLook()]))
   await userEvent.hover(pressed)
-  expect(look(pressed)).toEqual(pressedLook())
+  expect(inEachLook(() => look(pressed))).toEqual(inEachLook(pressedLook))
   await userEvent.click(plain)
   expect(pressedStates(canvas)).toEqual(['true', 'true'])
   await userEvent.click(plain)
   expect(pressedStates(canvas)).toEqual(['false', 'true'])
   await userEvent.unhover(plain)
-  expect(look(plain)).toEqual(defaultLook())
+  expect(inEachLook(() => look(plain))).toEqual(inEachLook(restLook))
   expect(onPressedChange.mock.calls.map(([value]) => value)).toEqual([true, false])
 })
 
@@ -135,6 +138,8 @@ test('keyboard focus outlines a selectable card, and Space and Enter press it', 
   await userEvent.tab()
   expect(document.activeElement).toBe(plain)
   expect(keyboardFocus(plain)).toEqual(shownFocus())
+  // selection-look::REQ-003/AC-02: keyboard focus gives the unpressed card its ground under the pointer
+  expect(inEachLook(() => look(plain).ground)).toEqual(inEachLook(() => hoveredLook().ground))
   await userEvent.keyboard(' ')
   expect(pressedStates(canvas)).toEqual(['true', 'true'])
   await userEvent.keyboard('{Enter}')
@@ -165,8 +170,10 @@ test('a disabled selectable card ignores the pointer and cannot be pressed by po
 })
 
 // The colours of the first `count` CSS pixels a screenshot of `element` shows inwards from its top edge, down the
-// middle, or from its left edge, `down` pixels below its top. The screenshot can start a device pixel outside the
-// element, on the page's `--background` ground, which is skipped.
+// middle, or from its left edge, `down` pixels below its top. The screenshot starts on the device pixel the element's
+// edge falls in, and the element's box is drawn from the device pixel its edge rounds to: where the edge falls inside
+// a pixel (a card 354.5px down), the screenshot's first pixel lies outside the element, on the page or on the
+// element's own shadow, and is skipped.
 async function inwards(element: HTMLElement, from: 'top' | 'left', count: number, down = 0) {
   const shot = document.createElement('img')
   shot.src = `data:image/png;base64,${await page.screenshot({ element, save: false })}`
@@ -183,24 +190,25 @@ async function inwards(element: HTMLElement, from: 'top' | 'left', count: number
     const [red, green, blue] = context.getImageData(x, y, 1, 1).data
     return `rgb(${red}, ${green}, ${blue})`
   }
-  const ground = computed('color', 'var(--background)')
-  let first = 0
-  while (colour(first) === ground) first++
+  const edge = element.getBoundingClientRect()[from] * window.devicePixelRatio
+  const first = Math.round(edge) - Math.floor(edge)
   return Array.from({ length: count }, (_, pixel) => colour(first + Math.floor((pixel + 0.5) * scale)))
 }
 
-// components::REQ-006 `selectable` row with AC-05: a pressed selectable card whose first child is an image keeps its 1px
-// `--primary` ring inside its 1px `--primary` border, over the image, along its top edge and along its sides beside the
-// image, which shows just inside the ring. Read from a screenshot: which of two layers the browser paints on top is in
-// no computed value.
-test('a pressed selectable card shows its ring over an image that runs to its edges', async () => {
+// selection-look, a selectable card whose image runs to its edge: the outline of keyboard focus
+// (components::REQ-001/AC-01) is drawn over the image, along the card's top edge and along its sides beside the image,
+// which shows just inside it. Read from a screenshot: which of two layers the browser paints on top is in no computed
+// value. That the chosen border lies outside the box the image fills, the Image story checks.
+test('keyboard focus on a pressed selectable card draws its outline over an image that runs to its edges', async () => {
   const canvas = mount(<Image />)
   const element = card(canvas, 'pressed')
   await (part(element, 'image') as HTMLImageElement).decode()
-  const primary = computed('color', 'var(--primary)')
+  await userEvent.tab()
+  expect(document.activeElement).toBe(element)
+  const ring = computed('color', 'var(--ring)')
   const image = computed('color', '#a3a3a3')
   expect({ top: await inwards(element, 'top', 3), left: await inwards(element, 'left', 3, 40) }).toEqual({
-    top: [primary, primary, image],
-    left: [primary, primary, image],
+    top: [ring, ring, image],
+    left: [ring, ring, image],
   })
 })

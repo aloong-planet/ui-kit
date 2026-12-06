@@ -7,6 +7,7 @@ import { SegmentedControl } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, fn } from 'storybook/test'
+import { choiceIn, choiceLook } from './support/choice'
 import { computed } from './support/computed'
 
 const meta = {
@@ -54,21 +55,25 @@ export const Default: StoryObj<{ onValueChange: (value: Range) => void }> = {
       labels: segments.map((segment) => segment.textContent),
       checked: segments.map((segment) => segment.getAttribute('aria-checked')),
     }).toEqual({ inGroup: true, labels: ['Day', 'Week', 'Month'], checked: ['false', 'true', 'false'] })
+    // components::REQ-005/AC-01 and selection-look::REQ-004/AC-02: a segment at rest has no ground or border of its
+    // own; the selected one is chosen, its label semibold in `--primary-strong`
     const look = (segment: HTMLElement) => {
       const style = getComputedStyle(segment)
-      return { ground: style.backgroundColor, text: style.color, weight: style.fontWeight }
+      return { ...choiceLook(segment), text: style.color, weight: style.fontWeight }
     }
-    const unselected = { ground: computed('color', 'transparent'), text: computed('color', 'var(--muted-foreground)'), weight: '400' }
+    const transparent = computed('color', 'transparent')
+    const unselected = { ground: transparent, border: ['1px', transparent], shadow: [], text: computed('color', 'var(--muted-foreground)'), weight: '400' }
     await expect(segments.map(look)).toEqual([
       unselected,
-      { ground: computed('color', 'var(--accent)'), text: computed('color', 'var(--accent-foreground)'), weight: '600' },
+      { ...choiceIn('chosen'), text: computed('color', 'var(--primary-strong)'), weight: '600' },
       unselected,
     ])
   },
 }
 
-// components::REQ-005/AC-04 and AC-03: each size is as tall as the button of its size, inside one container whose 1px
-// `--border-strong` border, rounded at 7px, clips the segments at its corners
+// components::REQ-005/AC-04: each size is as tall as the button of its size. selection-look::REQ-004/AC-01: the
+// container is a choice at rest with `rounded-md` corners (7px) and 2px of room around its segments, which have
+// `rounded-sm` corners (5.25px); it does not clip them, so the chosen segment's shadow shows
 export const Sizes: Story = {
   render: () => (
     <div className="flex flex-col items-start gap-3">
@@ -88,16 +93,20 @@ export const Sizes: Story = {
         size,
         height: group.getBoundingClientRect().height,
         fontSize: getComputedStyle(segment).fontSize,
-        border: [style.borderTopWidth, style.borderTopColor],
+        look: choiceLook(group),
         radius: style.borderTopLeftRadius,
+        room: style.padding,
+        segmentRadius: getComputedStyle(segment).borderTopLeftRadius,
         clips: style.overflow,
       }).toEqual({
         size,
         height: expected.height,
         fontSize: expected.fontSize,
-        border: ['1px', computed('color', 'var(--border-strong)')],
+        look: choiceIn('rest'),
         radius: '7px',
-        clips: 'hidden',
+        room: '2px',
+        segmentRadius: '5.25px',
+        clips: 'visible',
       })
     }
   },

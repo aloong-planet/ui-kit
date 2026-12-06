@@ -7,6 +7,7 @@ import { Tabs, type TabsProps } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, fn } from 'storybook/test'
+import { choiceIn, choiceLook } from './support/choice'
 import { computed } from './support/computed'
 
 const meta = {
@@ -154,9 +155,8 @@ const categories = [
   { value: 'closed', label: 'Closed', panel: <p>The conversations closed this week.</p> },
 ] as const
 
-// components::REQ-013/AC-01 `pill` row, AC-03 and AC-06: separate pills on a `--card` ground with a 1px
-// `--border-strong` border and `--muted-foreground` text; the selected one shows the wash, `--primary-strong` text and
-// a `--primary` border. Each pill is 22px tall, in `text-xs` (11px) semibold, 10px from its sides to its label, with
+// components::REQ-013/AC-01 `pill` row, AC-03 and AC-06: separate pills drawn as choices in `--muted-foreground` text,
+// the selected one chosen in `--primary-strong` text (selection-look::REQ-001 to REQ-003). Each pill is 22px tall, in `text-xs` (11px) semibold, 10px from its sides to its label, with
 // `rounded-md` corners (7px); the pills stand 4px apart, the panel starts 8px under the row, and a count shows 4px
 // after its label in a lighter tone.
 export const Pill: Story = {
@@ -165,24 +165,12 @@ export const Pill: Story = {
     const list = canvas.getByRole('tablist', { name: 'Conversations' })
     const tabs = canvas.getAllByRole('tab')
     await expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false'])
-    const strong = computed('color', 'var(--border-strong)')
-    const primary = computed('color', 'var(--primary)')
-    const unselected = {
-      ground: computed('color', 'var(--card)'),
-      border: [strong, strong, strong, strong],
-      text: computed('color', 'var(--muted-foreground)'),
-      weight: '600',
-    }
-    await expect(tabs.map(look)).toEqual([
-      {
-        ground: computed('color', 'var(--accent)'),
-        border: [primary, primary, primary, primary],
-        text: computed('color', 'var(--primary-strong)'),
-        weight: '600',
-      },
-      unselected,
-      unselected,
-    ])
+    const text = (tab: HTMLElement) => [getComputedStyle(tab).color, getComputedStyle(tab).fontWeight]
+    const muted = [computed('color', 'var(--muted-foreground)'), '600']
+    await expect({ looks: tabs.map(choiceLook), text: tabs.map(text) }).toEqual({
+      looks: [choiceIn('chosen'), choiceIn('rest'), choiceIn('rest')],
+      text: [[computed('color', 'var(--primary-strong)'), '600'], muted, muted],
+    })
     await expect(tabs.map(box)).toEqual(
       Array(3).fill({ height: 22, fontSize: '11px', padding: ['10px', '10px'], radius: ['7px', '7px', '7px', '7px'] }),
     )

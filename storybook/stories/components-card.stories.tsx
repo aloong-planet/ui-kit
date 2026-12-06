@@ -17,7 +17,7 @@ import {
 } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn } from 'storybook/test'
-import { card, defaultLook, inside, look, part, pressedLook } from './support/card'
+import { card, defaultLook, inside, look, part, pressedLook, restLook } from './support/card'
 import { computed } from './support/computed'
 
 const meta = {
@@ -175,7 +175,7 @@ export const Dashed: Story = {
       ground: computed('color', 'var(--background)'),
       border: ['1px', 'dashed', computed('color', 'var(--border-strong)')],
       text: computed('color', 'var(--muted-foreground)'),
-      ring: [],
+      shadow: [],
       title: computed('color', 'var(--muted-foreground)'),
       description: computed('color', 'var(--muted-foreground)'),
     })
@@ -206,7 +206,7 @@ function Choice({ onPressedChange, disabled }: { onPressedChange: (pressed: bool
 }
 
 // components::REQ-006/AC-01 `selectable` row at rest and pressed, and AC-02: each card is a button that reports whether
-// it is pressed and is in the Tab order; unpressed it looks as a `default` card does
+// it is pressed and is in the Tab order, drawn as a choice
 export const Selectable: StoryObj<{ onPressedChange: (pressed: boolean) => void }> = {
   args: { onPressedChange: fn() },
   render: ({ onPressedChange }) => <Choice onPressedChange={onPressedChange} />,
@@ -223,7 +223,7 @@ export const Selectable: StoryObj<{ onPressedChange: (pressed: boolean) => void 
       { role: 'button', pressed: 'false', tabIndex: 0 },
       { role: 'button', pressed: 'true', tabIndex: 0 },
     ])
-    await expect([look(plain), look(pressed)]).toEqual([defaultLook(), pressedLook()])
+    await expect([look(plain), look(pressed)]).toEqual([restLook(), pressedLook()])
   },
 }
 
@@ -260,7 +260,8 @@ const picture =
 
 // components::REQ-006/AC-05: an image placed directly in a card spans its full width; as its first child it runs to
 // the card's top edge, as its last child to its bottom edge, and the card clips its corners to its own. A pressed
-// selectable card keeps its ring over such an image, which tests/components-card.test.tsx reads from a screenshot.
+// selectable card's border stays outside the box the image fills, and keyboard focus draws its outline over the image,
+// which tests/components-card.test.tsx reads from a screenshot.
 export const Image: Story = {
   render: () => (
     <div className="flex flex-wrap items-start gap-3">
@@ -282,7 +283,7 @@ export const Image: Story = {
         <img data-part="image" alt="" src={picture} className="h-24 object-cover" />
         <CardHeader>
           <CardTitle>Pressed, image first</CardTitle>
-          <CardDescription>The ring stays over the image</CardDescription>
+          <CardDescription>Its focus outline stays over the image</CardDescription>
         </CardHeader>
       </Card>
     </div>

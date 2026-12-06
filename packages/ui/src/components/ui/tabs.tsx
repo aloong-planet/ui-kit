@@ -14,8 +14,8 @@ import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
 // and lets the pointer through (components::REQ-001/AC-02); the arrow keys still reach it, without selecting it
 // (components::REQ-013/AC-04). A selected tab the app disables stays selected, its panel showing: the selection
 // changes only when the user picks a tab or the app passes a value. Keyboard focus on a tab or the panel by
-// components::REQ-001/AC-01. Labels stay on one line and are cut
-// with an ellipsis (components::REQ-001/AC-05); no colour changes with a transition (components::REQ-001/AC-04).
+// components::REQ-001/AC-01. Labels stay on one line and are cut with an ellipsis (components::REQ-001/AC-05); no colour
+// changes with a transition (components::REQ-001/AC-04).
 const rootVariants = cva("flex min-w-0 flex-col", {
   variants: {
     variant: {
@@ -37,8 +37,9 @@ const listVariants = cva("flex min-w-0", {
 })
 
 // A tab is one line of inline content that its box cuts with an ellipsis; the line height fills the box inside its
-// border, which centres the label. Under the pointer an unselected tab of either variant shows `--foreground` text and
-// keeps its ground and border; the selected tab keeps its look. A `page` tab reaches 1px below the row onto the rule,
+// border, which centres the label. Under the pointer an unselected tab of either variant shows `--foreground` text; a
+// `page` tab keeps its ground and border, and a `pill` tab is drawn as a choice (components::REQ-013). The selected tab
+// keeps its look. A `page` tab reaches 1px below the row onto the rule,
 // so the selected one, whose bottom border takes the `--background` ground, covers the rule under it and joins the
 // panel below it.
 const tabVariants = cva(
@@ -47,7 +48,7 @@ const tabVariants = cva(
     variants: {
       variant: {
         page: "-mb-px h-7 rounded-t-md border-transparent px-3.25 text-sm leading-6.5 text-muted-foreground not-data-active:hover:text-foreground data-active:border-border data-active:border-b-background data-active:bg-background data-active:font-semibold data-active:text-primary",
-        pill: "h-5.5 rounded-md border-border-strong bg-card px-2.5 text-xs leading-5 font-semibold text-muted-foreground not-data-active:hover:text-foreground data-active:border-primary data-active:bg-accent data-active:text-primary-strong",
+        pill: "h-5.5 rounded-md border-choice-border bg-choice px-2.5 text-xs leading-5 font-semibold text-muted-foreground not-data-active:hover:bg-choice-hover not-data-active:hover:text-foreground not-data-active:focus-visible:bg-choice-hover data-active:border-chosen-border data-active:bg-chosen data-active:text-primary-strong data-active:shadow-chosen",
       },
     },
   }

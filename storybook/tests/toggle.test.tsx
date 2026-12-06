@@ -7,6 +7,7 @@ import { isOpen, tooltip } from '../stories/support/tooltip'
 import { within } from 'storybook/test'
 import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { choiceIn, choiceLook, inEachLook } from '../stories/support/choice'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
@@ -41,7 +42,7 @@ test.each(['click', '{Enter}', ' '])('%s requests one change in either direction
   await activate()
   expect(requests).toEqual([[true]])
   expect(button).toHaveAttribute('aria-pressed', 'false')
-  expect(getComputedStyle(button).borderTopColor).toBe(computed('color', 'var(--border-strong)'))
+  expect(getComputedStyle(button).borderTopColor).toBe(computed('color', 'var(--choice-border)'))
   expect(document.activeElement).toBe(button)
   rerender(view(true))
   expect(requests).toEqual([[true]])
@@ -81,8 +82,8 @@ test.each([false, true])('a disabled toggle preserves its pressed state (%s) unt
   await userEvent.hover(button, { force: true })
   const style = getComputedStyle(button)
   expect(style.opacity).toBe('0.45')
-  expect(style.backgroundColor).toBe(computed('color', initial ? 'var(--accent)' : 'var(--background)'))
-  expect(style.borderTopColor).toBe(computed('color', initial ? 'var(--primary)' : 'var(--border-strong)'))
+  expect(style.backgroundColor).toBe(computed('color', initial ? 'var(--chosen)' : 'var(--choice)'))
+  expect(style.borderTopColor).toBe(computed('color', initial ? 'var(--chosen-border)' : 'var(--choice-border)'))
   expect(style.fontWeight).toBe(initial ? '600' : '400')
   await userEvent.click(button, { force: true })
   await userEvent.tab()
@@ -114,25 +115,24 @@ test('rest, hover, keyboard focus and pressed styling follow the active theme', 
       await userEvent.hover(on)
       const rest = getComputedStyle(off)
       const pressed = getComputedStyle(on)
-      expect(rest.backgroundColor).toBe(computed('color', 'var(--background)'))
-      expect(rest.color).toBe(computed('color', 'var(--foreground)'))
       expect(keyboardFocus(off)).toEqual(shownFocus())
-      expect([pressed.backgroundColor, pressed.color, pressed.borderTopColor]).toEqual([
-        computed('color', 'var(--accent)'), computed('color', 'var(--accent-foreground)'), computed('color', 'var(--primary)'),
-      ])
+      // selection-look::REQ-003/AC-02: keyboard focus gives the unpressed toggle its ground under the pointer; the pressed
+      // one is chosen, under the pointer as well, its label semibold in `--primary-strong` (REQ-003/AC-01)
+      expect(inEachLook(() => [choiceLook(off), choiceLook(on)])).toEqual(inEachLook(() => [choiceIn('hover', true), choiceIn('chosen')]))
+      expect([rest.color, pressed.color]).toEqual([computed('color', 'var(--foreground)'), computed('color', 'var(--primary-strong)')])
       await userEvent.hover(off)
-      expect(rest.backgroundColor).toBe(computed('color', 'var(--accent)'))
-      expect(pressed.backgroundColor).toBe(rest.backgroundColor)
-      expect(pressed.color).toBe(computed('color', 'var(--accent-foreground)'))
-      expect(rest.borderTopColor).toBe(computed('color', 'var(--border-strong)'))
-      expect(pressed.borderTopColor).toBe(computed('color', 'var(--primary)'))
-      expect([pressed.borderTopWidth, pressed.borderTopStyle, pressed.fontWeight, rest.fontWeight]).toEqual(['1px', 'solid', '600', '400'])
+      expect(inEachLook(() => [choiceLook(off), choiceLook(on)])).toEqual(inEachLook(() => [choiceIn('hover', true), choiceIn('chosen')]))
+      expect([pressed.fontWeight, rest.fontWeight]).toEqual(['600', '400'])
       expect([rest.transitionDuration, pressed.transitionDuration]).toEqual(['0s', '0s'])
     }
   }
   await userEvent.click(on)
   expect(document.activeElement).toBe(on)
   expect(getComputedStyle(on).outlineStyle).toBe('none')
+  // selection-look::REQ-001/AC-01, REQ-002/AC-01: at rest, with neither the pointer nor keyboard focus on it, the
+  // unpressed toggle is a choice at rest
+  await userEvent.unhover(off)
+  expect(inEachLook(() => choiceLook(off))).toEqual(inEachLook(() => choiceIn('rest')))
 })
 
 const { Narrow } = composeStories(stories, preview)
