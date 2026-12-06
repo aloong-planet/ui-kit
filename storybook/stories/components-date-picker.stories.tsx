@@ -199,9 +199,10 @@ export const Open: Story = {
       radius: getComputedStyle(all[0]).borderTopLeftRadius,
       across: rects[1].left - rects[0].right,
       down: rects[7].top - rects[0].bottom,
-      // 10px of padding inside the 1px border, from the caption row's ends; the grid centred, to a fraction of a pixel
-      // where the popup's width, set by the today button's text, is not whole
+      // 10px of padding inside the 1px border, from the caption row's ends and under the last row of days; the grid
+      // centred, to a fraction of a pixel where the popup's width, set by the today button's text, is not whole
       captionInset: [caption.left - box.left, box.right - caption.right],
+      underLastRow: box.bottom - rects[41].bottom,
       centred: Math.abs(rects[0].left - box.left - (box.right - rects[6].right)) < 0.1,
       outside: getComputedStyle(all[0]).color,
       own: getComputedStyle(all[1]).color,
@@ -215,6 +216,7 @@ export const Open: Story = {
       across: 4,
       down: 4,
       captionInset: [11, 11],
+      underLastRow: 11,
       centred: true,
       // December 2026 starts on a Tuesday, so its first row opens with Monday 30 November
       outside: computed('color', 'var(--muted-foreground)'),

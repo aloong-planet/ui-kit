@@ -13,8 +13,7 @@ step or two, and choose a day with the pointer, the keyboard or a screen reader.
 
 `DatePicker` is a button showing the app's text. It opens a popup holding one month of days, its weekends in red.
 Above the days are a year and a month to choose directly, the previous and the next month, and a button that chooses
-the current day. A press on a day chooses it, tells the app,
-and closes the popup.
+the current day. A press on a day chooses it, tells the app, and closes the popup.
 
 ## Functional Requirements
 
