@@ -1,6 +1,6 @@
-// text-field::REQ-001 to REQ-003 on the TextField, in a consumer of the kit. The owner confirms the TextField's look on
-// these stories, switching the theme and light/dark with the toolbar (components::CON-002). Focus, clicks, typing and
-// the message's region are checked in tests/text-field.test.tsx, with Playwright's pointer and keyboard.
+// text-field::REQ-001, text-field::REQ-002, text-field::REQ-003 and components::CON-002 on the TextField, in a consumer
+// of the kit. Focus, clicks, typing and the message's region are checked in tests/text-field.test.tsx, with
+// Playwright's pointer and keyboard.
 import { TextField, type TextFieldProps } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
@@ -33,9 +33,9 @@ const mono = 'ui-monospace, Menlo, monospace'
 
 export const Empty: Story = {
   render: () => <TextField className="w-64" label="Name" placeholder="e.g. api-server" />,
-  // text-field::REQ-001/AC-01, REQ-003/AC-01 and AC-04, and package::REQ-002/AC-01: named by its visible label, not
-  // invalid and undescribed; the box, its placeholder and the label as the spec draws them, so the consumer has
-  // compiled the TextField's classes from the package
+  // text-field::REQ-001/AC-01, text-field::REQ-003/AC-01, text-field::REQ-003/AC-04 and package::REQ-002/AC-01: the
+  // field is found by its label and read for an invalid mark, a description and a message; its box, placeholder and
+  // label are read, which shows that the consumer has compiled the TextField's classes from the package
   play: async ({ canvas, canvasElement }) => {
     const field = canvas.getByRole('textbox', { name: 'Name' })
     const { input, label, message } = parts(canvasElement)
@@ -81,9 +81,8 @@ export const WithValue: Story = {
 export const WithError: Story = {
   name: 'With error',
   render: () => <TextField className="w-64" label="Name" placeholder="e.g. api-server" error="Enter a name." />,
-  // text-field::REQ-002/AC-01, REQ-003/AC-03 and AC-04: marked invalid and described by its message, an
-  // `--error-foreground` border at rest, the message under the box in `text-xs` and `--error-foreground`, the label
-  // keeping its colour
+  // text-field::REQ-002/AC-01, text-field::REQ-003/AC-03 and text-field::REQ-003/AC-04: a field given an error, read at
+  // rest
   play: async ({ canvas, canvasElement }) => {
     const field = canvas.getByRole('textbox', { name: 'Name' })
     const { label, message } = parts(canvasElement)
@@ -110,7 +109,7 @@ export const WithError: Story = {
 
 export const Disabled: Story = {
   render: () => <TextField className="w-64" label="Name" defaultValue="agent-shed" error="Enter a name." disabled />,
-  // text-field::REQ-003/AC-07: the whole field, its label and message included, at the muted look's opacity
+  // text-field::REQ-003/AC-07: the opacity is read on the element that holds the box, the label and the message
   play: async ({ canvas, canvasElement }) => {
     const field = canvas.getByRole('textbox', { name: 'Name' })
     const { label, message } = parts(canvasElement)
@@ -127,8 +126,8 @@ export const Monospace: Story = {
   render: () => (
     <HeldField className="w-64" label="Branch" placeholder="feat/name" initial="feat/text-field" error="Taken." monospace />
   ),
-  // text-field::REQ-003/AC-06: the typed text and the placeholder in the monospace stack, the label and the message in
-  // the sans-serif one, the box at its height and text size
+  // text-field::REQ-003/AC-06: the font family of the typed text, the placeholder, the label and the message are read,
+  // and the box's height and text size
   play: async ({ canvas, canvasElement }) => {
     const field = canvas.getByRole('textbox', { name: 'Branch' })
     const { label, message } = parts(canvasElement)
@@ -154,8 +153,7 @@ export const LongText: Story = {
       error="A worktree already exists at /Users/someone/worktrees/session-workspace/feat-a-very-long-branch-name"
     />
   ),
-  // text-field::REQ-003/AC-05: in a 192px field the label and the message wrap onto further lines, their long words
-  // breaking, and neither runs past the field
+  // text-field::REQ-003/AC-05: in a 192px field, a label and a message with long words in them
   play: async ({ canvasElement }) => {
     const { input, label, message } = parts(canvasElement)
     if (!message) throw new Error('no message')

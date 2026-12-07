@@ -3,13 +3,10 @@ import { cn } from "cn"
 import { useId } from "react"
 import { fieldFocusClass } from "../../lib/focus"
 
-// text-field::REQ-003, restyled from shadcn/ui's Mira field and input to the kit's look and scale (components::CON-003),
-// with the search box's box (text-field::REQ-003/AC-01). Focus turns the border `--ring` with no outline
-// (text-field::REQ-003/AC-02). While the field is invalid its border is `--error-foreground`, and focus adds a 1px
-// inset ring of the same colour inside the border, so the border reads 2px and the box keeps its size
-// (text-field::REQ-003/AC-03); Tailwind emits `aria-invalid:` after `focus:`, so the error border wins over `--ring`.
-// Disabled, the whole field, its label and message included, is muted and lets the pointer through
-// (text-field::REQ-003/AC-07). No colour changes with a transition (components::REQ-001/AC-04).
+// text-field::REQ-003, components::REQ-001/AC-04, components::CON-003, text-field::REQ-003/AC-01,
+// text-field::REQ-003/AC-02. Focus while invalid adds a 1px inset ring of the same colour inside the border, so the
+// border reads 2px (text-field::REQ-003/AC-03); Tailwind emits `aria-invalid:` after `focus:`, so the error border wins
+// over `--ring`. Disabled, the whole field lets the pointer through (text-field::REQ-003/AC-07).
 const rootClass = "min-w-0 has-disabled:pointer-events-none has-disabled:opacity-45"
 const labelClass = "mb-1 block text-sm font-semibold wrap-anywhere text-foreground"
 const fieldClass = cn(
@@ -23,20 +20,19 @@ type InputProps = Omit<
   "aria-describedby" | "aria-invalid" | "aria-label" | "aria-labelledby" | "className" | "type"
 >
 
-// components::CON-001: the label is required, and it is the field's only name (text-field::REQ-001/AC-01). Every other
-// prop of the input reaches the input element, its `ref` included (text-field::REQ-001/AC-02). JSX accepts any
-// attribute whose name has a dash unless the props declare it, so the ARIA props the kit sets are declared as never.
+// components::CON-001, text-field::REQ-001/AC-01, text-field::REQ-001/AC-02. JSX accepts any attribute whose name has a
+// dash unless the props declare it, so the ARIA props the kit sets are declared as never.
 export type TextFieldProps = InputProps & {
   "aria-describedby"?: never
   "aria-invalid"?: never
   "aria-label"?: never
   "aria-labelledby"?: never
   label: string
-  // Shown under the field while non-empty; an empty string is no error (text-field::REQ-002/AC-01)
+  // text-field::REQ-002/AC-01
   error?: string
-  // The typed text and the placeholder in the monospace stack (text-field::REQ-003/AC-06)
+  // text-field::REQ-003/AC-06
   monospace?: boolean
-  // Sets the field's width and place in the layout (text-field::REQ-001/AC-05)
+  // text-field::REQ-001/AC-05
   className?: string
 }
 
@@ -58,8 +54,7 @@ function TextField({ label, error, monospace = false, className, id, ...props }:
         aria-describedby={invalid ? messageId : undefined}
         className={cn(fieldClass, monospace && "font-mono")}
       />
-      {/* text-field::REQ-002/AC-02: the region is on the page before any message, so a message added to it or changed
-          in it is offered politely and in full, and its removal is not announced */}
+      {/* text-field::REQ-002/AC-02: the region is on the page before any message */}
       <div aria-live={"polite"} aria-atomic>
         {invalid && (
           <p id={messageId} className={messageClass}>

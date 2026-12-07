@@ -1,6 +1,5 @@
-// components::REQ-005 and the shared states of components::REQ-001 on the SegmentedControl, in a consumer of the kit.
-// The owner confirms the SegmentedControl's look on these stories, switching the theme and light/dark with the toolbar
-// (components::CON-002). Its look under the pointer and under keyboard focus, and its keys, are checked with a real
+// components::REQ-005, the shared states of components::REQ-001 and components::CON-002 on the SegmentedControl, in a
+// consumer of the kit. Its look under the pointer and under keyboard focus, and its keys, are checked with a real
 // pointer and keyboard in tests/components-segmented-control.test.tsx, since a play function's events do not make the
 // browser apply `:hover` or `:focus-visible`.
 import { SegmentedControl } from '@aloong-planet/ui'
@@ -44,8 +43,7 @@ export const Default: StoryObj<{ onValueChange: (value: Range) => void }> = {
       />
     )
   },
-  // components::REQ-005/AC-01 at rest and AC-02, and package::REQ-002/AC-01: one group of mutually exclusive options
-  // under the name passed
+  // components::REQ-005/AC-01 at rest, components::REQ-005/AC-02 and package::REQ-002/AC-01
   play: async ({ canvas }) => {
     const group = canvas.getByRole('radiogroup', { name: 'Range' })
     const segments = canvas.getAllByRole('radio')
@@ -54,8 +52,8 @@ export const Default: StoryObj<{ onValueChange: (value: Range) => void }> = {
       labels: segments.map((segment) => segment.textContent),
       checked: segments.map((segment) => segment.getAttribute('aria-checked')),
     }).toEqual({ inGroup: true, labels: ['Day', 'Week', 'Month'], checked: ['false', 'true', 'false'] })
-    // components::REQ-005/AC-01 and selection-look::REQ-004/AC-02: a segment at rest has no ground or border of its
-    // own; the selected one is chosen, its label semibold in `--primary-strong`
+    // components::REQ-005/AC-01, selection-look::REQ-004/AC-02: each segment's look, the selected one read against a
+    // chosen choice's
     const look = (segment: HTMLElement) => {
       const style = getComputedStyle(segment)
       return { ...boxLook(segment), text: style.color, weight: style.fontWeight }
@@ -70,9 +68,8 @@ export const Default: StoryObj<{ onValueChange: (value: Range) => void }> = {
   },
 }
 
-// components::REQ-005/AC-04: each size is as tall as the button of its size. selection-look::REQ-004/AC-01: the
-// container is a choice at rest with `rounded-md` corners (7px) and 2px of room around its segments, which have
-// `rounded-sm` corners (5.25px); it does not clip them, so the chosen segment's shadow shows
+// components::REQ-005/AC-04, selection-look::REQ-004/AC-01: the container does not clip its segments, so the chosen
+// segment's shadow shows
 export const Sizes: Story = {
   render: () => (
     <div className="flex flex-col items-start gap-3">
@@ -111,8 +108,8 @@ export const Sizes: Story = {
   },
 }
 
-// components::REQ-001/AC-02: a disabled segmented control shows its muted look; `onValueChange` is read by the tests
-// to see that no segment gets selected
+// components::REQ-001/AC-02: a disabled segmented control; `onValueChange` is read by the tests to see that no segment
+// gets selected
 export const Disabled: StoryObj<{ onValueChange: (value: Range) => void }> = {
   args: { onValueChange: fn() },
   render: ({ onValueChange }) => (
@@ -132,8 +129,8 @@ export const KeyboardFocus: Story = {
   },
 }
 
-// components::REQ-001/AC-05: labels longer than the space stay on one line and are cut with an ellipsis, and the
-// control keeps its height and stays inside its column
+// components::REQ-001/AC-05: labels longer than the space; the control's height and its place inside its column are
+// measured as well
 export const LongLabel: Story = {
   render: () => (
     <div className="w-56 border border-dashed border-border-strong p-2">
@@ -165,10 +162,9 @@ export const LongLabel: Story = {
   },
 }
 
-// components::REQ-016/AC-02, for the owner to confirm the look: a segmented control given a value none of its options,
-// here a range the app stored that its options no longer hold, shows no segment selected, in each size. The options
-// are typed only as `string`, as options built from data fetched at run time are, which lets such a value through the
-// type check.
+// components::REQ-016/AC-02, for the owner to confirm the look: a segmented control given a value none of its options
+// holds, here a range the app stored that its options no longer hold, in each size. The options are typed only as
+// `string`, as options built from data fetched at run time are, which lets such a value through the type check.
 export const ValueNoneOfOptions: Story = {
   render: () => {
     const options: readonly { value: string; label: string }[] = ranges

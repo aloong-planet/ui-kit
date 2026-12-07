@@ -1,27 +1,22 @@
-/* The kit's theme stylesheet (package::REQ-001): the general tokens for every theme and light/dark
-   (theming::REQ-004), their Tailwind theme mapping, the type and radius scale (theming::REQ-008), the scrollbars
-   (theming::REQ-010), and the skeleton's pulse (components::REQ-012). A consumer imports it after `tailwindcss`, and the consumer's Tailwind CSS v4 compiles it
-   (package::REQ-002).
+/* The kit's theme stylesheet (package::REQ-001, package::REQ-002): the general tokens (theming::REQ-004), their
+   Tailwind theme mapping, the type and radius scale (theming::REQ-008), the scrollbars (theming::REQ-010), and the
+   skeleton's pulse (components::REQ-012).
 
-   The tokens follow the document root contract (theming::REQ-003): the root element's `data-theme` holds the
-   theme, the class `dark` is on it exactly when the effective light/dark is dark, and `data-look` holds the look.
-   - `:root` holds every token as purple light, so a root without `data-theme` is purple, and `:root.dark` holds
-     every token as purple dark. Light and dark each declare every token, also where the two values are equal, so
-     what a token is in dark is read in the dark block rather than worked out from what it inherits.
+   The tokens follow the document root contract (theming::REQ-003).
+   - `:root` and `:root.dark` each declare every token, also where the two values are equal, so what a token is in
+     dark is read in the dark block rather than worked out from what it inherits.
    - A `data-theme` block holds only the tokens that change with the theme, in light and in dark alike; the others
      come from the two blocks above. Its dark block outranks both of them (three selector parts against two), so the
      outcome does not depend on the order of the blocks.
-   - The look tokens (theming::REQ-004, the selection look) are declared as `lifted` in `:root` and `:root.dark`, and
-     as `glass` in the two `data-look` blocks at the end. Each takes its value from the general tokens on the same
-     root, so it follows the theme in force, and the theme blocks declare none. The glass dark block outranks
-     `:root.dark` (three selector parts against two).
-   The colours text is drawn in are set so that the components' text, and the text tokens on the grounds an app draws
-   them on, meet WCAG 2.x AA contrast in every theme, light/dark and look (theming::QR-001), which
-   `storybook/tests/theming-text-contrast.test.tsx` measures. A token that is only a ground does not move for it;
-   purple light's `--primary` is a text colour and a fill, and darkens as both.
-   An app declares a token of its own on the same selectors (theming::REQ-009). `pnpm check:tokens` takes the tokens
-   from the token table of theming::REQ-004, and checks that every token is declared in every block where it belongs
-   and has its entry in the Tailwind mapping below. */
+   - The look tokens (theming::REQ-004, the selection look) are declared in `:root` and `:root.dark` and in the two
+     `data-look` blocks at the end. Each takes its value from the general tokens on the same root, so the theme blocks
+     declare none. The glass dark block outranks `:root.dark` (three selector parts against two).
+   The colours text is drawn in are set for theming::QR-001, which `storybook/tests/theming-text-contrast.test.tsx`
+   measures. A token that is only a ground does not move for it; purple light's `--primary` is a text colour and a
+   fill, and darkens as both.
+   App tokens: theming::REQ-009. `pnpm check:tokens` takes the tokens from the token table of theming::REQ-004, and
+   checks that every token is declared in every block where it belongs and has its entry in the Tailwind mapping
+   below. */
 
 /* Tailwind's `dark:` variant follows the root's `dark` class, as the kit's light/dark does, and not the system's
    `prefers-color-scheme`, which a locked light or dark does not change */
@@ -60,8 +55,8 @@
   --note-foreground: #5c5100;
   --risk: #d79a5b;
   --risk-foreground: #976338;
-  /* The tooltip is an inverse surface (theming::REQ-004): the text's colour as its ground and the page's as its
-     text, in the theme in force, which sets `--foreground` and `--background` on this same root */
+  /* The tooltip (theming::REQ-004) reads `--foreground` and `--background`, which the theme in force sets on this same
+     root */
   --tooltip: var(--foreground);
   --tooltip-foreground: var(--background);
   --tooltip-warning: #f0bd8c;
@@ -392,11 +387,9 @@
   --shadow-tonal-danger-hover: var(--shadow-tonal-danger-hover);
 }
 
-/* The type and radius scale (theming::REQ-008). Kit components set their font family, font sizes and radii only from
-   these steps, which `pnpm check:tokens` enforces on their source. The type steps keep Tailwind's own step names with
-   the kit's values, as shadcn/ui does for the radius steps, so the components keep shadcn/ui's class names and `cn`
-   merges them without being configured; an app that imports this stylesheet gets the same steps for its own
-   utilities. Tailwind's steps from `text-xl` up are left as they are and are not part of the scale. */
+/* The type and radius scale (theming::REQ-008), enforced on the components' source by `pnpm check:tokens`. The type
+   steps keep Tailwind's own step names with the kit's values, as shadcn/ui does for the radius steps, so the components
+   keep shadcn/ui's class names and `cn` merges them without being configured. */
 @theme {
   --font-sans: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono: ui-monospace, Menlo, monospace;
@@ -418,8 +411,8 @@
   --radius-xl: calc(var(--radius) * 1.4);
 }
 
-/* The skeleton's pulse (components::REQ-012/AC-03): between 55% and full opacity over 1.6s, eased in and out,
-   repeating. It has a name of its own, so an app's `animate-pulse` keeps Tailwind's. */
+/* The skeleton's pulse (components::REQ-012/AC-03). It has a name of its own, so an app's `animate-pulse` keeps
+   Tailwind's. */
 @theme {
   --animate-skeleton-pulse: skeleton-pulse 1.6s ease-in-out infinite;
 
@@ -444,10 +437,9 @@
     line-height: var(--text-base--line-height);
   }
 
-  /* The scrollbar of every scrolling area (theming::REQ-010): a 6px thumb with rounded ends on no track, shown
-     whenever the content overflows. Chromium-based browsers and Safari draw a scrollbar styled this way as a classic
-     one, never as an overlay one, so it looks the same whatever the platform or its scrollbar setting. The corner
-     where two scrollbars meet is cleared too, or it stays an opaque square. */
+  /* The scrollbar (theming::REQ-010). Chromium-based browsers and Safari draw a scrollbar styled by the rules below as
+     a classic one, never as an overlay one, so it looks the same whatever the platform or its scrollbar setting. The
+     corner where two scrollbars meet is cleared too, or it stays an opaque square. */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -465,8 +457,7 @@
   }
 
   /* The Firefox-only block: a browser without the pseudo-elements above (Firefox) draws its own thin scrollbar in
-     the thumb colour. The standard properties stay inside this block, because Chromium-based browsers drop the
-     scrollbar drawn above on any element that sets either of them (theming::REQ-010/AC-06). */
+     the thumb colour. The standard properties stay inside this block (theming::REQ-010/AC-06). */
   @supports not selector(::-webkit-scrollbar) {
     * {
       scrollbar-width: thin;

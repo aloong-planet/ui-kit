@@ -1,5 +1,4 @@
-// components::REQ-012 on the Skeleton, in a consumer of the kit. The owner confirms the Skeleton's look on these
-// stories, switching the theme and light/dark with the toolbar (components::CON-002). Its stillness under reduced
+// components::REQ-012 and components::CON-002 on the Skeleton, in a consumer of the kit. Its stillness under reduced
 // motion is checked in tests/components-skeleton.test.tsx, which emulates the system asking for it; a play function
 // cannot.
 import { Skeleton, type SkeletonProps } from '@aloong-planet/ui'
@@ -26,9 +25,8 @@ function Row({ variant }: Pick<SkeletonProps, 'variant'>) {
   )
 }
 
-// components::REQ-012/AC-02, AC-03 and AC-04 on one variant: each block is hidden from screen readers, lets the
-// pointer through, pulses between 55% and full opacity over 1.6s eased in and out, repeating, on the ground given,
-// with `rounded-sm` corners (5.25px) and the width and height its classes give it
+// components::REQ-012/AC-02, components::REQ-012/AC-03 and components::REQ-012/AC-04 on one variant, on the ground
+// given
 async function checkBlocks(canvasElement: HTMLElement, ground: string) {
   const sizes = { title: { width: 192, height: 14 }, line: { width: 288, height: 12 } }
   for (const [name, size] of Object.entries(sizes)) {

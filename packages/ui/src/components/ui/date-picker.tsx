@@ -8,61 +8,58 @@ import { focusOnFillClass, focusVisibleClass } from "../../lib/focus"
 import { chevronClass, fieldBoxClass, popupPlacement, positionerClass, surfaceClass, triggerClass, valueClass } from "../../lib/select-look"
 import { Button } from "./button"
 
-// date-picker::REQ-001 to REQ-006, built on react-day-picker after shadcn/ui's Mira `calendar` and `popover`, in the
-// kit's look and scale (components::CON-003). The trigger is the select's trigger and the popup opens where a select
-// popup opens and is drawn as one (lib/select-look.ts). The caption row (the year and month dropdowns, the month buttons
-// and the today button) is the kit's own; react-day-picker draws the grid of days and moves the focus in it.
+// date-picker::REQ-001, date-picker::REQ-002, date-picker::REQ-003, date-picker::REQ-004, date-picker::REQ-005,
+// date-picker::REQ-006, components::CON-003: built on react-day-picker. The trigger and the popup are drawn from
+// lib/select-look.ts. The caption row is the kit's own; react-day-picker draws the grid of days and moves the focus in
+// it.
 
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
 type Words = {
-  // date-picker::REQ-002/AC-04, REQ-002/AC-05, REQ-003/AC-02, REQ-003/AC-03, REQ-005/AC-02: the popup's name, the two
-  // buttons' accessible names and the two dropdowns' accessible names
+  // date-picker::REQ-002/AC-04, date-picker::REQ-002/AC-05, date-picker::REQ-003/AC-02, date-picker::REQ-003/AC-03,
+  // date-picker::REQ-005/AC-02
   popup: string
   previousMonth: string
   nextMonth: string
   year: string
   month: string
-  // date-picker::REQ-004/AC-08, REQ-005/AC-02: the today button's text
+  // date-picker::REQ-004/AC-08, date-picker::REQ-005/AC-02
   today: string
 }
 
 type BaseProps = {
-  // date-picker::REQ-001/AC-01: the trigger's text and its accessible name
+  // date-picker::REQ-001/AC-01
   label: string
-  // date-picker::REQ-005/AC-01: a BCP 47 language tag, in which the browser's `Intl` writes the dates
+  // date-picker::REQ-005/AC-01
   locale: string
   labels: Words
-  // date-picker::REQ-003/AC-03, AC-04: the first and the last year the popup shows, both included
+  // date-picker::REQ-003/AC-03, date-picker::REQ-003/AC-04
   fromYear: number
   toYear: number
-  // date-picker::REQ-005/AC-05: the first column of the week, Sunday being 0; Monday without it
+  // date-picker::REQ-005/AC-05
   weekStartsOn?: Weekday
-  // date-picker::REQ-003/AC-01: the month the popup opens on, before the selected day's
+  // date-picker::REQ-003/AC-01
   defaultMonth?: Date
   // Sets the trigger's width and place in the layout
   className?: string
   disabled?: boolean
-  // date-picker::REQ-004/AC-01, AC-07: the day chosen, at its local midnight, also when it is the selected day
+  // date-picker::REQ-004/AC-01, date-picker::REQ-004/AC-07
   onValueChange?: (day: Date) => void
 }
 
-// date-picker::REQ-004/AC-02, AC-03: the selected day is the app's, `value`, a day or `null` for none; or the picker's,
-// starting at `defaultValue`, and at the current day without either
+// date-picker::REQ-004/AC-02, date-picker::REQ-004/AC-03
 type SelectedDayProps = { value: Date | null; defaultValue?: never } | { value?: never; defaultValue?: Date | null }
 
-// date-picker::CON-001: the dates are written by `Intl` in `locale`; every other text, the trigger's included, is the
-// app's, and a missing one fails the type check
+// date-picker::CON-001
 export type DatePickerProps = BaseProps & SelectedDayProps
 
-// A calendar day at its local midnight (date-picker::REQ-004/AC-07)
+// date-picker::REQ-004/AC-07
 const localDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
 const firstOfMonth = (year: number, month: number) => new Date(year, month, 1)
 
 /**
- * The month the popup opens on, as its first day at local midnight: `defaultMonth`'s, otherwise the selected day's,
- * otherwise the current day's (date-picker::REQ-003/AC-01), brought within January of `fromYear` to December of
- * `toYear` (date-picker::REQ-003/AC-05).
+ * The month the popup opens on, as its first day at local midnight (date-picker::REQ-003/AC-01,
+ * date-picker::REQ-003/AC-05).
  */
 export function openingMonth({
   defaultMonth,
@@ -88,33 +85,28 @@ export function canChooseToday({ today, fromYear, toYear }: { today: Date; fromY
   return today.getFullYear() >= fromYear && today.getFullYear() <= toYear
 }
 
-// The popup: a floating surface with 10px of padding, the caption row 8px above the weekday row
-// (date-picker::REQ-002/AC-03, REQ-006/AC-01). Nothing moves as it opens or closes (components::REQ-001/AC-04). Where
-// it fits neither below nor above its trigger, it is as tall as the room Base UI measures on the side it opens and its
-// days scroll inside it (date-picker::REQ-002/AC-09), as the select's options do. It is at most as wide as the window
-// (date-picker::REQ-002/AC-10): with the alignment shift on, the width Base UI measures is the window's, whichever side
-// of it the trigger stands.
+// The popup (date-picker::REQ-002/AC-03, date-picker::REQ-006/AC-01, components::REQ-001/AC-04). Its height is at most
+// the room Base UI measures on the side it opens (date-picker::REQ-002/AC-09). Its width is at most the width Base UI
+// measures, which with the alignment shift on is the window's, whichever side of it the trigger stands
+// (date-picker::REQ-002/AC-10).
 const popupClass = cn("max-h-(--available-height) max-w-(--available-width) overflow-y-auto p-2.5", surfaceClass)
 
-// The popup opens where a select popup opens (date-picker::REQ-002/AC-02), except at the window's edges: the select
-// turns off Base UI's alignment flip and shift, the date picker keeps them, so a popup that would cross the right edge
-// puts its right edge on the trigger's, and moves in from there to the window's edge if it must
-// (date-picker::REQ-002/AC-08). The room kept from the window's edges is Base UI's 5px above and below, and none at
-// the sides, so that a popup that fits keeps an edge on its trigger's even where the trigger touches the window's edge.
+// The placement of the select popup (date-picker::REQ-002/AC-02), except that the select turns off Base UI's alignment
+// flip and shift and the date picker keeps them (date-picker::REQ-002/AC-08). The room kept from the window's edges is
+// Base UI's 5px above and below, and none at the sides, so that a popup that fits keeps an edge on its trigger's even
+// where the trigger touches the window's edge.
 const placement = {
   ...popupPlacement,
   collisionAvoidance: { ...popupPlacement.collisionAvoidance, align: "flip" },
   collisionPadding: { top: 5, right: 0, bottom: 5, left: 0 },
 } as const
-// date-picker::REQ-002/AC-05: the dropdowns at the caption row's start, the month buttons and the today button at its
-// end; on a popup narrower than the row the buttons wrap to a second line, at its end (date-picker::REQ-002/AC-10)
+// The caption row (date-picker::REQ-002/AC-05, date-picker::REQ-002/AC-10)
 const captionClass = "mb-2 flex flex-wrap items-center gap-1"
 const dropdownsClass = "flex items-center gap-1"
 const buttonsClass = "ms-auto flex items-center"
 
-// date-picker::REQ-006/AC-03: a dropdown is the system's own `<select>`, drawn in the select trigger's box with its value
-// and a 14px chevron. The end padding is the chevron's inset and width and 2px more, so the value stops 2px before the
-// chevron.
+// date-picker::REQ-006/AC-03. A dropdown is the system's own `<select>`. The end padding is the chevron's inset and
+// width and 2px more, so the value stops 2px before the chevron.
 const dropdownClass = cn("cursor-pointer appearance-none ps-2 pe-6 font-semibold", fieldBoxClass)
 const dropdownRootClass = "relative inline-flex"
 const dropdownChevronClass = "pointer-events-none absolute end-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
@@ -126,10 +118,10 @@ type DropdownProps = {
   children: ReactNode
 }
 
-// A dropdown shows keyboard focus (date-picker::REQ-006/AC-07) and not focus from the pointer (components::REQ-001/AC-01).
-// Chromium counts the focus a click gives a `<select>` as keyboard focus (`:focus-visible`), where it does not for a
-// button, so a press of the pointer on a dropdown takes its keyboard focus away until a key is pressed on it, as Chromium
-// then shows a clicked button's, or the focus leaves it.
+// A dropdown's focus (date-picker::REQ-006/AC-07, components::REQ-001/AC-01). Chromium counts the focus a click gives a
+// `<select>` as keyboard focus (`:focus-visible`), where it does not for a button, so a press of the pointer on a
+// dropdown takes its keyboard focus away until a key is pressed on it, as Chromium then shows a clicked button's, or
+// the focus leaves it.
 function Dropdown({ label, value, onChange, children }: DropdownProps) {
   const [fromPointer, setFromPointer] = useState(false)
   return (
@@ -150,14 +142,13 @@ function Dropdown({ label, value, onChange, children }: DropdownProps) {
   )
 }
 
-// date-picker::REQ-006/AC-02, REQ-003/AC-04: the month buttons are `ghost` `icon` buttons. On the first or the last month
-// they stay focusable, so the focus is not lost from a button that becomes disabled under it, and are announced as
-// disabled and muted (components::REQ-001/AC-02).
+// date-picker::REQ-006/AC-02, date-picker::REQ-003/AC-04, components::REQ-001/AC-02. The month buttons stay focusable
+// when disabled, so the focus is not lost from a button that becomes disabled under it.
 const monthButtonVariant = "ghost"
 const monthButtonSize = "icon"
 const monthButtonClass = "data-disabled:pointer-events-none data-disabled:opacity-45"
 
-// date-picker::REQ-006/AC-09: `px-2` in place of the text button's own padding
+// date-picker::REQ-006/AC-09. `todayButtonClass` takes the place of the text button's own padding
 const todayButtonVariant = "ghost"
 const todayButtonClass = "px-2"
 
@@ -170,7 +161,7 @@ const selectionMode = "single"
 
 /**
  * The columns, counted from 1, of Saturday and Sunday in a week that starts on `weekStartsOn`, Sunday being 0
- * (date-picker::REQ-005/AC-05, REQ-006/AC-10).
+ * (date-picker::REQ-005/AC-05, date-picker::REQ-006/AC-10).
  */
 export function weekendColumns(weekStartsOn: Weekday): number[] {
   return [6, 0].map((weekday) => ((weekday - weekStartsOn + 7) % 7) + 1).sort((a, b) => a - b)
@@ -189,11 +180,10 @@ const weekendColumnClasses = [
   "nth-7:text-weekend",
 ]
 
-// The grid: seven 28px columns 4px apart, and the rows 4px apart (date-picker::REQ-006/AC-05). A table spaces its
-// cells from its own edges as well as from each other; its negative margin puts the outer cells on the popup's padding,
-// so the grid's box runs from the first column to the last and from the weekday row to the last row of days. The
-// weekday row is 16px tall, a whole number of pixels, so that a popup opened above its trigger stands a whole 6px from
-// it.
+// The grid (date-picker::REQ-006/AC-05). A table spaces its cells from its own edges as well as from each other; its
+// negative margin puts the outer cells on the popup's padding, so the grid's box runs from the first column to the last
+// and from the weekday row to the last row of days. The weekday row is 16px tall, a whole number of pixels, so that a
+// popup opened above its trigger stands a whole 6px from it.
 function gridClassNames(weekStartsOn: Weekday): Partial<ClassNames> {
   return {
     month_caption: "sr-only",
@@ -215,10 +205,9 @@ const modifiers = { weekend: { dayOfWeek: [0, 6] } }
 // date-picker::REQ-006/AC-08
 const gridAreaClass = "mx-auto w-fit"
 
-// date-picker::REQ-006/AC-05 to AC-07, AC-10 and selection-look::REQ-006: a day is a 28px square with `rounded-md` corners and its number centred.
-// Under the pointer it shows the wash; the selected day has a `--primary` ground under the pointer as well, so it is
-// not given the wash; `lookClasses` holds each look and `dayLook` picks one. Keyboard focus by components::REQ-001/AC-01,
-// on the selected day's fill in its text's colour.
+// A day: date-picker::REQ-006/AC-05, date-picker::REQ-006/AC-06, date-picker::REQ-006/AC-07, date-picker::REQ-006/AC-10
+// and selection-look::REQ-006; keyboard focus: components::REQ-001/AC-01. The selected day is not given the wash;
+// `lookClasses` holds each look and `dayLook` picks one.
 const dayClass = cn("grid size-7 cursor-pointer place-items-center rounded-md text-sm outline-none", focusVisibleClass)
 const lookClasses = {
   selected: cn("bg-primary font-semibold text-primary-foreground shadow-selected-day", focusOnFillClass),
@@ -233,7 +222,7 @@ const lookClasses = {
 /**
  * Which look a day takes, the first that applies of: selected, the current day, a day of the months before and after,
  * a day of the month's own; the last three each with a look of their own for a Saturday or Sunday
- * (date-picker::REQ-006/AC-05, AC-06, AC-10).
+ * (date-picker::REQ-006/AC-05, date-picker::REQ-006/AC-06, date-picker::REQ-006/AC-10).
  */
 export function dayLook(day: { selected: boolean; today: boolean; outside: boolean; weekend: boolean }): keyof typeof lookClasses {
   if (day.selected) return "selected"
@@ -243,8 +232,8 @@ export function dayLook(day: { selected: boolean; today: boolean; outside: boole
 }
 
 // The button of a day. react-day-picker moves the focus by marking a day focused, and the day's button takes the focus
-// when it is marked. The current day is announced as the current date (date-picker::REQ-005/AC-03); the selected day is
-// announced as selected by its cell, which react-day-picker marks.
+// when it is marked. This button sets `aria-current` (date-picker::REQ-005/AC-03); the selection is marked on the day's
+// cell by react-day-picker.
 // react-day-picker's own class name for the button is replaced.
 function DayButton({ day, modifiers, ...props }: DayButtonProps) {
   const ref = useRef<HTMLButtonElement>(null)
@@ -274,16 +263,15 @@ function DayButton({ day, modifiers, ...props }: DayButtonProps) {
 const components = { DayButton }
 
 /**
- * Whether `locale` writes a year before its month, as the caption row orders the year and month dropdowns
- * (date-picker::REQ-002/AC-05): true for "2026年12月", false for "Dec 2026".
+ * Whether `locale` writes a year before its month (date-picker::REQ-002/AC-05): true for "2026年12月", false for
+ * "Dec 2026".
  */
 export function writesYearFirst(locale: string): boolean {
   const parts = new Intl.DateTimeFormat(locale, { year: "numeric", month: "short" }).formatToParts(firstOfMonth(2000, 0))
   return parts.findIndex((part) => part.type === "year") < parts.findIndex((part) => part.type === "month")
 }
 
-// date-picker::REQ-005/AC-01, AC-03, AC-04 and REQ-002/AC-05: what `Intl` writes in the language passed, and the order
-// in which the language writes a year and a month
+// date-picker::REQ-005/AC-01, date-picker::REQ-005/AC-03, date-picker::REQ-005/AC-04, date-picker::REQ-002/AC-05
 function datesIn(locale: string) {
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "narrow" })
   const weekdayName = new Intl.DateTimeFormat(locale, { weekday: "long" })
@@ -323,7 +311,7 @@ type CalendarProps = {
 }
 
 // The open popup's content. It is rendered as the popup opens, so the current day is read then
-// (date-picker::REQ-004/AC-07) and the month shown starts again from date-picker::REQ-003/AC-01 at each opening.
+// (date-picker::REQ-004/AC-07) and the month shown starts again at each opening (date-picker::REQ-003/AC-01).
 function Calendar({ locale, labels, fromYear, toYear, weekStartsOn, defaultMonth, selected, onChoose }: CalendarProps) {
   const [today] = useState(() => new Date())
   const [month, setMonth] = useState(() => openingMonth({ defaultMonth, selected, today, fromYear, toYear }))
@@ -396,7 +384,7 @@ function Calendar({ locale, labels, fromYear, toYear, weekStartsOn, defaultMonth
       <div className={gridAreaClass}>
         <DayPicker
           mode={selectionMode}
-          // A press on the selected day chooses it again rather than clearing it (date-picker::REQ-004/AC-01)
+          // A press on the selected day would clear it without `required` (date-picker::REQ-004/AC-01)
           required
           selected={selected ?? undefined}
           onSelect={(day) => onChoose(localDay(day))}
@@ -406,8 +394,7 @@ function Calendar({ locale, labels, fromYear, toYear, weekStartsOn, defaultMonth
           endMonth={firstOfMonth(toYear, 11)}
           today={today}
           weekStartsOn={weekStartsOn}
-          // date-picker::REQ-002/AC-04, REQ-004/AC-06: six rows in every month, the days of the months before and after
-          // shown and chosen like the month's own
+          // date-picker::REQ-002/AC-04, date-picker::REQ-004/AC-06
           fixedWeeks
           showOutsideDays
           hideNavigation
@@ -423,16 +410,15 @@ function Calendar({ locale, labels, fromYear, toYear, weekStartsOn, defaultMonth
   )
 }
 
-// On opening, the focus moves to the grid's day that takes it: the selected day, the current day or the first day of
-// the month, in that order (date-picker::REQ-004/AC-04), which react-day-picker makes the day reached by Tab
+// The grid's day that takes the focus on opening (date-picker::REQ-004/AC-04) is the day react-day-picker makes
+// reachable by Tab
 function focusTarget(popup: HTMLElement | null): HTMLElement | true {
   return popup?.querySelector<HTMLElement>('[role="grid"] button[tabindex="0"]') ?? true
 }
 
-// date-picker::REQ-002/AC-07: Tab from the popup's last control moves to its first, and Shift+Tab from its first to its
-// last. Base UI traps the focus only in a popover holding a close button, which the date picker has none of; and a trap
-// of the keyboard alone leaves a touch screen reader free to move out of the popup, which Base UI's trap would hide the
-// page from.
+// date-picker::REQ-002/AC-07. Base UI traps the focus only in a popover holding a close button, which the date picker
+// has none of; and a trap of the keyboard alone leaves a touch screen reader free to move out of the popup, which Base
+// UI's trap would hide the page from.
 function keepTabInside(event: KeyboardEvent<HTMLElement>) {
   if (event.key !== "Tab") return
   const controls = [...event.currentTarget.querySelectorAll<HTMLElement>("button, select")].filter(
@@ -463,15 +449,15 @@ function DatePicker({
   const selected = value === undefined ? own : value
   const [open, setOpen] = useState(false)
   const popupRef = useRef<HTMLDivElement>(null)
-  // A scroll outside the open popup closes it (date-picker::REQ-002/AC-03, components::REQ-014/AC-01)
+  // date-picker::REQ-002/AC-03, components::REQ-014/AC-01
   useCloseOnOutsideScroll(open, popupRef, setOpen)
 
   return (
     <PopoverPrimitive.Root
       open={open}
       onOpenChange={setOpen}
-      // Not modal: a click outside closes the popup and acts on what it lands on, and the page keeps scrolling
-      // (date-picker::REQ-002/AC-06); the keyboard is kept inside by `keepTabInside` (AC-07)
+      // Not modal, so the page keeps scrolling (date-picker::REQ-002/AC-06); the keyboard is kept inside by
+      // `keepTabInside` (date-picker::REQ-002/AC-07)
       modal={false}
     >
       <PopoverPrimitive.Trigger disabled={disabled} className={cn(triggerClass, className)}>

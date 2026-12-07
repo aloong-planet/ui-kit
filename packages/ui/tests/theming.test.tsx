@@ -1,7 +1,7 @@
-// theming::REQ-001, REQ-002, REQ-006, REQ-007 and CON-001: the apply function and the ThemeProvider, as they write
-// the document's root element (theming::REQ-003), the look included. The system appearance is changed for real, through the browser's
-// colour-scheme emulation, so the page's own `prefers-color-scheme` media queries fire as they would on a change in
-// the operating system.
+// theming::REQ-001, theming::REQ-002, theming::REQ-006, theming::REQ-007 and theming::CON-001: the apply function and
+// the ThemeProvider, as they write the document's root element (theming::REQ-003), the look included. The system
+// appearance is changed for real, through the browser's colour-scheme emulation, so the page's own
+// `prefers-color-scheme` media queries fire as they would on a change in the operating system.
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'

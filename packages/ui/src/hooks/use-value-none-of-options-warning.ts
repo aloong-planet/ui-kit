@@ -2,10 +2,8 @@ import { useEffect, useRef } from "react"
 
 type Component = "Select" | "SegmentedControl" | "Tabs"
 
-// components::REQ-016/AC-04: in development, a select, a segmented control or tabs whose value is none of their options
-// log one console warning naming the component and the value, and one more each time the value or the options change
-// to leave it such a value. A render with the same value and options, which an app passes as new arrays, warns no more,
-// nor does Strict Mode running the effect a second time.
+// components::REQ-016/AC-04. A render with the same value and options, which an app passes as new arrays, warns no
+// more, nor does Strict Mode running the effect a second time.
 function useWarning(component: Component, value: string | undefined, values: readonly string[]) {
   const unheld = value !== undefined && !values.includes(value)
   const key = unheld ? JSON.stringify([value, values]) : undefined

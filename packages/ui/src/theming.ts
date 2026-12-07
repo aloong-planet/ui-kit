@@ -2,13 +2,16 @@
 // ThemeProvider writes through the apply function (theming::REQ-007). Nothing here loads React
 // (package::REQ-001/AC-02).
 
-/** One of the kit's three palettes (theming::REQ-001). */
+// theming::REQ-001
+/** One of the kit's three palettes. */
 export type Theme = 'purple' | 'blue' | 'amber'
 
-/** The light/dark preference (theming::REQ-002): `system` follows the system appearance. */
+// theming::REQ-002
+/** The light/dark preference: `system` follows the system appearance. */
 export type Mode = 'system' | 'light' | 'dark'
 
-/** How chosen items, items under the pointer and keyboard focus are drawn (theming::REQ-003). */
+// theming::REQ-003
+/** How chosen items, items under the pointer and keyboard focus are drawn. */
 export type Look = 'lifted' | 'glass'
 
 const themes: readonly string[] = ['purple', 'blue', 'amber'] satisfies Theme[]

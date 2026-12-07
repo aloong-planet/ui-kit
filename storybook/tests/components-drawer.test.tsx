@@ -51,8 +51,7 @@ const closings: [string, (panel: HTMLElement) => Promise<void>][] = [
   ['the close button', (panel) => userEvent.click(closeButton(panel))],
 ]
 
-// components::REQ-009/AC-01, and AC-02 on closing: Esc, a click on the scrim and the close button each close the
-// drawer, and focus returns to the button that opened it
+// components::REQ-009/AC-01, components::REQ-009/AC-02
 test.each(closings)('%s closes the drawer and returns focus to its opener', async (_, close) => {
   const canvas = mount(<Default />)
   const { opener, panel } = await openByKeyboard(canvas)
@@ -60,9 +59,8 @@ test.each(closings)('%s closes the drawer and returns focus to its opener', asyn
   await vi.waitFor(() => expect({ open: isOpen('dialog'), focus: document.activeElement }).toEqual({ open: false, focus: opener }))
 })
 
-// components::REQ-009/AC-02: opened from the keyboard, focus moves onto the close button, the first element in the
-// drawer that takes focus, and Tab and Shift+Tab cycle through the close button, the body's link and its button without
-// leaving the drawer
+// components::REQ-009/AC-02, opened from the keyboard: focus lands on the close button, the first element in the drawer
+// that takes focus; Tab and Shift+Tab cycle through the close button, the body's link and its button
 test('keyboard focus moves into the drawer and Tab and Shift+Tab stay inside it', async () => {
   const canvas = mount(<Default />)
   const { panel } = await openByKeyboard(canvas)
@@ -84,8 +82,8 @@ test('keyboard focus moves into the drawer and Tab and Shift+Tab stay inside it'
   expect(backward).toEqual([close, action, link, close])
 })
 
-// components::REQ-009/AC-02: while the drawer is open, the page behind it does not scroll, under the wheel or the
-// keyboard; once it has closed, the same wheel scrolls the page. The page is made taller than the window.
+// components::REQ-009/AC-02, under the wheel and the keyboard; once the drawer has closed, the same wheel scrolls the
+// page. The page is made taller than the window.
 test('the page behind an open drawer does not scroll', async () => {
   const canvas = mount(
     <>
@@ -106,7 +104,7 @@ test('the page behind an open drawer does not scroll', async () => {
   await vi.waitFor(() => expect(window.scrollY).toBeGreaterThan(0))
 })
 
-// components::REQ-009/AC-05: the wheel over a body taller than the panel scrolls the body, down to its last line
+// components::REQ-009/AC-05, by the wheel over the body, down to its last line
 test('the wheel scrolls a long body to its last line', async () => {
   const canvas = mount(<LongContent />)
   const { panel } = await openByKeyboard(canvas)
@@ -119,8 +117,7 @@ test('the wheel scrolls a long body to its last line', async () => {
   await vi.waitFor(() => expect(below()).toBe(false))
 })
 
-// components::REQ-009/AC-04: the panel is `min(720px, 80vw)` wide: 720px in a window wide enough for it, and 80% of a
-// narrower one, always on the window's right edge for its full height
+// components::REQ-009/AC-04, in a window wide enough for the panel and in a narrower one
 test.each([
   [1200, 720],
   [600, 480],
@@ -144,8 +141,7 @@ async function openByPointer(canvas: HTMLElement): Promise<{ opener: HTMLButtonE
   return { opener, panel: await opened('dialog') }
 }
 
-// components::REQ-001/AC-01 on the drawer: opened from the keyboard, the close button that takes focus shows keyboard
-// focus; opened by the pointer, it takes focus without an outline. Each opens a drawer on a fresh
+// components::REQ-001/AC-01 on the drawer, opened from the keyboard and by the pointer. Each opens a drawer on a fresh
 // page: Chromium carries a focus ring over from an element that showed one to the next element focused by script.
 test.each([
   ['the keyboard', openByKeyboard, true],

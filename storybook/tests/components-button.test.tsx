@@ -30,8 +30,8 @@ function look(element: Element) {
   }
 }
 
-// A tonal button under the pointer: its tone's deeper ground, border and shadow, the label as at rest
-// (selection-look::REQ-008/AC-02, AC-04)
+// A tonal button under the pointer: its look at rest, with the ground, border and shadow of the hover tokens
+// (selection-look::REQ-008/AC-02, selection-look::REQ-008/AC-04)
 function tonalUnderPointer(atRest: ReturnType<typeof look>, tone: 'primary' | 'danger') {
   return {
     ...atRest,
@@ -43,9 +43,7 @@ function tonalUnderPointer(atRest: ReturnType<typeof look>, tone: 'primary' | 'd
 
 const variants = ['default', 'primary', 'danger', 'ghost', 'link']
 
-// components::REQ-002/AC-01: under the pointer, `default` takes a `--primary` border and the wash, `ghost` the wash and
-// `--primary` text, and `link` `--foreground` text with an underline in the text colour; `primary` and `danger` deepen
-// their tint, border and shadow in the look in force (selection-look::REQ-008/AC-02, AC-04), and keep their label
+// components::REQ-002/AC-01, selection-look::REQ-008/AC-02, selection-look::REQ-008/AC-04
 test('each variant under the pointer shows the look its row describes', async () => {
   const canvas = mount(<Variants />)
   const atRest = Object.fromEntries(variants.map((name) => [name, look(button(canvas, name))]))
@@ -122,8 +120,7 @@ test('a narrow row keeps the short target, full accessible label and separate hi
   expect(style.outlineStyle).toBe('none')
 })
 
-// components::REQ-001/AC-01 and selection-look::REQ-007: keyboard focus shows its outline on each variant, in the
-// label's colour on the tonal buttons `primary` and `danger`, and the glow in glass; focus from the pointer shows none
+// components::REQ-001/AC-01 and selection-look::REQ-007 on each variant
 test('keyboard focus outlines every variant, in its label colour on a tonal button, and pointer focus does not', async () => {
   const canvas = mount(<Variants />)
   const labels: Record<string, string> = { primary: 'var(--primary-strong)', danger: 'var(--error-foreground)' }
@@ -142,8 +139,8 @@ test('keyboard focus outlines every variant, in its label colour on a tonal butt
   }
 })
 
-// components::REQ-001/AC-02: a disabled button keeps its look under the pointer, and neither a click nor the keyboard
-// activates it. The pointer is moved onto it whatever lies there, since a disabled button lets the pointer through.
+// components::REQ-001/AC-02 on a disabled button: the pointer is moved onto it whatever lies there, since it lets the
+// pointer through.
 test('a disabled button ignores the pointer and cannot be activated by pointer or keyboard', async () => {
   const canvas = mount(<Disabled />)
   const { onClick } = Disabled.args

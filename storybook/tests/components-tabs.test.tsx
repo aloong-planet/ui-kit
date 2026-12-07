@@ -32,8 +32,8 @@ function look(element: Element) {
   return { ground: style.backgroundColor, border: style.borderTopColor, text: style.color, weight: style.fontWeight }
 }
 
-// components::REQ-013/AC-01 `page` row under the pointer: an unselected tab shows `--foreground` text and keeps its
-// ground and border, while the selected one keeps its look
+// components::REQ-013/AC-01 on the `page` row under the pointer: an unselected tab keeps its ground and border, and the
+// selected one keeps its look
 test('an unselected page tab under the pointer shows --foreground text, the selected one keeps its look', async () => {
   const canvas = mount(<Page />)
   const selectedTab = tab(canvas, 'Overview')
@@ -51,9 +51,8 @@ test('an unselected page tab under the pointer shows --foreground text, the sele
   expect(look(selectedTab)).toEqual(selectedLook)
 })
 
-// components::REQ-013/AC-01 `pill` row under the pointer, in either look: an unselected pill is a choice under the
-// pointer in `--foreground` text, and the selected one stays chosen, under the pointer as well (selection-look::REQ-001,
-// REQ-002)
+// components::REQ-013/AC-01 on the `pill` row under the pointer, in either look (selection-look::REQ-001,
+// selection-look::REQ-002)
 test('an unselected pill under the pointer takes a choice\'s ground and --foreground text, the selected one stays chosen', async () => {
   const canvas = mount(<Pill />)
   const all = tab(canvas, 'All')
@@ -65,10 +64,9 @@ test('an unselected pill under the pointer takes a choice\'s ground and --foregr
   expect(inEachLook(() => boxLook(all))).toEqual(inEachLook(() => choiceIn('chosen')))
 })
 
-// selection-look::REQ-003/AC-02 on a pill: keyboard focus on a pill that is not selected gives it its ground under the
-// pointer. The arrow keys select the tab they reach, so the app moves the selection away from the focused pill. The
-// pointer is moved off the pill, where an earlier test may have left it, so that the look read is the one keyboard
-// focus gives.
+// selection-look::REQ-003/AC-02 on a pill. The arrow keys select the tab they reach, so the app moves the selection
+// away from the focused pill. The pointer is moved off the pill, where an earlier test may have left it, so that the
+// look read is the one keyboard focus gives.
 test('keyboard focus on an unselected pill gives it its ground under the pointer', async () => {
   const pills = [
     { value: 'all', label: 'All', panel: <p>Every conversation.</p> },
@@ -89,8 +87,7 @@ test('keyboard focus on an unselected pill gives it its ground under the pointer
   expect(inEachLook(() => boxLook(all))).toEqual(inEachLook(() => choiceIn('hover', true)))
 })
 
-// components::REQ-013/AC-02 and AC-03: Tab reaches the selected tab, the arrow keys move between the tabs and select
-// each one they reach, and the panel below follows; a click selects a tab too, and the tabs report each change
+// components::REQ-013/AC-02, components::REQ-013/AC-03: by the arrow keys and by a click; the tabs report each change
 test('the arrow keys and clicks select a tab and show its panel', async () => {
   const onValueChange = reported()
   const canvas = mount(<Page />)
@@ -113,16 +110,14 @@ test('the arrow keys and clicks select a tab and show its panel', async () => {
   expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(['activity', 'settings', 'activity', 'overview', 'settings'])
 })
 
-// components::REQ-013/AC-03 on tabs that hold their own selection, given no `onValueChange`: a click selects a tab and
-// its panel shows below the row
+// components::REQ-013/AC-03 on tabs that hold their own selection, given no `onValueChange`, by a click
 test('a click selects a tab of uncontrolled tabs and shows its panel', async () => {
   const canvas = mount(<Pill />)
   await userEvent.click(tab(canvas, 'Open'))
   expect(shown(canvas)).toEqual({ selected: ['Open3'], panels: ['The conversations still open.'] })
 })
 
-// components::REQ-001/AC-01 and selection-look::REQ-007: keyboard focus on the tab, and on the panel when Tab moves on
-// to it; focus from the pointer shows none
+// components::REQ-001/AC-01 and selection-look::REQ-007 on a tab, and on the panel when Tab moves on to it
 test('keyboard focus outlines a tab and the panel, and pointer focus does not', async () => {
   const canvas = mount(<Page />)
   await userEvent.tab()
@@ -137,9 +132,8 @@ test('keyboard focus outlines a tab and the panel, and pointer focus does not', 
   expect(getComputedStyle(activity).outlineStyle).toBe('none')
 })
 
-// components::REQ-013/AC-04 and components::REQ-001/AC-02: the arrow keys reach a disabled tab without selecting it,
-// and it keeps its look under the pointer and takes no click. The pointer is moved onto it whatever lies there, since
-// a disabled tab lets the pointer through.
+// components::REQ-013/AC-04 and components::REQ-001/AC-02 on a disabled tab. The pointer is moved onto it whatever lies
+// there, since a disabled tab lets the pointer through.
 test('a disabled tab is reached by the arrow keys without being selected, and ignores the pointer', async () => {
   const canvas = mount(<Disabled />)
   const { onValueChange } = Disabled.args
@@ -165,8 +159,7 @@ const project = [
   { value: 'activity', label: 'Activity', panel: 'Activity panel' },
 ]
 
-// components::REQ-013/AC-02 and components::CON-001: tabs named by a label on the page, through `aria-labelledby`, are
-// announced as a tab list under that label's text
+// components::REQ-013/AC-02 and components::CON-001, the name taken from a label on the page through `aria-labelledby`
 test('tabs named with aria-labelledby are announced under the label it points at', () => {
   const canvas = mount(
     <>
@@ -196,9 +189,8 @@ function Disabling({ which, onValueChange }: { which: 'every' | 'selected'; onVa
   )
 }
 
-// components::REQ-013: tabs always have a selected value. A disabled selected tab stays selected with its panel showing,
-// whether the other tabs are disabled with it or not, and once the tabs are enabled again; the tabs report no change,
-// since neither the user nor the app made one
+// components::REQ-013 on a disabled selected tab: with every tab disabled and with only the selected one, and once they
+// are enabled again
 test.each([
   { disabling: 'every tab', which: 'every' as const },
   { disabling: 'only the selected tab', which: 'selected' as const },

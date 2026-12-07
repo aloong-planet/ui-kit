@@ -1,6 +1,5 @@
-// components::REQ-016/AC-04: the development warnings of the select, the segmented control and the tabs for a value none
-// of their options are left out of an app's production build. The kit is bundled from support/value-warning-entry.ts as
-// an app's build bundles it: from this consumer project, through the kit's `exports`, with Vite's app build, since its
+// components::REQ-016/AC-04 for an app's production build. The kit is bundled from support/value-warning-entry.ts as an
+// app's build bundles it: from this consumer project, through the kit's `exports`, with Vite's app build, since its
 // library mode leaves `process.env` for its own consumers. `process.env.NODE_ENV` is defined as an app's build defines
 // it: Vitest sets it to `test` in this process, which Vite's build would otherwise take. The same app built in
 // development mode, which holds the warnings, shows that the search reads the code the warnings would be in.

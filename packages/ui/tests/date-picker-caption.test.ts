@@ -1,6 +1,5 @@
 // The order of the year and month dropdowns in a date picker's caption row (date-picker::REQ-002/AC-05), as the rule
-// that picks it: the order in which the language writes a year and a month. That the caption row follows it is checked
-// in the browser, in storybook/tests/date-picker.test.tsx.
+// that picks it. That the caption row follows it is checked in the browser, in storybook/tests/date-picker.test.tsx.
 import { expect, test } from 'vitest'
 import { writesYearFirst } from '../src/components/ui/date-picker'
 

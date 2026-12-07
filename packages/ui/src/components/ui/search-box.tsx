@@ -4,14 +4,11 @@ import { Search } from "lucide-react"
 import type { AccessibleNameProps } from "../../lib/props"
 import { fieldFocusClass } from "../../lib/focus"
 
-// components::REQ-003, restyled from shadcn/ui's Mira input-group, its inline-start addon and its input to the kit's
-// look and scale (components::CON-003). The field is 28px tall, as tall as a `default` button, with a `--card` ground
-// and a 1px `--input` border; focus from the keyboard or the pointer turns the border `--ring` and shows no outline
-// (components::REQ-001/AC-01, components::REQ-003/AC-02). The icon lies over the field's leading padding and lets the
-// pointer through to the field, and typed text starts after it. The field is a text field announced as a search
-// field rather than a search-type field, so the browser draws no clear button in it. Disabled, the whole box, icon
-// included, is muted and lets the pointer through (components::REQ-001/AC-02); no colour changes with a transition
-// (components::REQ-001/AC-04).
+// components::REQ-003, components::REQ-001/AC-04, components::CON-003: from Mira's input-group, its inline-start addon
+// and its input. Its focus: components::REQ-001/AC-01, components::REQ-003/AC-02. The icon lies over the field's
+// leading padding and lets the pointer through to the field. The field is a text field announced as a search field
+// rather than a search-type field, so the browser draws no clear button in it. Disabled, the whole box, icon included,
+// lets the pointer through (components::REQ-001/AC-02).
 const rootClass = "relative has-disabled:pointer-events-none has-disabled:opacity-45"
 const iconClass = "pointer-events-none absolute inset-y-0 left-2.25 my-auto size-3.25 text-muted-foreground"
 const fieldClass = cn(
@@ -28,9 +25,7 @@ type BaseProps = Omit<
   placeholder: string
 }
 
-// components::CON-001: a search box writes no text of its own. Its placeholder and its accessible name, an
-// `aria-label` or an `aria-labelledby` pointing at a label on the page, are required, so a missing one fails the type
-// check.
+// components::CON-001
 export type SearchBoxProps = BaseProps & AccessibleNameProps
 
 const fieldType = "text"

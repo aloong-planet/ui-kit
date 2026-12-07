@@ -1,9 +1,8 @@
-// The uses of a component its props reject. components::CON-001: every text a component needs is a required prop, so a
-// component used without it fails the type check; components::REQ-002: a link takes no size; components::REQ-004/AC-09,
-// REQ-005/AC-06 and REQ-013/AC-05: a select, a segmented control and tabs take a selected value, one of their options.
-// Each use marked `@ts-expect-error` breaks one of these, and typecheck fails if one of them compiles, since its
-// directive then has no error to expect; the unmarked use next to it differs only in keeping the rule, so that the marked one fails for
-// breaking it and not for something else. This file is type-checked by `pnpm typecheck`, never run.
+// The uses of a component its props reject (components::CON-001, components::REQ-002, components::REQ-004/AC-09,
+// components::REQ-005/AC-06, components::REQ-013/AC-05). Each use marked `@ts-expect-error` breaks one of these, and
+// typecheck fails if one of them compiles, since its directive then has no error to expect; the unmarked use next to
+// it differs only in keeping the rule, so that the marked one fails for breaking it and not for something else. This
+// file is type-checked by `pnpm typecheck`, never run.
 import { X } from 'lucide-react'
 import {
   Badge,
@@ -66,7 +65,7 @@ export const textButtons = [
   </Button>,
 ]
 
-// components::REQ-002: a link is inline text in the size of the text around it, so it takes no size
+// components::REQ-002
 export const links = [
   // @ts-expect-error a link takes no size
   <Button key="link sized" variant="link" size="icon" aria-label={name}>
@@ -92,7 +91,7 @@ const ranges = [
   { value: 'week', label: name },
 ] as const
 
-// A segmented control needs its accessible name, and a selected value (components::REQ-005/AC-06)
+// A segmented control (components::REQ-005/AC-06)
 export const segmentedControls = [
   // @ts-expect-error a segmented control needs its accessible name
   <SegmentedControl key="no name" options={ranges} defaultValue="day" />,
@@ -111,7 +110,7 @@ const sections = [
   { value: 'week', label: name, panel: name },
 ] as const
 
-// Tabs need the accessible name of their row, and a selected value (components::REQ-013/AC-05)
+// Tabs (components::REQ-013/AC-05)
 export const tabs = [
   // @ts-expect-error tabs need the accessible name of their row
   <Tabs key="no name" tabs={sections} defaultValue="day" />,
@@ -125,7 +124,7 @@ export const tabs = [
   <Tabs key="other controlled value" tabs={sections} value="month" aria-label={name} />,
 ]
 
-// A select needs its accessible name, and a selected value (components::REQ-004/AC-09)
+// A select (components::REQ-004/AC-09)
 export const selects = [
   // @ts-expect-error a select needs its accessible name
   <Select key="no name" options={ranges} defaultValue="day" />,

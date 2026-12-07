@@ -4,8 +4,8 @@
 import { expect, test } from 'vitest'
 import { dayLook, weekendColumns } from '../src/components/ui/date-picker'
 
-// date-picker::REQ-006/AC-10 with REQ-005/AC-05: the columns of Saturday and Sunday, counted by hand, for a week from
-// Monday (the default), from Sunday, from Saturday and from Wednesday
+// date-picker::REQ-006/AC-10 with date-picker::REQ-005/AC-05: the columns of Saturday and Sunday, counted by hand, for
+// a week from Monday, from Sunday, from Saturday and from Wednesday
 test.each([
   ['Monday', 1, [6, 7]],
   ['Sunday', 0, [1, 7]],
@@ -15,8 +15,8 @@ test.each([
   expect(weekendColumns(weekStartsOn)).toEqual(columns)
 })
 
-// date-picker::REQ-006/AC-10 with REQ-006/AC-05 and AC-06: the look a day takes, for each mix of selected, the current
-// day, a day of the months before and after, and a Saturday or Sunday that decides it
+// date-picker::REQ-006/AC-10 with date-picker::REQ-006/AC-05 and date-picker::REQ-006/AC-06: the look a day takes, for
+// each mix of selected, the current day, a day of the months before and after, and a Saturday or Sunday that decides it
 test.each([
   ['a selected weekend day that is the current day', { selected: true, today: true, outside: false, weekend: true }, 'selected'],
   ['the current day on a weekend', { selected: false, today: true, outside: false, weekend: true }, 'todayWeekend'],

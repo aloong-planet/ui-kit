@@ -3,16 +3,15 @@
 // finds. The general tokens, the look tokens among them, are read from the token table of theming::REQ-004 in
 // docs/specs/theming.md.
 // theme.css:
-// - theming::REQ-004/AC-01: every token is defined for every theme and for light and dark, and every look token for
-//   each look. `:root` (purple light, lifted) and `:root.dark` (purple dark, lifted) each declare every token; a
-//   theme's light and dark blocks declare the same tokens, so a token that changes with the theme in one cannot fall
-//   back to purple in the other; the glass blocks, light and dark, each declare every look token. A look token takes
-//   its value from the other general tokens of the theme in force, so the theme blocks declare none, and the glass
-//   blocks declare only look tokens.
+// - theming::REQ-004/AC-01: `:root` (purple light, lifted) and `:root.dark` (purple dark, lifted) each declare every
+//   token; a theme's light and dark blocks declare the same tokens, so a token that changes with the theme in one
+//   cannot fall back to purple in the other; the glass blocks, light and dark, each declare every look token. A look
+//   token takes its value from the other general tokens of the theme in force, so the theme blocks declare none, and
+//   the glass blocks declare only look tokens.
 // - Every token declaration is a token of the table in one of those blocks, or `--radius` in `:root`, so a misspelt
 //   or misplaced one, which would leave the real token on its purple or lifted value, is reported.
 // - theming::REQ-004/AC-02: every token has its entry in Tailwind's theme, set to the token itself (`--color-<name>`,
-//   or the token's own name for a `--shadow-` token), so its utilities compile to it.
+//   or the token's own name for a `--shadow-` token).
 // - theming::REQ-010/AC-06: `scrollbar-width` and `scrollbar-color` appear only inside the Firefox-only block.
 // The component source, every file under src/components and src/lib (the classes shared between components): each
 // class in it is judged by the CSS Tailwind compiles it to with this stylesheet, so it is caught whatever form it is written in; the strings it writes, its imports, its
@@ -24,7 +23,7 @@
 //   `data-theme`, `data-look` or `prefers-color-scheme`, the class `dark`, `dataset.theme` or `dataset.look` in script,
 //   the theming modules).
 // - components::REQ-001/AC-04: no transition of a colour property or of `all`.
-// - theming::REQ-008/AC-01: font families, font sizes and radii only from the scale theme.css defines.
+// - theming::REQ-008/AC-01
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -119,8 +118,8 @@ for (const [light, dark] of themeBlocks) {
   if (onlyLight.length > 0) problems.push(`${dark} does not declare ${onlyLight.join(', ')}, which ${light} declares`)
   if (onlyDark.length > 0) problems.push(`${light} does not declare ${onlyDark.join(', ')}, which ${dark} declares`)
 }
-// theming::REQ-004/AC-02: each token has its entry in Tailwind's theme, set to the token itself, so that its
-// utilities compile to it: `--color-<name>` for a colour, and a shadow token under its own name
+// theming::REQ-004/AC-02: each token has its entry in Tailwind's theme, set to the token itself: `--color-<name>` for a
+// colour, and a shadow token under its own name
 for (const token of tokens) {
   const entry = token.startsWith('--shadow-') ? token : `--color-${token.slice('--'.length)}`
   const entries = mapping.get(entry) ?? []
@@ -216,7 +215,7 @@ const colourTransition =
   /\b(all|color|background(-color)?|border(-[a-z]+)*-color|outline-color|text-decoration-color|fill|stroke|caret-color|accent-color|box-shadow|text-shadow|column-rule-color|scrollbar-color)\b|--tw-gradient/
 const themingModule = /(^|\/)(theming|apply-theme|theme-provider)$/
 // The lengths Base UI sets on a popup's positioner, which size the popup by its anchor and by the space the window
-// leaves it (components::REQ-004/AC-02, AC-07); the size properties may read them
+// leaves it (components::REQ-004/AC-02, components::REQ-004/AC-07); the size properties may read them
 const positionerLengths = new Set(['--anchor-width', '--available-width', '--available-height'])
 const sizeProperty = /^(min-|max-)?(width|height)$/
 // The lengths Base UI sets on a toast while it is swiped, which move the toast with the pointer

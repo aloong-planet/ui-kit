@@ -42,8 +42,8 @@ async function goneAfter(from: number, within: number): Promise<number> {
   throw new Error(`toasts still shown ${within}ms after`)
 }
 
-// components::REQ-011/AC-06 and AC-03: a toast raised by code outside any component appears in the Toaster's region,
-// which is on the page, labelled and polite, before the toast arrives, so screen readers announce what lands in it
+// components::REQ-011/AC-06 and components::REQ-011/AC-03: the Toaster's region is on the page, labelled and polite,
+// before the toast arrives, so screen readers announce what lands in it
 test('code outside any component raises a toast, which appears in the labelled region', async () => {
   mount(<Success />)
   await frames(2)
@@ -60,8 +60,7 @@ test('code outside any component raises a toast, which appears in the labelled r
   })
 })
 
-// components::REQ-011/AC-01: with the pointer away from it, a toast is still shown 3000ms after it is raised, which is
-// when it appears, and is gone about 3200ms after
+// components::REQ-011/AC-01: the toast is still shown 3000ms after it is raised, which is when it appears
 test('a toast leaves 3200ms after it appears', async () => {
   mount(<Success />)
   const raised = performance.now()
@@ -74,8 +73,7 @@ test('a toast leaves 3200ms after it appears', async () => {
   expect(gone).toBeLessThan(3500)
 })
 
-// components::REQ-011/AC-09: a toast raised while no Toaster is mounted is held, appears when one mounts, and leaves
-// 3200ms after it appears
+// components::REQ-011/AC-09
 test('a toast raised before the Toaster mounts appears when it mounts and leaves 3200ms later', async () => {
   toast.error('Raised before the Toaster')
   await frames(3)
@@ -89,9 +87,9 @@ test('a toast raised before the Toaster mounts appears when it mounts and leaves
   expect(gone).toBeLessThan(3500)
 })
 
-// components::REQ-011/AC-07: a pointer drag down on a toast, and one to the right, each take it away well before its
-// 3200ms. The toast dragged down is the top one of three, so that the drag stays inside the window; each drag moves
-// the pointer in steps, as a hand does, since Base UI takes the first move of a drag as its start.
+// components::REQ-011/AC-07, measured as gone well before the toast's timer would take it. The toast dragged down is
+// the top one of three, so that the drag stays inside the window; each drag moves the pointer in steps, as a hand does,
+// since Base UI takes the first move of a drag as its start.
 test('a toast can be swiped away down or to the right', async () => {
   mount(<Success />)
   toast.success('Saved the first file')
@@ -111,9 +109,8 @@ test('a toast can be swiped away down or to the right', async () => {
   expect(performance.now() - start).toBeLessThan(2000)
 })
 
-// components::REQ-011/AC-10 and components::REQ-001/AC-01 on a toast: F6 moves the keyboard to the toasts' region, and
-// Tab from there to the newest toast and on to each older one in turn (Base UI); the toast with keyboard focus shows the
-// keyboard focus of components::REQ-001/AC-01
+// components::REQ-011/AC-10 and components::REQ-001/AC-01 on a toast; the order Tab takes through the toasts is Base
+// UI's
 test('the keyboard reaches each toast, newest first, and the toast it is on shows the keyboard focus outline', async () => {
   mount(<Success />)
   toast.success('Saved the first file')
@@ -150,9 +147,7 @@ async function overflowing(): Promise<{ all: HTMLElement[]; whole: (element: HTM
 }
 const px = (length: number) => Math.round(length) + 0
 
-// components::REQ-011/AC-08 and the boundary "More toasts than the window holds": the column stays inside the window
-// and starts at the newest, 18px above the bottom edge, while the oldest is out of view above; the wheel over the
-// toasts scrolls the column, which still takes no pointer, until the oldest stands 18px below the window's top edge
+// components::REQ-011/AC-08 and the boundary "More toasts than the window holds"
 test('more toasts than the window holds stay inside it, and the wheel over them brings the oldest into view', async () => {
   const { all, whole } = await overflowing()
   const [oldest] = all
@@ -245,9 +240,8 @@ test('a toast swiped away while the column is scrolled up lets the older ones mo
   expect({ older: top(older), newer: top(newer) }).toEqual({ older: before.swiped, newer: before.newer })
 })
 
-// The boundary "More toasts than the window holds" and components::REQ-011/AC-10: after F6, each toast Tab reaches
-// stands whole in the window, at least 18px from its top and bottom edges, as it takes the focus, from the newest to
-// the oldest
+// The boundary "More toasts than the window holds" and components::REQ-011/AC-10, after F6: each toast Tab reaches is
+// measured as it takes the focus, from the newest to the oldest
 test('Tab after F6 brings each toast into view as it takes the focus', async () => {
   const { all } = await overflowing()
   await userEvent.keyboard('{F6}')
@@ -292,9 +286,8 @@ function RaisingFrom({ surface }: { surface: 'drawer' | 'confirm dialog' }) {
   )
 }
 
-// components::REQ-001/AC-06: a toast raised from inside an open drawer or confirm dialog stands in front of it, though
-// the Toaster mounted first. In a window 1600px wide the toast stands over the scrim, beside the drawer's panel and
-// below the dialog's box.
+// components::REQ-001/AC-06 on a toast raised from inside an open drawer or confirm dialog, though the Toaster mounted
+// first. In a window 1600px wide the toast stands over the scrim, beside the drawer's panel and below the dialog's box.
 test.each([
   ['drawer', 'dialog'],
   ['confirm dialog', 'alertdialog'],
@@ -308,8 +301,7 @@ test.each([
   expect(inFront(element, box.left + box.width / 2, box.top + box.height / 2)).toBe(true)
 })
 
-// components::REQ-001/AC-06: a press on a toast standing over an open drawer's scrim leaves the drawer open, where a
-// press on the scrim closes it (components::REQ-009/AC-01)
+// components::REQ-001/AC-06 and components::REQ-009/AC-01: a press on a toast standing over an open drawer's scrim
 test('a press on a toast over an open drawer leaves the drawer open', async () => {
   await page.viewport(1600, 800)
   const canvas = mount(<RaisingFrom surface="drawer" />)

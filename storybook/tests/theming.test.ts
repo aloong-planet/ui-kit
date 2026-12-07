@@ -1,9 +1,8 @@
-// theming::REQ-007/AC-01: called before the first render, the apply function writes the final theme, light/dark and
-// look on the root element before anything on the page is parsed past it, so the first frame the browser paints already shows
-// them. It is called from a script in the page's <head>, and from a script that runs as the document is created,
-// before it has a root element, as an Electron preload script does (Playwright's init scripts run at that point in
-// Chromium). The page loads the function as a consumer's build bundles it (support/bundle-apply-theme.ts), in a
-// browser whose system appearance is dark. An Electron preload itself is not run here: Electron is not a dependency.
+// theming::REQ-007/AC-01. The apply function is called from a script in the page's <head>, and from a script that runs
+// as the document is created, before it has a root element, as an Electron preload script does (Playwright's init
+// scripts run at that point in Chromium). The page loads the function as a consumer's build bundles it
+// (support/bundle-apply-theme.ts), in a browser whose system appearance is dark. An Electron preload itself is not run
+// here: Electron is not a dependency.
 // Not driven: a document that gains another node (a doctype, a comment) in a step of its own before its root element,
 // when the function goes on waiting; the parser inserts the doctype and the root element of these pages in one step.
 import { chromium, type Browser, type Page } from 'playwright'

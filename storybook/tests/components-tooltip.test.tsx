@@ -29,8 +29,7 @@ afterEach(async () => {
   await page.viewport(viewport.width, viewport.height)
 })
 
-// components::REQ-008/AC-01 and AC-05: the tooltip is open within two frames of the pointer reaching its trigger, so
-// it has no delay, and closes once the pointer has left
+// components::REQ-008/AC-01, components::REQ-008/AC-05: open within two frames of the pointer reaching its trigger
 test('the tooltip opens as soon as the pointer is over its trigger and closes when it leaves', async () => {
   const canvas = mount(<Default />)
   expect(isOpen()).toBe(false)
@@ -41,8 +40,8 @@ test('the tooltip opens as soon as the pointer is over its trigger and closes wh
   await vi.waitFor(() => expect(isOpen()).toBe(false))
 })
 
-// components::REQ-008/AC-01: keyboard focus opens the tooltip and holds it open while the pointer comes and goes, and
-// moving the focus away closes it; Esc closes it and leaves the focus on the trigger (Base UI)
+// components::REQ-008/AC-01 by keyboard focus, with the pointer coming and going. Esc closes it and leaves the focus on
+// the trigger (Base UI)
 test('keyboard focus opens the tooltip and holds it open, and moving the focus away or Esc closes it', async () => {
   const canvas = mount(<Default />)
   const refresh = button(canvas, 'Refresh')
@@ -64,9 +63,8 @@ test('keyboard focus opens the tooltip and holds it open, and moving the focus a
   expect(document.activeElement).toBe(refresh)
 })
 
-// components::REQ-008/AC-01 and AC-03: with the pointer resting on the trigger, or on the tooltip, moving the keyboard
-// focus away leaves the tooltip open, since the pointer still holds it, also while the pointer moves on to the other
-// of the two; it closes once the pointer has left both
+// components::REQ-008/AC-01, components::REQ-008/AC-03: the keyboard focus moves away while the pointer rests on the
+// trigger or on the tooltip, and also while the pointer moves on to the other of the two
 test.each([
   { rest: 'trigger', then: [] },
   { rest: 'tooltip', then: [] },
@@ -94,8 +92,7 @@ test.each([
   await vi.waitFor(() => expect(isOpen()).toBe(false))
 })
 
-// components::REQ-008/AC-01 and AC-06: a click on the trigger closes the tooltip, which stays closed while the pointer
-// moves on the trigger, and opens again once the pointer has left the trigger and come back
+// components::REQ-008/AC-01, components::REQ-008/AC-06: after the click, the pointer moves about the trigger
 test('a click on the trigger closes the tooltip until the pointer leaves the trigger and comes back', async () => {
   const canvas = mount(<Default />)
   const refresh = button(canvas, 'Refresh')
@@ -111,8 +108,8 @@ test('a click on the trigger closes the tooltip until the pointer leaves the tri
   await tooltip()
 })
 
-// components::REQ-008/AC-03: the pointer can move from the trigger onto the open tooltip without it closing, and it
-// closes once the pointer has left both
+// components::REQ-008/AC-03, with the pointer moving from the trigger onto the open tooltip; it closes once the pointer
+// has left both
 test('the pointer can move onto the open tooltip, which closes once the pointer has left it and its trigger', async () => {
   const canvas = mount(<Default />)
   await userEvent.hover(button(canvas, 'Refresh'))
@@ -124,8 +121,7 @@ test('the pointer can move onto the open tooltip, which closes once the pointer 
   await vi.waitFor(() => expect(isOpen()).toBe(false))
 })
 
-// components::REQ-008/AC-03: the tooltip's text is the trigger's description while the tooltip is closed as well as
-// open
+// components::REQ-008/AC-03, while the tooltip is closed as well as open
 test('the text describes the trigger, open or closed', async () => {
   const canvas = mount(<Default />)
   const refresh = button(canvas, 'Refresh')
@@ -135,8 +131,7 @@ test('the text describes the trigger, open or closed', async () => {
   await expect.element(page.elementLocator(refresh)).toHaveAccessibleDescription('Reload the list from disk')
 })
 
-// The tooltip adds no element beside its trigger, closed or open, so rules on the children of the trigger's container
-// (Tailwind's `space-x-*`, `divide-*` and `last:`) see the caller's elements alone (components::REQ-008, Failure modes)
+// components::REQ-008, Failure modes: the children of the trigger's container, read with the tooltip closed and open
 test('the tooltip adds nothing to its trigger\'s container', async () => {
   const canvas = mount(<Default />)
   const refresh = button(canvas, 'Refresh')
@@ -147,8 +142,8 @@ test('the tooltip adds nothing to its trigger\'s container', async () => {
   expect(children()).toEqual([refresh, button(canvas, 'Elsewhere')])
 })
 
-// components::REQ-008/AC-03: the tooltip takes no focus: held open by the pointer on its trigger, it is passed over by
-// Tab after the last control before it on the page, and a click on it leaves the focus outside it
+// components::REQ-008/AC-03, held open by the pointer on its trigger: Tab passes over the tooltip after the last
+// control before it on the page, and a click on it leaves the focus outside it
 test('the tooltip takes no focus, from the keyboard or from a click', async () => {
   const canvas = mount(<Default />)
   const refresh = button(canvas, 'Refresh')
@@ -170,9 +165,9 @@ test('the tooltip takes no focus, from the keyboard or from a click', async () =
   })
 })
 
-// components::REQ-014/AC-01: while the tooltip is open, a scroll of an area on the page closes it, and so does a scroll
-// of the page, whether the pointer or the keyboard focus opened it on a trigger in view. To open it again, the pointer
-// or the focus leaves the trigger and comes back, since it stays on the trigger.
+// components::REQ-014/AC-01, with a scroll of an area on the page and of the page, whether the pointer or the keyboard
+// focus opened the tooltip on a trigger in view. To open it again, the pointer or the focus leaves the trigger and
+// comes back, since it stays on the trigger.
 test.each(['pointer', 'keyboard'])('a scroll of an area or of the page closes the tooltip the %s opened', async (opener) => {
   const canvas = mount(<InScrollingArea />)
   const area = canvas.querySelector<HTMLElement>('[data-area]')
@@ -197,11 +192,9 @@ test.each(['pointer', 'keyboard'])('a scroll of an area or of the page closes th
   expect({ area: area.scrollTop, page: window.scrollY }).toEqual({ area: 80, page: 60 })
 })
 
-// components::REQ-008/AC-01 and components::REQ-014/AC-01: keyboard focus on a trigger out of view opens the tooltip,
-// and the scroll the browser makes to bring the trigger into view leaves it open, at once or, where the scrolling
-// area scrolls smoothly, over many frames; a scroll after that closes it. The trigger is out of view on the page,
-// which is scrolled down, or inside an area at the end of its content, and the keyboard reaches it from the button
-// beside it, clicked before.
+// components::REQ-008/AC-01 and components::REQ-014/AC-01, with `scroll-behavior` `auto` and `smooth`, which scrolls
+// over many frames. The trigger is out of view on the page, which is scrolled down, or inside an area at the end of its
+// content, and the keyboard reaches it from the button beside it, clicked before.
 test.each([
   ['page', 'auto'],
   ['page', 'smooth'],
@@ -237,7 +230,7 @@ test.each([
   await vi.waitFor(() => expect(isOpen()).toBe(false))
 })
 
-// components::REQ-014/AC-02: a resize of the window closes the open tooltip
+// components::REQ-014/AC-02
 test('a resize of the window closes the open tooltip', async () => {
   const canvas = mount(<Default />)
   await userEvent.hover(button(canvas, 'Refresh'))
@@ -261,7 +254,7 @@ function OverToasts() {
   )
 }
 
-// components::REQ-001/AC-06: a tooltip stands in front of a toast it overlaps
+// components::REQ-001/AC-06 on a tooltip and the toast it overlaps
 test('a tooltip shows over a toast', async () => {
   mount(<OverToasts />)
   toast.success('Saved the settings of every list in this window')

@@ -1,11 +1,10 @@
-// theming::QR-001: the kit's text meets WCAG 2.x level AA contrast (SC 1.4.3) in every theme, in light and dark, and
-// in each look. The first tests run every component story as Storybook runs it, inside the toolbar's ThemeProvider and
-// with its play function, which leaves the component open, chosen or with keyboard focus where the story shows that,
-// at the 1200 by 900 viewport Storybook's own test run gives a story. With the story shown, the root is put into each
-// theme, light/dark and look in turn, and every text on the page is measured against the ground behind it; then each
-// element whose look changes under the pointer is hovered with Playwright's pointer, which the browser treats as the
-// user's, and the texts inside it are measured again in each state. The last test reads the token pairs an app draws
-// text with.
+// theming::QR-001. The first tests run every component story as Storybook runs it, inside the toolbar's ThemeProvider
+// and with its play function, which leaves the component open, chosen or with keyboard focus where the story shows
+// that, at the 1200 by 900 viewport Storybook's own test run gives a story. With the story shown, the root is put into
+// each theme, light/dark and look in turn, and every text on the page is measured against the ground behind it; then
+// each element whose look changes under the pointer is hovered with Playwright's pointer, which the browser treats as
+// the user's, and the texts inside it are measured again in each state. The last test reads the token pairs an app
+// draws text with.
 // Excluded: the badge's `AppColours` story, which draws an app's own colours (theming.md, Out of Scope); and
 // components-storybook, which shows no kit component.
 // Last, keyboard focus is walked from the start of the story with Playwright's Tab key, and the texts inside each
@@ -103,9 +102,9 @@ async function walkTabStops(container: HTMLElement, reached: (element: Element) 
   return { stops: stops.length, ended: false }
 }
 
-// theming::QR-001/AC-01 and the failure-mode entry on translucent grounds: each text a story draws, at rest, with each
-// element that responds to the pointer under it, and with keyboard focus on each element Tab reaches, meets the bar against the ground behind it, a translucent ground
-// drawn over what is behind it on the page (`--background`); text of a disabled control is exempt
+// theming::QR-001/AC-01 and the failure-mode entry on translucent grounds, measured on each text a story draws, at
+// rest, with each element that responds to the pointer under it, and with keyboard focus on each element Tab reaches. A
+// translucent ground is drawn over what is behind it on the page (`--background`).
 test.each(storyFiles)('every text the $name stories draw meets WCAG AA in every theme, mode and look', { timeout: 600_000 }, async ({ name, module }) => {
   const stories = composeStories(module as never, preview) as Record<string, Run>
   const lines: string[] = []
@@ -170,8 +169,7 @@ function drawn(token: string): RGB {
   return over(paint(computed('color', `var(${token})`)), [red, green, blue])
 }
 
-// theming::QR-001/AC-02 and AC-03: each `-foreground` token on its own ground, `--tooltip-warning` on `--tooltip`, and
-// `--muted-foreground`, `--primary` and `--primary-strong` as text on the page's surfaces, at 4.5:1 or more
+// theming::QR-001/AC-02 and theming::QR-001/AC-03
 test('the text tokens meet WCAG AA on the grounds an app draws them on, in every theme, mode and look', () => {
   const lines: string[] = []
   for (const { theme, dark, look } of rootStates) {
