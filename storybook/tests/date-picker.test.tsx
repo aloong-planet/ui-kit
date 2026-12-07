@@ -907,8 +907,10 @@ test('keyboard focus outlines a day, the selected day and a dropdown, and focus 
 // components::REQ-001/AC-01 and date-picker::REQ-006/AC-07: a dropdown that a click focuses shows no keyboard focus,
 // though Chromium counts that focus as keyboard focus (`:focus-visible`) on a `<select>`; a key pressed on it shows its
 // keyboard focus, as Chromium shows a clicked button's; and once the focus has left it, Shift+Tab back onto it shows its
-// keyboard focus, whatever the pointer did before. The second click closes the list and focuses it from the pointer
-// again, so that the focus leaves it while it shows none.
+// keyboard focus, whatever the pointer did before. A click opens the dropdown's list and a second click closes it. Each
+// key is pressed while the list is closed: a key pressed while it was open showed the keyboard focus in Chromium on
+// macOS and not in the CI's Chromium on Linux. The last pair of clicks focuses it from the pointer again, so that the
+// focus leaves it while it shows none.
 test('a dropdown the pointer focuses shows no keyboard focus until a key is pressed on it', async () => {
   const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
   const year = within(surface).getByRole('combobox', { name: 'Year' })
@@ -916,15 +918,19 @@ test('a dropdown the pointer focuses shows no keyboard focus until a key is pres
   const read = () => ({ focused: document.activeElement === year, outline: getComputedStyle(year).outlineStyle, glow: focusGlow(year) })
   await userEvent.click(year)
   const clicked = read()
+  await userEvent.click(year)
+  const closed = { open: year.matches(':open'), ...read() }
   await userEvent.keyboard('{Shift}')
   const keyPressed = { focused: document.activeElement === year, focus: keyboardFocus(year) }
+  await userEvent.click(year)
   await userEvent.click(year)
   const clickedAgain = { open: year.matches(':open'), ...read() }
   await userEvent.click(within(surface).getByRole('button', { name: 'Previous month' }))
   await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
   const tabbedBack = { focused: document.activeElement === year, focus: keyboardFocus(year) }
-  expect({ clicked, keyPressed, clickedAgain, tabbedBack }).toEqual({
+  expect({ clicked, closed, keyPressed, clickedAgain, tabbedBack }).toEqual({
     clicked: noFocus,
+    closed: { open: false, ...noFocus },
     keyPressed: { focused: true, focus: shownFocus() },
     clickedAgain: { open: false, ...noFocus },
     tabbedBack: { focused: true, focus: shownFocus() },
