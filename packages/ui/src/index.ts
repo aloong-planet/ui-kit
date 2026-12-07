@@ -1,6 +1,7 @@
 // The package entry (package::REQ-001)
 export { Alert, type AlertProps } from './components/ui/alert'
 export { Badge, type BadgeProps } from './components/ui/badge'
+export { Breadcrumb, type BreadcrumbProps } from './components/ui/breadcrumb'
 export { Button, type ButtonProps } from './components/ui/button'
 export {
   Card,
@@ -19,7 +20,9 @@ export { Drawer, type DrawerProps } from './components/ui/drawer'
 export { SearchBox, type SearchBoxProps } from './components/ui/search-box'
 export { SegmentedControl, type SegmentedControlProps } from './components/ui/segmented-control'
 export { Select, type SelectProps } from './components/ui/select'
+export { Sidebar, type SidebarProps } from './components/ui/sidebar'
 export { Skeleton, type SkeletonProps } from './components/ui/skeleton'
+export { Table, type TableColumn, type TableProps } from './components/ui/table'
 export { Tabs, type TabsProps } from './components/ui/tabs'
 export { TextField, type TextFieldProps } from './components/ui/text-field'
 export { toast, Toaster, type ToasterProps } from './components/ui/toast'

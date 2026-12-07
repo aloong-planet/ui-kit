@@ -11,10 +11,7 @@ look would copy those inconsistencies along with it.
 
 ## Solution
 
-The kit supplies themed controls, content containers and feedback. Its shared requirements also apply to
-[Collapsible](collapsible.md), [Alert](inline-alert.md), [Toggle](toggle.md), [Text field](text-field.md) and
-[Date picker](date-picker.md). Each
-component has one standard form.
+The kit supplies themed controls, navigation, feedback and content containers. Its shared requirements apply to every component in components::CON-003.
 
 ## Terms
 
@@ -423,6 +420,9 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Skeleton | `skeleton` |
 | Tabs | `tabs` |
 | Date picker | `calendar` and `popover` |
+| Table | `table` and `data-table` |
+| Sidebar | `sidebar` |
+| Breadcrumb | `breadcrumb` |
 
 ### components::CON-004 Components read only tokens (direct acceptance)
 
@@ -683,7 +683,7 @@ specs; see `AGENTS.md`).
 
 ## Out of Scope
 
-- **Menus, filter chips, app navigation rails, charts and sidebars**: outside the kit's component set.
+- **Menus, filter chips, app navigation rails and charts**: outside the kit's component set.
 - **More than one tooltip form**, such as a light tooltip or a CSS-only tooltip on chart bars.
 - **A loading state on buttons, a clear button in the search box, and a placeholder in a select with nothing
   selected**: not part of the first release's look.
