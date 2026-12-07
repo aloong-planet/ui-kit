@@ -261,7 +261,7 @@ test('the highlight and the pointer pass over a group heading', async () => {
   })
 })
 
-// components::REQ-001/AC-05: a group heading longer than the popup stays on one line, cut with an ellipsis
+// components::REQ-004/AC-10 (components::REQ-001/AC-05): a group heading longer than the popup stays on one line, cut with an ellipsis
 test('a group heading longer than the window is cut with an ellipsis', async () => {
   const long = `Every project on this machine, ${'and on every other machine signed in to this account, '.repeat(6)}newest first`
   const canvas = mount(
