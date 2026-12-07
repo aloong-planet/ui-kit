@@ -31,6 +31,7 @@ A table shows records under named columns. Readers can narrow the rows, order th
 ## Failure modes and boundaries
 
 - Empty input and no matches both follow table::REQ-001/AC-03.
+- A numeric value of `NaN` follows the ordered values in both directions. Rows with `NaN` keep their supplied order.
 - A column displaying a formatted value uses the caller's underlying value for sorting and filtering. An action column need not supply a value.
 
 ## Implementation Decisions

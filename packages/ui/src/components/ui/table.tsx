@@ -25,8 +25,9 @@ const tableClass = "w-full border-collapse text-start text-sm"
 const headClass = "border-b border-border bg-background text-muted-foreground"
 const headerClass = "px-3.5 py-1.25 text-start align-top text-xs font-semibold"
 const headerTextClass = "inline-block leading-5.5"
-const sortClass = cn("inline-flex min-h-5.5 cursor-pointer items-center gap-1 rounded-sm hover:text-foreground", focusVisibleClass)
-const sortIconClass = "size-3"
+const sortClass = cn("inline-flex max-w-full min-h-5.5 cursor-pointer items-center gap-1 rounded-sm hover:text-foreground", focusVisibleClass)
+const sortLabelClass = "truncate"
+const sortIconClass = "size-3 shrink-0"
 const filterClass = "mt-1"
 const cellClass = "px-3.5 py-1.75 align-middle"
 const emptyClass = "p-4 text-center text-muted-foreground"
@@ -35,7 +36,7 @@ const buttonType = "button"
 
 // A single native link covers the row. A custom cell's controls sit above the link and keep their own pointer events.
 const linkClass = cn("absolute inset-0 z-0", focusVisibleClass)
-const customCellClass = "relative z-10 pointer-events-none [&_:is(a[href],button,input,label,select,textarea,summary,[tabindex],[contenteditable=true],[role=button],[role=link])]:pointer-events-auto"
+const customCellClass = "relative z-10 pointer-events-none [&_:is(a[href],button,input,label,select,textarea,summary,details,audio[controls],video[controls],iframe,[tabindex],[contenteditable]:not([contenteditable=false]),[role=button],[role=link])]:pointer-events-auto"
 
 function ColumnHeader<Row>({ column, direction, changeSort, filterValue, changeFilter }: {
   column: TableColumn<Row>
@@ -48,10 +49,10 @@ function ColumnHeader<Row>({ column, direction, changeSort, filterValue, changeF
   const filter = column.filter
   const options = filter?.options.map(option => ({ value: filterKey(option.value), label: option.label })) ?? []
   return (
-    <th scope={headerScope} aria-sort={direction} className={headerClass}>
+    <th scope={headerScope} aria-sort={direction} className={cn(headerClass, column.sortable && "max-w-0")}>
       {column.sortable ? (
         <button type={buttonType} onClick={changeSort} className={sortClass}>
-          {column.header}<Icon aria-hidden className={sortIconClass} />
+          <span className={sortLabelClass}>{column.header}</span><Icon aria-hidden className={sortIconClass} />
         </button>
       ) : <span className={headerTextClass}>{column.header}</span>}
       {filter && (

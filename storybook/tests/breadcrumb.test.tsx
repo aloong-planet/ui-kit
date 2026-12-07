@@ -27,7 +27,13 @@ test('only ancestors are links and only those links take keyboard focus', async 
   expect(document.activeElement).toBe(canvas.getByRole('button', { name: 'Continue' }))
   const list = nav.getByRole('list')
   expect(list.tagName).toBe('OL')
-  expect(list.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2)
+  const separators = list.querySelectorAll('svg[aria-hidden="true"]')
+  expect(separators).toHaveLength(2)
+  for (const [index, separator] of Array.from(separators).entries()) {
+    expect(separator).toBeVisible()
+    expect(links[index].compareDocumentPosition(separator) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(separator.compareDocumentPosition(items[index + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  }
   const originalUrl = location.href
   try {
     await userEvent.click(links[0])

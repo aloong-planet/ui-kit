@@ -1,8 +1,24 @@
 import { defineConfig } from 'vitest/config'
+import type { BrowserCommand } from 'vitest/node'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
 import { playwright } from '@vitest/browser-playwright'
+
+const openLinkInNewTab: BrowserCommand<[label: string]> = async (context, label) => {
+  const { page } = context
+  const link = (await context.frame()).getByRole('link', { name: label, exact: true })
+  const [tab] = await Promise.all([
+    page.context().waitForEvent('page', { timeout: 5000 }),
+    link.click({ modifiers: ['ControlOrMeta'] }),
+  ])
+  try {
+    await tab.waitForLoadState('domcontentloaded')
+    return tab.url()
+  } finally {
+    await tab.close()
+  }
+}
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -28,6 +44,7 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright({ contextOptions: { colorScheme: 'dark' } }),
+            commands: { openLinkInNewTab },
             instances: [{ browser: 'chromium' }],
           },
         },

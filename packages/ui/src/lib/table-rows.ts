@@ -50,6 +50,8 @@ export function visibleRows<Row>(rows: readonly Row[], columns: readonly TableCo
     result.sort((a, b) => {
       const left = value(a)
       const right = value(b)
+      if (Number.isNaN(left)) return Number.isNaN(right) ? 0 : 1
+      if (Number.isNaN(right)) return -1
       let order: number
       if (typeof left === "number" && typeof right === "number") order = left - right
       else if (typeof left !== typeof right) order = typeof left === "number" ? -1 : 1
