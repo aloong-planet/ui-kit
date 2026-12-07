@@ -10,7 +10,10 @@
 export const focusVisibleClass =
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring focus-visible:[--tw-ring-offset-shadow:var(--shadow-focus)] focus-visible:[box-shadow:var(--tw-inset-shadow,0_0_transparent),var(--tw-inset-ring-shadow,0_0_transparent),var(--shadow-focus),var(--tw-ring-shadow,0_0_transparent),var(--tw-shadow,0_0_transparent)]"
 
-/** On a solid fill the outline takes the text's colour, since `--ring` is the fill's `--primary` in every theme */
+/**
+ * The outline in the text's colour: on a `--primary` fill, where `--ring`, which is `--primary` in every theme, would
+ * not show, and on a tonal button, so that the `danger` button's outline is in its own red (selection-look::REQ-008)
+ */
 export const focusOnFillClass = "focus-visible:outline-current"
 
 /** The glow of a field while it has the focus, from the keyboard or the pointer; its border shows the focus itself */

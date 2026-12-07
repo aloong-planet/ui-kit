@@ -244,12 +244,39 @@ const mix = (colour: string, share: number, into: string) => `color-mix(in srgb,
 const tint = (colour: string, share: number) => mix(colour, share, 'transparent')
 const noShadow = '0 0 #0000'
 
+// The tonal button's tokens for one tone (selection-look::REQ-008/AC-01 to AC-04): its ground and border at rest and
+// under the pointer, and its shadows, in a look
+function tonalValues(name: 'primary' | 'danger', tone: string, card: string, look: 'lifted' | 'glass', dark: boolean) {
+  const lifted = look === 'lifted'
+  const ground = (share: number) => (lifted ? mix(tone, share, card) : tint(tone, share))
+  return {
+    [`--tonal-${name}`]: ground(lifted ? (dark ? 20 : 14) : dark ? 30 : 20),
+    [`--tonal-${name}-border`]: ground(lifted ? 45 : dark ? 50 : 45),
+    [`--tonal-${name}-hover`]: ground(lifted ? (dark ? 30 : 22) : dark ? 38 : 24),
+    [`--tonal-${name}-hover-border`]: ground(lifted ? 55 : dark ? 60 : 55),
+    [`--shadow-tonal-${name}`]: lifted
+      ? dark
+        ? '0 1px 2px rgba(0, 0, 0, 0.5), 0 5px 12px -5px rgba(0, 0, 0, 0.7)'
+        : '0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 10px -4px rgba(0, 0, 0, 0.18)'
+      : `0 4px 12px -3px ${tint(tone, dark ? 70 : 50)}`,
+    [`--shadow-tonal-${name}-hover`]: lifted
+      ? dark
+        ? '0 2px 4px rgba(0, 0, 0, 0.55), 0 8px 18px -6px rgba(0, 0, 0, 0.8)'
+        : '0 2px 4px rgba(0, 0, 0, 0.08), 0 7px 16px -5px rgba(0, 0, 0, 0.24)'
+      : `0 5px 14px -3px ${tint(tone, dark ? 80 : 65)}`,
+  }
+}
+
 // The value of every look token (theming::REQ-004) in a theme's light or dark palette and a look: the shares and
-// shadows the selection look gives (selection-look::REQ-001, REQ-002, REQ-005 to REQ-007), written out over the
+// shadows the selection look gives (selection-look::REQ-001, REQ-002, REQ-005 to REQ-008), written out over the
 // palette's literal values, so that a test can compare what the browser computes against them
 export function lookValues(palette: Palette, look: 'lifted' | 'glass', dark: boolean): Record<string, string> {
   const card = palette['--card']
   const primary = palette['--primary']
+  const tonal = {
+    ...tonalValues('primary', primary, card, look, dark),
+    ...tonalValues('danger', palette['--destructive'], card, look, dark),
+  }
   if (look === 'lifted') {
     const choice = dark ? mix('#000000', 30, card) : mix(palette['--foreground'], 6, card)
     const choiceHover = mix(card, dark ? 45 : 55, choice)
@@ -274,6 +301,7 @@ export function lookValues(palette: Palette, look: 'lifted' | 'glass', dark: boo
         : '0 1px 2px rgba(0, 0, 0, 0.08), 0 3px 8px -2px rgba(0, 0, 0, 0.14)',
       '--shadow-selected-day': `0 2px 6px -1px ${tint(primary, dark ? 60 : 50)}`,
       '--shadow-focus': noShadow,
+      ...tonal,
     }
   }
   const pointer = tint(primary, dark ? 16 : 8)
@@ -294,5 +322,6 @@ export function lookValues(palette: Palette, look: 'lifted' | 'glass', dark: boo
     '--shadow-trigger-open': noShadow,
     '--shadow-selected-day': `0 4px 12px -3px ${tint(primary, dark ? 80 : 65)}`,
     '--shadow-focus': `0 0 0 1px ${tint(primary, 22)}, 0 0 18px 2px ${tint(primary, dark ? 40 : 30)}`,
+    ...tonal,
   }
 }

@@ -68,14 +68,14 @@ const looks = {
     text: computed('color', 'var(--foreground)'),
   }),
   primary: () => ({
-    ground: computed('color', 'var(--primary)'),
-    border: computed('color', 'var(--primary)'),
-    text: computed('color', 'var(--primary-foreground)'),
+    ground: computed('color', 'var(--tonal-primary)'),
+    border: computed('color', 'var(--tonal-primary-border)'),
+    text: computed('color', 'var(--primary-strong)'),
   }),
   danger: () => ({
-    ground: computed('color', 'var(--destructive)'),
-    border: computed('color', 'var(--destructive)'),
-    text: computed('color', 'var(--destructive-foreground)'),
+    ground: computed('color', 'var(--tonal-danger)'),
+    border: computed('color', 'var(--tonal-danger-border)'),
+    text: computed('color', 'var(--error-foreground)'),
   }),
 }
 

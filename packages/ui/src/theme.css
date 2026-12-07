@@ -86,6 +86,20 @@
   --shadow-selected-day: 0 2px 6px -1px color-mix(in srgb, var(--primary) 50%, transparent);
   /* No glow: a transparent shadow, so that it can stand in a list of shadows */
   --shadow-focus: 0 0 #0000;
+  /* The tonal buttons (selection look): a tint of the tone over the card, raised by a shadow, deeper under the
+     pointer */
+  --tonal-primary: color-mix(in srgb, var(--primary) 14%, var(--card));
+  --tonal-primary-border: color-mix(in srgb, var(--primary) 45%, var(--card));
+  --tonal-primary-hover: color-mix(in srgb, var(--primary) 22%, var(--card));
+  --tonal-primary-hover-border: color-mix(in srgb, var(--primary) 55%, var(--card));
+  --shadow-tonal-primary: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 10px -4px rgba(0, 0, 0, 0.18);
+  --shadow-tonal-primary-hover: 0 2px 4px rgba(0, 0, 0, 0.08), 0 7px 16px -5px rgba(0, 0, 0, 0.24);
+  --tonal-danger: color-mix(in srgb, var(--destructive) 14%, var(--card));
+  --tonal-danger-border: color-mix(in srgb, var(--destructive) 45%, var(--card));
+  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 22%, var(--card));
+  --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 55%, var(--card));
+  --shadow-tonal-danger: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 10px -4px rgba(0, 0, 0, 0.18);
+  --shadow-tonal-danger-hover: 0 2px 4px rgba(0, 0, 0, 0.08), 0 7px 16px -5px rgba(0, 0, 0, 0.24);
   /* The base of the radius steps below, the same in every theme and in light and dark */
   --radius: 8.75px;
 }
@@ -187,6 +201,18 @@
   --shadow-trigger-open: 0 1px 2px rgba(0, 0, 0, 0.5), 0 3px 8px -2px rgba(0, 0, 0, 0.6);
   --shadow-selected-day: 0 2px 6px -1px color-mix(in srgb, var(--primary) 60%, transparent);
   --shadow-focus: 0 0 #0000;
+  --tonal-primary: color-mix(in srgb, var(--primary) 20%, var(--card));
+  --tonal-primary-border: color-mix(in srgb, var(--primary) 45%, var(--card));
+  --tonal-primary-hover: color-mix(in srgb, var(--primary) 30%, var(--card));
+  --tonal-primary-hover-border: color-mix(in srgb, var(--primary) 55%, var(--card));
+  --shadow-tonal-primary: 0 1px 2px rgba(0, 0, 0, 0.5), 0 5px 12px -5px rgba(0, 0, 0, 0.7);
+  --shadow-tonal-primary-hover: 0 2px 4px rgba(0, 0, 0, 0.55), 0 8px 18px -6px rgba(0, 0, 0, 0.8);
+  --tonal-danger: color-mix(in srgb, var(--destructive) 20%, var(--card));
+  --tonal-danger-border: color-mix(in srgb, var(--destructive) 45%, var(--card));
+  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 30%, var(--card));
+  --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 55%, var(--card));
+  --shadow-tonal-danger: 0 1px 2px rgba(0, 0, 0, 0.5), 0 5px 12px -5px rgba(0, 0, 0, 0.7);
+  --shadow-tonal-danger-hover: 0 2px 4px rgba(0, 0, 0, 0.55), 0 8px 18px -6px rgba(0, 0, 0, 0.8);
 }
 
 :root.dark[data-theme="blue"] {
@@ -249,6 +275,19 @@
   --shadow-trigger-open: 0 0 #0000;
   --shadow-selected-day: 0 4px 12px -3px color-mix(in srgb, var(--primary) 65%, transparent);
   --shadow-focus: 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--primary) 30%, transparent);
+  /* The tonal buttons: a translucent tint of the tone with a shadow of its colour, as the selected day casts */
+  --tonal-primary: color-mix(in srgb, var(--primary) 20%, transparent);
+  --tonal-primary-border: color-mix(in srgb, var(--primary) 45%, transparent);
+  --tonal-primary-hover: color-mix(in srgb, var(--primary) 24%, transparent);
+  --tonal-primary-hover-border: color-mix(in srgb, var(--primary) 55%, transparent);
+  --shadow-tonal-primary: 0 4px 12px -3px color-mix(in srgb, var(--primary) 50%, transparent);
+  --shadow-tonal-primary-hover: 0 5px 14px -3px color-mix(in srgb, var(--primary) 65%, transparent);
+  --tonal-danger: color-mix(in srgb, var(--destructive) 20%, transparent);
+  --tonal-danger-border: color-mix(in srgb, var(--destructive) 45%, transparent);
+  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 24%, transparent);
+  --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 55%, transparent);
+  --shadow-tonal-danger: 0 4px 12px -3px color-mix(in srgb, var(--destructive) 50%, transparent);
+  --shadow-tonal-danger-hover: 0 5px 14px -3px color-mix(in srgb, var(--destructive) 65%, transparent);
 }
 
 :root.dark[data-look="glass"] {
@@ -267,6 +306,18 @@
   --shadow-trigger-open: 0 0 #0000;
   --shadow-selected-day: 0 4px 12px -3px color-mix(in srgb, var(--primary) 80%, transparent);
   --shadow-focus: 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--primary) 40%, transparent);
+  --tonal-primary: color-mix(in srgb, var(--primary) 30%, transparent);
+  --tonal-primary-border: color-mix(in srgb, var(--primary) 50%, transparent);
+  --tonal-primary-hover: color-mix(in srgb, var(--primary) 38%, transparent);
+  --tonal-primary-hover-border: color-mix(in srgb, var(--primary) 60%, transparent);
+  --shadow-tonal-primary: 0 4px 12px -3px color-mix(in srgb, var(--primary) 70%, transparent);
+  --shadow-tonal-primary-hover: 0 5px 14px -3px color-mix(in srgb, var(--primary) 80%, transparent);
+  --tonal-danger: color-mix(in srgb, var(--destructive) 30%, transparent);
+  --tonal-danger-border: color-mix(in srgb, var(--destructive) 50%, transparent);
+  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 38%, transparent);
+  --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 60%, transparent);
+  --shadow-tonal-danger: 0 4px 12px -3px color-mix(in srgb, var(--destructive) 70%, transparent);
+  --shadow-tonal-danger-hover: 0 5px 14px -3px color-mix(in srgb, var(--destructive) 80%, transparent);
 }
 
 /* Each token in Tailwind's theme, for utilities such as `bg-primary`, `text-muted-foreground`, `border-border-strong`
@@ -327,6 +378,18 @@
   --shadow-trigger-open: var(--shadow-trigger-open);
   --shadow-selected-day: var(--shadow-selected-day);
   --shadow-focus: var(--shadow-focus);
+  --color-tonal-primary: var(--tonal-primary);
+  --color-tonal-primary-border: var(--tonal-primary-border);
+  --color-tonal-primary-hover: var(--tonal-primary-hover);
+  --color-tonal-primary-hover-border: var(--tonal-primary-hover-border);
+  --shadow-tonal-primary: var(--shadow-tonal-primary);
+  --shadow-tonal-primary-hover: var(--shadow-tonal-primary-hover);
+  --color-tonal-danger: var(--tonal-danger);
+  --color-tonal-danger-border: var(--tonal-danger-border);
+  --color-tonal-danger-hover: var(--tonal-danger-hover);
+  --color-tonal-danger-hover-border: var(--tonal-danger-hover-border);
+  --shadow-tonal-danger: var(--shadow-tonal-danger);
+  --shadow-tonal-danger-hover: var(--shadow-tonal-danger-hover);
 }
 
 /* The type and radius scale (theming::REQ-008). Kit components set their font family, font sizes and radii only from

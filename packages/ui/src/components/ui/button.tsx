@@ -5,9 +5,10 @@ import type { ReactNode } from "react"
 import { focusOnFillClass, focusVisibleClass } from "../../lib/focus"
 
 // components::REQ-002, restyled from shadcn/ui's Mira button to the kit's look and scale (components::CON-003).
-// Shared by every variant: keyboard focus (components::REQ-001/AC-01, lib/focus.ts), in the text's colour on the solid
-// fills; a disabled button is muted and lets the pointer through (components::REQ-001/AC-02); and no colour changes
-// with a transition (components::REQ-001/AC-04).
+// Shared by every variant: keyboard focus (components::REQ-001/AC-01, lib/focus.ts), in the label's colour on the tonal
+// buttons; a disabled button is muted and lets the pointer through (components::REQ-001/AC-02); and no colour changes
+// with a transition (components::REQ-001/AC-04). The tonal buttons, `primary` and `danger`, take their ground, border
+// and shadow from the look in force (selection-look::REQ-008).
 const buttonVariants = cva(
   [
     "max-w-full min-w-0 cursor-pointer border whitespace-nowrap outline-none select-none disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none",
@@ -17,8 +18,14 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "border-border-strong bg-background text-foreground hover:border-primary hover:bg-accent",
-        primary: ["border-primary bg-primary text-primary-foreground", focusOnFillClass],
-        danger: ["border-destructive bg-destructive text-destructive-foreground", focusOnFillClass],
+        primary: [
+          "border-tonal-primary-border bg-tonal-primary text-primary-strong shadow-tonal-primary hover:border-tonal-primary-hover-border hover:bg-tonal-primary-hover hover:shadow-tonal-primary-hover",
+          focusOnFillClass,
+        ],
+        danger: [
+          "border-tonal-danger-border bg-tonal-danger text-error-foreground shadow-tonal-danger hover:border-tonal-danger-hover-border hover:bg-tonal-danger-hover hover:shadow-tonal-danger-hover",
+          focusOnFillClass,
+        ],
         ghost: "border-transparent bg-transparent text-muted-foreground hover:bg-accent hover:text-primary",
         // Inline text: no box of its own, so it takes the font of the text around it. Like any button it cannot wrap
         // with its sentence, so a label longer than the line is cut with an ellipsis (components::REQ-001/AC-05). It
