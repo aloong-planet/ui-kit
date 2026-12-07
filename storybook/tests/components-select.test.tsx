@@ -254,6 +254,32 @@ test('the highlight and the pointer pass over a group heading', async () => {
   })
 })
 
+// components::REQ-004/AC-07: a heading longer than the trigger and every option, with room for it before the window's
+// right edge
+test('a group heading longer than every option widens the popup', async () => {
+  const canvas = mount(
+    <Select
+      className="w-24"
+      aria-label="Project"
+      groups={[{ heading: 'Projects opened this month', options: [{ value: 'atlas', label: 'Atlas' }] }]}
+      defaultValue="atlas"
+    />,
+  )
+  const element = trigger(canvas)
+  await userEvent.click(element)
+  const surface = await popup()
+  const heading = within(surface).getByRole('group', { name: 'Projects opened this month' }).firstElementChild
+  if (!(heading instanceof HTMLElement)) throw new Error('no heading')
+  const box = surface.getBoundingClientRect()
+  const anchor = element.getBoundingClientRect()
+  expect({
+    cut: heading.scrollWidth > heading.clientWidth,
+    widerThanTrigger: box.width > anchor.width,
+    left: box.left,
+    inWindow: box.right <= window.innerWidth,
+  }).toEqual({ cut: false, widerThanTrigger: true, left: anchor.left, inWindow: true })
+})
+
 // components::REQ-004/AC-10, components::REQ-001/AC-05: a heading longer than the window
 test('a group heading longer than the window is cut with an ellipsis', async () => {
   const long = `Every project on this machine, ${'and on every other machine signed in to this account, '.repeat(6)}newest first`
