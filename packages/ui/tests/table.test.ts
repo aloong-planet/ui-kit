@@ -24,11 +24,13 @@ it.each([
 })
 
 it.each([
-  ['ascending', [2, 10, NaN]],
-  ['descending', [10, 2, NaN]],
-] as const)('keeps valid numbers ordered %s when a value is NaN', (direction, expected) => {
-  const values = [10, NaN, 2]
-  expect(visibleRows(values, [{ id: 'n', header: 'N', value: n => n, sortable: true }], '', new Map(), { id: 'n', direction })).toEqual(expected)
+  ['ascending', ['small', 'large', 'text', 'missing A', 'missing B']],
+  ['descending', ['text', 'large', 'small', 'missing A', 'missing B']],
+] as const)('orders numbers and text %s while keeping missing values stable', (direction, expected) => {
+  const values = [{ id: 'large', value: 10 }, { id: 'missing A', value: NaN }, { id: 'text', value: '2' },
+    { id: 'small', value: 2 }, { id: 'missing B', value: NaN }]
+  const sorted = visibleRows(values, [{ id: 'n', header: 'N', value: row => row.value, sortable: true }], '', new Map(), { id: 'n', direction })
+  expect(sorted.map(row => row.id)).toEqual(expected)
 })
 
 it.each([
