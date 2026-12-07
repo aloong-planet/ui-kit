@@ -17,8 +17,7 @@ A table shows records under named columns. Readers can narrow the rows, order th
 - table::REQ-001/AC-01: Each filterable column has a named selector in its header. A selected value matches that column exactly. Returning the selector to its all-values choice clears that column alone.
 - table::REQ-001/AC-02: When enabled, a search field matches a case-insensitive substring in any searchable column. The result must also match every active column filter. Clearing the search preserves the column filters.
 - table::REQ-001/AC-03: An empty result shows the caller's empty message beneath the headers, with the active controls still available.
-
-- table::REQ-001/AC-04: A funnel at the trailing edge of a filterable header opens its single-choice list. The list aligns its trailing edge with the funnel when space permits and stays within the viewport. Its accessible description and hover title give the current choice. A chosen filter fills the funnel in the theme's primary colour. Choosing a value applies it immediately. Opening the list or choosing a filter leaves sorting alone.
+- table::REQ-001/AC-04: A funnel button at the trailing edge of a filterable header opens a single-choice list. The button's accessible description and hover title give the current choice. The list aligns its trailing edge with the button when space permits and stays within the viewport. A choice takes effect immediately. The funnel is outlined for the all-values choice and filled in the theme's primary colour when that column has an active filter. Opening the list leaves the sort order unchanged. For a change of choice, see table::REQ-002/AC-02.
 
 ### table::REQ-002 Sort records
 
@@ -34,7 +33,7 @@ A table shows records under named columns. Readers can narrow the rows, order th
 
 ### table::REQ-004 Compact layout (direct acceptance)
 
-Headers and body cells have 8px padding on each side. The header uses a muted ground, with a short centred vertical rule between adjacent column labels. A horizontal rule separates body rows.
+Headers and body cells have 8px padding on each side. The header uses a muted ground, with a short centred vertical rule between adjacent column labels. Column labels occupy one line and end in an ellipsis when they do not fit. A horizontal rule separates body rows.
 
 ## Failure modes and boundaries
 
@@ -44,6 +43,6 @@ Headers and body cells have 8px padding on each side. The header uses a muted gr
 
 ## Implementation Decisions
 
-- The compact header and cell spacing follow [Ant Design Table](https://ant.design/components/table/). A single-choice filter applies on selection, preserving the caller's existing filter options and labels.
+- The spacing in table::REQ-004 follows the compact [Ant Design Table](https://ant.design/components/table/). The caller supplies the filter options, their labels and the all-values label.
 - Native table headers and cells preserve reading by column and row. Each sortable header contains a button. Spreadsheet cell editing and cell selection would require a different keyboard model.
 - The table operates on the records the caller supplies. The caller owns data retrieval and the URLs of record destinations.
