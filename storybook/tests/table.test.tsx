@@ -10,6 +10,7 @@ declare module 'vitest/browser' {
   }
 }
 import preview from '../.storybook/preview'
+import { computed } from '../stories/support/computed'
 import * as stories from '../stories/components-table.stories'
 import { mount, unmount } from './support/mount'
 
@@ -33,12 +34,26 @@ it('places independent sort and filter controls on one header line and describes
   const filterBox = filter.getBoundingClientRect()
   expect(Math.abs(sortBox.top + sortBox.height / 2 - filterBox.top - filterBox.height / 2)).toBeLessThan(1)
   expect(sortBox.right).toBeLessThanOrEqual(filterBox.left)
+  const carets = sort.querySelectorAll('svg')
+  expect(carets).toHaveLength(2)
+  const [up, down] = carets
+  expect(up).toBeVisible()
+  expect(down).toBeVisible()
+  expect(Math.abs(up.getBoundingClientRect().right - sortBox.right)).toBeLessThan(1)
+  expect(up.getBoundingClientRect().bottom).toBeLessThanOrEqual(down.getBoundingClientRect().top)
+  const primary = computed('color', 'var(--primary)')
+  const neutral = computed('color', 'var(--muted-foreground)')
+  expect([getComputedStyle(up).fill, getComputedStyle(down).fill]).toEqual([neutral, neutral])
   expect(filter).toHaveAccessibleDescription('All statuses')
+  expect(filter).toHaveAttribute('title', 'All statuses')
   await userEvent.click(sort)
   await userEvent.tab()
   expect(filter).toHaveFocus()
   await userEvent.keyboard('{Enter}')
   expect(await within(document.body).findByRole('option', { name: 'Active' })).toBeVisible()
+  const popup = within(document.body).getByRole('listbox').parentElement!
+  await expect.poll(() => Math.abs(popup.getBoundingClientRect().right - filter.getBoundingClientRect().right)).toBeLessThan(1)
+  expect([getComputedStyle(up).fill, getComputedStyle(down).fill]).toEqual([primary, neutral])
   await userEvent.keyboard('{Escape}')
   expect(filter).toHaveFocus()
   expect(sort.closest('th')).toHaveAttribute('aria-sort', 'ascending')
@@ -48,7 +63,10 @@ it('places independent sort and filter controls on one header line and describes
   expect(sort.closest('th')).toHaveAttribute('aria-sort', 'ascending')
   await userEvent.click(sort)
   expect(sort.closest('th')).toHaveAttribute('aria-sort', 'descending')
+  expect([getComputedStyle(up).fill, getComputedStyle(down).fill]).toEqual([neutral, primary])
   expect(filter).toHaveAccessibleDescription('Active')
+  expect(filter).toHaveAttribute('title', 'Active')
+  expect(getComputedStyle(filter.querySelector('svg')!).fill).toBe(primary)
 })
 
 it('keeps header filters, cross-column search and sort active together and lets the reader recover from no matches', async () => {
@@ -64,7 +82,9 @@ it('keeps header filters, cross-column search and sort active together and lets 
   await userEvent.fill(search, 'aTLAs')
   expect(projectNames(canvas)).toEqual(['Cedar', 'Atlas'])
   await userEvent.fill(search, 'missing project')
-  expect(screen.getByText('No matching projects')).toBeVisible()
+  const empty = screen.getByRole('cell', { name: 'No matching projects' })
+  expect(empty).toBeVisible()
+  expect(getComputedStyle(empty).padding).toBe('8px')
   await userEvent.clear(search)
   expect(projectNames(canvas)).toEqual(['Cedar', 'Maple', 'Atlas'])
   await userEvent.click(status)
@@ -88,7 +108,9 @@ it('keeps header filters, cross-column search and sort active together and lets 
 it('keeps column headers and the caller’s message visible for an initially empty table', () => {
   const screen = within(mount(<Empty />))
   expect(screen.getByRole('columnheader', { name: 'Project' })).toBeVisible()
-  expect(screen.getByRole('cell', { name: 'No projects yet' })).toBeVisible()
+  const empty = screen.getByRole('cell', { name: 'No projects yet' })
+  expect(empty).toBeVisible()
+  expect(getComputedStyle(empty).padding).toBe('8px')
 })
 
 it('clears one column while keeping the other column filtered', async () => {

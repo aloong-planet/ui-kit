@@ -18,14 +18,14 @@ A table shows records under named columns. Readers can narrow the rows, order th
 - table::REQ-001/AC-02: When enabled, a search field matches a case-insensitive substring in any searchable column. The result must also match every active column filter. Clearing the search preserves the column filters.
 - table::REQ-001/AC-03: An empty result shows the caller's empty message beneath the headers, with the active controls still available.
 
-- table::REQ-001/AC-04: A funnel at the trailing edge of a filterable header opens its single-choice list. Its accessible description and hover title give the current choice. A chosen filter fills the funnel in the theme's primary colour. Choosing a value applies it immediately. Opening the list or choosing a filter leaves sorting alone.
+- table::REQ-001/AC-04: A funnel at the trailing edge of a filterable header opens its single-choice list. The list aligns its trailing edge with the funnel when space permits and stays within the viewport. Its accessible description and hover title give the current choice. A chosen filter fills the funnel in the theme's primary colour. Choosing a value applies it immediately. Opening the list or choosing a filter leaves sorting alone.
 
 ### table::REQ-002 Sort records
 
 - table::REQ-002/AC-01: Activating a sortable header orders its rows ascending, then descending, then in their supplied order. Activating another column starts ascending on that column. Equal values keep their supplied order.
 - table::REQ-002/AC-02: The current sorted header announces its direction. Changing a filter preserves the sort. Numbers sort numerically and text sorts by text value. In a mixed column, ordered numbers come before text in ascending order and after text in descending order.
 
-- table::REQ-002/AC-03: Two stacked carets remain visible beside a sortable title. The active direction takes the primary colour and the sorted header has an accent wash. A filter on the same column is a separate focusable control on that line.
+- table::REQ-002/AC-03: A sortable header places its title at the start and two visible, stacked carets at the trailing edge of its sort button, before the filter when present. The active direction takes the primary colour and the sorted header has an accent wash. A filter on the same column is a separate focusable control on that line.
 
 ### table::REQ-003 Open a record
 

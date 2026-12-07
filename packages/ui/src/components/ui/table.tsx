@@ -33,7 +33,7 @@ const caretClass = "size-2 fill-current"
 const filterIconClass = "size-3.5"
 const filterClass = cn("inline-grid size-5.5 shrink-0 cursor-pointer place-items-center rounded-sm hover:bg-accent data-popup-open:bg-accent", focusVisibleClass)
 const cellClass = "p-2 align-middle"
-const emptyClass = "p-4 text-center text-muted-foreground"
+const emptyClass = cn(cellClass, "text-center text-muted-foreground")
 const headerScope = "col"
 const buttonType = "button"
 
