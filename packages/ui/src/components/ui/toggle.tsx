@@ -10,7 +10,7 @@ export type ToggleProps = {
   onPressedChange?: (pressed: boolean) => void
 } & ({ pressed: boolean; defaultPressed?: never } | { pressed?: never; defaultPressed?: boolean })
 
-// Adapted from shadcn/ui's Mira toggle, drawn as a choice, pressed being chosen (toggle::REQ-001/AC-06).
+// Adapted from shadcn/ui's Mira toggle (toggle::REQ-001/AC-06).
 function Toggle({ children, className, defaultPressed, pressed, onPressedChange, disabled, ...triggerProps }: ToggleProps) {
   // Base UI's Toggle takes its state from the nearest ToggleGroup, even across a portal.
   const [localPressed, setLocalPressed] = useState(defaultPressed ?? false)

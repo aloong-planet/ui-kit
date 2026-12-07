@@ -49,7 +49,7 @@ export const defaultLook = () => ({
 })
 
 // An unpressed `selectable` card at rest, a choice at rest in the look in force (selection-look::REQ-001/AC-01,
-// REQ-002/AC-01)
+// selection-look::REQ-002/AC-01)
 export const restLook = () => ({
   ...defaultLook(),
   ground: computed('color', 'var(--choice)'),
@@ -57,11 +57,11 @@ export const restLook = () => ({
 })
 
 // An unpressed `selectable` card under the pointer or with keyboard focus (selection-look::REQ-001/AC-02,
-// REQ-002/AC-02, REQ-003/AC-02)
+// selection-look::REQ-002/AC-02, selection-look::REQ-003/AC-02)
 export const hoveredLook = () => ({ ...restLook(), ground: computed('color', 'var(--choice-hover)') })
 
-// A pressed `selectable` card, under the pointer as well: chosen, its title in `--primary-strong`; its description keeps
-// `--muted-foreground` (selection-look::REQ-001/AC-03, REQ-002/AC-03, REQ-003/AC-01)
+// A pressed `selectable` card, under the pointer as well: chosen; its description is not changed by being chosen
+// (selection-look::REQ-001/AC-03, selection-look::REQ-002/AC-03, selection-look::REQ-003/AC-01)
 export const pressedLook = () => ({
   ...restLook(),
   ground: computed('color', 'var(--chosen)'),

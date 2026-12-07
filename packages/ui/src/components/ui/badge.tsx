@@ -2,14 +2,12 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import type { ComponentProps, ReactNode } from "react"
 
-// components::REQ-007, restyled from shadcn/ui's Mira badge to the kit's look and scale (components::CON-003): a small
-// label that takes no pointer or keyboard input of its own, so it is a plain `<span>` without Mira's `render` prop or
-// link looks. Every variant has the same box: 18px tall with a 1px border, transparent where its variant shows none,
-// so a badge with a border and one without stand equally tall side by side. Its text is one line of inline content
-// that the box cuts with an ellipsis (components::REQ-001/AC-05); the line height fills the box inside its border,
-// which centres the text, and a leading icon sits on its middle. No colour changes with a transition
-// (components::REQ-001/AC-04). A caller's classes come last, so they replace a variant's ground, border and text
-// colours (components::REQ-007/AC-03) and leave its size and border style.
+// components::REQ-007, components::REQ-001/AC-04, components::CON-003: a small label that takes no pointer or keyboard
+// input of its own, so it is a plain `<span>` without Mira's `render` prop or link looks. Every variant has a 1px
+// border, transparent where its variant shows none. Its text is inline content of the box
+// (components::REQ-001/AC-05); the line height fills the box inside its border, which centres the text, and a leading
+// icon sits on its middle. A caller's classes come last (components::REQ-007/AC-03) and leave its size and border
+// style.
 const badgeVariants = cva(
   "inline-block h-4.5 max-w-full min-w-0 truncate rounded-sm border border-transparent px-1.5 align-middle text-xs leading-4 font-normal [&>svg]:pointer-events-none [&>svg]:me-0.75 [&>svg]:inline-block [&>svg]:size-2.5 [&>svg]:align-middle",
   {
@@ -35,9 +33,9 @@ const badgeVariants = cva(
   }
 )
 
-// components::CON-001: a badge writes no text of its own; its text is its children, which it requires
+// components::CON-001
 export type BadgeProps = Omit<ComponentProps<"span">, "children" | "className"> & {
-  // Sets the badge's place in the layout, or its colours from the app's tokens (components::REQ-007/AC-03)
+  // components::REQ-007/AC-03. Also sets the badge's place in the layout
   className?: string
   variant?:
     | "neutral"

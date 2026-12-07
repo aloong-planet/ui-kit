@@ -244,8 +244,9 @@ const mix = (colour: string, share: number, into: string) => `color-mix(in srgb,
 const tint = (colour: string, share: number) => mix(colour, share, 'transparent')
 const noShadow = '0 0 #0000'
 
-// The tonal button's tokens for one tone (selection-look::REQ-008/AC-01 to AC-04): its ground and border at rest and
-// under the pointer, and its shadows, in a look
+// The tonal button's tokens for one tone (selection-look::REQ-008/AC-01, selection-look::REQ-008/AC-02,
+// selection-look::REQ-008/AC-03, selection-look::REQ-008/AC-04): its ground and border at rest and under the pointer,
+// and its shadows, in a look
 function tonalValues(name: 'primary' | 'danger', tone: string, card: string, look: 'lifted' | 'glass', dark: boolean) {
   const lifted = look === 'lifted'
   const ground = (share: number) => (lifted ? mix(tone, share, card) : tint(tone, share))
@@ -268,8 +269,9 @@ function tonalValues(name: 'primary' | 'danger', tone: string, card: string, loo
 }
 
 // The value of every look token (theming::REQ-004) in a theme's light or dark palette and a look: the shares and
-// shadows the selection look gives (selection-look::REQ-001, REQ-002, REQ-005 to REQ-008), written out over the
-// palette's literal values, so that a test can compare what the browser computes against them
+// shadows the selection look gives (selection-look::REQ-001, selection-look::REQ-002, selection-look::REQ-005,
+// selection-look::REQ-006, selection-look::REQ-007, selection-look::REQ-008), written out over the palette's literal
+// values, so that a test can compare what the browser computes against them
 export function lookValues(palette: Palette, look: 'lifted' | 'glass', dark: boolean): Record<string, string> {
   const card = palette['--card']
   const primary = palette['--primary']

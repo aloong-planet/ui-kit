@@ -1,5 +1,5 @@
-// theming::REQ-008 in a consumer of the kit: the type and radius scale the components are drawn with. `Scale` is the
-// sheet on which the owner confirms the steps.
+// theming::REQ-008, the type and radius scale, in a consumer of the kit. `Scale` is the sheet on which the owner
+// confirms the steps.
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
 
@@ -59,8 +59,7 @@ export const Scale: Story = {
       </div>
     </div>
   ),
-  // theming::REQ-008/AC-02: the page's body text and a monospace element take the stacks and the body text size the
-  // requirement lists. theming::REQ-008/AC-03: each step's utility renders the value the requirement's table lists.
+  // theming::REQ-008/AC-02, theming::REQ-008/AC-03
   play: async ({ canvasElement }) => {
     const step = (name: string) => {
       const element = canvasElement.querySelector(`[data-step="${name}"]`)

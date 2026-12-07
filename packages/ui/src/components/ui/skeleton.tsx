@@ -2,11 +2,9 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import type { ComponentProps } from "react"
 
-// components::REQ-012, restyled from shadcn/ui's Mira skeleton to the kit's look and scale (components::CON-003): a
-// placeholder block that pulses (theme.css holds the pulse), and stays still when the system asks for reduced motion
-// (components::REQ-012/AC-01). It stands in for content that is not there yet, so it is hidden from screen readers and
-// lets the pointer through to what lies under it (components::REQ-012/AC-02). Its width and height come from the
-// caller's classes (components::REQ-012/AC-04).
+// components::REQ-012, components::CON-003: a placeholder block whose pulse theme.css holds
+// (components::REQ-012/AC-01). It stands in for content that is not there yet, so it lets the pointer through to what
+// lies under it (components::REQ-012/AC-02). Its size: components::REQ-012/AC-04.
 const skeletonVariants = cva("pointer-events-none animate-skeleton-pulse rounded-sm motion-reduce:animate-none", {
   variants: {
     variant: {

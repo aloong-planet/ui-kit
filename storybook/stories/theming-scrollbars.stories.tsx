@@ -1,6 +1,6 @@
-// theming::REQ-010: the scrollbar theme.css draws for every scrolling area, measured in Chromium. The missing track and
-// corner, the hover shade, the macOS scrollbar settings and Firefox's own scrollbar are checked by eye on
-// `OverflowingBothWays`; the stories tagged `!dev` are hidden from the sidebar and run only as tests.
+// theming::REQ-010, the scrollbar theme.css draws, measured in Chromium. The missing track and corner, the hover shade,
+// the macOS scrollbar settings and Firefox's own scrollbar are checked by eye on `OverflowingBothWays`; the stories
+// tagged `!dev` are hidden from the sidebar and run only as tests.
 import { applyTheme } from '@aloong-planet/ui/apply-theme'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
@@ -36,8 +36,7 @@ function area(canvas: HTMLElement): HTMLElement {
   return element
 }
 
-// theming::REQ-010/AC-01, AC-03: an area overflowing both ways shows a 6px vertical and a 6px horizontal scrollbar
-// before anything scrolls, and the thumb has rounded ends
+// theming::REQ-010/AC-01, theming::REQ-010/AC-03: an area overflowing both ways, read before anything scrolls
 export const OverflowingBothWays: Story = {
   render: () => <Area content={rows} />,
   play: async ({ canvasElement }) => {
@@ -51,7 +50,7 @@ export const OverflowingBothWays: Story = {
   },
 }
 
-// theming::REQ-010/AC-03: an area whose content fits shows no scrollbar
+// theming::REQ-010/AC-03: an area whose content fits
 export const FittingContent: Story = {
   tags: ['!dev'],
   render: () => <Area content={rows.slice(0, 2).map((row) => row.slice(0, 12))} />,
@@ -63,7 +62,7 @@ export const FittingContent: Story = {
   },
 }
 
-// theming::REQ-010/AC-04: the thumb is a neutral grey that follows light/dark and not the theme
+// theming::REQ-010/AC-04: the thumb is read in each theme, in light and in dark
 export const ThumbColour: Story = {
   tags: ['!dev'],
   render: () => <Area content={rows} />,

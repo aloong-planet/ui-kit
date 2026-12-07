@@ -33,9 +33,7 @@ const ranges = [
   { value: 'month', label: 'Month' },
 ] as const
 
-// components::REQ-005/AC-01 and selection-look::REQ-004/AC-02 under the pointer, in either look: an unselected segment
-// takes a choice's ground and border under the pointer and `--foreground` text, while the selected one stays chosen,
-// under the pointer as well; at rest a segment has no ground or border, so no line stands between segments
+// components::REQ-005/AC-01 and selection-look::REQ-004/AC-02, at rest and under the pointer, in either look
 test('an unselected segment under the pointer takes a choice\'s ground, the selected one stays chosen', async () => {
   const canvas = mount(<Default />)
   const day = segment(canvas, 'Day')
@@ -50,10 +48,9 @@ test('an unselected segment under the pointer takes a choice\'s ground, the sele
   expect(inEachLook(() => boxLook(week))).toEqual(inEachLook(() => choiceIn('chosen')))
 })
 
-// selection-look::REQ-003/AC-02 on a segment: keyboard focus on a segment that is not selected gives it its ground
-// under the pointer. The arrow keys select the segment they reach, so the app moves the selection away from the
-// focused segment. The pointer is moved off the segment, where an earlier test may have left it, so that the ground
-// read is the one keyboard focus gives.
+// selection-look::REQ-003/AC-02 on a segment. The arrow keys select the segment they reach, so the app moves the
+// selection away from the focused segment. The pointer is moved off the segment, where an earlier test may have left
+// it, so that the ground read is the one keyboard focus gives.
 test('keyboard focus on an unselected segment gives it its ground under the pointer', async () => {
   const view = (value: 'day' | 'week' | 'month') => (
     <SegmentedControl aria-label="Range" options={ranges} value={value} onValueChange={() => {}} />
@@ -72,8 +69,7 @@ test('keyboard focus on an unselected segment gives it its ground under the poin
   expect(inEachLook(() => boxLook(week).ground)).toEqual(inEachLook(() => choiceIn('hover').ground))
 })
 
-// components::REQ-005/AC-02 and AC-03: Tab reaches the selected segment, the arrow keys move between segments and
-// select the one they reach, and a click selects a segment and deselects the one selected before
+// components::REQ-005/AC-02, components::REQ-005/AC-03
 test('arrow keys and clicks select a segment and deselect the one before', async () => {
   const onValueChange = reported()
   const canvas = mount(<Default />)
@@ -94,8 +90,7 @@ test('arrow keys and clicks select a segment and deselect the one before', async
   expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(['month', 'week', 'day', 'month'])
 })
 
-// components::REQ-005/AC-05: a click on the selected segment, or Space on it, leaves it selected, and the control
-// reports no other value
+// components::REQ-005/AC-05, by a click and by Space: the control reports no other value
 test('activating the selected segment again leaves it selected', async () => {
   const onValueChange = reported()
   const canvas = mount(<Default />)
@@ -107,8 +102,7 @@ test('activating the selected segment again leaves it selected', async () => {
   expect(onValueChange.mock.calls.filter(([value]) => value !== 'week')).toEqual([])
 })
 
-// components::REQ-001/AC-01 and selection-look::REQ-007: keyboard focus on the segment; focus from the pointer shows
-// none
+// components::REQ-001/AC-01 and selection-look::REQ-007 on a segment
 test('keyboard focus outlines the segment, and pointer focus does not', async () => {
   const canvas = mount(<Default />)
   const week = segment(canvas, 'Week')
@@ -121,10 +115,9 @@ test('keyboard focus outlines the segment, and pointer focus does not', async ()
   expect(getComputedStyle(day).outlineStyle).toBe('none')
 })
 
-// components::REQ-001/AC-02: a disabled segmented control keeps its look under the pointer, and neither a click nor the
-// keyboard selects a segment. The pointer is moved onto it whatever lies there, since a disabled control lets the
-// pointer through. Tab still reaches its selected segment, announced as disabled: Base UI keeps a disabled radio group
-// in the Tab order, so a screen reader user can find it.
+// components::REQ-001/AC-02 on a disabled segmented control. The pointer is moved onto it whatever lies there, since a
+// disabled control lets the pointer through. Tab still reaches its selected segment, announced as disabled: Base UI
+// keeps a disabled radio group in the Tab order, so a screen reader user can find it.
 test('a disabled segmented control ignores the pointer and cannot be changed by pointer or keyboard', async () => {
   const canvas = mount(<Disabled />)
   const { onValueChange } = Disabled.args
@@ -141,8 +134,7 @@ test('a disabled segmented control ignores the pointer and cannot be changed by 
   expect(onValueChange).not.toHaveBeenCalled()
 })
 
-// components::REQ-005/AC-02 and components::CON-001: a segmented control named by a label on the page, through
-// `aria-labelledby`, is announced as a radio group under that label's text
+// components::REQ-005/AC-02 and components::CON-001, the name taken from a label on the page through `aria-labelledby`
 test('a segmented control named with aria-labelledby is announced under the label it points at', () => {
   const canvas = mount(
     <>

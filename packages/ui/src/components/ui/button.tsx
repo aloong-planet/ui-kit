@@ -4,11 +4,9 @@ import { cn } from "cn"
 import type { ReactNode } from "react"
 import { focusOnFillClass, focusVisibleClass } from "../../lib/focus"
 
-// components::REQ-002, restyled from shadcn/ui's Mira button to the kit's look and scale (components::CON-003).
-// Shared by every variant: keyboard focus (components::REQ-001/AC-01, lib/focus.ts), in the label's colour on the tonal
-// buttons; a disabled button is muted and lets the pointer through (components::REQ-001/AC-02); and no colour changes
-// with a transition (components::REQ-001/AC-04). The tonal buttons, `primary` and `danger`, take their ground, border
-// and shadow from the look in force (selection-look::REQ-008).
+// components::REQ-002, components::CON-003. Shared by every variant: components::REQ-001/AC-01 (lib/focus.ts),
+// components::REQ-001/AC-02, where a disabled button lets the pointer through, and components::REQ-001/AC-04. The
+// tonal buttons, `primary` and `danger`: selection-look::REQ-008.
 const buttonVariants = cva(
   [
     "max-w-full min-w-0 cursor-pointer border whitespace-nowrap outline-none select-none disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none",
@@ -28,10 +26,9 @@ const buttonVariants = cva(
         ],
         ghost: "border-transparent bg-transparent text-muted-foreground hover:bg-accent hover:text-primary",
         // Inline text: no box of its own, so it takes the font of the text around it. Like any button it cannot wrap
-        // with its sentence, so a label longer than the line is cut with an ellipsis (components::REQ-001/AC-05). It
-        // clips rather than hides its overflow: an inline block that hides its overflow sits on its bottom edge
-        // instead of on the baseline of its text, which takes it off the line of the text around it when it renders
-        // as an element other than a `<button>`.
+        // with its sentence (components::REQ-001/AC-05). It clips rather than hides its overflow: an inline block that
+        // hides its overflow sits on its bottom edge instead of on the baseline of its text, which takes it off the
+        // line of the text around it when it renders as an element other than a `<button>`.
         link: "inline-block overflow-clip rounded-sm border-0 bg-transparent text-ellipsis text-inherit underline decoration-border-strong underline-offset-2 hover:text-foreground hover:decoration-current",
       },
       size: {
@@ -43,9 +40,9 @@ const buttonVariants = cva(
       },
     },
     // A size sets the box, so it applies to every variant but `link`. A text button, like a link, is a line of inline
-    // content that its box cuts with an ellipsis, whatever shape the label is passed in (components::REQ-001/AC-05);
-    // the line height fills the box inside its border, which centres the label, and an icon before the label sits on
-    // its middle. An icon-only button is a fixed square with its icon centred.
+    // content in its box, whatever shape the label is passed in (components::REQ-001/AC-05); the line height fills the
+    // box inside its border, which centres the label, and an icon before the label sits on its middle. An icon-only
+    // button is a fixed square with its icon centred.
     compoundVariants: [
       {
         variant: ["default", "primary", "danger", "ghost"],
@@ -95,8 +92,7 @@ type BaseProps = Omit<ButtonPrimitive.Props, "aria-label" | "children" | "classN
 }
 type BoxVariant = { variant?: "default" | "primary" | "danger" | "ghost" }
 
-// components::CON-001: a button writes no text of its own. A text button's label is its children; an icon-only
-// button's accessible name is `aria-label`, which its sizes require, so a missing one fails the type check.
+// components::CON-001. A text button's label is its children; an icon-only button's accessible name is `aria-label`.
 type TextButtonProps = BaseProps &
   BoxVariant & {
     size?: "default" | "sm" | "lg"
@@ -109,7 +105,7 @@ type IconButtonProps = BaseProps &
     children: ReactNode
     "aria-label": string
   }
-// A link is inline text in the size of the text around it, so it takes no size (components::REQ-002)
+// The link button (components::REQ-002)
 type LinkButtonProps = BaseProps & {
   variant: "link"
   size?: never
@@ -126,7 +122,7 @@ function Button({ className, variant = "default", size = "default", children, ..
   return (
     <ButtonPrimitive className={cn(buttonVariants({ variant, size }), className)} {...props}>
       {iconOnly ? (
-        // components::REQ-002/AC-03: the name comes from `aria-label`; the icon is hidden from screen readers
+        // components::REQ-002/AC-03: the name comes from `aria-label`
         <span aria-hidden className={iconClass}>
           {children}
         </span>

@@ -1,9 +1,6 @@
 import { useEffect, type RefObject } from "react"
 
-// components::REQ-014/AC-01, for the select's popup and the date picker's: while the popup is open, a scroll anywhere
-// outside it closes it; a scroll inside it does not. A resize of the window moves the popup instead (Base UI), and the
-// browser fires a scroll when a resize clamps a scrolled area to its new size, which is not the user scrolling: scrolls
-// within this many milliseconds of a resize are taken as the resize's.
+// components::REQ-014/AC-01, for the select's popup and the date picker's
 const resizeScrollWindow = 150
 
 // `setOpen` is a state setter, which keeps its identity, so the listeners stay for as long as the popup is open and a

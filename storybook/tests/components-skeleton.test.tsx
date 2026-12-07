@@ -15,8 +15,8 @@ afterEach(async () => {
   await cdp().send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: '' }] })
 })
 
-// components::REQ-012/AC-01: when the system asks for reduced motion, no block pulses. The blocks are first seen
-// pulsing in the same page, so the stillness comes from the setting and not from a pulse that never ran.
+// components::REQ-012/AC-01. The blocks are first seen pulsing in the same page, so the stillness comes from the
+// setting and not from a pulse that never ran.
 test('no block pulses when the system asks for reduced motion', async () => {
   const canvas = mount(
     <>

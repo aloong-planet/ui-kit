@@ -1,5 +1,5 @@
-// package::REQ-001: the package's entry points, imported by a consumer project. This package is that consumer: it
-// installs the kit as a workspace dependency, so `@aloong-planet/ui` resolves through the kit's built `exports`.
+// package::REQ-001. This package is the consumer project: it installs the kit as a workspace dependency, so
+// `@aloong-planet/ui` resolves through the kit's built `exports`.
 // Each import runs in its own Node process started in this directory, so it resolves as Node does for an app.
 // The stylesheet entry is imported by Tailwind CSS, not by Node: stories/package.stories.tsx covers it, through
 // src/styles.css. The workspace link points at the kit's directory, so whether the published package carries the
@@ -31,8 +31,8 @@ test('a consumer cannot import a path the entry point table does not list', () =
   expect(() => importInConsumer('@aloong-planet/ui/dist/index.mjs')).toThrow(/ERR_PACKAGE_PATH_NOT_EXPORTED/)
 })
 
-// package::REQ-001/AC-02: the bundle a consumer builds from the apply-theme entry point alone holds the kit's function
-// and no React, so it can run before React loads
+// package::REQ-001/AC-02, on the bundle a consumer builds from the apply-theme entry point alone: it holds the kit's
+// function
 test('a bundle that imports only the apply-theme entry point holds no React code', async () => {
   const { code, moduleIds } = await bundleApplyTheme()
   expect(code).toContain('function applyTheme')

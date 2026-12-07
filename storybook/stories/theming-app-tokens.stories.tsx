@@ -1,7 +1,7 @@
-// theming::REQ-009/AC-01: a token an app declares on the root contract (the fixture in theming-app-tokens.css) changes
-// with the theme and with light/dark as the general tokens do. The root is written here by the apply function; the
-// ThemeProvider leaves the root in the same state for every input (packages/ui/tests/theming.test.tsx). The story
-// shows no kit component, so it is hidden from the sidebar (`!dev`) and runs only as a test.
+// theming::REQ-009/AC-01: the app token is the fixture in theming-app-tokens.css. The root is written here by the
+// apply function; the ThemeProvider leaves the root in the same state for every input
+// (packages/ui/tests/theming.test.tsx). The story shows no kit component, so it is hidden from the sidebar (`!dev`)
+// and runs only as a test.
 import { applyTheme } from '@aloong-planet/ui/apply-theme'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'

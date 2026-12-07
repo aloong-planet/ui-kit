@@ -6,16 +6,12 @@ import { useValueNoneOfOptionsWarning } from "../../hooks/use-value-none-of-opti
 import { focusVisibleClass } from "../../lib/focus"
 import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
 
-// components::REQ-013, restyled from shadcn/ui's Mira tabs to the kit's look and scale (components::CON-003), and taking
-// its tabs as data, as the segmented control takes its options: a row of tabs over their panels, each tab carrying its
-// label and its panel, announced as a tab list and linked to the panel it shows (components::REQ-013/AC-02, AC-03).
-// The arrow keys move between the tabs and select each enabled tab they reach, as the WAI-ARIA tabs pattern recommends
-// for panels that show at once; Base UI's default would leave the selection to Enter or Space. A disabled tab is muted
-// and lets the pointer through (components::REQ-001/AC-02); the arrow keys still reach it, without selecting it
-// (components::REQ-013/AC-04). A selected tab the app disables stays selected, its panel showing: the selection
-// changes only when the user picks a tab or the app passes a value. Keyboard focus on a tab or the panel by
-// components::REQ-001/AC-01. Labels stay on one line and are cut with an ellipsis (components::REQ-001/AC-05); no colour
-// changes with a transition (components::REQ-001/AC-04).
+// components::REQ-013, components::REQ-001/AC-04, components::CON-003. It takes its tabs as data, as the segmented
+// control takes its options. The tab list and its panels (components::REQ-013/AC-02, components::REQ-013/AC-03). Base
+// UI's default would leave the selection to Enter or Space; the WAI-ARIA tabs pattern recommends that the arrow keys
+// select, for panels that show at once. A disabled tab lets the pointer through (components::REQ-001/AC-02,
+// components::REQ-013/AC-04). Keyboard focus on a tab or the panel by components::REQ-001/AC-01. Its labels
+// (components::REQ-001/AC-05).
 const rootVariants = cva("flex min-w-0 flex-col", {
   variants: {
     variant: {
@@ -36,12 +32,10 @@ const listVariants = cva("flex min-w-0", {
   },
 })
 
-// A tab is one line of inline content that its box cuts with an ellipsis; the line height fills the box inside its
-// border, which centres the label. Under the pointer an unselected tab of either variant shows `--foreground` text; a
-// `page` tab keeps its ground and border, and a `pill` tab is drawn as a choice (components::REQ-013). The selected tab
-// keeps its look. A `page` tab reaches 1px below the row onto the rule,
-// so the selected one, whose bottom border takes the `--background` ground, covers the rule under it and joins the
-// panel below it.
+// A tab is inline content of its box; the line height fills the box inside its border, which centres the label. Under
+// the pointer an unselected tab changes (components::REQ-013) and the selected tab keeps its look. A `page` tab reaches
+// 1px below the row onto the rule, so the selected one, whose bottom border takes the `--background` ground, covers the
+// rule under it and joins the panel below it.
 const tabVariants = cva(
   ["block min-w-0 cursor-pointer truncate border outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-45", focusVisibleClass],
   {
@@ -86,11 +80,7 @@ type BaseProps<V extends string> = Omit<
   onValueChange?: (value: V) => void
 }
 
-// components::REQ-013/AC-05: tabs always have a selected value, so they take `value` or `defaultValue`, one of their
-// tabs, and fail the type check without either.
-//
-// components::CON-001: tabs write no text of their own. The tab row's accessible name, an `aria-label` or an
-// `aria-labelledby` pointing at a label on the page, is required, so a missing one fails the type check.
+// components::REQ-013/AC-05, components::CON-001
 export type TabsProps<V extends string = string> = BaseProps<V> & SelectedValueProps<V> & AccessibleNameProps
 
 function Tabs<V extends string>({
@@ -119,10 +109,8 @@ function Tabs<V extends string>({
       value={current}
       // A controlled root reports only the tab the user picks
       onValueChange={(next: V, details) => {
-        // components::REQ-016/AC-05: with a value none of the tabs, the focus coming into the row from outside it
-        // selects nothing, whether Tab brings it to the first tab or a press of the pointer released off the tab or
-        // the app's script brings it: Base UI selects an unselected tab that takes the focus. The arrow keys move the
-        // focus within the row and select as usual, and a click selects as it does on any unselected tab.
+        // components::REQ-016/AC-05: Base UI selects an unselected tab that takes the focus; that selection is
+        // cancelled when the focus comes from outside the row and the value is none of the tabs
         const { event } = details
         const fromOutside =
           event instanceof FocusEvent &&

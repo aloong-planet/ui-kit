@@ -1,7 +1,6 @@
-// components::REQ-013 and the shared states of components::REQ-001 on the Tabs, in a consumer of the kit. The owner
-// confirms the Tabs' look on these stories, switching the theme and light/dark with the toolbar (components::CON-002).
-// Their look under the pointer and under keyboard focus, and their keys, are checked with a real pointer and keyboard in
-// tests/components-tabs.test.tsx, since a play function's events do not make the browser apply `:hover` or
+// components::REQ-013, the shared states of components::REQ-001 and components::CON-002 on the Tabs, in a consumer of
+// the kit. Their look under the pointer and under keyboard focus, and their keys, are checked with a real pointer and
+// keyboard in tests/components-tabs.test.tsx, since a play function's events do not make the browser apply `:hover` or
 // `:focus-visible`.
 import { Tabs, type TabsProps } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -85,8 +84,7 @@ function count(tab: HTMLElement) {
   return { gap: round(number.getBoundingClientRect().left - range.getBoundingClientRect().right), colour: style.color, opacity: style.opacity }
 }
 
-// components::REQ-013/AC-03: the selected tab's panel, and only it, shows below the row, announced as a tab panel
-// under its tab's label, with no ground and no padding of its own
+// components::REQ-013/AC-03: the panel's ground and padding are read as well
 async function checkPanel(canvasElement: HTMLElement, selected: HTMLElement) {
   const panels = [...canvasElement.querySelectorAll<HTMLElement>('[role="tabpanel"]')]
   await expect(panels.length).toBe(1)
@@ -99,12 +97,8 @@ async function checkPanel(canvasElement: HTMLElement, selected: HTMLElement) {
   return panels[0]
 }
 
-// components::REQ-013/AC-01 `page` row on tabs given no variant, AC-02's name, AC-03, AC-06, and package::REQ-002/AC-01:
-// folder tabs above a 1px `--border` rule, the tab row announced as a tab list under the name passed. The selected tab
-// takes the `--background` ground, a 1px `--border` border on its top and sides and `--primary` text in a heavier
-// weight, and covers the rule under it, joining the panel, which starts directly under the rule; the others show
-// `--muted-foreground` text. Each tab is 28px tall, in `text-sm` (12.5px), 13px from its sides to its label, with
-// `rounded-md` top corners (7px); the tabs stand 2px apart, and a count shows 4px after its label in its label's colour.
+// components::REQ-013/AC-01 `page` row on tabs given no variant, components::REQ-013/AC-02's name,
+// components::REQ-013/AC-03, components::REQ-013/AC-06 and package::REQ-002/AC-01
 export const Page: StoryObj<{ onValueChange: (value: Section) => void }> = {
   args: { onValueChange: fn() },
   render: ({ onValueChange }) => <Controlled onValueChange={onValueChange} />,
@@ -156,10 +150,8 @@ const categories = [
   { value: 'closed', label: 'Closed', panel: <p>The conversations closed this week.</p> },
 ] as const
 
-// components::REQ-013/AC-01 `pill` row, AC-03 and AC-06: separate pills drawn as choices in `--muted-foreground` text,
-// the selected one chosen in `--primary-strong` text (selection-look::REQ-001 to REQ-003). Each pill is 22px tall, in `text-xs` (11px) semibold, 10px from its sides to its label, with
-// `rounded-md` corners (7px); the pills stand 4px apart, the panel starts 8px under the row, and a count shows 4px
-// after its label in its label's colour.
+// components::REQ-013/AC-01 `pill` row, components::REQ-013/AC-03 and components::REQ-013/AC-06,
+// selection-look::REQ-001, selection-look::REQ-002 and selection-look::REQ-003
 export const Pill: Story = {
   render: () => <Tabs aria-label="Conversations" variant="pill" tabs={categories} defaultValue="all" />,
   play: async ({ canvas, canvasElement }) => {
@@ -182,8 +174,8 @@ export const Pill: Story = {
   },
 }
 
-// components::REQ-013/AC-04 and components::REQ-001/AC-02: a single disabled tab shows its muted look and is announced
-// as disabled; `onValueChange` is read by the tests to see that the keys and the pointer do not select it
+// components::REQ-013/AC-04 and components::REQ-001/AC-02: a single disabled tab, whose opacity and announced state
+// are read; `onValueChange` is read by the tests to see that the keys and the pointer do not select it
 export const Disabled: StoryObj<{ onValueChange: (value: Section) => void }> = {
   args: { onValueChange: fn() },
   render: ({ onValueChange }) => <Controlled onValueChange={onValueChange} disabled="settings" />,
@@ -207,8 +199,8 @@ export const KeyboardFocus: Story = {
   },
 }
 
-// components::REQ-001/AC-05: labels longer than the space stay on one line and are cut with an ellipsis, and the tabs
-// keep their height and stay inside their column
+// components::REQ-001/AC-05: labels longer than the space; the tabs' height and their place inside their column are
+// measured as well
 export const LongLabel: Story = {
   render: () => (
     <div data-column className="w-56 border border-dashed border-border-strong p-2">
@@ -240,10 +232,9 @@ export const LongLabel: Story = {
   },
 }
 
-// components::REQ-016/AC-02, for the owner to confirm the look: tabs given a value none of their tabs, here a section
-// or category the app stored that its tabs no longer hold, show no tab selected and no panel, in each variant. The tabs
-// are typed only as `string`, as tabs built from data fetched at run time are, which lets such a value through the type
-// check.
+// components::REQ-016/AC-02, for the owner to confirm the look: tabs given a value none of their tabs holds, here a
+// section or category the app stored that its tabs no longer hold, in each variant. The tabs are typed only as
+// `string`, as tabs built from data fetched at run time are, which lets such a value through the type check.
 export const ValueNoneOfTabs: Story = {
   render: () => {
     const pages: TabsProps['tabs'] = sections()

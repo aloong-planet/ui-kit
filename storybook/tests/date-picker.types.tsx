@@ -1,6 +1,6 @@
-// date-picker::REQ-001/AC-01, REQ-003/AC-04, REQ-005/AC-01, AC-02 and AC-05, type-checked by `pnpm typecheck`, never
-// run: each use marked `@ts-expect-error` breaks one rule and fails the type check, and the first uses keep every rule
-// while passing the props an app passes.
+// date-picker::REQ-001/AC-01, date-picker::REQ-003/AC-04, date-picker::REQ-005/AC-01, date-picker::REQ-005/AC-02 and
+// date-picker::REQ-005/AC-05, type-checked by `pnpm typecheck`, never run: each use marked `@ts-expect-error` breaks
+// one rule and fails the type check, and the first uses keep every rule while passing the props an app passes.
 import { DatePicker, type DatePickerProps } from '@aloong-planet/ui'
 
 declare const day: Date | null

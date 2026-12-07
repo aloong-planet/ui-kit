@@ -1,8 +1,7 @@
-// components::REQ-002 and the shared states of components::REQ-001 on the Button, in a consumer of the kit. The owner
-// confirms the Button's look on these stories, switching the theme and light/dark with the toolbar
-// (components::CON-002). The look under the pointer and under keyboard focus is shown by pointing at or tabbing to a
-// button; it is checked with a real pointer and keyboard in tests/components-button.test.tsx, since a play function's
-// events do not make the browser apply `:hover` or `:focus-visible`.
+// components::REQ-002, the shared states of components::REQ-001 and components::CON-002 on the Button, in a consumer of
+// the kit. The look under the pointer and under keyboard focus is shown by pointing at or tabbing to a button; it is
+// checked with a real pointer and keyboard in tests/components-button.test.tsx, since a play function's events do not
+// make the browser apply `:hover` or `:focus-visible`.
 import { Button } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Copy, Plus, X } from 'lucide-react'
@@ -47,10 +46,11 @@ export const Variants: Story = {
       </p>
     </div>
   ),
-  // components::REQ-002/AC-01 at rest, and package::REQ-002/AC-01: each variant shows the tokens its row names, so
-  // the consumer has compiled the Button's classes from the package; the tonal buttons, their ground, border, label
-  // and shadow in the look in force (selection-look::REQ-008/AC-01, AC-03, AC-05); and a link is inline text, on the
-  // line of the text around it
+  // components::REQ-002/AC-01 at rest, and package::REQ-002/AC-01: reading the tokens of each variant's row from the
+  // rendered Button shows that the consumer has compiled its classes from the package; the tonal buttons' ground,
+  // border, label and shadow are read in the look in force (selection-look::REQ-008/AC-01,
+  // selection-look::REQ-008/AC-03, selection-look::REQ-008/AC-05); the link is checked to stand on the line of the text
+  // around it
   play: async ({ canvasElement }) => {
     const looks: Record<string, { ground: string; border: string; text: string; shadow?: string }> = {
       default: { ground: 'var(--background)', border: 'var(--border-strong)', text: 'var(--foreground)' },
@@ -125,8 +125,7 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-  // components::REQ-002/AC-02: each size's box, font size and radius come from the scale, the same in every variant,
-  // the two icon sizes are square, and the icon before a text button's label has its size and its gap to the label
+  // components::REQ-002/AC-02: every size in each variant, the icon before a text button's label included
   play: async ({ canvasElement }) => {
     const sizes = {
       lg: { width: undefined, height: 44, fontSize: '15px', radius: '7px', icon: { size: 16, gap: 6 } },
@@ -181,9 +180,8 @@ export const NarrowRow: Story = {
   ),
 }
 
-// components::REQ-002/AC-03: an icon-only button is named by the text the caller passes, and the button hides its
-// icon from screen readers, whatever the icon: lucide-react hides its own icons, so the last button holds an icon of
-// the caller's own that does not
+// components::REQ-002/AC-03: lucide-react hides its own icons, so the last button holds an icon of the caller's own
+// that does not
 export const IconOnly: Story = {
   render: () => (
     <div className="flex items-center gap-3">
@@ -217,8 +215,8 @@ export const IconOnly: Story = {
   },
 }
 
-// components::REQ-001/AC-02: every variant disabled shows its muted look. Each button reports an activation to
-// `onClick`, which the tests read to see that none happens.
+// components::REQ-001/AC-02: every variant disabled. Each button reports an activation to `onClick`, which the tests
+// read to see that none happens.
 export const Disabled: StoryObj<{ onClick: () => void }> = {
   args: { onClick: fn() },
   render: ({ onClick }) => (
@@ -275,9 +273,9 @@ export const KeyboardFocus: Story = {
   },
 }
 
-// components::REQ-001/AC-05: a label longer than the space stays on one line and is cut with an ellipsis, whatever
-// shape it is passed in: a string, an icon and a string, an element (as a translation component renders), or text
-// with a value in it; and a link in a sentence, which stays on one line of the text's height
+// components::REQ-001/AC-05: a label longer than the space, whatever shape it is passed in: a string, an icon and a
+// string, an element (as a translation component renders), or text with a value in it; and a link in a sentence,
+// measured against the height of one line of the text
 export const LongLabel: Story = {
   render: () => (
     <div className="flex w-36 flex-col items-start gap-3 border border-dashed border-border-strong p-2">

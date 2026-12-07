@@ -1,8 +1,7 @@
-// components::REQ-009 and the shared states of components::REQ-001 on the Drawer, in a consumer of the kit. The owner
-// confirms the Drawer's look on these stories, switching the theme and light/dark with the toolbar
-// (components::CON-002); each story opens its drawer in its play function. How it closes, where keyboard focus goes and
-// what scrolls while it is open are checked with a real pointer and keyboard in tests/components-drawer.test.tsx, since
-// a play function's events do not move focus or scroll the page as a person's do.
+// components::REQ-009, the shared states of components::REQ-001 and components::CON-002 on the Drawer, in a consumer of
+// the kit; each story opens its drawer in its play function. How it closes, where keyboard focus goes and what scrolls
+// while it is open are checked with a real pointer and keyboard in tests/components-drawer.test.tsx, since a play
+// function's events do not move focus or scroll the page as a person's do.
 import { Button, Drawer } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState, type ReactNode } from 'react'
@@ -46,13 +45,10 @@ function ReleaseNotes() {
   )
 }
 
-// The drawer open, for the owner to confirm its look. components::REQ-009/AC-02 announced, AC-03 and AC-04, and
-// components::REQ-001/AC-03 and AC-04: a dialog named by its title, whose close button is named by the label passed,
-// over a scrim in `--overlay` that covers the window; it is a floating surface (`--popover` ground, 1px
-// `--border-strong` border on its left edge, `--shadow-pop`) that nothing covers; the title shows in `--primary` and
-// the close button sits 12px from the panel's top and right edges, inside the header; nothing moves as it opens. The
-// panel's width and its place on the window's right edge are checked in windows of two widths in
-// tests/components-drawer.test.tsx.
+// The drawer open, for the owner to confirm its look. components::REQ-009/AC-02 announced, components::REQ-009/AC-03,
+// components::REQ-009/AC-04, components::REQ-001/AC-03 and components::REQ-001/AC-04; that nothing covers the panel and
+// that nothing moves as it opens are read as well. The panel's width and its place on the window's right edge are
+// checked in windows of two widths in tests/components-drawer.test.tsx.
 export const Default: Story = {
   render: () => (
     <WithOpener title="Release notes">
@@ -113,9 +109,9 @@ const paragraphs = Array.from({ length: 40 }, (_, index) => (
   </p>
 ))
 
-// components::REQ-009/AC-05: content taller than the panel scrolls inside the body; scrolled to its end, the header and
-// the close button stay where they were and the panel still fills the window's height. That the wheel scrolls the body
-// to its last line is checked in tests/components-drawer.test.tsx.
+// components::REQ-009/AC-05: content taller than the panel, its body scrolled to the end by script; the header, the
+// close button and the panel's bottom edge are compared before and after. That the wheel scrolls the body to its last
+// line is checked in tests/components-drawer.test.tsx.
 export const LongContent: Story = {
   render: () => (
     <WithOpener title="Release notes">
@@ -143,8 +139,8 @@ export const LongContent: Story = {
 const word = `${'VeryLongFileName'.repeat(10)}.md`
 const longTitle = `Release notes for ${word}`
 
-// components::REQ-001/AC-05 and the long unbroken word: a title longer than the header wraps, staying clear of the
-// close button, and the word in the title and in the body breaks onto further lines instead of running past the panel
+// components::REQ-001/AC-05 and the long unbroken word: a title longer than the header, its place beside the close
+// button measured as well, and the word in the title and in the body
 export const LongText: Story = {
   render: () => (
     <WithOpener title={longTitle}>

@@ -1,6 +1,5 @@
-// components::REQ-010 and the shared states of components::REQ-001 on the ConfirmDialog, in a consumer of the kit. The
-// owner confirms the ConfirmDialog's look on these stories, switching the theme and light/dark with the toolbar
-// (components::CON-002); each story opens its dialog in its play function. How it is answered, where keyboard focus
+// components::REQ-010, the shared states of components::REQ-001 and components::CON-002 on the ConfirmDialog, in a
+// consumer of the kit; each story opens its dialog in its play function. How it is answered, where keyboard focus
 // goes, the box's width in windows of different widths and what the wheel scrolls are checked with a real pointer and
 // keyboard in tests/components-confirm-dialog.test.tsx, since a play function's events do not move focus or scroll as
 // a person's do.
@@ -79,13 +78,10 @@ const looks = {
   }),
 }
 
-// The dialog open, for the owner to confirm its look. components::REQ-010/AC-01, AC-03 announced, AC-05 and AC-06, and
-// components::REQ-001/AC-03 and AC-04: an alert dialog named by its title and described by its body; the box sits as
-// far from the window's left edge as from its right, 7vh below its top, over a scrim in `--overlay` that covers the
-// window; it is a floating surface (`--popover` ground, 1px `--border-strong` border, `--shadow-pop`) that nothing
-// covers; below the body sit cancel, a `default` button, and then the confirming action, a `primary` button, 8px
-// apart, at the bottom right inside the box's padding; nothing moves as it opens. The box's width in windows of two
-// widths is checked in tests/components-confirm-dialog.test.tsx.
+// The dialog open, for the owner to confirm its look. components::REQ-010/AC-01, components::REQ-010/AC-03 announced,
+// components::REQ-010/AC-05, components::REQ-010/AC-06, components::REQ-001/AC-03 and components::REQ-001/AC-04; that
+// nothing covers the box and that nothing moves as it opens are read as well. The box's width in windows of two widths
+// is checked in tests/components-confirm-dialog.test.tsx.
 export const Default: StoryObj<{ onConfirm: () => void }> = {
   args: { onConfirm: fn() },
   render: ({ onConfirm }) => <WithOpener question={publish} onConfirm={onConfirm} />,
@@ -137,7 +133,7 @@ export const Default: StoryObj<{ onConfirm: () => void }> = {
   },
 }
 
-// components::REQ-010/AC-01: an action the caller marks destructive is a `danger` button; cancel stays a `default` one
+// components::REQ-010/AC-01: an action the caller marks destructive
 export const Destructive: StoryObj<{ onConfirm: () => void }> = {
   args: { onConfirm: fn() },
   render: ({ onConfirm }) => <WithOpener question={remove} onConfirm={onConfirm} />,
@@ -159,9 +155,8 @@ const paragraphs = Array.from({ length: 30 }, (_, index) => (
   </p>
 ))
 
-// components::REQ-010/AC-07: a body taller than the room left scrolls inside the box, which ends inside the window,
-// with the title and both buttons in view. That the wheel scrolls the body to its last line is checked in
-// tests/components-confirm-dialog.test.tsx.
+// components::REQ-010/AC-07: a body taller than the room left. That the wheel scrolls the body to its last line is
+// checked in tests/components-confirm-dialog.test.tsx.
 export const LongBody: StoryObj<{ onConfirm: () => void }> = {
   args: { onConfirm: fn() },
   render: ({ onConfirm }) => (
@@ -192,8 +187,8 @@ export const LongBody: StoryObj<{ onConfirm: () => void }> = {
 const word = `${'VeryLongFileName'.repeat(10)}.md`
 const longTitle = `Delete ${word}?`
 
-// components::REQ-001/AC-05 and the long unbroken word: a title longer than the box wraps, and the word in the title and
-// in the body breaks onto further lines instead of running past the box
+// components::REQ-001/AC-05 and the long unbroken word: a title longer than the box, and the word in the title and in
+// the body
 export const LongText: StoryObj<{ onConfirm: () => void }> = {
   args: { onConfirm: fn() },
   render: ({ onConfirm }) => (
@@ -248,10 +243,9 @@ function FilesDrawer({ onConfirm }: { onConfirm: () => void }) {
   )
 }
 
-// components::REQ-010/AC-08: opened from inside an open drawer, the dialog sits over a scrim of its own that covers the
-// window, so a point on the drawer beside the box lands on it, as does a point beside the drawer, where the drawer's
-// own scrim stays under it: the drawer is dimmed once and the page beside it twice. The owner judges the double dimming
-// here.
+// components::REQ-010/AC-08: opened from inside an open drawer. A point on the drawer beside the box lands on the
+// dialog's scrim, as does a point beside the drawer, where the drawer's own scrim stays under it: the drawer is dimmed
+// once and the page beside it twice. The owner judges the double dimming here.
 export const InsideDrawer: StoryObj<{ onConfirm: () => void }> = {
   args: { onConfirm: fn() },
   render: ({ onConfirm }) => <FilesDrawer onConfirm={onConfirm} />,
