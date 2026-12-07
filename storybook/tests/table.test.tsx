@@ -69,6 +69,41 @@ it('places independent sort and filter controls on one header line and describes
   expect(getComputedStyle(filter.querySelector('svg')!).fill).toBe(primary)
 })
 
+it('shifts the filter list into the viewport when its trailing alignment would clip it', async () => {
+  const canvas = mount(<div style={{ width: 110, position: 'fixed', left: 0 }}>
+    <Table aria-label="Items" rows={[1]} columns={[{ id: 'id', header: 'ID', value: n => n,
+      filter: { label: 'Filter IDs', allLabel: 'All IDs', options: [{ value: 1, label: 'First item with a long label for this narrow column' }] } }]}
+      rowKey={n => n} emptyMessage="Empty" />
+  </div>)
+  const trigger = within(canvas).getByRole('combobox', { name: 'Filter IDs' })
+  await userEvent.click(trigger)
+  const popup = (await within(document.body).findByRole('listbox')).parentElement!
+  const rect = popup.getBoundingClientRect()
+  expect(rect.width).toBeGreaterThan(trigger.getBoundingClientRect().right)
+  expect(rect.left).toBeGreaterThanOrEqual(0)
+  expect(rect.right).toBeLessThanOrEqual(document.documentElement.clientWidth)
+})
+
+it('draws compact record cells and separates adjacent columns and rows', () => {
+  const screen = within(mount(<Default />))
+  const table = screen.getByRole<HTMLTableElement>('table', { name: 'Projects' })
+  const headers = table.tHead!.rows[0].cells
+  const rows = table.tBodies[0].rows
+  expect(headers.length).toBeGreaterThan(1)
+  expect(rows.length).toBeGreaterThan(1)
+  expect(getComputedStyle(headers[0]).padding).toBe('8px')
+  expect(getComputedStyle(rows[0].cells[0]).padding).toBe('8px')
+  expect(getComputedStyle(table.tHead!).backgroundColor).toBe(computed('color', 'var(--muted)'))
+  const rule = getComputedStyle(headers[0], '::after')
+  expect(rule.width).toBe('1px')
+  expect(parseFloat(rule.height)).toBeGreaterThan(0)
+  expect(parseFloat(rule.height)).toBeLessThan(headers[0].getBoundingClientRect().height)
+  expect(rule.backgroundColor).toBe(computed('color', 'var(--border-strong)'))
+  expect(getComputedStyle(headers[headers.length - 1], '::after').content).toBe('none')
+  expect(getComputedStyle(rows[0]).borderBottomWidth).toBe('1px')
+  expect(getComputedStyle(rows[0]).borderBottomColor).toBe(computed('color', 'var(--border)'))
+})
+
 it('keeps header filters, cross-column search and sort active together and lets the reader recover from no matches', async () => {
   const canvas = mount(<Default />)
   const screen = within(canvas)
@@ -103,6 +138,9 @@ it('keeps header filters, cross-column search and sort active together and lets 
   await userEvent.click(name)
   expect(name.closest('th')?.getAttribute('aria-sort')).toBe('ascending')
   expect(issues.closest('th')?.hasAttribute('aria-sort')).toBe(false)
+  const wash = computed('color', 'var(--accent)')
+  expect(getComputedStyle(name.closest('th')!).backgroundColor).toBe(wash)
+  expect(getComputedStyle(issues.closest('th')!).backgroundColor).not.toBe(wash)
 })
 
 it('keeps column headers and the caller’s message visible for an initially empty table', () => {
