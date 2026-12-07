@@ -4,6 +4,7 @@ import { within } from 'storybook/test'
 import { afterEach, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
+import { computed } from '../stories/support/computed'
 import * as stories from '../stories/components-table.stories'
 import { mount, unmount } from './support/mount'
 
@@ -75,7 +76,9 @@ it('lays out uneven header groups over their leaves and uses nested leaves for f
     [['Status', 1, 1], ['Issues', 1, 1]],
   ])
   for (const name of ['Delivery', 'Tracking']) {
-    const group = within(within(header).getByRole('columnheader', { name }))
+    const groupHeader = within(header).getByRole('columnheader', { name })
+    expect(getComputedStyle(groupHeader).backgroundColor).toBe(computed('color', 'var(--muted)'))
+    const group = within(groupHeader)
     expect(group.queryByRole('button')).toBeNull()
     expect(group.queryByRole('combobox')).toBeNull()
   }
@@ -146,7 +149,12 @@ it('keeps all header tiers and both leaf edges in place during combined scrollin
   headers.forEach((cell, index) => expectNear(cell.getBoundingClientRect().top, headerTops[index]))
   for (const row of [firstTier, lastRow, footer]) {
     expectNear(row.cells[0].getBoundingClientRect().left, left)
-    expectNear(row.cells[row.cells.length - 1].getBoundingClientRect().right, right)
+    const trailing = row.cells[row.cells.length - 1]
+    expectNear(trailing.getBoundingClientRect().right, right)
+    const rule = getComputedStyle(trailing, '::before')
+    expect(rule.width).toBe('1px')
+    expect(rule.insetInlineStart).toBe('-1px')
+    expect(rule.backgroundColor).toBe(getComputedStyle(lastRow.cells[1]).borderInlineEndColor)
   }
   middleCells.forEach((cell, index) => expectNear(cell.getBoundingClientRect().left, middleLefts[index] - 160))
 })
@@ -171,6 +179,33 @@ it.each(['first', 'last'] as const)('pins only the %s leaf and grows with the re
   })
 })
 
+it('keeps the filter reachable in a narrow report and pins again when space returns', async () => {
+  await page.viewport(360, 640)
+  const table = tableIn(mount(<ReleaseReport />))
+  const filter = within(table).getByRole('combobox')
+  filter.scrollIntoView({ inline: 'center', block: 'nearest' })
+  const box = filter.getBoundingClientRect()
+  expect(filter.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))).toBe(true)
+  await userEvent.click(filter)
+  await userEvent.click(await within(document.body).findByRole('option', { name: 'Active' }))
+  expect(table.tBodies[0].rows).toHaveLength(24)
+  await page.viewport(900, 640)
+  const area = scrollArea(table)
+  area.scrollLeft = 120
+  await expect.poll(() => table.tBodies[0].rows[0].cells[0].getBoundingClientRect().left).toBeCloseTo(area.getBoundingClientRect().left + area.clientLeft)
+})
+
+it('scrolls tall header tiers out of the way when the height limit leaves no room to read a record', () => {
+  const rows = Array.from({ length: 25 }, (_, index) => index)
+  const table = tableIn(mount(<Table aria-label="Items" rows={rows} rowKey={String} emptyMessage="Empty"
+    scroll={{ y: 80 }} columns={[{ id: 'report', header: 'Report', children: [{ id: 'group', header: 'Group',
+      children: [{ id: 'count', header: 'Count', value: n => n }] }] }]} />))
+  const area = table.parentElement!
+  area.scrollTop = area.scrollHeight
+  const box = area.getBoundingClientRect()
+  expect(document.elementFromPoint(box.left + 20, box.bottom - 8)?.closest('td')?.textContent).toBe('24')
+})
+
 it('opens a horizontally scrolled record from its pinned cell and keeps its pinned action independent', async () => {
   await page.viewport(900, 700)
   const canvas = mount(<ReleaseReport />)
@@ -183,6 +218,11 @@ it('opens a horizontally scrolled record from its pinned cell and keeps its pinn
   expect(action).toHaveAttribute('aria-pressed', 'true')
   expect(window.location.href).toBe(originalUrl)
   const row = table.tBodies[0].rows[0]
+  area.scrollLeft = 217
+  const middle = row.cells[2]
+  const middleBox = middle.getBoundingClientRect()
+  const visibleX = Math.max(row.cells[0].getBoundingClientRect().right + 2, middleBox.left + 2)
+  expect(document.elementFromPoint(visibleX, middleBox.top + 3)?.closest('a')?.getAttribute('href')).toBe('#atlas-r1')
   for (const cell of [row.cells[0], row.cells[row.cells.length - 1]]) {
     await userEvent.click(cell, { position: { x: 3, y: 4 } })
     await expect.poll(() => window.location.hash).toBe('#atlas-r1')

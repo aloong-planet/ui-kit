@@ -56,6 +56,7 @@ An optional summary below the records receives the visible rows in displayed ord
 
 ## Failure modes and boundaries
 
+- Fixed headers and edge columns in table::REQ-008/AC-01 and table::REQ-008/AC-02 need room for the remaining content. On either axis, if the requested fixed cells would leave less than one table line-height of space, those cells scroll with the records on that axis. Pinning resumes when the space returns.
 - Empty input and no matches both follow table::REQ-001/AC-03.
 - A numeric value of `NaN` follows the ordered values in both directions. Rows with `NaN` keep their supplied order.
 - A column displaying a formatted value uses the caller's underlying value for sorting and filtering. An action column need not supply a value.

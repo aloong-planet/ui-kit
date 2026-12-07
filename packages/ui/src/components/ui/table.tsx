@@ -1,6 +1,6 @@
 import { cn } from "cn"
 import { Funnel, Triangle } from "lucide-react"
-import { useState, type Key, type ReactNode } from "react"
+import { useLayoutEffect, useRef, useState, type Key, type ReactNode } from "react"
 import { focusVisibleClass } from "../../lib/focus"
 import type { AccessibleNameProps } from "../../lib/props"
 import { columnLayout, filterKey, visibleRows, type TableColumn, type TableColumnDefinition, type TableSort } from "../../lib/table-rows"
@@ -96,13 +96,38 @@ export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessag
   const { leaves, tiers } = columnLayout(columns)
   const visible = visibleRows(rows, leaves, search ? query : "", filters, sort)
   const totals = summary?.(visible)
+  const tableRef = useRef<HTMLTableElement>(null)
+  const [edgesFit, setEdgesFit] = useState(true)
+  const [headFits, setHeadFits] = useState(true)
+  const heightLimit = scroll?.y
+  useLayoutEffect(() => {
+    const table = tableRef.current
+    const area = table?.parentElement
+    const head = table?.tHead
+    if (!table || !area || !head || (!fixedColumns && heightLimit === undefined)) return
+    const edges = [...head.querySelectorAll<HTMLElement>('[data-pinned]')]
+    // Sticky offsets apply only while the scrollport can also show a line of ordinary content.
+    const measure = () => {
+      const line = parseFloat(getComputedStyle(table).lineHeight)
+      const edgeWidth = edges.reduce((width, cell) => width + cell.getBoundingClientRect().width, 0)
+      setEdgesFit(edgeWidth + line <= area.clientWidth)
+      setHeadFits(head.getBoundingClientRect().height + line <= area.clientHeight)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    for (const element of [area, head, ...edges]) observer.observe(element)
+    return () => observer.disconnect()
+  }, [columns, fixedColumns, heightLimit])
   const cellPadding = padding[density]
   // With moving cells each border must paint with its own cell, including the header tiers.
   const separate = bordered || !!fixedColumns || scroll?.y !== undefined
   const gridRule = 'border-e border-border'
   function pinned(index: number) {
-    if (index === 0 && (fixedColumns === 'first' || fixedColumns === 'both')) return 'sticky start-0 z-20'
-    if (index === leaves.length - 1 && (fixedColumns === 'last' || fixedColumns === 'both')) return 'sticky end-0 z-20'
+    if (index === 0 && (fixedColumns === 'first' || fixedColumns === 'both')) return edgesFit ? 'sticky start-0 z-20' : 'relative'
+    if (index === leaves.length - 1 && (fixedColumns === 'last' || fixedColumns === 'both')) {
+      return cn(edgesFit ? 'sticky end-0 z-20' : 'relative', edgesFit && bordered && index > 0 &&
+        'before:pointer-events-none before:absolute before:inset-y-0 before:-start-px before:w-px before:bg-border')
+    }
   }
 
   const bodyCellClasses = leaves.map((_, index) => {
@@ -126,16 +151,17 @@ export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessag
           value={query} onChange={event => setQuery(event.target.value)} />
       )}
       <div className={cn(surfaceClass, 'isolate')} style={{ maxHeight: scroll?.y }}>
-        <table {...name} className={cn(tableClass, separate && 'border-separate border-spacing-0')} style={{ minWidth: scroll?.x }}>
-          <thead className={cn(headClass, scroll?.y !== undefined && 'sticky top-0 z-30')}>
+        <table ref={tableRef} {...name} className={cn(tableClass, separate && 'border-separate border-spacing-0')} style={{ minWidth: scroll?.x }}>
+          <thead className={cn(headClass, heightLimit !== undefined && headFits && 'sticky top-0 z-30')}>
             {tiers.map((tier, depth) => <tr key={depth}>
               {tier.map(({ column, start, colSpan, rowSpan }) => {
                 const group = 'children' in column
                 const direction = !group && column.sortable && sort?.id === column.id ? sort.direction : undefined
                 const hasNext = start + colSpan < leaves.length
-                return <th key={column.id} scope={group ? groupScope : headerScope} aria-sort={direction}
+                const edge = !group && pinned(start)
+                return <th key={column.id} data-pinned={edge ? true : undefined} scope={group ? groupScope : headerScope} aria-sort={direction}
                   colSpan={colSpan} rowSpan={rowSpan} className={cn(headerClass, cellPadding,
-                    (!group && pinned(start)) || 'relative', hasNext && (bordered ? gridRule : shortDivider),
+                    edge || 'relative', hasNext && (bordered ? gridRule : shortDivider),
                     (separate || group) && 'border-b border-border', group && 'text-center',
                     !group && column.sortable && 'max-w-0 min-w-18', !group && column.sortable && column.filter && 'min-w-24',
                     direction && 'bg-accent')}>

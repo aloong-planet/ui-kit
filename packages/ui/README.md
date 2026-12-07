@@ -92,7 +92,7 @@ Group columns by nesting `children` under a unique `id` and `header`. The `Table
   summary={visible => ({ name: dict.total, issues: visible.reduce((sum, row) => sum + row.issues, 0) })} />
 ```
 
-`summary` receives the filtered rows in display order, including an empty array when no rows match. Return content keyed by leaf ID. Omitted cells stay blank. Use `fixedColumns="first"` or `"last"` to pin just one edge. Both scroll dimensions are optional and measured in pixels.
+`summary` receives the filtered rows in display order, including an empty array when no rows match. Return content keyed by leaf ID. Omitted cells stay blank. Use `fixedColumns="first"` or `"last"` to pin just one edge. Both scroll dimensions are optional and measured in pixels. In a narrow or shallow viewport, fixed cells scroll with the table on any axis where they would leave less than one line-height for the records. They pin again when space permits.
 
 ## Application navigation
 

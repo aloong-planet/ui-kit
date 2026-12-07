@@ -46,6 +46,8 @@ it('places independent sort and filter controls on one header line and describes
   const [up, down] = carets
   expect(up).toBeVisible()
   expect(down).toBeVisible()
+  expect(getComputedStyle(up).rotate).toBe('none')
+  expect(getComputedStyle(down).rotate).toBe('180deg')
   expect(Math.abs(up.getBoundingClientRect().right - sortBox.right)).toBeLessThan(1)
   expect(up.getBoundingClientRect().bottom).toBeLessThanOrEqual(down.getBoundingClientRect().top)
   const primary = computed('color', 'var(--primary)')
@@ -101,7 +103,7 @@ it('draws compact record cells and separates adjacent columns and rows', () => {
   expect(rows.length).toBeGreaterThan(1)
   expect(getComputedStyle(headers[0]).padding).toBe('8px')
   expect(getComputedStyle(rows[0].cells[0]).padding).toBe('8px')
-  expect(getComputedStyle(table.tHead!).backgroundColor).toBe(computed('color', 'var(--muted)'))
+  for (const cell of headers) expect(getComputedStyle(cell).backgroundColor).toBe(computed('color', 'var(--muted)'))
   const rule = getComputedStyle(headers[0], '::after')
   expect(getComputedStyle(headers[0]).position).toBe('relative')
   expect(rule.position).toBe('absolute')
