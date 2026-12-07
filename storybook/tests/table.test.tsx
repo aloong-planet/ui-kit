@@ -21,6 +21,13 @@ afterEach(() => {
   window.history.replaceState(null, '', originalUrl)
 })
 
+function expectInactiveFunnel(trigger: HTMLElement) {
+  const icon = trigger.querySelector('svg')!
+  expect(icon).toBeVisible()
+  expect(getComputedStyle(icon).fill).toBe('none')
+  expect(getComputedStyle(icon).stroke).toBe(computed('color', 'var(--muted-foreground)'))
+}
+
 function projectNames(canvas: HTMLElement) {
   return [...canvas.querySelectorAll('tbody tr')].map(row => row.querySelector('td')?.textContent)
 }
@@ -46,6 +53,7 @@ it('places independent sort and filter controls on one header line and describes
   expect([getComputedStyle(up).fill, getComputedStyle(down).fill]).toEqual([neutral, neutral])
   expect(filter).toHaveAccessibleDescription('All statuses')
   expect(filter).toHaveAttribute('title', 'All statuses')
+  expectInactiveFunnel(filter)
   await userEvent.click(sort)
   await userEvent.tab()
   expect(filter).toHaveFocus()
@@ -95,6 +103,11 @@ it('draws compact record cells and separates adjacent columns and rows', () => {
   expect(getComputedStyle(rows[0].cells[0]).padding).toBe('8px')
   expect(getComputedStyle(table.tHead!).backgroundColor).toBe(computed('color', 'var(--muted)'))
   const rule = getComputedStyle(headers[0], '::after')
+  expect(getComputedStyle(headers[0]).position).toBe('relative')
+  expect(rule.position).toBe('absolute')
+  expect(rule.insetInlineEnd).toBe('0px')
+  expect(Math.abs(parseFloat(rule.top) - headers[0].clientHeight / 2)).toBeLessThan(1)
+  expect(rule.translate).toBe('0px -50%')
   expect(rule.width).toBe('1px')
   expect(parseFloat(rule.height)).toBeGreaterThan(0)
   expect(parseFloat(rule.height)).toBeLessThan(headers[0].getBoundingClientRect().height)
@@ -124,6 +137,7 @@ it('keeps header filters, cross-column search and sort active together and lets 
   expect(projectNames(canvas)).toEqual(['Cedar', 'Maple', 'Atlas'])
   await userEvent.click(status)
   await userEvent.click(await within(document.body).findByRole('option', { name: 'All statuses' }))
+  expectInactiveFunnel(status)
   expect(projectNames(canvas)).toEqual(['Delta', 'Birch', 'Cedar', 'Maple', 'Atlas'])
   await userEvent.click(issues)
   expect(issues.closest('th')?.getAttribute('aria-sort')).toBe('descending')
