@@ -92,7 +92,7 @@ decision carries its reason and the alternative it rejected (this repository kee
   input, which shows no focus at all on an invalid field.
 - **The invalid border and the message take `--error-foreground`.** They sit on the page's and the card's grounds,
   where they must be read in light and in dark, as the in-page alert's text is. Rejected: `--destructive`, which
-  shadcn/ui's field and input use and which is the danger button's fill, a dark red that stays below 3:1 against the
+  shadcn/ui's field and input use and which is the danger button's colour, a dark red that stays below 3:1 against the
   dark grounds.
 - **A new message is announced politely.** It is the kit's rule for errors in the page
   ([inline-alert::REQ-002/AC-01](inline-alert.md)), and the message stays the field's description, read again when the
