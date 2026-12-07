@@ -206,6 +206,33 @@ it('scrolls tall header tiers out of the way when the height limit leaves no roo
   expect(document.elementFromPoint(box.left + 20, box.bottom - 8)?.closest('td')?.textContent).toBe('24')
 })
 
+it('pins with exactly one line of space remaining and releases each axis one pixel below it', async () => {
+  const table = tableIn(mount(<Table aria-label="Items" rows={Array.from({ length: 20 }, (_, n) => n)}
+    columns={['First', 'Middle', 'Last'].map(header => ({ id: header, header, value: (n: number) => n }))}
+    fixedColumns="first" scroll={{ x: 600, y: 200 }} rowKey={String} emptyMessage="Empty" />))
+  const area = table.parentElement!
+  // Use integral column widths and line height so both sides of the boundary are attainable.
+  table.style.tableLayout = 'fixed'
+  table.style.lineHeight = '20px'
+  area.style.width = '300px'
+  table.tHead!.rows[0].style.height = '40px'
+  const header = table.tHead!
+  const cell = table.tBodies[0].rows[0].cells[0]
+  const exactWidth = cell.offsetWidth + 20 + area.offsetWidth - area.clientWidth
+  const exactHeight = header.offsetHeight + 20 + area.offsetHeight - area.clientHeight
+  for (const [dx, dy] of [[0, 0], [-1, 0], [0, -1]]) {
+    area.style.width = `${exactWidth + dx}px`
+    area.style.maxHeight = `${exactHeight + dy}px`
+    area.scrollLeft = 30
+    area.scrollTop = 30
+    expect(area.clientWidth - cell.getBoundingClientRect().width).toBe(20 + dx)
+    expect(area.clientHeight - header.getBoundingClientRect().height).toBe(20 + dy)
+    const bounds = area.getBoundingClientRect()
+    await expect.poll(() => cell.getBoundingClientRect().left).toBeCloseTo(bounds.left + area.clientLeft - (dx ? 30 : 0))
+    await expect.poll(() => header.getBoundingClientRect().top).toBeCloseTo(bounds.top + area.clientTop - (dy ? 30 : 0))
+  }
+})
+
 it('opens a horizontally scrolled record from its pinned cell and keeps its pinned action independent', async () => {
   await page.viewport(900, 700)
   const canvas = mount(<ReleaseReport />)

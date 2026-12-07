@@ -33,7 +33,7 @@ A table shows records under named columns. Readers can narrow the rows, order th
 
 ### table::REQ-004 Compact layout (direct acceptance)
 
-In the default compact density, headers, body and summary cells have 8px padding on each side. Middle density uses 12px vertical and 8px horizontal padding. Spacious density uses 16px on each side. The header uses a muted ground, with a short centred vertical rule between adjacent column labels. Column labels occupy one line and end in an ellipsis when the text exceeds the space available inside its header cell. A horizontal rule separates body rows.
+In the default compact density, headers, body and summary cells have 8px padding on each side. Middle density uses 12px vertical and 8px horizontal padding. Spacious density uses 16px on each side. The header uses a muted ground. With default borders, a short centred vertical rule separates adjacent column labels. Column labels occupy one line and end in an ellipsis when the text exceeds the space available inside its header cell.
 
 ### table::REQ-005 Grid borders (direct acceptance)
 
@@ -49,6 +49,8 @@ With `bordered`, full cell rules trace the grid through headers, body and summar
 An optional summary below the records receives the visible rows in displayed order, including an empty array when no rows match. The caller supplies the label, aggregates and their formatting by column ID. Each result appears under its leaf column; unspecified cells stay blank.
 
 ### table::REQ-008 Fixed header and edge columns
+
+`scroll.x` sets the minimum table width in pixels. `scroll.y` sets the maximum scroll area height in pixels. Each dimension is optional.
 
 - table::REQ-008/AC-01: A vertical scroll limit keeps every header tier in view as rows scroll inside the table. Without the limit the table grows with its rows.
 - table::REQ-008/AC-02: During horizontal scrolling the caller can pin the first leaf, last leaf or both. Their header, body and summary cells stay at the corresponding viewport edge. The remaining columns scroll normally. Horizontal and vertical scrolling can be used together.
