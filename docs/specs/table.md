@@ -33,7 +33,7 @@ A table shows records under named columns. Readers can narrow the rows, order th
 
 ### table::REQ-004 Compact layout (direct acceptance)
 
-Headers and body cells have 8px padding on each side. The header uses a muted ground, with a short centred vertical rule between adjacent column labels. Column labels occupy one line and end in an ellipsis when they do not fit. A horizontal rule separates body rows.
+Headers and body cells have 8px padding on each side. The header uses a muted ground, with a short centred vertical rule between adjacent column labels. Column labels occupy one line and end in an ellipsis when the text exceeds the space available inside its header cell. A horizontal rule separates body rows.
 
 ## Failure modes and boundaries
 
