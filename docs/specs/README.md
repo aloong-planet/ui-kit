@@ -14,7 +14,7 @@ that spec's file.
 | Spec | In one line |
 |---|---|
 | [Package](package.md) | How apps consume the kit: the npm package, its entry points, React 19, and Tailwind CSS v4 in the consumer |
-| [Theming](theming.md) | The three themes in light and dark, their tokens, how the theme, mode and look reach the document root, the type and radius scale, and the scrollbars |
+| [Theming](theming.md) | The three themes in light and dark, their tokens, how the theme, mode and look reach the document root, the type and radius scale, the scrollbars, and the contrast the kit's text keeps |
 | [Selection look](selection-look.md) | How chosen items, items under the pointer and keyboard focus are drawn in the two looks, lifted and glass |
 | [Components](components.md) | Shared component rules, controls and sizes, overlays and Storybook |
 | [Collapsible](collapsible.md) | A labelled button that opens and closes its own details |

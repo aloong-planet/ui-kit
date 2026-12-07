@@ -74,14 +74,15 @@ function gaps(tabs: HTMLElement[]) {
   return tabs.slice(1).map((tab, i) => round(tab.getBoundingClientRect().left - tabs[i].getBoundingClientRect().right))
 }
 
-// A tab's count: the space between the end of the label and the count, and the count's tone
+// A tab's count: the space between the end of the label and the count, and the colour and opacity it is drawn in
 function count(tab: HTMLElement) {
   const [label] = tab.childNodes
   const number = tab.querySelector('span')
   if (!label || label.nodeType !== Node.TEXT_NODE || !number) throw new Error('no label and count in the tab')
   const range = document.createRange()
   range.selectNodeContents(label)
-  return { gap: round(number.getBoundingClientRect().left - range.getBoundingClientRect().right), opacity: getComputedStyle(number).opacity }
+  const style = getComputedStyle(number)
+  return { gap: round(number.getBoundingClientRect().left - range.getBoundingClientRect().right), colour: style.color, opacity: style.opacity }
 }
 
 // components::REQ-013/AC-03: the selected tab's panel, and only it, shows below the row, announced as a tab panel
@@ -103,7 +104,7 @@ async function checkPanel(canvasElement: HTMLElement, selected: HTMLElement) {
 // takes the `--background` ground, a 1px `--border` border on its top and sides and `--primary` text in a heavier
 // weight, and covers the rule under it, joining the panel, which starts directly under the rule; the others show
 // `--muted-foreground` text. Each tab is 28px tall, in `text-sm` (12.5px), 13px from its sides to its label, with
-// `rounded-md` top corners (7px); the tabs stand 2px apart, and a count shows 4px after its label in a lighter tone.
+// `rounded-md` top corners (7px); the tabs stand 2px apart, and a count shows 4px after its label in its label's colour.
 export const Page: StoryObj<{ onValueChange: (value: Section) => void }> = {
   args: { onValueChange: fn() },
   render: ({ onValueChange }) => <Controlled onValueChange={onValueChange} />,
@@ -145,7 +146,7 @@ export const Page: StoryObj<{ onValueChange: (value: Section) => void }> = {
     }).toEqual({ rule: ['1px', border], selectedCoversRule: true })
     const panel = await checkPanel(canvasElement, tabs[0])
     await expect(panel.getBoundingClientRect().top).toBe(rule.bottom)
-    await expect(count(tabs[1])).toEqual({ gap: 4, opacity: '0.75' })
+    await expect(count(tabs[1])).toEqual({ gap: 4, colour: computed('color', 'var(--muted-foreground)'), opacity: '1' })
   },
 }
 
@@ -158,7 +159,7 @@ const categories = [
 // components::REQ-013/AC-01 `pill` row, AC-03 and AC-06: separate pills drawn as choices in `--muted-foreground` text,
 // the selected one chosen in `--primary-strong` text (selection-look::REQ-001 to REQ-003). Each pill is 22px tall, in `text-xs` (11px) semibold, 10px from its sides to its label, with
 // `rounded-md` corners (7px); the pills stand 4px apart, the panel starts 8px under the row, and a count shows 4px
-// after its label in a lighter tone.
+// after its label in its label's colour.
 export const Pill: Story = {
   render: () => <Tabs aria-label="Conversations" variant="pill" tabs={categories} defaultValue="all" />,
   play: async ({ canvas, canvasElement }) => {
@@ -177,7 +178,7 @@ export const Pill: Story = {
     await expect(gaps(tabs)).toEqual([4, 4])
     const panel = await checkPanel(canvasElement, tabs[0])
     await expect(round(panel.getBoundingClientRect().top - list.getBoundingClientRect().bottom)).toBe(8)
-    await expect(count(tabs[0])).toEqual({ gap: 4, opacity: '0.75' })
+    await expect(count(tabs[0])).toEqual({ gap: 4, colour: computed('color', 'var(--primary-strong)'), opacity: '1' })
   },
 }
 

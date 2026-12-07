@@ -54,8 +54,8 @@ const tabVariants = cva(
   }
 )
 
-// A count after the label, in a lighter tone
-const countClass = "ms-1 opacity-75"
+// A count after the label, in the label's colour
+const countClass = "ms-1"
 
 // The panel has no ground and no padding of its own: its content brings its own
 const panelClass = cn("min-w-0 outline-none", focusVisibleClass)
