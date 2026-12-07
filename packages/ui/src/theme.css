@@ -15,6 +15,9 @@
      as `glass` in the two `data-look` blocks at the end. Each takes its value from the general tokens on the same
      root, so it follows the theme in force, and the theme blocks declare none. The glass dark block outranks
      `:root.dark` (three selector parts against two).
+   The colours text is drawn in are set so that the components' text, and the text tokens on the grounds an app draws
+   them on, meet WCAG 2.x AA contrast in every theme, light/dark and look (theming::QR-001), which
+   `storybook/tests/theming-text-contrast.test.tsx` measures; the grounds do not move for it.
    An app declares a token of its own on the same selectors (theming::REQ-009). `pnpm check:tokens` takes the tokens
    from the token table of theming::REQ-004, and checks that every token is declared in every block where it belongs
    and has its entry in the Tailwind mapping below. */
@@ -30,32 +33,32 @@
   --card-foreground: #37352f;
   --popover: #ffffff;
   --popover-foreground: #37352f;
-  --primary: #8a67ab;
+  --primary: #7c5f96;
   --primary-foreground: #ffffff;
   --primary-strong: #6b4f92;
   --muted: #f7f8f9;
-  --muted-foreground: #787774;
+  --muted-foreground: #676562;
   --accent: #f0ebf6;
-  --accent-foreground: #8a67ab;
+  --accent-foreground: #7c5f96;
   --accent-strong: #e1d7e9;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
   --border: #e8eaed;
   --border-strong: #d9dce0;
   --input: #d9dce0;
-  --ring: #8a67ab;
+  --ring: #7c5f96;
   --success: #dcfce7;
   --success-foreground: #166534;
   --warning: #fdecdc;
-  --warning-foreground: #b3552f;
+  --warning-foreground: #aa532f;
   --error: #fee2e2;
   --error-foreground: #991b1b;
   --weekend: #991b1b;
-  --weekend-muted: #936262;
+  --weekend-muted: #8a5e5d;
   --note: #fff6b8;
   --note-foreground: #5c5100;
   --risk: #d79a5b;
-  --risk-foreground: #b3703a;
+  --risk-foreground: #976338;
   /* The tooltip is an inverse surface (theming::REQ-004): the text's colour as its ground and the page's as its
      text, in the theme in force, which sets `--foreground` and `--background` on this same root */
   --tooltip: var(--foreground);
@@ -97,7 +100,7 @@
   --primary-foreground: #fffcf9;
   --primary-strong: #3a5a88;
   --muted: #f6f5f3;
-  --muted-foreground: #6f6b66;
+  --muted-foreground: #67635f;
   --accent: #eef2f7;
   --accent-foreground: #4a6fa5;
   --accent-strong: #d0d7e3;
@@ -118,7 +121,7 @@
   --primary-foreground: #fffcf7;
   --primary-strong: #534018;
   --muted: #f7f3ec;
-  --muted-foreground: #7a7268;
+  --muted-foreground: #686057;
   --accent: #f3ead4;
   --accent-foreground: #6b5220;
   --accent-strong: #d9d0bf;
@@ -139,7 +142,7 @@
   --primary-foreground: #1f2124;
   --primary-strong: #c9b3ec;
   --muted: #18191b;
-  --muted-foreground: #9b9a97;
+  --muted-foreground: #a09f9c;
   --accent: #2c2733;
   --accent-foreground: #a084c7;
   --accent-strong: #413b4e;
@@ -196,7 +199,7 @@
   --primary-foreground: #1c1f24;
   --primary-strong: #a8c0dc;
   --muted: #16181c;
-  --muted-foreground: #9a9690;
+  --muted-foreground: #a3a09a;
   --accent: #1e2a38;
   --accent-foreground: #7a9dc4;
   --accent-strong: #34404e;
@@ -217,7 +220,7 @@
   --primary-foreground: #221e1a;
   --primary-strong: #ddc48e;
   --muted: #1a1714;
-  --muted-foreground: #a09888;
+  --muted-foreground: #aba494;
   --accent: #2e2820;
   --accent-foreground: #c4a46a;
   --accent-strong: #4c412f;
