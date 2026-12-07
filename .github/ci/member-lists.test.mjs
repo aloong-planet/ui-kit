@@ -8,7 +8,8 @@
 // A list is two or more items joined by ", ", ", and ", ", or ", " and ", " or " or "/", where a line break may stand
 // for a space. An item is one word, either in code (`blue`) or plain (blue), and a list keeps to one of the two: a
 // list in code ends at the first plain word. An item in code may be followed by a gloss in parentheses with no code in
-// it: `blue` (mist blue).
+// it: `blue` (mist blue). It may also be followed by a relative clause, ", where …" or ", which …", up to the separator
+// before the next item. The clause has no code, full stop or semicolon in it, and does not run across a blank line.
 //
 // The rules:
 // 1. Write <!-- members: Theme --> (or Mode, or Look) directly before the first item of a list of that type's
@@ -36,6 +37,8 @@ const gap = String.raw`(?:[ \t]*\n[ \t]*|[ \t]+)`
 const maybeGap = String.raw`[ \t]*\n?[ \t]*`
 // ", and" before ", " so that "and" is never read as an item
 const separator = String.raw`(?:,${gap}(?:and|or)${gap}|,${gap}|${gap}(?:and|or)${gap}|${maybeGap}/${maybeGap})`
+// A relative clause that follows an item in code, read lazily up to the separator before the next item
+const aside = String.raw`(?:,${gap}(?:where|which)\b(?:[^\x60.;\n]|\n(?![ \t]*\n))*?)?`
 const codeItem = String.raw`\x60([a-z][a-z0-9-]*)\x60(?:${gap}\([^()\x60]*\))?`
 const plainItem = String.raw`\b([A-Za-z][a-z0-9-]*)\b`
 const marker = /<!--[ \t]*members:[ \t]*([A-Za-z]+)[ \t]*-->/g
@@ -72,7 +75,7 @@ function readList(text, start) {
   const code = text[start] === '`'
   const item = code ? codeItem : plainItem
   const first = new RegExp(item, 'y')
-  const next = new RegExp(separator + item, 'y')
+  const next = new RegExp((code ? aside : '') + separator + item, 'y')
   first.lastIndex = start
   let match = first.exec(text)
   if (!match) return null
@@ -171,10 +174,37 @@ test('a marked list that names something other than a member fails', () => {
     ['doc.md:1: the Look list names glass, which is not a member', 'doc.md:1: the Look list is missing frosted'])
 })
 
-test('a list that names every member of a type fails until it is marked', () => {
-  assert.deepEqual(check('It has three themes (purple, blue and amber).'),
-    ['doc.md:1: a list of every Theme member is not marked: write <!-- members: Theme --> before it'])
+for (const [text, type] of [
+  ['It has three themes (purple, blue and amber).', 'Theme'],
+  ['The `theme` prop is `purple`, `blue` or `amber`.', 'Theme'],
+  ['- `mode` is `system` (the default), `light` or `dark`.', 'Mode'],
+  ['Two looks: `lifted`, where a choice sits recessed, and `glass`, where it is translucent.', 'Look'],
+]) {
+  test(`a list that names every member of a type fails until it is marked: ${JSON.stringify(text)}`, () => {
+    assert.deepEqual(check(text), [`doc.md:1: a list of every ${type} member is not marked: write <!-- members: ${type} --> before it`])
+  })
+}
+
+test('a marked list that names a member twice fails', () => {
+  assert.deepEqual(check('The themes are <!-- members: Theme -->`purple`, `blue`, `amber` and `blue`.'),
+    ['doc.md:1: the Theme list names blue twice'])
 })
+
+test('a relative clause after an item belongs to the list, and a member missing from it is reported', () => {
+  assert.deepEqual(check('The themes: <!-- members: Theme -->`purple`, which is the default, and `blue`, where it is cool.'),
+    ['doc.md:1: the Theme list is missing amber'])
+})
+
+for (const [stop, text] of [
+  ['a full stop', 'Sets <!-- members: Look -->`lifted`, where a choice sits recessed. and `glass`.'],
+  ['a semicolon', 'Sets <!-- members: Look -->`lifted`, where a choice sits recessed; and `glass`.'],
+  ['a code span', 'Sets <!-- members: Look -->`lifted`, where `x` is used, and `glass`.'],
+  ['a blank line', 'Sets <!-- members: Look -->`lifted`, where a choice sits recessed\n\nand `glass`.'],
+]) {
+  test(`a relative clause ends at ${stop}`, () => {
+    assert.deepEqual(check(text), ['doc.md:1: <!-- members: Look --> is not followed by a list'])
+  })
+}
 
 test('naming only some of the members is not a list of them', () => {
   assert.deepEqual(check('Each theme comes in light and dark. With mode `light` or `dark`, the system appearance has\n' +
@@ -183,6 +213,10 @@ test('naming only some of the members is not a list of them', () => {
 
 for (const [text, problems] of [
   ['The kit has two themes.', ['doc.md:1: "two themes" says 2, but Theme has 3 members']],
+  ['It has 4 themes.', ['doc.md:1: "4 themes" says 4, but Theme has 3 members']],
+  ['It has two modes.', ['doc.md:1: "two modes" says 2, but Mode has 3 members']],
+  ['Three\nlooks ship with it.', ['doc.md:1: "Three looks" says 3, but Look has 2 members']],
+  ['Two themes ship with the kit.', ['doc.md:1: "Two themes" says 2, but Theme has 3 members']],
   ['The tint is drawn in both\nlooks.', []],
   ['Three themes, each in light and dark.', []],
 ]) {
@@ -201,6 +235,15 @@ test('fenced code and HTML comments are not read', () => {
     '~~~~\nIt has two themes.\n```\n~~~~\n'), [])
 })
 
+for (const [name, text] of [
+  ['a backtick fence', '```md\nIt has two themes.\n```\n\nIt has two themes.'],
+  ['a tilde fence that holds a backtick fence line', '~~~~\n```\n~~~~\n\nIt has two themes.'],
+]) {
+  test(`reading goes on after ${name}`, () => {
+    assert.deepEqual(check(text), ['doc.md:5: "two themes" says 2, but Theme has 3 members'])
+  })
+}
+
 // Shaped after the lists in the repository's documents
 for (const text of [
   'It provides the following components (button and card) and three themes (<!-- members: Theme -->purple, blue and\namber), each in light and dark.',
@@ -209,11 +252,15 @@ for (const text of [
   '- `look` is <!-- members: Look -->`lifted` (the default) or `glass`, and sets how chosen items are drawn.',
   '- **Look**: how chosen items are drawn — <!-- members: Look -->`lifted` (the default) or\n  `glass` ([selection look](selection-look.md)).',
   '| [Selection look](selection-look.md) | How chosen items are drawn in the two looks, <!-- members: Look -->lifted and glass |',
-  'The toolbar switches the theme (<!-- members: Theme -->`purple`, `blue`, `amber`), the mode (<!-- members: Mode -->`system`,\n' +
-    '`light`, `dark`) and the look (<!-- members: Look -->`lifted`, `glass`), and every story follows the switch.',
+  'The kit draws chosen items in one of two looks: <!-- members: Look -->`lifted`, where a choice sits recessed and the\nchosen one rises as a card, and `glass`, where a choice is translucent.',
 ]) {
   test(`a marked list is read whole: ${JSON.stringify(text.slice(0, 60))}`, () => assert.deepEqual(check(text), []))
 }
+
+test('several marked lists in one sentence are each read whole', () => {
+  assert.deepEqual(check('The toolbar switches the theme (<!-- members: Theme -->`purple`, `blue`, `amber`), the mode (<!-- members: Mode -->`system`,\n' +
+    '`light`, `dark`) and the look (<!-- members: Look -->`lifted`, `glass`), and every story follows the switch.'), [])
+})
 
 test('a type that is not declared as a union of string literals cannot be read', () => {
   assert.throws(() => readMembers("export type Theme = 'purple' | 'blue'\nexport type Mode = 'light'\nexport type Look = string\n"),
