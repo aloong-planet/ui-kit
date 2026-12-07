@@ -15,15 +15,15 @@ export type SidebarProps = Omit<ComponentProps<"nav">, "children" | "aria-label"
 }
 
 const headingClass = "px-2 pb-1 text-xs font-semibold text-muted-foreground"
-const listClass = "flex flex-col gap-0.5"
+const listClass = "flex flex-col gap-px"
 const linkClass = cn(
-  "block min-w-0 truncate rounded-md border border-transparent px-2 text-sm leading-6.5 outline-none",
+  "block min-w-0 truncate rounded-md px-2 py-1.75 text-sm outline-none",
   focusVisibleClass,
 )
 
 function Sidebar({ groups, currentHref, className, ...props }: SidebarProps) {
   return (
-    <nav {...props} className={cn("flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto border-e border-border bg-card p-2 text-card-foreground", className)}>
+    <nav {...props} className={cn("flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto border-e border-border bg-card px-2 py-0.5 text-card-foreground", className)}>
       {groups.map((group) => (
         <div key={group.id}>
           {group.label && <div className={headingClass}>{group.label}</div>}
@@ -33,8 +33,8 @@ function Sidebar({ groups, currentHref, className, ...props }: SidebarProps) {
               return (
                 <li key={href}>
                   <a href={href} aria-current={current ? "page" : undefined} className={cn(linkClass, current
-                    ? "border-chosen-border bg-chosen font-semibold text-primary-strong shadow-chosen"
-                    : "text-card-foreground hover:bg-accent")}>
+                    ? "bg-accent-strong"
+                    : "hover:bg-accent")}>
                     {label}
                   </a>
                 </li>

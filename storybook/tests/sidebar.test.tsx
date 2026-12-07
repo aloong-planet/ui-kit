@@ -4,9 +4,31 @@ import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import '../src/styles.css'
 import { Default } from '../stories/components-sidebar.stories'
+import { computed } from '../stories/support/computed'
 import { mount, rerender, unmount } from './support/mount'
 
 afterEach(unmount)
+
+test('spaces navigation rows apart and keeps the current wash when hovered', async () => {
+  const canvas = mount(<Sidebar {...Default.args} />)
+  const nav = within(canvas).getByRole('navigation')
+  const ordinary = within(nav).getByRole('link', { name: 'Overview' })
+  const current = within(nav).getByRole('link', { current: 'page' })
+  const row = getComputedStyle(ordinary)
+  expect([getComputedStyle(nav).paddingBlockStart, getComputedStyle(nav).paddingInlineStart]).toEqual(['2px', '8px'])
+  expect([row.paddingBlockStart, row.paddingInlineStart, row.borderRadius]).toEqual(['7px', '8px', '7px'])
+  expect(current.getBoundingClientRect().top - ordinary.getBoundingClientRect().bottom).toBe(1)
+  const hoverColor = computed('color', 'var(--accent)')
+  const currentColor = computed('color', 'var(--accent-strong)')
+  expect(hoverColor).not.toBe(currentColor)
+  await userEvent.hover(ordinary)
+  expect(getComputedStyle(ordinary).backgroundColor).toBe(hoverColor)
+  expect(getComputedStyle(current).backgroundColor).toBe(currentColor)
+  await userEvent.hover(current)
+  expect(getComputedStyle(current).backgroundColor).toBe(currentColor)
+  expect(getComputedStyle(current).borderTopWidth).toBe('0px')
+  expect(getComputedStyle(current).boxShadow).toBe('none')
+})
 
 test('groups keep their order and moving focus leaves the active destination alone', async () => {
   const canvas = within(mount(<Sidebar {...Default.args} />))
