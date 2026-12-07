@@ -20,13 +20,13 @@ grounds it is drawn on, to WCAG's AA contrast for text.
 
 ## Terms
 
-- **Theme**: one of three palettes — `purple` (the default), `blue` (mist blue) and `amber` (amber brown).
+- **Theme**: one of three palettes — <!-- members: Theme -->`purple` (the default), `blue` (mist blue) and `amber` (amber brown).
   _Avoid_: colour scheme (in CSS, `prefers-color-scheme` means light/dark).
-- **Mode**: the light/dark preference — `system`, `light` or `dark`. `system` is a policy, not a snapshot:
+- **Mode**: the light/dark preference — <!-- members: Mode -->`system`, `light` or `dark`. `system` is a policy, not a snapshot:
   while it is selected, light/dark follows the system appearance.
 - **Effective light/dark**: `light` or `dark`, derived from the mode and the current system appearance. It is
   never stored.
-- **Look**: how chosen items, items under the pointer and keyboard focus are drawn — `lifted` (the default) or
+- **Look**: how chosen items, items under the pointer and keyboard focus are drawn — <!-- members: Look -->`lifted` (the default) or
   `glass` ([selection look](selection-look.md)).
 - **Token**: a CSS custom property a component reads a colour or a size from. Components read only tokens.
 - **General tokens**: the tokens every consumer gets from `@aloong-planet/ui/theme.css`.
@@ -37,7 +37,7 @@ grounds it is drawn on, to WCAG's AA contrast for text.
 
 ### theming::REQ-001 Three themes (direct acceptance)
 
-The kit provides the themes `purple`, `blue` and `amber`, each with a light and a dark set of values for the
+The kit provides the themes <!-- members: Theme -->`purple`, `blue` and `amber`, each with a light and a dark set of values for the
 general tokens; `purple` is the default.
 
 ### theming::REQ-002 Mode

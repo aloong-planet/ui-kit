@@ -357,8 +357,8 @@ Applies to the select popup and the tooltip.
 
 - components::REQ-015/AC-01: Every component has stories showing every variant, size and state this spec
   names.
-- components::REQ-015/AC-02: The Storybook toolbar switches the theme (`purple`, `blue`, `amber`), the mode
-  (`system`, `light`, `dark`) and the look (`lifted`, `glass`), and every story follows the switch.
+- components::REQ-015/AC-02: The Storybook toolbar switches the theme, the mode and the look, and every story
+  follows the switch.
 - components::REQ-015/AC-03: Storybook uses the kit exactly as a consumer does ([package](package.md)
   `package::REQ-002`).
 

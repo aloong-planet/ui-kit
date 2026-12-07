@@ -30,10 +30,10 @@ root.render(
 )
 ```
 
-- `theme` is `purple` (the default), `blue` or `amber`.
-- `mode` is `system`, `light` or `dark`. With `system`, light/dark follows the system appearance, also when it
+- `theme` is <!-- members: Theme -->`purple` (the default), `blue` or `amber`.
+- `mode` is <!-- members: Mode -->`system`, `light` or `dark`. With `system`, light/dark follows the system appearance, also when it
   changes while the page is open.
-- `look` is `lifted` (the default) or `glass`, and sets how chosen items, items under the pointer and keyboard focus
+- `look` is <!-- members: Look -->`lifted` (the default) or `glass`, and sets how chosen items, items under the pointer and keyboard focus
   are drawn: in `lifted` a choice sits recessed and the chosen one rises; in `glass` a choice is translucent, the
   chosen one takes a tint of the theme's colour, and keyboard focus has a glow. The prop is optional.
 - The kit stores nothing. Your app reads the preference from its own settings, stores it, and passes it in. An

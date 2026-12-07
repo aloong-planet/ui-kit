@@ -5,7 +5,7 @@ React components and themes built on shadcn/ui (Base UI), styled by your app's o
 The kit is one npm package, `@aloong-planet/ui`, which carries the components and the theme stylesheet; an app
 installs it and compiles the styles with its own Tailwind CSS v4. It provides the following components (button, search box,
 select, segmented control, card, badge, tooltip, drawer, confirm dialog, toast, skeleton, tabs, collapsible, in-page alert, toggle, text field and date picker) and three themes
-(purple, blue and amber), each in light and dark. It requires React 19.
+(<!-- members: Theme -->purple, blue and amber), each in light and dark. It requires React 19.
 
 How to set up and use the package in an app is in the package's own readme,
 [`packages/ui/README.md`](packages/ui/README.md).
@@ -44,6 +44,11 @@ members from the first column of each top-level inventory table. Keep each size 
 
 CI's Kit checks job runs `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm check:tokens`, `pnpm check:inventory`
 and `pnpm test`, in that order, on Node 26. Changes to either README or the component spec also select Kit checks.
+
+CI's Repository policy job runs `node --test .github/ci/*.test.mjs` on every pull request, whatever it changes.
+One of its checks compares the lists of the themes, modes and looks in the repository's Markdown files with
+`packages/ui/src/theming.ts`. Mark such a list with an HTML comment: which sentences count as a list, and how to
+mark one, is written at the top of `.github/ci/member-lists.test.mjs`.
 
 ## Specs
 

@@ -6,7 +6,7 @@ Where this repository's documents live, which of them can be relied on, and whic
 
 This repository keeps no glossary (`docs/CONTEXT.md`) and no ADR directory (`docs/adr/`), and does not use
 `/domain-modeling`. A UI kit has no business domain to model, and the few terms that need pinning down —
-the shadcn token names, theme (purple / blue / amber) versus mode (system / light / dark) — fit in the
+the shadcn token names, theme (<!-- members: Theme -->purple / blue / amber) versus mode (<!-- members: Mode -->system / light / dark) — fit in the
 specs. Terms and architectural decisions therefore live in the spec they belong to, each decision with its
 reason and the alternative it rejected. Where a skill says to record a term in `CONTEXT.md` or a decision
 in an ADR, record it in that spec instead. (Owner's choice, 2026-11-12.)
