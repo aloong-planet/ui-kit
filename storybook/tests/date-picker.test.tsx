@@ -19,7 +19,7 @@ import { boxLook, cast, inEachLook, triggerIn } from '../stories/support/choice'
 import { computed } from '../stories/support/computed'
 import { calendar, days, isOpen, monthButton, shownMonth } from '../stories/support/date-picker'
 import { frames } from '../stories/support/frames'
-import { keyboardFocus, shownFocus } from './support/focus'
+import { focusGlow, keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
 const { InScrollingArea } = composeStories(stories, preview)
@@ -620,9 +620,8 @@ test('the trigger shows its look at rest and while the popup is open, its chevro
 
 // date-picker::REQ-006/AC-03 and selection-look::REQ-005, in either look: a dropdown is drawn as a trigger at rest and
 // under the pointer, and keeps its look under the pointer while a click has its list open, not the open look of the
-// select's and the date picker's triggers (selection-look, the boundary on a dropdown while its list is open). Its one
-// shadow then is the glow of its focus, shown exactly when the browser counts the focus as keyboard focus
-// (`:focus-visible`).
+// select's and the date picker's triggers (selection-look, the boundary on a dropdown while its list is open). The
+// click's focus is focus from the pointer, so no glow is among its shadows (components::REQ-001/AC-01).
 test('a dropdown is drawn as a trigger at rest and under the pointer, and keeps that look while its list is open', async () => {
   const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
   const year = within(surface).getByRole('combobox', { name: 'Year' })
@@ -630,15 +629,11 @@ test('a dropdown is drawn as a trigger at rest and under the pointer, and keeps 
   await userEvent.hover(year)
   const hovered = inEachLook(() => boxLook(year))
   await userEvent.click(year)
-  const focusShown = year.matches(':focus-visible')
   const listOpen = { open: year.matches(':open'), looks: inEachLook(() => boxLook(year)) }
   expect({ atRest, hovered, listOpen }).toEqual({
     atRest: inEachLook(() => triggerIn('rest')),
     hovered: inEachLook(() => triggerIn('hover')),
-    listOpen: {
-      open: true,
-      looks: inEachLook(() => ({ ...triggerIn('hover'), shadow: focusShown ? cast(computed('box-shadow', 'var(--shadow-focus)')) : [] })),
-    },
+    listOpen: { open: true, looks: inEachLook(() => triggerIn('hover')) },
   })
 })
 
@@ -906,5 +901,32 @@ test('keyboard focus outlines a day, the selected day and a dropdown, and focus 
     day: shownFocus(),
     selected: ['Wednesday, December 16, 2026', 'true', shownFocus(getComputedStyle(selected).color)],
     dropdown: { tag: 'SELECT', focus: shownFocus() },
+  })
+})
+
+// components::REQ-001/AC-01 and date-picker::REQ-006/AC-07: a dropdown that a click focuses shows no keyboard focus,
+// though Chromium counts that focus as keyboard focus (`:focus-visible`) on a `<select>`; a key pressed on it shows its
+// keyboard focus, as Chromium shows a clicked button's; and once the focus has left it, Shift+Tab back onto it shows its
+// keyboard focus, whatever the pointer did before. The second click closes the list and focuses it from the pointer
+// again, so that the focus leaves it while it shows none.
+test('a dropdown the pointer focuses shows no keyboard focus until a key is pressed on it', async () => {
+  const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
+  const year = within(surface).getByRole('combobox', { name: 'Year' })
+  const noFocus = { focused: true, outline: 'none', glow: { lifted: false, glass: false } }
+  const read = () => ({ focused: document.activeElement === year, outline: getComputedStyle(year).outlineStyle, glow: focusGlow(year) })
+  await userEvent.click(year)
+  const clicked = read()
+  await userEvent.keyboard('{Shift}')
+  const keyPressed = { focused: document.activeElement === year, focus: keyboardFocus(year) }
+  await userEvent.click(year)
+  const clickedAgain = { open: year.matches(':open'), ...read() }
+  await userEvent.click(within(surface).getByRole('button', { name: 'Previous month' }))
+  await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+  const tabbedBack = { focused: document.activeElement === year, focus: keyboardFocus(year) }
+  expect({ clicked, keyPressed, clickedAgain, tabbedBack }).toEqual({
+    clicked: noFocus,
+    keyPressed: { focused: true, focus: shownFocus() },
+    clickedAgain: { open: false, ...noFocus },
+    tabbedBack: { focused: true, focus: shownFocus() },
   })
 })

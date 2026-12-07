@@ -1,7 +1,7 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "cn"
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import { DayPicker, type ClassNames, type DayButtonProps, type Formatters, type Labels } from "react-day-picker"
 import { useCloseOnOutsideScroll } from "../../hooks/use-close-on-outside-scroll"
 import { focusOnFillClass, focusVisibleClass } from "../../lib/focus"
@@ -118,6 +118,37 @@ const buttonsClass = "ms-auto flex items-center"
 const dropdownClass = cn("cursor-pointer appearance-none ps-2 pe-6 font-semibold", fieldBoxClass)
 const dropdownRootClass = "relative inline-flex"
 const dropdownChevronClass = "pointer-events-none absolute end-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+
+type DropdownProps = {
+  label: string
+  value: number
+  onChange: (value: number) => void
+  children: ReactNode
+}
+
+// A dropdown shows keyboard focus (date-picker::REQ-006/AC-07) and not focus from the pointer (components::REQ-001/AC-01).
+// Chromium counts the focus a click gives a `<select>` as keyboard focus (`:focus-visible`), where it does not for a
+// button, so a press of the pointer on a dropdown takes its keyboard focus away until a key is pressed on it, as Chromium
+// then shows a clicked button's, or the focus leaves it.
+function Dropdown({ label, value, onChange, children }: DropdownProps) {
+  const [fromPointer, setFromPointer] = useState(false)
+  return (
+    <span className={dropdownRootClass}>
+      <select
+        aria-label={label}
+        className={cn(dropdownClass, !fromPointer && focusVisibleClass)}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        onPointerDown={() => setFromPointer(true)}
+        onKeyDown={() => setFromPointer(false)}
+        onBlur={() => setFromPointer(false)}
+      >
+        {children}
+      </select>
+      <ChevronDown aria-hidden className={dropdownChevronClass} />
+    </span>
+  )
+}
 
 // date-picker::REQ-006/AC-02, REQ-003/AC-04: the month buttons are `ghost` `icon` buttons. On the first or the last month
 // they stay focusable, so the focus is not lost from a button that becomes disabled under it, and are announced as
@@ -305,38 +336,22 @@ function Calendar({ locale, labels, fromYear, toYear, weekStartsOn, defaultMonth
   const years = Array.from({ length: toYear - fromYear + 1 }, (_, index) => fromYear + index)
 
   const yearDropdown = (
-    <span key={yearKey} className={dropdownRootClass}>
-      <select
-        aria-label={labels.year}
-        className={dropdownClass}
-        value={year}
-        onChange={(event) => setMonth(firstOfMonth(Number(event.target.value), monthIndex))}
-      >
-        {years.map((value) => (
-          <option key={value} value={value}>
-            {dates.year(value)}
-          </option>
-        ))}
-      </select>
-      <ChevronDown aria-hidden className={dropdownChevronClass} />
-    </span>
+    <Dropdown key={yearKey} label={labels.year} value={year} onChange={(value) => setMonth(firstOfMonth(value, monthIndex))}>
+      {years.map((value) => (
+        <option key={value} value={value}>
+          {dates.year(value)}
+        </option>
+      ))}
+    </Dropdown>
   )
   const monthDropdown = (
-    <span key={monthKey} className={dropdownRootClass}>
-      <select
-        aria-label={labels.month}
-        className={dropdownClass}
-        value={monthIndex}
-        onChange={(event) => setMonth(firstOfMonth(year, Number(event.target.value)))}
-      >
-        {Array.from({ length: 12 }, (_, value) => (
-          <option key={value} value={value}>
-            {dates.month(value)}
-          </option>
-        ))}
-      </select>
-      <ChevronDown aria-hidden className={dropdownChevronClass} />
-    </span>
+    <Dropdown key={monthKey} label={labels.month} value={monthIndex} onChange={(value) => setMonth(firstOfMonth(year, value))}>
+      {Array.from({ length: 12 }, (_, value) => (
+        <option key={value} value={value}>
+          {dates.month(value)}
+        </option>
+      ))}
+    </Dropdown>
   )
 
   return (
