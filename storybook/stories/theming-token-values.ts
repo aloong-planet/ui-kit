@@ -11,7 +11,7 @@ export const tokenValues = {
     '--popover-foreground': '#37352f',
     '--primary': '#7c5f96',
     '--primary-foreground': '#ffffff',
-    '--primary-strong': '#6b4f92',
+    '--primary-strong': '#694e8d',
     '--muted': '#f7f8f9',
     '--muted-foreground': '#676562',
     '--accent': '#f0ebf6',
@@ -128,7 +128,7 @@ export const tokenValues = {
     '--popover-foreground': '#e6e4e0',
     '--primary': '#7a9dc4',
     '--primary-foreground': '#1c1f24',
-    '--primary-strong': '#a8c0dc',
+    '--primary-strong': '#aac2dd',
     '--muted': '#16181c',
     '--muted-foreground': '#a3a09a',
     '--accent': '#1e2a38',
@@ -252,7 +252,7 @@ function tonalValues(name: 'primary' | 'danger', tone: string, card: string, loo
   return {
     [`--tonal-${name}`]: ground(lifted ? (dark ? 20 : 14) : dark ? 30 : 20),
     [`--tonal-${name}-border`]: ground(lifted ? 45 : dark ? 50 : 45),
-    [`--tonal-${name}-hover`]: ground(lifted ? (dark ? 30 : 22) : dark ? 38 : 24),
+    [`--tonal-${name}-hover`]: ground(lifted ? (dark ? 30 : 22) : dark ? 38 : 26),
     [`--tonal-${name}-hover-border`]: ground(lifted ? 55 : dark ? 60 : 55),
     [`--shadow-tonal-${name}`]: lifted
       ? dark

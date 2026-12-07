@@ -36,7 +36,7 @@
   --popover-foreground: #37352f;
   --primary: #7c5f96;
   --primary-foreground: #ffffff;
-  --primary-strong: #6b4f92;
+  --primary-strong: #694e8d;
   --muted: #f7f8f9;
   --muted-foreground: #676562;
   --accent: #f0ebf6;
@@ -224,7 +224,7 @@
   --popover-foreground: #e6e4e0;
   --primary: #7a9dc4;
   --primary-foreground: #1c1f24;
-  --primary-strong: #a8c0dc;
+  --primary-strong: #aac2dd;
   --muted: #16181c;
   --muted-foreground: #a3a09a;
   --accent: #1e2a38;
@@ -278,13 +278,13 @@
   /* The tonal buttons: a translucent tint of the tone with a shadow of its colour, as the selected day casts */
   --tonal-primary: color-mix(in srgb, var(--primary) 20%, transparent);
   --tonal-primary-border: color-mix(in srgb, var(--primary) 45%, transparent);
-  --tonal-primary-hover: color-mix(in srgb, var(--primary) 24%, transparent);
+  --tonal-primary-hover: color-mix(in srgb, var(--primary) 26%, transparent);
   --tonal-primary-hover-border: color-mix(in srgb, var(--primary) 55%, transparent);
   --shadow-tonal-primary: 0 4px 12px -3px color-mix(in srgb, var(--primary) 50%, transparent);
   --shadow-tonal-primary-hover: 0 5px 14px -3px color-mix(in srgb, var(--primary) 65%, transparent);
   --tonal-danger: color-mix(in srgb, var(--destructive) 20%, transparent);
   --tonal-danger-border: color-mix(in srgb, var(--destructive) 45%, transparent);
-  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 24%, transparent);
+  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 26%, transparent);
   --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 55%, transparent);
   --shadow-tonal-danger: 0 4px 12px -3px color-mix(in srgb, var(--destructive) 50%, transparent);
   --shadow-tonal-danger-hover: 0 5px 14px -3px color-mix(in srgb, var(--destructive) 65%, transparent);

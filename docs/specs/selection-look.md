@@ -108,7 +108,7 @@ Applies to: every tonal button ([components::REQ-002](components.md)), at rest a
 - selection-look::REQ-008/AC-03: In the `glass` look, at rest, its ground is its tone at 20% (30% in dark) over what
   is behind it, its 1px border its tone at 45% (50% in dark), and its shadow `0 4px 12px -3px` of its tone at 50% (70%
   in dark), with no highlight inside its top edge.
-- selection-look::REQ-008/AC-04: In the `glass` look, under the pointer, its ground is its tone at 24% (38% in dark),
+- selection-look::REQ-008/AC-04: In the `glass` look, under the pointer, its ground is its tone at 26% (38% in dark),
   its border 55% (60% in dark), and its shadow `0 5px 14px -3px` of its tone at 65% (80% in dark).
 - selection-look::REQ-008/AC-05: In both looks the `primary` button's label is in `--primary-strong` and the `danger`
   button's in `--error-foreground`.
@@ -145,9 +145,8 @@ Applies to: every tonal button ([components::REQ-002](components.md)), at rest a
 - **The `primary` and `danger` buttons are tinted, not filled** (selection-look::REQ-008). In purple light a white
   label on a solid `--primary` fill clears theming::QR-001 by little, so the fill cannot get lighter; a tint lets the
   label take the deeper colour of its tone. In `glass` a tonal button is drawn as the selected day is, with a shadow of
-  its colour and no highlight inside its top edge; its tint under the pointer is the most that keeps purple's label
-  within theming::QR-001 over the page. Rejected: a brighter solid fill, whose white label would fall under the bar;
-  and the solid fill with a deeper step under the pointer, which keeps it the heaviest thing on the page.
+  its colour and no highlight inside its top edge. Rejected: a brighter solid fill, whose white label would fall under
+  the bar; and the solid fill with a deeper step under the pointer, which keeps it the heaviest thing on the page.
 
 ## Out of Scope
 
