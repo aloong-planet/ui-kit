@@ -112,9 +112,9 @@ and a 14px check.
 - components::REQ-004/AC-05: Arrow keys move the highlight, Enter selects, and Esc closes the popup and
   returns focus to the trigger; a click outside closes it.
 - components::REQ-004/AC-06: The trigger is 28px tall, as tall as a `default` button.
-- components::REQ-004/AC-07: The popup is at least as wide as the trigger, and as wide as its longest option within
-  the room from the trigger's left edge to the window's right edge, with its left edge on the trigger's wherever the
-  trigger stands; an option longer than that room follows components::REQ-001/AC-05.
+- components::REQ-004/AC-07: The popup is at least as wide as the trigger, and as wide as its longest option or group
+  heading within the room from the trigger's left edge to the window's right edge, with its left edge on the trigger's
+  wherever the trigger stands; an option longer than that room follows components::REQ-001/AC-05.
 - components::REQ-004/AC-08: A click outside the open popup also acts on the element it lands on, as it would with
   the popup closed.
 - components::REQ-004/AC-09: A select used without a selected value, or with a value that is none of its options,
