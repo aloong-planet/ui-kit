@@ -1,6 +1,7 @@
-// Choices and triggers as the components draw them in either look (selection-look::REQ-001 to REQ-005), read the same
-// way in every component's stories and tests. The expected values come from the look tokens in force, whose values the tokens story
-// checks (theming-tokens.stories.tsx).
+// Choices and triggers as the components draw them in either look (selection-look::REQ-001, selection-look::REQ-002,
+// selection-look::REQ-003, selection-look::REQ-004, selection-look::REQ-005), read the same way in every component's
+// stories and tests. The expected values come from the look tokens in force, whose values the tokens story checks
+// (theming-tokens.stories.tsx).
 import { computed } from './computed'
 import { castShadows } from './floating'
 

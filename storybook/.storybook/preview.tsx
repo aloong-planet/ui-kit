@@ -4,8 +4,7 @@ import type { Preview } from '@storybook/react-vite'
 import '../src/styles.css'
 
 const preview: Preview = {
-  // components::REQ-015/AC-02: the toolbar switches the theme, the mode and the look, and every story renders inside
-  // the ThemeProvider they select, as the pages of an app do
+  // components::REQ-015/AC-02: every story renders inside the ThemeProvider the toolbar sets, as the pages of an app do
   globalTypes: {
     theme: {
       description: 'Theme',

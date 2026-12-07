@@ -1,8 +1,8 @@
-// date-picker::REQ-001 to REQ-006 on the DatePicker, in a consumer of the kit. The owner confirms the date picker's look
-// on these stories, the popup included, switching the theme and light/dark with the toolbar (components::CON-002). Its
-// look under the pointer and under keyboard focus, its keys, and what choosing, scrolls and resizes do are checked with
-// a real pointer and keyboard in tests/date-picker.test.tsx, since a play function's events do not make the browser
-// apply `:hover` or `:focus-visible`.
+// date-picker::REQ-001, date-picker::REQ-002, date-picker::REQ-003, date-picker::REQ-004, date-picker::REQ-005,
+// date-picker::REQ-006 and components::CON-002 on the DatePicker, in a consumer of the kit. Its look under the pointer
+// and under keyboard focus, its keys, and what choosing, scrolls and resizes do are checked with a real pointer and
+// keyboard in tests/date-picker.test.tsx, since a play function's events do not make the browser apply `:hover` or
+// `:focus-visible`.
 import { Button, DatePicker, Select } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
@@ -52,8 +52,8 @@ export const Default: StoryObj<{ onValueChange: (day: Date) => void; onClick: ()
       </div>
     )
   },
-  // date-picker::REQ-001/AC-01, AC-02 and AC-04 at rest: the trigger, named by its text, has the select trigger's box,
-  // ground, border, text and chevron, in the 192px `className` gives it
+  // date-picker::REQ-001/AC-01, date-picker::REQ-001/AC-02 and date-picker::REQ-001/AC-04 at rest: the trigger, found
+  // by its text, is read against the select beside it
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'December 16, 2026' })
     const select = canvas.getByRole('combobox', { name: 'Sort by' })
@@ -80,12 +80,11 @@ export const Default: StoryObj<{ onValueChange: (day: Date) => void; onClick: ()
   },
 }
 
-// The popup open in English, for the owner to confirm its look. date-picker::REQ-002/AC-02 to AC-05, REQ-006/AC-01 to
-// AC-05, AC-08 and AC-09: 6px below the trigger on its left edge, a floating surface that nothing clips, with 10px of
-// padding and `rounded-lg` corners; the caption row holds the month and the year at its start and the previous-month,
-// today and next-month buttons at its end, 8px above the weekday row; six rows of seven days, 28px squares 4px apart
-// and centred under the caption row, the days of the months before and after muted. The weekend days' colours
-// (REQ-006/AC-10) are checked in tests/date-picker.test.tsx.
+// The popup open in English, for the owner to confirm its look. date-picker::REQ-002/AC-02,
+// date-picker::REQ-002/AC-03, date-picker::REQ-002/AC-04, date-picker::REQ-002/AC-05, date-picker::REQ-006/AC-01,
+// date-picker::REQ-006/AC-02, date-picker::REQ-006/AC-03, date-picker::REQ-006/AC-04, date-picker::REQ-006/AC-05,
+// date-picker::REQ-006/AC-08 and date-picker::REQ-006/AC-09; that nothing clips the popup is read as well. The weekend
+// days' colours (date-picker::REQ-006/AC-10) are checked in tests/date-picker.test.tsx.
 export const Open: Story = {
   render: () => (
     <DatePicker label="December 16, 2026" locale="en-US" labels={english} fromYear={2020} toYear={2030} defaultValue={new Date(2026, 11, 16)} />
@@ -120,11 +119,10 @@ export const Open: Story = {
       clippingAncestors: [],
     })
 
-    // The caption row: the dropdowns at its start and the previous-month, today and next-month buttons at its end, on
-    // one line (which dropdown comes first is the language's, checked in packages/ui/tests/date-picker-caption.test.ts
-    // and tests/date-picker.test.tsx), and its controls' boxes; each dropdown's padding and chevron inset
-    // (date-picker::REQ-006/AC-03); the today button a `ghost` text button of the kit's default height, drawn as the
-    // month buttons, with its padding and its place against them (date-picker::REQ-006/AC-09, components::REQ-002)
+    // The caption row's controls on one line (which dropdown comes first is the language's, checked in
+    // packages/ui/tests/date-picker-caption.test.ts and tests/date-picker.test.tsx), and their boxes; each dropdown's
+    // padding and chevron inset (date-picker::REQ-006/AC-03); the today button's height, look, padding and place
+    // against the month buttons (date-picker::REQ-006/AC-09, components::REQ-002)
     const previous = monthButton(surface, 'Previous month')
     const next = monthButton(surface, 'Next month')
     const today = within(surface).getByRole('button', { name: 'Today' })
@@ -225,9 +223,8 @@ export const Open: Story = {
   },
 }
 
-// The popup open in Chinese, for the owner to confirm its look: the year before the month in the caption, the weekdays
-// and the dropdowns' values written by the browser in Chinese (date-picker::REQ-002/AC-05, REQ-005/AC-01, AC-04; checked
-// in tests/date-picker.test.tsx)
+// The popup open in Chinese, for the owner to confirm its look (date-picker::REQ-002/AC-05, date-picker::REQ-005/AC-01,
+// date-picker::REQ-005/AC-04; checked in tests/date-picker.test.tsx)
 export const Chinese: Story = {
   render: () => (
     <DatePicker label="2026年12月16日" locale="zh-CN" labels={chinese} fromYear={2020} toYear={2030} defaultValue={new Date(2026, 11, 16)} />
@@ -237,8 +234,8 @@ export const Chinese: Story = {
   },
 }
 
-// date-picker::REQ-003/AC-04: the popup on January of the first year, for the owner to confirm the disabled
-// previous-month button's faded look (components::REQ-001/AC-02)
+// date-picker::REQ-003/AC-04: the popup on January of the first year, for the owner to confirm the previous-month
+// button's look (components::REQ-001/AC-02)
 export const FirstMonth: Story = {
   render: () => <DatePicker label="January 1, 2020" locale="en-US" labels={english} fromYear={2020} toYear={2030} defaultValue={new Date(2020, 0, 1)} />,
   play: async ({ canvas }) => {
@@ -246,8 +243,7 @@ export const FirstMonth: Story = {
   },
 }
 
-// date-picker::REQ-005/AC-05: a week that starts on Sunday, Sunday and Saturday in its first and last columns in the
-// theme colour (date-picker::REQ-006/AC-10)
+// date-picker::REQ-005/AC-05, date-picker::REQ-006/AC-10: a week that starts on Sunday
 export const SundayFirst: Story = {
   render: () => (
     <DatePicker
@@ -265,7 +261,7 @@ export const SundayFirst: Story = {
   },
 }
 
-// date-picker::REQ-004/AC-02: no day selected; the current day still shows in `--primary` when its month is shown
+// date-picker::REQ-004/AC-02: no day selected, the current month shown
 export const NoDaySelected: Story = {
   render: () => <DatePicker label="No day chosen" locale="en-US" labels={english} fromYear={2020} toYear={2030} defaultValue={null} />,
   play: async ({ canvas }) => {
@@ -273,8 +269,7 @@ export const NoDaySelected: Story = {
   },
 }
 
-// components::REQ-004/AC-02 for the date picker (date-picker::REQ-002/AC-02): a trigger with no room below it opens its
-// popup 6px above it
+// components::REQ-004/AC-02 for the date picker (date-picker::REQ-002/AC-02): a trigger with no room below it
 export const NearBottom: Story = {
   render: () => (
     <div className="fixed bottom-3 left-3">
@@ -289,9 +284,9 @@ export const NearBottom: Story = {
   },
 }
 
-// date-picker::REQ-002/AC-08: a trigger at the window's right edge opens its popup with the popup's right edge on its
-// own, for the owner to see; tests/date-picker.test.tsx checks where it stands. A window too short for the popup
-// (date-picker::REQ-002/AC-09) is seen by making the browser window short on this story or on Open.
+// date-picker::REQ-002/AC-08: a trigger at the window's right edge, for the owner to see; tests/date-picker.test.tsx
+// checks where the popup stands. A window too short for the popup (date-picker::REQ-002/AC-09) is seen by making the
+// browser window short on this story or on Open.
 export const NearRightEdge: Story = {
   render: () => (
     <div className="fixed top-3 right-3">
@@ -304,10 +299,9 @@ export const NearRightEdge: Story = {
   },
 }
 
-// date-picker::REQ-002/AC-10: a popup wider than the window, in French, whose word for today is longer, in a window
-// 280px wide (its caption row needs 298px on one line, so it fits the "Small mobile" viewport's 320px), for the owner
-// to see the month buttons and the today button on a second line at the caption row's end; tests/date-picker.test.tsx
-// checks where they stand.
+// date-picker::REQ-002/AC-10: the popup in French, whose word for today is longer, in a window 280px wide (its caption
+// row needs 298px on one line, so it fits the "Small mobile" viewport's 320px), for the owner to see;
+// tests/date-picker.test.tsx checks where the month buttons and the today button stand.
 const french = { popup: 'Choisir un jour', previousMonth: 'Mois précédent', nextMonth: 'Mois suivant', year: 'Année', month: 'Mois', today: 'Aujourd’hui' }
 export const NarrowWindow: Story = {
   globals: { viewport: { value: '280-568', isRotated: false } },
@@ -318,8 +312,8 @@ export const NarrowWindow: Story = {
   },
 }
 
-// date-picker::REQ-004/AC-08: a picker whose years end before the current day's year, its today button disabled, for
-// the owner to see; packages/ui/tests/date-picker-today.test.ts checks when the button is disabled.
+// date-picker::REQ-004/AC-08: a picker whose years end before the current day's year, for the owner to see;
+// packages/ui/tests/date-picker-today.test.ts checks when the today button is disabled.
 export const TodayOutsideYears: Story = {
   render: () => <DatePicker label="No day chosen" locale="en-US" labels={english} fromYear={2000} toYear={2010} defaultValue={null} />,
   play: async ({ canvas }) => {
@@ -352,8 +346,8 @@ export const InScrollingArea: Story = {
   ),
 }
 
-// date-picker::REQ-001/AC-05: a disabled date picker shows its muted look; `onValueChange` is logged in Storybook's
-// actions panel, where the owner sees that no day gets chosen
+// date-picker::REQ-001/AC-05: a disabled date picker; `onValueChange` is logged in Storybook's actions panel, where the
+// owner sees that no day gets chosen
 export const Disabled: StoryObj<{ onValueChange: (day: Date) => void }> = {
   args: { onValueChange: fn() },
   render: ({ onValueChange }) => (
@@ -382,8 +376,8 @@ export const KeyboardFocus: Story = {
   },
 }
 
-// components::REQ-001/AC-05 for the trigger: a text longer than the trigger stays on one line and is cut with an
-// ellipsis, and the trigger keeps its height inside its column
+// components::REQ-001/AC-05 for the trigger: a text longer than the trigger; the trigger's height and its place inside
+// its column are measured as well
 export const LongLabel: Story = {
   render: () => (
     <div className="w-36 border border-dashed border-border-strong p-2">

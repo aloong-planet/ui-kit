@@ -1,6 +1,4 @@
-// The ThemeProvider (theming::REQ-006): writes the theme, the mode and the look it is given on the root element,
-// through the apply function, and while the mode is `system` follows the system appearance. It stores nothing
-// (theming::CON-001): the app owns the preference and passes it in.
+// The ThemeProvider (theming::REQ-006, theming::CON-001)
 import { useLayoutEffect, type ReactNode } from 'react'
 import { applyTheme, darkSchemeQuery, knownMode, type Look, type Mode, type Theme } from './theming'
 
@@ -12,7 +10,8 @@ export interface ThemeProviderProps {
   children?: ReactNode
 }
 
-/** Keeps the document's root element on `theme`, `mode` and `look`. A document has at most one (theming::CON-002). */
+// theming::CON-002
+/** Keeps the document's root element on `theme`, `mode` and `look`. A document has at most one. */
 export function ThemeProvider({ theme, mode, look, children }: ThemeProviderProps): ReactNode {
   // A layout effect runs before the browser paints, so the first frame after mounting already shows the props
   useLayoutEffect(() => {

@@ -24,9 +24,8 @@ function field(canvas: HTMLElement): HTMLInputElement {
   return element
 }
 
-// components::REQ-003/AC-02, the search box's exception in components::REQ-001/AC-01, and selection-look::REQ-007:
-// focus from the keyboard and focus from the pointer each turn the border `--ring` and show no outline, and the glow in
-// the glass look
+// components::REQ-003/AC-02, components::REQ-001/AC-01 and selection-look::REQ-007, for focus from the keyboard and
+// from the pointer
 test('focus from the keyboard or the pointer turns the border --ring, with no outline', async () => {
   const canvas = mount(<Default />)
   const element = field(canvas)
@@ -63,8 +62,8 @@ test('the field shows no clear button for the text typed', async () => {
   }
 })
 
-// components::REQ-001/AC-02: a disabled search box takes no focus from a click or the keyboard, so nothing typed
-// reaches it. The click is made wherever the field lies, since a disabled box lets the pointer through.
+// components::REQ-001/AC-02 on a disabled search box: nothing typed reaches it. The click is made wherever the field
+// lies, since a disabled box lets the pointer through.
 test('a disabled search box cannot be focused or typed into', async () => {
   const canvas = mount(<Disabled />)
   const element = field(canvas)
@@ -78,8 +77,7 @@ test('a disabled search box cannot be focused or typed into', async () => {
   })
 })
 
-// components::CON-001: a search box named by a label on the page, through `aria-labelledby`, is announced as a search
-// field under that label's text
+// components::CON-001, the name taken from a label on the page through `aria-labelledby`
 test('a search box named with aria-labelledby is announced under the label it points at', () => {
   const canvas = mount(
     <>

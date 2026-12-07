@@ -1,8 +1,8 @@
-// theming::REQ-001, REQ-003 and REQ-004 in a consumer of the kit: the general tokens in every theme and light/dark,
-// and the utilities Tailwind compiles for them in a consumer that has set the kit up (package::REQ-002/AC-01).
-// `Tokens` is the sheet the owner switches with the toolbar; the stories tagged `!dev` are hidden from the sidebar and
-// run only as tests. They write the root element with the apply function: what they check is how the stylesheet
-// answers the root contract, whoever wrote the root (the ThemeProvider writes it through the same function).
+// theming::REQ-001, theming::REQ-003 and theming::REQ-004 in a consumer of the kit: the general tokens, and the
+// utilities Tailwind compiles for them (package::REQ-002/AC-01). `Tokens` is the sheet the owner switches with the
+// toolbar; the stories tagged `!dev` are hidden from the sidebar and run only as tests. They write the root element
+// with the apply function: what they check is how the stylesheet answers the root contract, whoever wrote the root (the
+// ThemeProvider writes it through the same function).
 import { applyTheme } from '@aloong-planet/ui/apply-theme'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
@@ -92,8 +92,8 @@ function utility(canvas: HTMLElement, name: string): Element {
   return element
 }
 
-// theming::REQ-004/AC-02 and package::REQ-002/AC-01: each token's background, text and border utilities render the
-// token in the root's present state. The two stories that use it check two states, so a utility fixed to one fails.
+// theming::REQ-004/AC-02 and package::REQ-002/AC-01: read in the root's present state. The two stories that use it
+// check two states, so a utility fixed to one fails.
 function utilityMismatches(canvas: HTMLElement): string[] {
   const state = `${root.getAttribute('data-theme')}${root.classList.contains('dark') ? ' dark' : ''}`
   const mismatches: string[] = []
@@ -165,8 +165,8 @@ const states = [
   { name: 'amber dark', values: tokenValues['amber-dark'], write: () => applyTheme('amber', 'dark') },
 ]
 
-// theming::REQ-001 and REQ-003/AC-01, AC-02: a root without `data-theme` gets the purple values, and with `dark` every
-// token takes the dark value of the theme in force
+// theming::REQ-001, theming::REQ-003/AC-01 and theming::REQ-003/AC-02: every token read in each state of the root
+// against the literal values
 export const ValuesInEveryThemeAndLightDark: Story = {
   tags: ['!dev'],
   render: () => <div />,
@@ -207,8 +207,7 @@ const lookStates = [
   },
 ]
 
-// theming::REQ-003/AC-04 and REQ-004/AC-01: every look token takes its value for the look in force, from the general
-// tokens of the theme and light/dark in force; a root without `data-look` gets the lifted values
+// theming::REQ-003/AC-04 and theming::REQ-004/AC-01: every look token read in each state of `lookStates`
 export const LookValuesInEveryThemeLightDarkAndLook: Story = {
   tags: ['!dev'],
   render: () => <div />,
@@ -227,7 +226,7 @@ export const LookValuesInEveryThemeLightDarkAndLook: Story = {
   },
 }
 
-// theming::REQ-004/AC-03: the page itself takes `--background` and `--foreground`, in every state of the root
+// theming::REQ-004/AC-03: the page's body read in every state of the root
 export const PageFollowsTheTheme: Story = {
   tags: ['!dev'],
   render: () => <div />,
@@ -264,8 +263,7 @@ function colourTransitions(element: Element): string[] {
     .map(({ property }) => property)
 }
 
-// theming::REQ-003/AC-03: switching the theme or light/dark recolours the page at once: nothing on it, the page
-// itself included, animates a colour
+// theming::REQ-003/AC-03: the root, the page's body and everything the sheet draws are read for colour transitions
 export const RecoloursWithNoTransition: Story = {
   ...Tokens,
   tags: ['!dev'],

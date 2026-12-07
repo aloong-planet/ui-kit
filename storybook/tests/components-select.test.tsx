@@ -44,8 +44,7 @@ function look(element: Element) {
   }
 }
 
-// components::REQ-004/AC-01 and selection-look::REQ-005, in either look: the trigger at rest, under the pointer and
-// while open, and its chevron turned 180° only while open
+// components::REQ-004/AC-01 and selection-look::REQ-005, in either look
 test('the trigger shows its look at rest, under the pointer and while open, its chevron turned while open', async () => {
   const canvas = mount(<Default />)
   const element = trigger(canvas)
@@ -60,8 +59,7 @@ test('the trigger shows its look at rest, under the pointer and while open, its 
   expect(shown()).toEqual({ looks: inEachLook(() => triggerIn('open')), chevron: '180deg' })
 })
 
-// components::REQ-004/AC-03: an option under the pointer shows the wash, the selected one included, which keeps its
-// `--primary-strong` label and its check, so the selected option and the one under the pointer stay told apart
+// components::REQ-004/AC-03, with each option under the pointer in turn, the selected one included
 test('an option under the pointer shows the wash', async () => {
   const canvas = mount(<Default />)
   await userEvent.click(trigger(canvas))
@@ -85,8 +83,7 @@ test('an option under the pointer shows the wash', async () => {
   }
 })
 
-// components::REQ-004/AC-05 and AC-03: Enter opens the popup, the arrow keys move the highlight, which shows the wash on
-// one option at a time, Enter selects and closes, and Esc closes and returns focus to the trigger
+// components::REQ-004/AC-05 and components::REQ-004/AC-03, the wash on one option at a time
 test('the keyboard opens the popup, moves the highlight, selects, and closes it with focus back on the trigger', async () => {
   const { onValueChange } = spies()
   const canvas = mount(<Default />)
@@ -121,8 +118,7 @@ test('the keyboard opens the popup, moves the highlight, selects, and closes it 
   })
 })
 
-// components::REQ-004/AC-05 and AC-08: a click outside the open popup closes it and acts on what it lands on, once, as
-// it would with the popup closed
+// components::REQ-004/AC-05 and components::REQ-004/AC-08: the click reaches what it lands on once
 test('a click outside the open popup closes it and reaches what it lands on', async () => {
   const { onClick, onValueChange } = spies()
   const canvas = mount(<Default />)
@@ -135,8 +131,7 @@ test('a click outside the open popup closes it and reaches what it lands on', as
   expect({ clicks: onClick.mock.calls.length, reported: onValueChange.mock.calls.length }).toEqual({ clicks: 1, reported: 0 })
 })
 
-// components::REQ-014/AC-01: scrolling the popup's own list leaves it open; scrolling an area outside it, or the page,
-// closes it
+// components::REQ-014/AC-01: the popup's own list, an area outside it, and the page are each scrolled
 test('a scroll outside the open popup closes it, a scroll of its own list does not', async () => {
   const canvas = mount(<InScrollingArea />)
   const area = canvas.querySelector<HTMLElement>('[data-area]')
@@ -167,9 +162,8 @@ test('a scroll outside the open popup closes it, a scroll of its own list does n
   expect(window.scrollY).toBe(60)
 })
 
-// components::REQ-014/AC-02: a resize of the window keeps the popup open and moves it with its trigger, 6px below it on
-// its left edge. The resize also shrinks the scrolled area's range, so the browser clamps its scroll and fires a
-// scroll, which is the resize's and leaves the popup open.
+// components::REQ-014/AC-02, with a resize that also shrinks the scrolled area's range, so the browser clamps its
+// scroll and fires a scroll, which is the resize's and leaves the popup open.
 test('a resize of the window moves the open popup with its trigger and leaves it open', async () => {
   const canvas = mount(<InScrollingArea />)
   const area = canvas.querySelector<HTMLElement>('[data-area]')
@@ -194,8 +188,8 @@ test('a resize of the window moves the open popup with its trigger and leaves it
   })
 })
 
-// components::REQ-001/AC-01 and selection-look::REQ-007: keyboard focus on the trigger; focus that comes back to the
-// trigger after the pointer picked an option shows none
+// components::REQ-001/AC-01 and selection-look::REQ-007 on the trigger, and on the focus that comes back to it after
+// the pointer picked an option
 test('keyboard focus outlines the trigger, and pointer focus does not', async () => {
   const canvas = mount(<Default />)
   const element = trigger(canvas)
@@ -215,8 +209,8 @@ test('keyboard focus outlines the trigger, and pointer focus does not', async ()
   })
 })
 
-// components::REQ-001/AC-02: a disabled select keeps its look under the pointer, and neither a click nor the keyboard
-// opens it. The pointer is moved onto it whatever lies there, since a disabled select lets the pointer through.
+// components::REQ-001/AC-02 on a disabled select: the pointer is moved onto it whatever lies there, since a disabled
+// select lets the pointer through.
 test('a disabled select ignores the pointer and cannot be opened by pointer or keyboard', async () => {
   const canvas = mount(<Disabled />)
   const element = trigger(canvas)
@@ -231,9 +225,8 @@ test('a disabled select ignores the pointer and cannot be opened by pointer or k
   expect(Disabled.args.onValueChange).not.toHaveBeenCalled()
 })
 
-// components::REQ-004/AC-10: a group's heading is not an option. The highlight goes from the last option of one group
-// to the first of the next, the pointer over a heading leaves it without the wash, and a click on it selects nothing and leaves the
-// popup open.
+// components::REQ-004/AC-10: ArrowDown from the last option of one group highlights the first of the next, the heading
+// under the pointer shows no wash, and a click on it leaves the popup open and the value as it was
 test('the highlight and the pointer pass over a group heading', async () => {
   const canvas = mount(<GroupHeadings />)
   const element = trigger(canvas)
@@ -261,7 +254,7 @@ test('the highlight and the pointer pass over a group heading', async () => {
   })
 })
 
-// components::REQ-004/AC-10 (components::REQ-001/AC-05): a group heading longer than the popup stays on one line, cut with an ellipsis
+// components::REQ-004/AC-10, components::REQ-001/AC-05: a heading longer than the window
 test('a group heading longer than the window is cut with an ellipsis', async () => {
   const long = `Every project on this machine, ${'and on every other machine signed in to this account, '.repeat(6)}newest first`
   const canvas = mount(
@@ -279,8 +272,7 @@ test('a group heading longer than the window is cut with an ellipsis', async () 
   }).toEqual({ ellipsis: 'ellipsis', cut: true, height: 24, inWindow: true })
 })
 
-// components::CON-001: a select named by a label on the page, through `aria-labelledby`, has its trigger announced under
-// that label's text
+// components::CON-001, the name taken from a label on the page through `aria-labelledby`
 test('a select named with aria-labelledby is announced under the label it points at', () => {
   const canvas = mount(
     <>

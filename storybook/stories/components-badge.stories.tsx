@@ -1,5 +1,4 @@
-// components::REQ-007 on the Badge, in a consumer of the kit. The owner confirms the Badge's look on these stories,
-// switching the theme and light/dark with the toolbar (components::CON-002).
+// components::REQ-007 and components::CON-002 on the Badge, in a consumer of the kit.
 import { Badge, type BadgeProps } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Check } from 'lucide-react'
@@ -72,9 +71,8 @@ function badge(canvasElement: HTMLElement, variant: string): HTMLElement {
   return element
 }
 
-// components::REQ-007/AC-01 and AC-04: every variant in a row, each as its row describes, in the same 18px box with
-// `rounded-sm` corners (5.25px), except `count`, whose ends are fully rounded and which is at least as wide as tall.
-// The `neutral` badge is given no variant, as a badge without one is `neutral`.
+// components::REQ-007/AC-01, components::REQ-007/AC-04: every variant in a row. The `neutral` badge is given no
+// variant.
 export const Variants: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-2">
@@ -115,8 +113,8 @@ export const Variants: Story = {
   },
 }
 
-// components::REQ-007/AC-02 and AC-04: a leading icon before the text, 10px, 3px before the text, the badge keeping its
-// box. The icon is the story's own; the kit draws whatever icon the caller passes.
+// components::REQ-007/AC-02, components::REQ-007/AC-04: a badge with a leading icon. The icon is the story's own; the
+// kit draws whatever icon the caller passes.
 export const WithIcon: Story = {
   render: () => (
     <Badge data-variant="success" variant="success">
@@ -140,9 +138,9 @@ export const WithIcon: Story = {
   },
 }
 
-// components::REQ-007/AC-03: an app colours a badge with its own tokens through its classes, which replace the
-// variant's ground, border and text colours and keep its box and border style. The `risk` badge has colours of its own
-// for all three and a dashed border; the app token is a fixture (theming-app-tokens.css).
+// components::REQ-007/AC-03: a badge coloured with an app token through its classes; its box and border style are kept.
+// The `risk` badge has colours of its own for all three and a dashed border; the app token is a fixture
+// (theming-app-tokens.css).
 export const AppColours: Story = {
   render: () => (
     <Badge
@@ -163,8 +161,8 @@ export const AppColours: Story = {
   },
 }
 
-// components::REQ-001/AC-05: a label longer than the space stays on one line, cut with an ellipsis, and the badge keeps
-// its height and stays inside its column
+// components::REQ-001/AC-05: a label longer than the space; the badge's height and its place inside its column are
+// measured as well
 export const LongLabel: Story = {
   render: () => (
     <div data-column className="w-32 border border-dashed border-border-strong p-2">

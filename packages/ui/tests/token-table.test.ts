@@ -87,7 +87,7 @@ describe('the token table of theming::REQ-004', () => {
   })
 })
 
-// theming::REQ-004: the look tokens are the rows from `--choice` on
+// theming::REQ-004
 describe('the look tokens of the token table', () => {
   const withLook = edited(
     12,

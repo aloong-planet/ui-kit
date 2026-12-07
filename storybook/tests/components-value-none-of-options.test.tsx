@@ -133,9 +133,8 @@ function app(name: (typeof names)[number], way: (typeof ways)[number], value: st
   )
 }
 
-// components::REQ-016/AC-01, AC-02: a value none of the options stays as the app passed it, with no change reported, and
-// the select shows nothing selected: no option, and no text in its trigger. The segmented control and the tabs are
-// checked for the same in the case below where the focus comes into them.
+// components::REQ-016/AC-01, components::REQ-016/AC-02 on the select. The segmented control and the tabs are checked
+// for the same in the case below where the focus comes into them.
 test.for(ways)('Select given as %s a value none of its options keeps it and shows nothing selected', async (way) => {
   const subject = subjects.Select
   const onValueChange = vi.fn()
@@ -144,10 +143,9 @@ test.for(ways)('Select given as %s a value none of its options keeps it and show
   expect(onValueChange).not.toHaveBeenCalled()
 })
 
-// components::REQ-016/AC-01, AC-02: options that change under the selected value, which the app passed or the user
-// picked, leave the value as it is, with no change reported, and nothing shows as selected. The value is first Apple
-// and then Banana: Base UI's select, once its popup has been open, puts back the value it was first given when the
-// options change without the selected one.
+// components::REQ-016/AC-01, components::REQ-016/AC-02 for options that change under the selected value, which the app
+// passed or the user picked. The value is first Apple and then Banana: Base UI's select, once its popup has been open,
+// puts back the value it was first given when the options change without the selected one.
 test.for(everyWay)('%s given as %s keeps its value when the options change without it', async ([name, way]) => {
   const subject = subjects[name]
   const onValueChange = vi.fn()
@@ -166,11 +164,9 @@ test.for(everyWay)('%s given as %s keeps its value when the options change witho
   expect(onValueChange).not.toHaveBeenCalled()
 })
 
-// components::REQ-016/AC-04: in development, one console warning naming the component and the value when it is rendered
-// with a value none of its options, and once more each time its value or options change to leave it such a value,
-// options that change under a value they still do not hold among them; none for a render with the same value and
-// options, which an app passes as new arrays, and none for one of its options. Rendered in Strict Mode, which runs each
-// effect twice on mounting, as apps do in development.
+// components::REQ-016/AC-04, including options that change under a value they still do not hold among them; and no
+// warning for a render with the same value and options, which an app passes as new arrays, nor for a value one of its
+// options holds. Rendered in Strict Mode, which runs each effect twice on mounting, as apps do in development.
 test.for(names)('%s warns in development each time it is left with a value none of its options', (name) => {
   const subject = subjects[name]
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
@@ -188,9 +184,9 @@ test.for(names)('%s warns in development each time it is left with a value none 
   }
 })
 
-// components::REQ-016/AC-04: an uncontrolled component warns for the value it holds: on mounting for a `defaultValue`
-// none of its options, then for the value the user picked once the options leave it, and not again for the value it
-// was first given
+// components::REQ-016/AC-04 on an uncontrolled component: the warning comes on mounting for a `defaultValue` none of
+// its options holds, then for the value the user picked once the options leave it, and not again for the value it was
+// first given
 test.for(names)('%s given a defaultValue none of its options warns for it, then for the value the user picked once the options leave it', async (name) => {
   const subject = subjects[name]
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
@@ -227,11 +223,8 @@ const everyRowWayEntry = everyRowWay.flatMap(([name, way]) =>
   (Object.keys(entries) as (keyof typeof entries)[]).map((entry) => [name, way, entry] as const),
 )
 
-// components::REQ-016/AC-01, AC-02, AC-03, AC-05: with a value none of its options, the segmented control and the tabs
-// keep the value with no change reported and show nothing selected, no tab's panel either; the focus coming in from
-// before the control onto its first segment or tab, by Tab, a press released off it or a script, selects nothing and
-// reports nothing; ArrowRight then moves the focus to the second and selects and reports it, as it does with a
-// selected value
+// components::REQ-016/AC-01, components::REQ-016/AC-02, components::REQ-016/AC-03 and components::REQ-016/AC-05 on the
+// segmented control and the tabs, the focus coming in by each of the ways above
 test.for(everyRowWayEntry)('%s given as %s a value none of its options selects nothing when %s brings the focus in', async ([name, way, entry]) => {
   const subject = subjects[name]
   const onValueChange = vi.fn()
@@ -252,7 +245,7 @@ test.for(everyRowWayEntry)('%s given as %s a value none of its options selects n
   }).toEqual({ focused: true, selection: subject.banana, reported: [['b']] })
 })
 
-// components::REQ-016/AC-05: with a value none of its options, a click on a segment or tab selects it and reports it once
+// components::REQ-016/AC-05, by a click on a segment or tab: it is reported once
 test.for(everyRowWay)('%s given as %s a value none of its options selects the one clicked', async ([name, way]) => {
   const subject = subjects[name]
   const onValueChange = vi.fn()
@@ -264,9 +257,8 @@ test.for(everyRowWay)('%s given as %s a value none of its options selects the on
   })
 })
 
-// components::REQ-016/AC-06: a segmented control in a form, given a value none of its options, leaves the form's data
-// with nothing under its name, as a native radio group with no radio checked does; given one of its options, it holds
-// that option
+// components::REQ-016/AC-06 on a segmented control in a form; given one of its options, the form's data holds that
+// option
 test.for([
   ['nope', []],
   ['b', ['b']],

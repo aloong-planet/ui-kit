@@ -85,11 +85,9 @@ function look(surface: HTMLElement) {
 // A 1px solid border in a colour, on an edge
 const line = (color: string) => ['1px', 'solid', color]
 
-// components::REQ-001/AC-03: the select popup, the date picker's popup (date-picker::REQ-002/AC-03), the drawer and the
-// confirm dialog stand on the `--popover` ground with a 1px `--border-strong` border, the drawer's on its left edge
-// alone (components::REQ-009); the tooltip stands on the `--tooltip` ground with no border (components::REQ-008/AC-04);
-// a `success` toast stands on the `--success` ground with a 1px `--success-foreground` border
-// (components::REQ-011/AC-05); and all six cast the one `--shadow-pop` shadow.
+// components::REQ-001/AC-03 on six surfaces: the select popup, the date picker's popup (date-picker::REQ-002/AC-03),
+// the drawer (components::REQ-009), the confirm dialog, the tooltip (components::REQ-008/AC-04) and a `success` toast
+// (components::REQ-011/AC-05).
 // Purple light and amber dark: the components' own stories check their surface in the toolbar's default, purple and the
 // system's dark, which the tests run under; purple light shows a surface fixed to dark values, amber dark one fixed to
 // purple's.
@@ -176,9 +174,8 @@ function Inside({ surface, children }: { surface: 'drawer' | 'confirm dialog'; c
   )
 }
 
-// components::REQ-001/AC-06, "the one opened last in front": a select popup opened inside an open drawer or confirm
-// dialog stands in front of it, so what the pointer meets at the popup's centre is the popup, and a click on one of its
-// options selects that option
+// components::REQ-001/AC-06 on a select popup opened inside an open drawer or confirm dialog: what the pointer meets at
+// the popup's centre is the popup, and a click on one of its options selects that option
 test.each([
   ['drawer', 'dialog'],
   ['confirm dialog', 'alertdialog'],
@@ -201,8 +198,8 @@ test.each([
   expect(opener.textContent).toBe('Date created')
 })
 
-// date-picker::REQ-002/AC-03 with components::REQ-001/AC-06: a date picker's popup opened inside an open drawer or
-// confirm dialog stands in front of it, keeps the keys, and takes a click on a day
+// date-picker::REQ-002/AC-03 with components::REQ-001/AC-06 on a date picker's popup opened inside an open drawer or
+// confirm dialog: it keeps the keys, and takes a click on a day
 test.each([
   ['drawer', 'dialog'],
   ['confirm dialog', 'alertdialog'],

@@ -7,16 +7,12 @@ import { useValueNoneOfOptionsWarning } from "../../hooks/use-value-none-of-opti
 import { focusVisibleClass } from "../../lib/focus"
 import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
 
-// components::REQ-005, restyled from shadcn/ui's Mira toggle-group and toggle to the kit's look and scale, on Base UI's
-// radio group rather than its toggle group (components::CON-003): one choice among mutually exclusive options that the
-// user cannot empty, announced as a radio group, the arrow keys moving between segments and selecting the one they
-// reach, and activating the selected segment again leaving it selected.
+// components::REQ-005, components::REQ-001/AC-04, components::CON-003: from Mira's toggle-group and toggle.
 //
-// The container and its segments by selection-look::REQ-004, and the selected segment chosen (components::REQ-005/AC-01).
-// The container does not clip its segments, so the chosen one's shadow shows. Keyboard focus by
-// components::REQ-001/AC-01. Disabled, the whole control is muted and lets the pointer through
-// (components::REQ-001/AC-02); no colour changes with a transition (components::REQ-001/AC-04). Labels stay on one line
-// and are cut with an ellipsis (components::REQ-001/AC-05).
+// The container and its segments (selection-look::REQ-004), the selected segment (components::REQ-005/AC-01). The
+// container does not clip its segments, so the chosen one's shadow shows. Keyboard focus by components::REQ-001/AC-01.
+// A disabled control lets the pointer through as a whole (components::REQ-001/AC-02). Its labels
+// (components::REQ-001/AC-05).
 const groupClass =
   "inline-flex max-w-full min-w-0 rounded-md border border-choice-border bg-choice p-0.5 data-disabled:pointer-events-none data-disabled:opacity-45"
 
@@ -50,11 +46,7 @@ type BaseProps<V extends string> = Omit<
   onValueChange?: (value: V) => void
 }
 
-// components::REQ-005/AC-06: a segmented control always has a selected value, so it takes `value` or `defaultValue`
-// and fails the type check without either.
-//
-// components::CON-001: a segmented control writes no text of its own. Its accessible name, an `aria-label` or an
-// `aria-labelledby` pointing at a label on the page, is required, so a missing one fails the type check.
+// components::REQ-005/AC-06, components::CON-001
 export type SegmentedControlProps<V extends string = string> = BaseProps<V> & SelectedValueProps<V> & AccessibleNameProps
 
 function SegmentedControl<V extends string>({

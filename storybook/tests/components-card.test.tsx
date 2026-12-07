@@ -49,7 +49,7 @@ test('a selectable card inside a toggle group follows its caller for both its pr
   rerender(view(false))
   expect(card(canvas, 'archive')).toBe(element)
   expect(element).toHaveAttribute('aria-pressed', 'false')
-  // Still focused from the keyboard: unpressed, it shows its ground under the pointer (selection-look::REQ-003/AC-02)
+  // Still focused from the keyboard, now unpressed (selection-look::REQ-003/AC-02)
   expect(look(element)).toEqual(hoveredLook())
   expect(document.activeElement).toBe(element)
   await userEvent.keyboard('{Enter}')
@@ -108,9 +108,8 @@ function reported() {
 const pressedStates = (canvas: HTMLElement) =>
   ['plain', 'pressed'].map((name) => card(canvas, name).getAttribute('aria-pressed'))
 
-// components::REQ-006/AC-01 `selectable` under the pointer, in either look: an unpressed card shows a choice's ground
-// under the pointer, while the pressed one beside it stays chosen, under the pointer too. AC-02: a click presses a card
-// and another releases it, and the card reports each change.
+// components::REQ-006/AC-01 and components::REQ-006/AC-02 on a `selectable` card under the pointer, in either look,
+// with a pressed card beside it
 test('a selectable card under the pointer shows its ground under the pointer, and a click presses and releases it', async () => {
   const onPressedChange = reported()
   const canvas = mount(<Selectable />)
@@ -129,8 +128,7 @@ test('a selectable card under the pointer shows its ground under the pointer, an
   expect(onPressedChange.mock.calls.map(([value]) => value)).toEqual([true, false])
 })
 
-// components::REQ-006/AC-02 and components::REQ-001/AC-01: Tab reaches a selectable card, which shows keyboard focus;
-// Space and Enter press and release it as they do a button; focus from the pointer shows no outline
+// components::REQ-006/AC-02 and components::REQ-001/AC-01 on a selectable card
 test('keyboard focus outlines a selectable card, and Space and Enter press it', async () => {
   const onPressedChange = reported()
   const canvas = mount(<Selectable />)
@@ -138,7 +136,7 @@ test('keyboard focus outlines a selectable card, and Space and Enter press it', 
   await userEvent.tab()
   expect(document.activeElement).toBe(plain)
   expect(keyboardFocus(plain)).toEqual(shownFocus())
-  // selection-look::REQ-003/AC-02: keyboard focus gives the unpressed card its ground under the pointer
+  // selection-look::REQ-003/AC-02 on the unpressed card
   expect(inEachLook(() => look(plain).ground)).toEqual(inEachLook(() => hoveredLook().ground))
   await userEvent.keyboard(' ')
   expect(pressedStates(canvas)).toEqual(['true', 'true'])
@@ -151,9 +149,8 @@ test('keyboard focus outlines a selectable card, and Space and Enter press it', 
   expect(getComputedStyle(pressed).outlineStyle).toBe('none')
 })
 
-// components::REQ-001/AC-02: disabled selectable cards keep their look under the pointer, and neither a click, Space nor
-// Enter changes them. The pointer is moved onto a card whatever lies there, since a disabled card lets the pointer
-// through.
+// components::REQ-001/AC-02 on disabled selectable cards. The pointer is moved onto a card whatever lies there, since a
+// disabled card lets the pointer through.
 test('a disabled selectable card ignores the pointer and cannot be pressed by pointer or keyboard', async () => {
   const canvas = mount(<Disabled />)
   const { onPressedChange } = Disabled.args
@@ -195,10 +192,10 @@ async function inwards(element: HTMLElement, from: 'top' | 'left', count: number
   return Array.from({ length: count }, (_, pixel) => colour(first + Math.floor((pixel + 0.5) * scale)))
 }
 
-// selection-look, a selectable card whose image runs to its edge: the outline of keyboard focus
-// (components::REQ-001/AC-01) is drawn over the image, along the card's top edge and along its sides beside the image,
-// which shows just inside it. Read from a screenshot: which of two layers the browser paints on top is in no computed
-// value. That the chosen border lies outside the box the image fills, the Image story checks.
+// selection-look, a selectable card whose image runs to its edge (components::REQ-001/AC-01): the outline is checked
+// along the card's top edge and along its sides beside the image, which shows just inside it. Read from a screenshot:
+// which of two layers the browser paints on top is in no computed value. That the chosen border lies outside the box
+// the image fills, the Image story checks.
 test('keyboard focus on a pressed selectable card draws its outline over an image that runs to its edges', async () => {
   const canvas = mount(<Image />)
   const element = card(canvas, 'pressed')

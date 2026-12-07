@@ -1,6 +1,5 @@
-// components::REQ-003 and the shared states of components::REQ-001 on the SearchBox, in a consumer of the kit. The owner
-// confirms the SearchBox's look on these stories, switching the theme and light/dark with the toolbar
-// (components::CON-002). Its focus and the absence of a clear button under a real pointer are checked in
+// components::REQ-003, the shared states of components::REQ-001 and components::CON-002 on the SearchBox, in a consumer
+// of the kit. Its focus and the absence of a clear button under a real pointer are checked in
 // tests/components-search-box.test.tsx, since a play function's events do not make the browser apply `:focus` the way
 // a person's do, nor reach the controls the browser draws inside a field.
 import { SearchBox } from '@aloong-planet/ui'
@@ -20,9 +19,9 @@ type Story = StoryObj<typeof meta>
 // placeholder, which a browser falls back to for a field without a name
 export const Default: Story = {
   render: () => <SearchBox className="w-64" placeholder="Name or path" aria-label="Search projects" />,
-  // components::REQ-003/AC-03, AC-04 and package::REQ-002/AC-01: a `--card` ground, a 1px `--input` border, the
-  // placeholder passed, 28px tall, so the consumer has compiled the SearchBox's classes from the package; announced as
-  // a search field under the name passed
+  // components::REQ-003/AC-03, components::REQ-003/AC-04 and package::REQ-002/AC-01: the ground, border, placeholder
+  // and height are read from the rendered SearchBox, which shows that the consumer has compiled its classes from the
+  // package; the field is found as a search field under the name passed
   play: async ({ canvas }) => {
     const field = canvas.getByRole('searchbox', { name: 'Search projects' })
     const style = getComputedStyle(field)
@@ -37,8 +36,8 @@ export const Default: Story = {
       placeholder: 'Name or path',
       height: 28,
     })
-    // components::REQ-003/AC-01: the 13px icon sits inside the field, 9px from its leading edge and centred on its
-    // height, and the text typed starts at the field's content box, 28px from its leading edge, after the icon
+    // components::REQ-003/AC-01: the icon's place is read against the field's box, and the text typed starts at the
+    // field's content box
     const icon = canvas.getByRole('searchbox').parentElement?.querySelector('svg')
     if (!icon) throw new Error('no icon')
     const box = field.getBoundingClientRect()
@@ -55,7 +54,8 @@ export const Default: Story = {
   },
 }
 
-// components::REQ-001/AC-02: a disabled search box, holding a value, shows its muted look, its icon included
+// components::REQ-001/AC-02: a disabled search box, holding a value; the opacity is read on the box around the field
+// and its icon
 export const Disabled: Story = {
   render: () => (
     <SearchBox className="w-64" placeholder="Name or path" aria-label="Search projects" defaultValue="agent" disabled />

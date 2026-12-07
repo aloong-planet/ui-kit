@@ -70,9 +70,7 @@ const focusedName = () => document.activeElement?.getAttribute('aria-label') ?? 
 const parts = (date: Date) => [date.getFullYear(), date.getMonth() + 1, date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds()]
 const reported = (spy: ReturnType<typeof vi.fn<(day: Date) => void>>) => spy.mock.calls.map(([chosen]) => parts(chosen))
 
-// date-picker::REQ-002/AC-01: a press on the trigger opens the popup and a second press closes it; Enter and Space on
-// the trigger open it. date-picker::REQ-004/AC-01, AC-07: a press on a day reports it at its local midnight, closes the
-// popup and moves the focus to the trigger.
+// date-picker::REQ-002/AC-01, date-picker::REQ-004/AC-01, date-picker::REQ-004/AC-07
 test('a press on the trigger opens and closes the popup, the keys open it, and a press on a day chooses it', async () => {
   const onValueChange = vi.fn<(day: Date) => void>()
   const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 10)} onValueChange={onValueChange} />)
@@ -97,7 +95,7 @@ test('a press on the trigger opens and closes the popup, the keys open it, and a
 })
 
 // date-picker::REQ-004/AC-01, Failure modes "a press on the selected day": the current day, selected because the app
-// gave no day, is reported when pressed, and the popup closes
+// gave no day
 test('a press on the selected day reports it again and closes the popup', async () => {
   const onValueChange = vi.fn<(day: Date) => void>()
   const today = new Date()
@@ -107,7 +105,7 @@ test('a press on the selected day reports it again and closes the popup', async 
   expect(reported(onValueChange)).toEqual([[today.getFullYear(), today.getMonth() + 1, today.getDate(), 0, 0, 0, 0]])
 })
 
-// date-picker::REQ-004/AC-01 by keyboard: Enter and Space on the focused day choose it
+// date-picker::REQ-004/AC-01 by keyboard
 test.each([
   ['Enter', '{Enter}'],
   ['Space', ' '],
@@ -125,9 +123,9 @@ test.each([
   })
 })
 
-// date-picker::REQ-004/AC-08, AC-07: the clock passes midnight between the opening and the press; by the pointer while
-// another month is shown, and by Enter or Space after Shift+Tab twice from the grid's day, past the next-month button,
-// while the current day is the selected one
+// date-picker::REQ-004/AC-08, date-picker::REQ-004/AC-07: the clock passes midnight between the opening and the press;
+// by the pointer while another month is shown, and by Enter or Space after Shift+Tab twice from the grid's day, past
+// the next-month button, while the current day is the selected one
 test.each([
   ['the pointer, January shown', 'pointer', new Date(2026, 0, 5)],
   ['Shift+Tab and Enter, the current day selected', '{Enter}', new Date(2026, 11, 16)],
@@ -171,8 +169,8 @@ test('the today button is disabled when the years given end before the current d
   }
 })
 
-// date-picker::REQ-002/AC-04 and REQ-006/AC-05: six rows of seven 28px days in December of `toYear`, whose last row
-// holds only days after it, which the popup does not show (date-picker::REQ-003/AC-04)
+// date-picker::REQ-002/AC-04 and date-picker::REQ-006/AC-05, in December of `toYear`, whose last row holds only days
+// after it, which the popup does not show (date-picker::REQ-003/AC-04)
 test('the grid keeps six rows of days in the last month of the years given', async () => {
   const surface = await open(mount(<DatePicker {...base} fromYear={2000} toYear={2010} defaultValue={new Date(2010, 11, 31)} />))
   const rows = [...surface.querySelectorAll('tr')].filter((row) => row.querySelector('[role="gridcell"]'))
@@ -181,8 +179,7 @@ test('the grid keeps six rows of days in the last month of the years given', asy
   )
 })
 
-// date-picker::REQ-002/AC-06: Esc closes the popup with the focus back on the trigger; a click outside closes it and
-// reaches what it lands on, once
+// date-picker::REQ-002/AC-06: what the click outside lands on is reached once
 test('Esc closes the popup onto the trigger, and a click outside closes it and acts on what it lands on', async () => {
   const onClick = vi.fn()
   const onValueChange = vi.fn<(day: Date) => void>()
@@ -204,9 +201,9 @@ test('Esc closes the popup onto the trigger, and a click outside closes it and a
   expect({ clicks: onClick.mock.calls.length, reported: onValueChange.mock.calls.length }).toEqual({ clicks: 1, reported: 0 })
 })
 
-// date-picker::REQ-002/AC-07: Tab and Shift+Tab, pressed more times than the popup has controls, keep the focus among
-// its six: the two month buttons, the two dropdowns, the grid's focused day and the today button. The clock is set
-// within the years given, where the today button can be pressed (date-picker::REQ-004/AC-08).
+// date-picker::REQ-002/AC-07, with Tab and Shift+Tab pressed more times than the popup has controls: the six it has are
+// the two month buttons, the two dropdowns, the grid's focused day and the today button. The clock is set within the
+// years given, where the today button can be pressed (date-picker::REQ-004/AC-08).
 test.each([
   ['Tab', '{Tab}'],
   ['Shift+Tab', '{Shift>}{Tab}{/Shift}'],
@@ -231,9 +228,7 @@ test.each([
   }
 })
 
-// date-picker::REQ-003/AC-02, AC-06: the next- and previous-month buttons show the month after and before; in the
-// grid, PageDown and PageUp, and Shift+→ and Shift+←, move a month, and Shift+PageDown and Shift+PageUp, and Shift+↓
-// and Shift+↑, a year
+// date-picker::REQ-003/AC-02, date-picker::REQ-003/AC-06
 test('the month buttons and the page keys show the months and years before and after', async () => {
   const canvas = mount(<DatePicker {...base} toYear={2030} defaultValue={new Date(2026, 11, 16)} />)
   // The popup opens with the focus on the selected day, in the grid
@@ -272,10 +267,8 @@ test('the month buttons and the page keys show the months and years before and a
   ])
 })
 
-// date-picker::REQ-003/AC-03, AC-04: the year dropdown lists the years given, earliest first, and the month dropdown the
-// twelve months; choosing either shows that month and leaves the popup open; the previous-month button does nothing on
-// January of the first year and the next-month button nothing on December of the last, both announced as disabled and,
-// by components::REQ-001/AC-02, faded to 45% with no wash under the pointer
+// date-picker::REQ-003/AC-03, date-picker::REQ-003/AC-04 and components::REQ-001/AC-02 on the month buttons at the end
+// of the years
 test('the dropdowns jump to a year and a month within the years given, where the month buttons stop', async () => {
   const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />)
   const surface = await open(canvas)
@@ -312,9 +305,8 @@ test('the dropdowns jump to a year and a month within the years given, where the
 })
 
 // date-picker::REQ-003/AC-07: Enter on the previous-month button on February of the first year shows January and
-// disables the button under the focus, which keeps the focus, is announced as disabled, and stays where Tab and
-// Shift+Tab reach it. The clock is set within the years given, where the today button, next in the Tab order, can be
-// pressed (date-picker::REQ-004/AC-08).
+// disables the button under the focus. The clock is set within the years given, where the today button, next in the Tab
+// order, can be pressed (date-picker::REQ-004/AC-08).
 test('a month button that becomes disabled under the focus keeps it and stays in the Tab order', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   try {
@@ -338,15 +330,14 @@ test('a month button that becomes disabled under the focus keeps it and stays in
   }
 })
 
-// date-picker::REQ-003/AC-01, AC-05 as the popup opens: `defaultMonth` comes before the selected day, and May 2019,
-// before the first year, opens January 2020
+// date-picker::REQ-003/AC-01, date-picker::REQ-003/AC-05 as the popup opens: `defaultMonth` May 2019, before the first
+// year, with a selected day
 test('the popup opens on defaultMonth, brought within the years given', async () => {
   const canvas = mount(<DatePicker {...base} defaultMonth={new Date(2019, 4, 1)} defaultValue={new Date(2023, 2, 8)} />)
   expect(shownMonth(await open(canvas))).toBe('January 2020')
 })
 
-// date-picker::REQ-004/AC-02: with `value`, the app's day is selected, none with `null`, and the picker keeps showing
-// the app's day after reporting another until the app passes it
+// date-picker::REQ-004/AC-02
 test('a picker given a value shows the app\'s day selected until the app passes another', async () => {
   const onValueChange = vi.fn<(day: Date) => void>()
   const picker = (value: Date | null) => <DatePicker {...base} defaultMonth={new Date(2026, 11, 1)} value={value} onValueChange={onValueChange} />
@@ -368,8 +359,7 @@ test('a picker given a value shows the app\'s day selected until the app passes 
   })
 })
 
-// date-picker::REQ-004/AC-03: without `value`, the picker starts at the current day when given no `defaultValue`, at
-// none with `defaultValue` `null`, and keeps the day chosen
+// date-picker::REQ-004/AC-03
 test('a picker without a value starts at the current day or at none, and keeps the day chosen', async () => {
   const today = new Date()
   // A day of the current month other than the current day
@@ -387,8 +377,7 @@ test('a picker without a value starts at the current day or at none, and keeps t
   expect({ atFirst, chosen, none }).toEqual({ atFirst: [true], chosen: { count: 1, isOther: true }, none: [] })
 })
 
-// date-picker::REQ-004/AC-07: the current day is the browser's date when the popup opens, not when the picker was put on
-// the page or last opened: a picker left on the page past midnight marks and focuses the new day
+// date-picker::REQ-004/AC-07: a picker left on the page past midnight, read for the day it marks and the day it focuses
 test('the current day is the date when the popup opens', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   try {
@@ -409,8 +398,7 @@ test('the current day is the date when the popup opens', async () => {
   }
 })
 
-// date-picker::REQ-004/AC-04: on opening, the focus goes to the selected day in the month shown, otherwise the current
-// day, otherwise the first day of the month
+// date-picker::REQ-004/AC-04
 test('on opening, the focus goes to the selected day, else the current day, else the first of the month', async () => {
   const today = new Date()
   const other = today.getDate() === 1 ? 2 : 1
@@ -430,11 +418,8 @@ test('on opening, the focus goes to the selected day, else the current day, else
   expect(focused).toEqual([true, true, true])
 })
 
-// date-picker::REQ-004/AC-05 and Failure modes "the arrow keys past the first or last day": the arrows move a day and
-// a week, Home and End to the week's Monday and Sunday, across into the next month; on the last and on the first day
-// the popup can show, the focus stays. date-picker::REQ-003/AC-04 by the keyboard: the page keys show no month after
-// December of `toYear` or before January of `fromYear`, and the days of the year after or before, in the last and first
-// rows, are not offered.
+// date-picker::REQ-004/AC-05 and Failure modes "the arrow keys past the first or last day"; date-picker::REQ-003/AC-04
+// by the keyboard: the days of the year after or before, in the last and first rows, are not offered.
 test('the arrow keys, Home and End move the focus across the days and stop at the last and the first day', async () => {
   const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />)
   const surface = await open(canvas)
@@ -478,8 +463,7 @@ test('the arrow keys, Home and End move the focus across the days and stop at th
   ])
 })
 
-// date-picker::REQ-004/AC-06: December 2026, weeks from Monday, opens with Monday 30 November, which is chosen like
-// the month's own days
+// date-picker::REQ-004/AC-06: December 2026, weeks from Monday, opens with Monday 30 November
 test('a day of the month before, in the first row, can be chosen', async () => {
   const onValueChange = vi.fn<(day: Date) => void>()
   const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} onValueChange={onValueChange} />)
@@ -490,8 +474,8 @@ test('a day of the month before, in the first row, can be chosen', async () => {
   expect(reported(onValueChange)).toEqual([[2026, 11, 30, 0, 0, 0, 0]])
 })
 
-// date-picker::REQ-005/AC-01, AC-03, AC-04 and REQ-002/AC-05 in Chinese: the narrow weekday names, the year before the
-// month, the dropdowns' values, each day named by its full date with its weekday, the selected day's cell selected
+// date-picker::REQ-005/AC-01, date-picker::REQ-005/AC-03, date-picker::REQ-005/AC-04 and date-picker::REQ-002/AC-05 in
+// Chinese
 test('a picker in Chinese writes the weekdays, the caption and the days\' names in Chinese', async () => {
   const chinese = { popup: '选择日期', previousMonth: '上个月', nextMonth: '下个月', year: '年份', month: '月份', today: '今天' }
   const canvas = mount(
@@ -521,8 +505,7 @@ test('a picker in Chinese writes the weekdays, the caption and the days\' names 
   })
 })
 
-// date-picker::REQ-005/AC-01: `Intl` writes the day numbers too, in the language's digits, as it writes the year: in
-// Egyptian Arabic, Arabic-Indic digits
+// date-picker::REQ-005/AC-01 in Egyptian Arabic, whose digits are Arabic-Indic
 test('a picker in Egyptian Arabic writes the day numbers in the digits it writes the year in', async () => {
   const canvas = mount(<DatePicker {...base} locale="ar-EG" defaultValue={new Date(2026, 11, 16)} />)
   const surface = await open(canvas)
@@ -532,7 +515,7 @@ test('a picker in Egyptian Arabic writes the day numbers in the digits it writes
   }).toEqual({ day: '١٦', year: '٢٠٢٦' })
 })
 
-// date-picker::REQ-005/AC-06: the month shown is in a polite live region, which holds the new month once it changes
+// date-picker::REQ-005/AC-06
 test('a change of the month shown is announced', async () => {
   const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
   const status = within(surface).getByRole('status')
@@ -545,7 +528,7 @@ test('a change of the month shown is announced', async () => {
   })
 })
 
-// date-picker::REQ-005/AC-03: the current day's button is announced as the current date, and only it
+// date-picker::REQ-005/AC-03, counting the buttons marked as the current date
 test('the current day is announced as the current date', async () => {
   const today = new Date()
   const surface = await open(mount(<DatePicker {...base} toYear={today.getFullYear()} defaultValue={null} />))
@@ -553,7 +536,7 @@ test('the current day is announced as the current date', async () => {
   expect({ count: current.length, isToday: current[0] === ownDay(surface, today.getDate()) }).toEqual({ count: 1, isToday: true })
 })
 
-// date-picker::REQ-005/AC-02: the labels name the popup, the two month buttons, the two dropdowns and the today button
+// date-picker::REQ-005/AC-02
 test('the labels name the popup, the month buttons, the dropdowns and the today button', async () => {
   const named = { popup: 'Pick the day of the visit', previousMonth: 'Earlier', nextMonth: 'Later', year: 'Which year', month: 'Which month', today: 'Back to today' }
   const canvas = mount(<DatePicker {...base} labels={named} defaultValue={new Date(2026, 11, 16)} />)
@@ -568,7 +551,7 @@ test('the labels name the popup, the month buttons, the dropdowns and the today 
   }).toEqual({ popup: 1, buttons: [1, 1], dropdowns: [1, 1], today: 1 })
 })
 
-// date-picker::REQ-005/AC-05: the week starts on Monday unless the app passes another first day
+// date-picker::REQ-005/AC-05
 test.each([
   [undefined, '一'],
   [0, '日'],
@@ -580,7 +563,7 @@ test.each([
   expect((await calendar()).querySelector('th')?.textContent).toBe(first)
 })
 
-// date-picker::REQ-001/AC-03: the trigger is announced as a button that opens a dialog, and as expanded while it is open
+// date-picker::REQ-001/AC-03; the trigger is also announced as expanded while it is open
 test('the trigger is announced as opening a dialog, expanded while open', async () => {
   const canvas = mount(<DatePicker {...base} />)
   const trigger = opener(canvas)
@@ -593,8 +576,7 @@ test('the trigger is announced as opening a dialog, expanded while open', async 
   ])
 })
 
-// date-picker::REQ-001/AC-02 and selection-look::REQ-005, in either look: the trigger at rest, and while the popup is
-// open, its chevron turned 180°
+// date-picker::REQ-001/AC-02 and selection-look::REQ-005, in either look
 test('the trigger shows its look at rest and while the popup is open, its chevron turned', async () => {
   const canvas = mount(
     <div className="flex gap-3">
@@ -618,10 +600,9 @@ test('the trigger shows its look at rest and while the popup is open, its chevro
   })
 })
 
-// date-picker::REQ-006/AC-03 and selection-look::REQ-005, in either look: a dropdown is drawn as a trigger at rest and
-// under the pointer, and keeps its look under the pointer while a click has its list open, not the open look of the
-// select's and the date picker's triggers (selection-look, the boundary on a dropdown while its list is open). The
-// click's focus is focus from the pointer, so no glow is among its shadows (components::REQ-001/AC-01).
+// date-picker::REQ-006/AC-03 and selection-look::REQ-005, in either look, with a dropdown's list opened by a click
+// (selection-look, the boundary on a dropdown while its list is open). The click's focus is focus from the pointer, so
+// no glow is among its shadows (components::REQ-001/AC-01).
 test('a dropdown is drawn as a trigger at rest and under the pointer, and keeps that look while its list is open', async () => {
   const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
   const year = within(surface).getByRole('combobox', { name: 'Year' })
@@ -637,8 +618,8 @@ test('a dropdown is drawn as a trigger at rest and under the pointer, and keeps 
   })
 })
 
-// date-picker::REQ-001/AC-05: a disabled picker keeps its look under the pointer, and neither a click nor the keyboard
-// opens it. The pointer is moved onto it whatever lies there, since a disabled trigger lets the pointer through.
+// date-picker::REQ-001/AC-05 on a disabled picker. The pointer is moved onto it whatever lies there, since a disabled
+// trigger lets the pointer through.
 test('a disabled picker ignores the pointer and cannot be opened', async () => {
   const onValueChange = vi.fn<(day: Date) => void>()
   const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} onValueChange={onValueChange} disabled />)
@@ -657,8 +638,7 @@ test('a disabled picker ignores the pointer and cannot be opened', async () => {
   })
 })
 
-// date-picker::REQ-002/AC-03 with components::REQ-014/AC-01: a scroll outside the open popup, of an area or of the page,
-// closes it
+// date-picker::REQ-002/AC-03 with components::REQ-014/AC-01: a scroll of an area and of the page
 test('a scroll outside the open popup closes it', async () => {
   const canvas = mount(<InScrollingArea />)
   const area = canvas.querySelector<HTMLElement>('[data-area]')
@@ -675,10 +655,9 @@ test('a scroll outside the open popup closes it', async () => {
   expect(window.scrollY).toBe(60)
 })
 
-// date-picker::REQ-002/AC-03 with components::REQ-014/AC-02: a resize of the window keeps the popup open and moves it
-// with its trigger, 6px below it on its left edge. The window grows wider, so the centred trigger moves and the popup
-// still fits on its left edge, and taller, which shrinks the scrolled area's range, so the browser clamps its scroll
-// and fires a scroll, which is the resize's.
+// date-picker::REQ-002/AC-03 with components::REQ-014/AC-02. The window grows wider, so the centred trigger moves and
+// the popup still fits on its left edge, and taller, which shrinks the scrolled area's range, so the browser clamps its
+// scroll and fires a scroll, which is the resize's.
 test('a resize of the window moves the open popup with its trigger and leaves it open', async () => {
   const canvas = mount(<InScrollingArea />)
   const area = canvas.querySelector<HTMLElement>('[data-area]')
@@ -699,10 +678,9 @@ test('a resize of the window moves the open popup with its trigger and leaves it
   })
 })
 
-// date-picker::REQ-002/AC-09: in a window 240px tall the popup fits neither below nor above a trigger 60px or 150px
-// down. It opens 6px from the trigger on the side with more room and ends 5px inside the window; the selected day, in
-// its fifth row, is scrolled into view inside it, not by scrolling the page, which would close it; and a scroll inside
-// the popup leaves it open.
+// date-picker::REQ-002/AC-09: in a window 240px tall, with a trigger 60px or 150px down. The selected day, in its fifth
+// row, is scrolled into view inside the popup, not by scrolling the page, which would close it; and a scroll inside the
+// popup leaves it open.
 test.each([
   { top: 60, side: 'below' },
   { top: 150, side: 'above' },
@@ -741,12 +719,11 @@ test.each([
   })
 })
 
-// date-picker::REQ-002/AC-08: a popup that would cross the window's right edge with its left edge on the trigger's
-// stands with its right edge on the trigger's (a 160px trigger 20px from the right of a 400px window); where that would
-// cross the left edge (a 96px trigger in the middle of a 320px window), it stands within the window, on one of its
-// edges. Neither scrolls the page sideways. Base UI puts the popup on a whole pixel while its width, set by the today
-// button's text, need not be whole, so its edges are measured to the nearest pixel; adding 0 makes the -0 that a
-// fraction below 0 rounds to (as on CI's Linux Chromium) the 0 that toEqual expects.
+// date-picker::REQ-002/AC-08: a 160px trigger 20px from the right of a 400px window, and a 96px trigger in the middle
+// of a 320px window, where the popup would cross the left edge too. Neither scrolls the page sideways. Base UI puts the
+// popup on a whole pixel while its width, set by the today button's text, need not be whole, so its edges are measured
+// to the nearest pixel; adding 0 makes the -0 that a fraction below 0 rounds to (as on CI's Linux Chromium) the 0 that
+// toEqual expects.
 test('a popup that would cross the window\'s right edge lines up with the trigger\'s right edge, or keeps within the window', async () => {
   const px = (length: number) => Math.round(length) + 0
   const place = async (width: number, justifyContent: string, triggerWidth: number) => {
@@ -782,9 +759,8 @@ test('a popup that would cross the window\'s right edge lines up with the trigge
   })
 })
 
-// date-picker::REQ-002/AC-10: in a window 280px wide, a picker in French, whose caption row needs 298px on one line,
-// opens a popup as wide as the window, with the month buttons and the today button on a second line 4px under the
-// dropdowns, at its end; the page does not scroll sideways
+// date-picker::REQ-002/AC-10: in a window 280px wide, a picker in French, whose caption row needs 298px on one line;
+// the page does not scroll sideways
 test('a popup wider than the window is as wide as it, with the buttons on a second line of the caption row', async () => {
   await page.viewport(280, viewport.height)
   const french = { ...labels, today: 'Aujourd’hui' }
@@ -808,10 +784,8 @@ test('a popup wider than the window is as wide as it, with the buttons on a seco
   })
 })
 
-// date-picker::REQ-006/AC-06: a day under the pointer shows the wash; the selected day keeps its `--primary` ground and
-// `--primary-foreground` heavier text under the pointer; the current day, not selected, has its number in `--primary` in
-// the heavier weight. On Wednesday 16 December 2026, with Tuesday 1 selected and Monday 28 plain, none of them a
-// weekend day (date-picker::REQ-006/AC-10).
+// date-picker::REQ-006/AC-06, on Wednesday 16 December 2026, with Tuesday 1 selected and Monday 28 plain, none of them
+// a weekend day (date-picker::REQ-006/AC-10).
 test('a day under the pointer shows the wash, the selected day keeps its fill, the current day its colour', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   try {
@@ -830,7 +804,7 @@ test('a day under the pointer shows the wash, the selected day keeps its fill, t
     await userEvent.hover(selected)
     const fill = computed('color', 'var(--primary)')
     const transparent = computed('color', 'transparent')
-    // selection-look::REQ-006: the selected day casts its shadow, in either look
+    // selection-look::REQ-006 on the selected day, in either look
     const selectedShadow = inEachLook(() => cast(getComputedStyle(selected).boxShadow))
     expect(selectedShadow).toEqual(inEachLook(() => cast(computed('box-shadow', 'var(--shadow-selected-day)'))))
     expect({ atRest, hovered, selected: look(selected) }).toEqual({
@@ -846,10 +820,10 @@ test('a day under the pointer shows the wash, the selected day keeps its fill, t
   }
 })
 
-// date-picker::REQ-006/AC-10 with REQ-005/AC-05, wired to the grid, in a week from Sunday with the clock on Saturday 19
-// December 2026: the weekday names of each column, the current day on a weekend (19), a weekend day and a weekday of
-// the month (Sunday 20, Friday 18), and a weekend day of the month before (Sunday 29 November). Which column each
-// weekend day falls in, and which look wins on a weekend day, are checked in
+// date-picker::REQ-006/AC-10 with date-picker::REQ-005/AC-05, wired to the grid, in a week from Sunday with the clock
+// on Saturday 19 December 2026: the weekday names of each column, the current day on a weekend (19), a weekend day and
+// a weekday of the month (Sunday 20, Friday 18), and a weekend day of the month before (Sunday 29 November). Which
+// column each weekend day falls in, and which look wins on a weekend day, are checked in
 // packages/ui/tests/date-picker-weekend.test.ts.
 test('in a week from Sunday, the weekend columns\' names and weekend days are in the weekend colours', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -877,8 +851,8 @@ test('in a week from Sunday, the weekend columns\' names and weekend days are in
   }
 })
 
-// date-picker::REQ-006/AC-07: keyboard focus on a day, on the selected day (in its text's colour, on its fill) and on a
-// dropdown; the day focused as the popup opens from a press on the trigger shows none
+// date-picker::REQ-006/AC-07 on a day, on the selected day and on a dropdown; and on the day focused as the popup opens
+// from a press on the trigger
 test('keyboard focus outlines a day, the selected day and a dropdown, and focus from the pointer does not', async () => {
   const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />)
   await open(canvas)
@@ -892,7 +866,8 @@ test('keyboard focus outlines a day, the selected day and a dropdown, and focus 
   await userEvent.keyboard('{ArrowLeft}')
   const selected = focused()
   const selectedFocus = keyboardFocus(selected)
-  // The day is the popup's last control, so Tab moves on to its first, a dropdown (date-picker::REQ-002/AC-05, AC-07)
+  // The day is the popup's last control, so Tab moves on to its first, a dropdown (date-picker::REQ-002/AC-05,
+  // date-picker::REQ-002/AC-07)
   await userEvent.keyboard('{Tab}')
   const dropdown = { tag: focused().tagName, focus: keyboardFocus(focused()) }
   const isSelected = selected.closest('[role="gridcell"]')?.getAttribute('aria-selected')
@@ -904,13 +879,13 @@ test('keyboard focus outlines a day, the selected day and a dropdown, and focus 
   })
 })
 
-// components::REQ-001/AC-01 and date-picker::REQ-006/AC-07: a dropdown that a click focuses shows no keyboard focus,
-// though Chromium counts that focus as keyboard focus (`:focus-visible`) on a `<select>`; a key pressed on it shows its
-// keyboard focus, as Chromium shows a clicked button's; and once the focus has left it, Shift+Tab back onto it shows its
-// keyboard focus, whatever the pointer did before. A click opens the dropdown's list and a second click closes it. Each
-// key is pressed while the list is closed: a key pressed while it was open showed the keyboard focus in Chromium on
-// macOS and not in the CI's Chromium on Linux. The last pair of clicks focuses it from the pointer again, so that the
-// focus leaves it while it shows none.
+// components::REQ-001/AC-01 and date-picker::REQ-006/AC-07 on a dropdown that a click focuses, though Chromium counts
+// that focus as keyboard focus (`:focus-visible`) on a `<select>`; a key pressed on it shows its keyboard focus, as
+// Chromium shows a clicked button's; and once the focus has left it, Shift+Tab back onto it shows its keyboard focus,
+// whatever the pointer did before. A click opens the dropdown's list and a second click closes it. Each key is pressed
+// while the list is closed: a key pressed while it was open showed the keyboard focus in Chromium on macOS and not in
+// the CI's Chromium on Linux. The last pair of clicks focuses it from the pointer again, so that the focus leaves it
+// while it shows none.
 test('a dropdown the pointer focuses shows no keyboard focus until a key is pressed on it', async () => {
   const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
   const year = within(surface).getByRole('combobox', { name: 'Year' })

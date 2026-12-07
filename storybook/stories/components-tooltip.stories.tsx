@@ -1,8 +1,7 @@
-// components::REQ-008, the tooltip's part of components::REQ-014 and the shared states of components::REQ-001 on the
-// Tooltip, in a consumer of the kit. The owner confirms the Tooltip's look on these stories, switching the theme and
-// light/dark with the toolbar (components::CON-002): hovering the trigger of `Default` shows it open and close with
-// no motion, and `Open` shows it open with no arrow. What the pointer, the keyboard, scrolls and resizes do to it is
-// checked with a real pointer and keyboard in tests/components-tooltip.test.tsx.
+// components::REQ-008, the tooltip's part of components::REQ-014, the shared states of components::REQ-001 and
+// components::CON-002 on the Tooltip, in a consumer of the kit: hovering the trigger of `Default` shows it open and
+// close, and `Open` shows it open. What the pointer, the keyboard, scrolls and resizes do to it is checked with a real
+// pointer and keyboard in tests/components-tooltip.test.tsx.
 import { Button, Tooltip, type TooltipProps } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { RefreshCw } from 'lucide-react'
@@ -57,10 +56,9 @@ export const Default: Story = {
   ),
 }
 
-// The tooltip open, for the owner to confirm its look. components::REQ-008/AC-02 and AC-04, components::REQ-001/AC-03
-// and package::REQ-002/AC-01: 6px below its trigger, the `--tooltip` ground, `--tooltip-foreground` text, no border and
-// the `--shadow-pop` shadow; nothing clips or covers it; it holds only its text, so it draws no arrow, and it plays no
-// animation or transition as it opens
+// The tooltip open, for the owner to confirm its look. components::REQ-008/AC-02, components::REQ-008/AC-04,
+// components::REQ-001/AC-03 and package::REQ-002/AC-01; also read: that nothing clips or covers it, that it holds only
+// its text, which is how the lack of an arrow shows, and that it plays no animation or transition as it opens
 export const Open: Story = {
   render: () => <Tooltip text="Reload the list from disk">{refresh}</Tooltip>,
   play: async ({ canvasElement }) => {
@@ -94,9 +92,8 @@ export const Open: Story = {
   },
 }
 
-// components::REQ-008/AC-04: a warning line the caller passes shows on its own line after the text, in
-// `--tooltip-warning`, while the text keeps `--tooltip-foreground`; components::REQ-008/AC-03: the trigger's description
-// is the text followed by the warning line
+// components::REQ-008/AC-04: a warning line the caller passes; components::REQ-008/AC-03: the trigger's description is
+// read with the warning line in it
 export const Warning: Story = {
   render: () => (
     <Tooltip text="Delete the selected files" warning="This cannot be undone">
@@ -128,7 +125,7 @@ export const Warning: Story = {
 
 const sides = ['top', 'right', 'bottom', 'left'] as const satisfies readonly NonNullable<TooltipProps['side']>[]
 
-// components::REQ-008/AC-02: each side the caller can choose, 6px from the trigger on that side
+// components::REQ-008/AC-02: each side the caller can choose
 export const Sides: Story = {
   render: () => (
     <div className="flex items-center gap-24 p-16">
@@ -159,7 +156,7 @@ export const Sides: Story = {
   },
 }
 
-// components::REQ-008/AC-02: a trigger with no room below it shows its tooltip 6px above it
+// components::REQ-008/AC-02: a trigger with no room below it
 export const NearBottom: Story = {
   render: () => (
     <div className="fixed bottom-3 left-3">
@@ -172,7 +169,7 @@ export const NearBottom: Story = {
   },
 }
 
-// components::REQ-001/AC-05: text longer than the tooltip's 440px wraps onto more lines and is not cut
+// components::REQ-001/AC-05: text longer than the tooltip is wide
 export const LongText: Story = {
   render: () => (
     <Tooltip text="Reload every list in this window from disk, including the lists of projects that are closed, which can take a while on a slow disk">
@@ -191,8 +188,9 @@ export const LongText: Story = {
   },
 }
 
-// components::REQ-001/AC-01 with the tooltip: keyboard focus on the trigger shows the keyboard's outline and opens the
-// tooltip, for the owner to confirm; focus moved by a script shows it when no pointer has been used on the page
+// components::REQ-001/AC-01 with the tooltip: keyboard focus on the trigger, after which the story waits for the
+// tooltip to open, for the owner to confirm; focus moved by a script shows the keyboard's outline when no pointer has
+// been used on the page
 export const KeyboardFocus: Story = {
   render: () => <Tooltip text="Reload the list from disk">{refresh}</Tooltip>,
   play: async ({ canvasElement }) => {
@@ -201,8 +199,8 @@ export const KeyboardFocus: Story = {
   },
 }
 
-// components::REQ-014/AC-01 and AC-02: a tooltip above an area that scrolls, and one at the end of that area's content,
-// on a page that scrolls, for the tests
+// components::REQ-014/AC-01 and components::REQ-014/AC-02: a tooltip above an area that scrolls, and one at the end of
+// that area's content, on a page that scrolls, for the tests
 export const InScrollingArea: Story = {
   render: () => (
     <div className="flex flex-col gap-3">

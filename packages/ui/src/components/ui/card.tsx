@@ -5,13 +5,10 @@ import { cn } from "cn"
 import { createContext, useContext, useId, type ComponentProps, type ReactNode } from "react"
 import { focusVisibleClass } from "../../lib/focus"
 
-// components::REQ-006, restyled from shadcn/ui's Mira card to the kit's look and scale (components::CON-003): a card
-// and the parts it stacks, each optional — a header (a title, a description under it and an action at its top-right
-// corner), the content and a footer. The parts stand apart from each other and from the card's top and bottom edges by
-// the spacing of the card's size, and keep it from its side edges. Mira passes that spacing to the parts in a CSS
-// variable of its own; the kit's components read no variable but the tokens and Tailwind's (components::CON-004), so
-// the parts read the size of the card they are in from React instead, which a card inside another card's content
-// sets for its own parts.
+// components::REQ-006, components::CON-003: a card and the parts it stacks. Mira passes the card's spacing to the parts
+// in a CSS variable of its own; the kit's components read no variable but the tokens and Tailwind's
+// (components::CON-004), so the parts read the size of the card they are in from React instead, which a card inside
+// another card's content sets for its own parts.
 type Size = "default" | "sm"
 const CardSize = createContext<Size>("default")
 
@@ -24,13 +21,11 @@ const slot = {
   footer: "card-footer",
 }
 
-// An image placed directly in the card spans its full width; as the card's first child it runs to the top edge and as
-// its last child to the bottom edge (components::REQ-006/AC-05). The card clips it, so its corners follow the card's
-// inside its border. A `selectable` card is a toggle button drawn as a choice (components::REQ-006 `selectable`,
-// selection-look::REQ-001 to REQ-003). Its chosen border is the card's own, which lies outside the box its children
-// fill, so an image at its edge does not cover it; the outline of keyboard focus (components::REQ-001/AC-01) is painted
-// after the children. Disabled, the card is muted and lets the pointer through (components::REQ-001/AC-02). No colour
-// changes with a transition (components::REQ-001/AC-04).
+// An image placed directly in the card (components::REQ-006/AC-05): the card clips it inside its border. A `selectable`
+// card (components::REQ-006, selection-look::REQ-001, selection-look::REQ-002, selection-look::REQ-003): its chosen
+// border is the card's own, which lies outside the box its children fill, so an image at its edge does not cover it;
+// the outline of keyboard focus (components::REQ-001/AC-01) is painted after the children. A disabled card lets the
+// pointer through (components::REQ-001/AC-02). components::REQ-001/AC-04.
 const cardVariants = cva(
   "group/card flex flex-col overflow-hidden rounded-lg border text-sm has-[>img:first-child]:pt-0 has-[>img:last-child]:pb-0",
   {
@@ -58,10 +53,8 @@ type CardBase = {
   size?: Size
 }
 type StaticCardProps = CardBase & Omit<ComponentProps<"div">, "className"> & { variant?: "default" | "dashed" }
-// components::REQ-006/AC-02: a `selectable` card is a button that reports whether it is pressed. It starts unpressed
-// unless the caller passes `pressed` or `defaultPressed`. It renders a `<div>` with the button role, so the parts
-// inside it stay valid markup and it takes the same place in a layout as a card of any other variant. Screen readers
-// announce the button by its content, so a selectable card without content fails the type check (components::CON-001).
+// components::REQ-006/AC-02, components::CON-001. A `selectable` card renders a `<div>` with the button role, so the
+// parts inside it stay valid markup and it takes the same place in a layout as a card of any other variant.
 type SelectableCardProps = CardBase &
   Omit<TogglePrimitive.Props, "children" | "className" | "nativeButton" | "render" | "value"> & {
     variant: "selectable"
@@ -134,8 +127,7 @@ const partVariants = cva("", {
   ],
 })
 
-// The title in column one with the description under it, and the action at the top-right corner beside both
-// (components::REQ-006/AC-04)
+// The title and the description in column one, the action in column two beside both (components::REQ-006/AC-04)
 function CardHeader({ className, ...props }: ComponentProps<"div">) {
   const size = useContext(CardSize)
   return (
@@ -151,7 +143,7 @@ function CardHeader({ className, ...props }: ComponentProps<"div">) {
   )
 }
 
-// A pressed `selectable` card shows its title in `--primary-strong` (selection-look::REQ-003/AC-01)
+// The title of a pressed `selectable` card (selection-look::REQ-003/AC-01)
 function CardTitle({ className, ...props }: ComponentProps<"div">) {
   return (
     <div

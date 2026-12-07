@@ -51,8 +51,7 @@ const cancellings: [string, (box: HTMLElement) => Promise<void>][] = [
   ['the cancel button', (box) => userEvent.click(button(box, 'Cancel'))],
 ]
 
-// components::REQ-010/AC-02, and AC-03 on closing: Esc and cancel close the dialog without running the action, and
-// focus returns to the button that opened it
+// components::REQ-010/AC-02, components::REQ-010/AC-03
 test.each(cancellings)('%s cancels the dialog and returns focus to its opener', async (_, cancel) => {
   const spy = onConfirm()
   const canvas = mount(<Default />)
@@ -62,9 +61,9 @@ test.each(cancellings)('%s cancels the dialog and returns focus to its opener', 
   expect(spy).not.toHaveBeenCalled()
 })
 
-// components::REQ-010/AC-02, and AC-03 on keeping focus inside: a click on the scrim leaves the dialog open and runs
-// nothing. The click puts focus on the page, as a press on anything that takes no focus does, and the next Tab brings
-// it back into the dialog rather than onto the page behind it: the browser moves on from cancel, where focus was.
+// components::REQ-010/AC-02, components::REQ-010/AC-03, with a click on the scrim. The click puts focus on the page, as
+// a press on anything that takes no focus does, and the next Tab brings it back into the dialog rather than onto the
+// page behind it: the browser moves on from cancel, where focus was.
 test('a click on the scrim leaves the dialog open', async () => {
   const spy = onConfirm()
   const canvas = mount(<Default />)
@@ -83,8 +82,7 @@ test('a click on the scrim leaves the dialog open', async () => {
   }).toEqual({ open: true, afterClick: 'BODY', afterTab: true, called: 0 })
 })
 
-// components::REQ-010/AC-03: opened from the keyboard, focus moves onto cancel, and Tab and Shift+Tab cycle between
-// cancel and the confirming action without leaving the dialog
+// components::REQ-010/AC-03
 test('keyboard focus moves onto cancel and Tab and Shift+Tab stay inside the dialog', async () => {
   const canvas = mount(<Default />)
   const { box } = await openByKeyboard(canvas)
@@ -125,8 +123,8 @@ function Recorder({ log }: { log: string[] }) {
   )
 }
 
-// components::REQ-010/AC-04: activating the confirming action from the keyboard runs the action once and closes the
-// dialog, which reports the action before it reports closing; focus returns to the opener
+// components::REQ-010/AC-04 from the keyboard: the dialog reports the action before it reports closing, and focus
+// returns to the opener
 test('the confirming action runs once, is reported before the dialog closes, and returns focus', async () => {
   const spy = onConfirm()
   const canvas = mount(<Default />)
@@ -144,8 +142,7 @@ test('the confirming action runs once, is reported before the dialog closes, and
   expect(log).toEqual(['confirm', 'open false'])
 })
 
-// components::REQ-010/AC-05: the box is `min(520px, 88vw)` wide, centred on the window, 7vh below its top: 520px in a
-// window wide enough for it, and 88% of a narrower one
+// components::REQ-010/AC-05, in a window wide enough for the box and in a narrower one
 test.each([
   [1200, { width: 520, left: 340, top: 56 }],
   [400, { width: 352, left: 24, top: 56 }],
@@ -157,7 +154,7 @@ test.each([
   expect({ width: rect.width, left: rect.left, top: rect.top }).toEqual(expected)
 })
 
-// components::REQ-010/AC-07: the wheel over a body taller than the room left scrolls the body, down to its last line
+// components::REQ-010/AC-07, by the wheel over the body, down to its last line
 test('the wheel scrolls a long body to its last line', async () => {
   const canvas = mount(<LongBody />)
   const { box } = await openByKeyboard(canvas)
@@ -170,8 +167,8 @@ test('the wheel scrolls a long body to its last line', async () => {
   await vi.waitFor(() => expect(below()).toBe(false))
 })
 
-// components::REQ-010/AC-09: Esc in a dialog opened from inside an open drawer closes only the dialog, returning focus
-// to the drawer's button that opened it; the next Esc closes the drawer
+// components::REQ-010/AC-09: focus returns to the drawer's button that opened the dialog; the next Esc closes the
+// drawer
 test('Esc closes a dialog opened inside a drawer and leaves the drawer open', async () => {
   const canvas = mount(<InsideDrawer />)
   const opener = button(canvas, 'Open details')
@@ -195,9 +192,8 @@ test('Esc closes a dialog opened inside a drawer and leaves the drawer open', as
   await vi.waitFor(() => expect({ drawer: isOpen('dialog'), focus: document.activeElement }).toEqual({ drawer: false, focus: opener }))
 })
 
-// components::REQ-001/AC-01 on the dialog: opened from the keyboard, cancel takes focus showing keyboard focus; opened
-// by the pointer, without an outline. Each opens a dialog on a fresh page: Chromium carries a focus
-// ring over from an element that showed one to the next element focused by script.
+// components::REQ-001/AC-01 on the dialog, opened from the keyboard and by the pointer. Each opens a dialog on a fresh
+// page: Chromium carries a focus ring over from an element that showed one to the next element focused by script.
 test.each([
   ['the keyboard', openByKeyboard, true],
   ['the pointer', openByPointer, false],

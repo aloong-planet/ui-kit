@@ -1,9 +1,8 @@
-// components::REQ-004, the select's part of components::REQ-014 and the shared states of components::REQ-001 on the
-// Select, in a consumer of the kit. The owner confirms the Select's look on these stories, the popup included,
-// switching the theme and light/dark with the toolbar (components::CON-002). Its look under the pointer and under
-// keyboard focus, its keys, and what scrolls and resizes do to an open popup are checked with a real pointer and
-// keyboard in tests/components-select.test.tsx, since a play function's events do not make the browser apply `:hover`
-// or `:focus-visible`.
+// components::REQ-004, the select's part of components::REQ-014, the shared states of components::REQ-001 and
+// components::CON-002 on the Select, in a consumer of the kit. Its look under the pointer and under keyboard focus, its
+// keys, and what scrolls and resizes do to an open popup are checked with a real pointer and keyboard in
+// tests/components-select.test.tsx, since a play function's events do not make the browser apply `:hover` or
+// `:focus-visible`.
 import { Button, Select } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
@@ -54,9 +53,8 @@ export const Default: StoryObj<{ onValueChange: (value: Sort) => void; onClick: 
       </div>
     )
   },
-  // components::REQ-004/AC-01 at rest and AC-06, and package::REQ-002/AC-01: the trigger, named by the label passed,
-  // shows the selected option's label, not its value, in a `--background` ground with a 1px `--border-strong` border,
-  // 28px tall like the button beside it, and its chevron unturned
+  // components::REQ-004/AC-01 at rest, components::REQ-004/AC-06 and package::REQ-002/AC-01: the trigger, found by the
+  // label passed, is read against the button beside it
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('combobox', { name: 'Sort by' })
     const chevron = trigger.querySelector('svg')
@@ -77,12 +75,9 @@ export const Default: StoryObj<{ onValueChange: (value: Sort) => void; onClick: 
   },
 }
 
-// The popup open, for the owner to confirm its look. components::REQ-004/AC-02 below the trigger, AC-03 and AC-07, and
-// components::REQ-001/AC-03: the popup opens 6px below the trigger with its left edge on the trigger's and as wide as
-// the trigger, since its options are shorter; it is a floating surface (`--popover` ground, 1px `--border-strong`
-// border, `--shadow-pop`) that nothing clips (components::REQ-014's floating surfaces); the selected option shows its
-// label in `--primary-strong` and the check in `--primary`, and every option keeps room for the check, so the labels
-// share their left and right edges.
+// The popup open, for the owner to confirm its look. components::REQ-004/AC-02 below the trigger,
+// components::REQ-004/AC-03, components::REQ-004/AC-07 and components::REQ-001/AC-03: the popup is as wide as the
+// trigger, since its options are shorter; that nothing clips it (components::REQ-014) is read as well.
 export const Open: Story = {
   render: () => <Select className="w-40" aria-label="Sort by" options={sorts} defaultValue="name" />,
   play: async ({ canvas }) => {
@@ -133,8 +128,8 @@ export const Open: Story = {
   },
 }
 
-// components::REQ-004/AC-04: options in groups, parted by a 1px `--border` divider. The divider is drawn, not announced,
-// so it is found as the element between the two groups.
+// components::REQ-004/AC-04: options in groups. The divider is drawn, not announced, so it is found as the element
+// between the two groups.
 export const Groups: Story = {
   render: () => (
     <Select
@@ -166,10 +161,9 @@ export const Groups: Story = {
   },
 }
 
-// components::REQ-004/AC-10, for the owner to confirm the look: groups under their headings, a heading 24px tall in
-// `text-xs` (11px) semibold and `--muted-foreground` with its text in line with the options' labels, and announced as
-// the name of its group, not as an option. How the pointer and the keyboard pass over a heading is checked in
-// tests/components-select.test.tsx.
+// components::REQ-004/AC-10, for the owner to confirm the look: the story measures each heading's height, type and
+// colour, where its text starts, and that it names its group. How the pointer and the keyboard pass over a heading is
+// checked in tests/components-select.test.tsx.
 export const GroupHeadings: Story = {
   render: () => (
     <Select
@@ -219,7 +213,7 @@ export const GroupHeadings: Story = {
   },
 }
 
-// components::REQ-004/AC-02: a trigger with no room below it opens its popup 6px above it
+// components::REQ-004/AC-02: a trigger with no room below it
 export const NearBottom: Story = {
   render: () => (
     <div className="fixed bottom-3 left-3">
@@ -234,7 +228,7 @@ export const NearBottom: Story = {
   },
 }
 
-// components::REQ-004/AC-02: options that do not fit the window scroll inside the popup, which stays in the window
+// components::REQ-004/AC-02: options that do not fit the window; the popup's place in the window is read as well
 export const LongList: Story = {
   render: () => <Select className="w-40" aria-label="Project" options={many} defaultValue="1" />,
   play: async ({ canvas }) => {
@@ -249,10 +243,8 @@ export const LongList: Story = {
   },
 }
 
-// components::REQ-004/AC-07: a popup at least as wide as its trigger and as wide as its longest option within the room
-// from the trigger's left edge to the window's right edge, on the trigger's left edge, cutting with an ellipsis an
-// option longer than that room. The triggers stand 40% of the window's width in from its left edge, so a popup that
-// moved left to fit its longest option would leave the trigger's left edge.
+// components::REQ-004/AC-07: the triggers stand 40% of the window's width in from its left edge, so a popup that moved
+// left to fit its longest option would leave the trigger's left edge.
 export const Widths: Story = {
   render: () => (
     <div className="flex flex-col items-start gap-3 ps-[40vw]">
@@ -303,9 +295,9 @@ export const Widths: Story = {
   },
 }
 
-// components::REQ-014/AC-01 and AC-02: a select above an area that scrolls, on a page that scrolls, with more options
-// than its popup shows. The area is 40% of the window's height around content of a fixed height, so a taller window
-// shortens how far it scrolls, and the trigger is centred, so a narrower window moves it.
+// components::REQ-014/AC-01 and components::REQ-014/AC-02: a select above an area that scrolls, on a page that scrolls,
+// with more options than its popup shows. The area is 40% of the window's height around content of a fixed height, so a
+// taller window shortens how far it scrolls, and the trigger is centred, so a narrower window moves it.
 export const InScrollingArea: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
@@ -320,8 +312,8 @@ export const InScrollingArea: Story = {
   ),
 }
 
-// components::REQ-001/AC-02: a disabled select shows its muted look; `onValueChange` is read by the tests to see that
-// no option gets selected
+// components::REQ-001/AC-02: a disabled select; `onValueChange` is read by the tests to see that no option gets
+// selected
 export const Disabled: StoryObj<{ onValueChange: (value: Sort) => void }> = {
   args: { onValueChange: fn() },
   render: ({ onValueChange }) => (
@@ -341,8 +333,8 @@ export const KeyboardFocus: Story = {
   },
 }
 
-// components::REQ-001/AC-05: a selected label longer than the trigger stays on one line and is cut with an ellipsis,
-// and the trigger keeps its height inside its column
+// components::REQ-001/AC-05: a selected label longer than the trigger; the trigger's height and its place inside its
+// column are measured as well
 export const LongLabel: Story = {
   render: () => (
     <div className="w-36 border border-dashed border-border-strong p-2">
@@ -371,11 +363,10 @@ export const LongLabel: Story = {
   },
 }
 
-// components::REQ-016/AC-02, for the owner to confirm the look: a select given a value none of its options, here a sort
-// the app stored that its options no longer hold, shows no text in its trigger, and its open popup marks no option
-// selected. One trigger has a fixed width and one the width of its content, beside a select with a selected option.
-// The options are typed only as `string`, as options built from data fetched at run time are, which lets such a value
-// through the type check.
+// components::REQ-016/AC-02, for the owner to confirm the look: a select given a value none of its options holds, here
+// a sort the app stored that its options no longer hold. One trigger has a fixed width and one the width of its
+// content, beside a select with a selected option. The options are typed only as `string`, as options built from data
+// fetched at run time are, which lets such a value through the type check.
 export const ValueNoneOfOptions: Story = {
   render: () => {
     const options: readonly { value: string; label: string }[] = sorts

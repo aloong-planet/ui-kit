@@ -67,7 +67,7 @@ export function tableTokens(lines: string[]): string[] {
   return found
 }
 
-// The look tokens: those of the rows from `--choice` on (theming::REQ-004)
+// The look tokens (theming::REQ-004)
 export function lookTokens(lines: string[]): string[] {
   const tokens = tableTokens(lines)
   const first = tokens.indexOf('--choice')

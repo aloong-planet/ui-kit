@@ -1,7 +1,6 @@
-// components::REQ-006 and the shared states of components::REQ-001 on the Card, in a consumer of the kit. The owner
-// confirms the Card's look on these stories, switching the theme and light/dark with the toolbar (components::CON-002).
-// A selectable card's look under the pointer and under keyboard focus, and its keys, are checked with a real pointer
-// and keyboard in tests/components-card.test.tsx, since a play function's events do not make the browser apply
+// components::REQ-006, the shared states of components::REQ-001 and components::CON-002 on the Card, in a consumer of
+// the kit. A selectable card's look under the pointer and under keyboard focus, and its keys, are checked with a real
+// pointer and keyboard in tests/components-card.test.tsx, since a play function's events do not make the browser apply
 // `:hover` or `:focus-visible`.
 import {
   Badge,
@@ -53,10 +52,8 @@ function Full(props: CardProps & { 'data-card': string }) {
   )
 }
 
-// components::REQ-006/AC-01 `default` row on a card given no variant, AC-04, and package::REQ-002/AC-01: the `--card`
-// ground, a 1px `--border` border, `--card-foreground` text in `text-sm` (12.5px) and `rounded-lg` corners (8.75px);
-// the title in `text-sm` semibold, the description under it in `text-xs` (11px) and `--muted-foreground`, the action
-// at the header's top-right corner beside them, and the footer's items in a row
+// components::REQ-006/AC-01 `default` row on a card given no variant, components::REQ-006/AC-04, and
+// package::REQ-002/AC-01
 export const Default: Story = {
   render: () => <Full data-card="default" className="w-80" />,
   play: async ({ canvasElement }) => {
@@ -99,9 +96,8 @@ export const Default: Story = {
   },
 }
 
-// components::REQ-006/AC-03: each size spaces the parts apart, and from the card's top, bottom and side edges, by its
-// spacing (14px `default`, 10px `sm`); a header the caller gives `border-b`, or a footer given `border-t`, keeps that
-// spacing between the border and its own text
+// components::REQ-006/AC-03: both sizes, each also with a header the caller gives `border-b` and a footer given
+// `border-t`
 export const Sizes: Story = {
   render: () => (
     <div className="flex flex-wrap items-start gap-3">
@@ -159,8 +155,7 @@ export const Sizes: Story = {
   },
 }
 
-// components::REQ-006/AC-01 `dashed` row: the `--background` ground, a 1px dashed `--border-strong` border and
-// `--muted-foreground` text, for an empty state or a note
+// components::REQ-006/AC-01 `dashed` row
 export const Dashed: Story = {
   render: () => (
     <Card data-card="dashed" variant="dashed" className="w-80">
@@ -205,8 +200,7 @@ function Choice({ onPressedChange, disabled }: { onPressedChange: (pressed: bool
   )
 }
 
-// components::REQ-006/AC-01 `selectable` row at rest and pressed, and AC-02: each card is a button that reports whether
-// it is pressed and is in the Tab order, drawn as a choice
+// components::REQ-006/AC-01 `selectable` row at rest and pressed, components::REQ-006/AC-02
 export const Selectable: StoryObj<{ onPressedChange: (pressed: boolean) => void }> = {
   args: { onPressedChange: fn() },
   render: ({ onPressedChange }) => <Choice onPressedChange={onPressedChange} />,
@@ -227,8 +221,8 @@ export const Selectable: StoryObj<{ onPressedChange: (pressed: boolean) => void 
   },
 }
 
-// components::REQ-001/AC-02: disabled selectable cards show their muted look; `onPressedChange` is read by the tests to
-// see that neither changes
+// components::REQ-001/AC-02: disabled selectable cards; `onPressedChange` is read by the tests to see that neither
+// changes
 export const Disabled: StoryObj<{ onPressedChange: (pressed: boolean) => void }> = {
   args: { onPressedChange: fn() },
   render: ({ onPressedChange }) => <Choice onPressedChange={onPressedChange} disabled />,
@@ -258,8 +252,7 @@ export const KeyboardFocus: Story = {
 const picture =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='96'%3E%3Crect width='320' height='96' fill='%23a3a3a3'/%3E%3C/svg%3E"
 
-// components::REQ-006/AC-05: an image placed directly in a card spans its full width; as its first child it runs to
-// the card's top edge, as its last child to its bottom edge, and the card clips its corners to its own. A pressed
+// components::REQ-006/AC-05: an image placed directly in a card, as its first child and as its last. A pressed
 // selectable card's border stays outside the box the image fills, and keyboard focus draws its outline over the image,
 // which tests/components-card.test.tsx reads from a screenshot.
 export const Image: Story = {

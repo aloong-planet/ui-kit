@@ -28,8 +28,8 @@ const focusFrom = {
   pointer: (element: HTMLElement) => userEvent.click(element),
 }
 
-// text-field::REQ-003/AC-02 and selection-look::REQ-007: focus from the keyboard and focus from the pointer each turn
-// the border `--ring`, with no outline and no shadow but the glow in the glass look
+// text-field::REQ-003/AC-02 and selection-look::REQ-007, from the keyboard and from the pointer; the field casts no
+// shadow other than the glow
 test.each(['keyboard', 'pointer'] as const)('focus from the %s turns the border --ring, with no outline', async (from) => {
   const element = field(mount(<Empty />))
   const ring = computed('color', 'var(--ring)')
@@ -45,8 +45,7 @@ test.each(['keyboard', 'pointer'] as const)('focus from the %s turns the border 
   })
 })
 
-// text-field::REQ-003/AC-03: focused while invalid, the border stays `--error-foreground` and an inset 1px of the same
-// colour makes it 2px inside the box, which keeps its size; no `--ring`, no outline
+// text-field::REQ-003/AC-03: the border stays and an inset 1px shadow of the same colour thickens it
 test.each(['keyboard', 'pointer'] as const)('focus from the %s thickens an invalid field\'s error border inside the box', async (from) => {
   const element = field(mount(<WithError />))
   const error = computed('color', 'var(--error-foreground)')
@@ -77,8 +76,7 @@ test('a click on the label moves the focus into the field', async () => {
   expect(document.activeElement).toBe(field(canvas))
 })
 
-// text-field::REQ-001/AC-05: the label, the box and the message span the width `className` gives the field, and
-// without it the width of the field's container (400px here), whatever the label's own length
+// text-field::REQ-001/AC-05, in a container 400px wide, whatever the label's own length
 test.each([
   [undefined, 400],
   ['w-64', 256],
@@ -94,8 +92,7 @@ test.each([
   expect([label, element, message].map((part) => part.getBoundingClientRect().width)).toEqual([width, width, width])
 })
 
-// text-field::REQ-001/AC-03: typing reports each value typed; the field shows the app's value, so an app that keeps
-// its value refuses the typing
+// text-field::REQ-001/AC-03
 test('a field holding the app\'s value reports what is typed and shows only what the app passes', async () => {
   const reported: string[] = []
   const changes: string[] = []
@@ -114,9 +111,7 @@ test('a field holding the app\'s value reports what is typed and shows only what
   expect(element.value).toBe('xab')
 })
 
-// text-field::REQ-001/AC-02 and the boundary of Return in a form: the app's ref reaches the input, so it can focus it
-// and select its text; `autoComplete`, `spellCheck`, `name` and an `id` of the app's reach the input, the label still
-// naming it; Return reaches the app's key handler and, in a form, submits it
+// text-field::REQ-001/AC-02 and the boundary of Return in a form, with the label still naming the input
 test('the input\'s own props reach the input, and Return submits the form it is in', async () => {
   const ref = createRef<HTMLInputElement>()
   const keys: string[] = []
@@ -148,10 +143,8 @@ test('the input\'s own props reach the input, and Return submits the form it is 
   expect({ keys, submits }).toEqual({ keys: ['Enter'], submits: 1 })
 })
 
-// text-field::REQ-002/AC-01, AC-02 and the boundary of an empty `error`: the message's region is on the page before
-// any message, polite and announced whole; each new or changed message is the field's description and changes the
-// region, the same message again changes nothing, and an empty message leaves no message, no invalid state and no
-// description
+// text-field::REQ-002/AC-01, text-field::REQ-002/AC-02 and the boundary of an empty `error`: the message's region is on
+// the page before any message
 test('a message appears, changes and goes in a polite region that is there before it', () => {
   const view = (error?: string) => <TextField label="Name" error={error} />
   const canvas = mount(view())
@@ -186,9 +179,8 @@ test('a message appears, changes and goes in a polite region that is there befor
   observer.disconnect()
 })
 
-// text-field::REQ-003/AC-07 and components::REQ-001/AC-02: a disabled field takes no focus from its label, its box or
-// the keyboard, so nothing typed reaches it. The clicks are made wherever the field lies, since it lets the pointer
-// through.
+// text-field::REQ-003/AC-07 and components::REQ-001/AC-02 on a disabled field: nothing typed reaches it. The clicks are
+// made wherever the field lies, since it lets the pointer through.
 test('a disabled field cannot be focused or typed into', async () => {
   const props: TextFieldProps = { label: 'Name', defaultValue: 'agent', disabled: true }
   const canvas = mount(<TextField {...props} />)

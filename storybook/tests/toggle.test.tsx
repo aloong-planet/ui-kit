@@ -116,8 +116,8 @@ test('rest, hover, keyboard focus and pressed styling follow the active theme', 
       const rest = getComputedStyle(off)
       const pressed = getComputedStyle(on)
       expect(keyboardFocus(off)).toEqual(shownFocus())
-      // selection-look::REQ-003/AC-02: keyboard focus gives the unpressed toggle its ground under the pointer; the pressed
-      // one is chosen, under the pointer as well, its label semibold in `--primary-strong` (REQ-003/AC-01)
+      // selection-look::REQ-003/AC-02 on the unpressed toggle; the pressed one, chosen under the pointer as well
+      // (selection-look::REQ-003/AC-01)
       expect(inEachLook(() => [boxLook(off), boxLook(on)])).toEqual(inEachLook(() => [choiceIn('hover', true), choiceIn('chosen')]))
       expect([rest.color, pressed.color]).toEqual([computed('color', 'var(--foreground)'), computed('color', 'var(--primary-strong)')])
       await userEvent.hover(off)
@@ -129,12 +129,12 @@ test('rest, hover, keyboard focus and pressed styling follow the active theme', 
   await userEvent.click(on)
   expect(document.activeElement).toBe(on)
   expect(getComputedStyle(on).outlineStyle).toBe('none')
-  // selection-look::REQ-001/AC-02, REQ-002/AC-02: under the pointer, with keyboard focus elsewhere, the unpressed toggle
-  // takes a choice's ground under the pointer
+  // selection-look::REQ-001/AC-02, selection-look::REQ-002/AC-02 on the unpressed toggle under the pointer, with
+  // keyboard focus elsewhere
   await userEvent.hover(off)
   expect(inEachLook(() => boxLook(off))).toEqual(inEachLook(() => choiceIn('hover')))
-  // selection-look::REQ-001/AC-01, REQ-002/AC-01: at rest, with neither the pointer nor keyboard focus on it, the
-  // unpressed toggle is a choice at rest
+  // selection-look::REQ-001/AC-01, selection-look::REQ-002/AC-01 on the unpressed toggle, with neither the pointer nor
+  // keyboard focus on it
   await userEvent.unhover(off)
   expect(inEachLook(() => boxLook(off))).toEqual(inEachLook(() => choiceIn('rest')))
 })

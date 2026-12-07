@@ -56,8 +56,7 @@ test('the published manifest declares React 19 peers', () => {
   expect(manifest).toMatchObject({ peerDependencies: { react: '^19.0.0', 'react-dom': '^19.0.0' } })
 })
 
-// package::CON-003: the package ships no precompiled CSS for the components; their styles exist only once the
-// consumer's Tailwind CSS v4 compiles them.
+// package::CON-003
 test('the only stylesheet in the build output is theme.css', () => {
   const files = readdirSync(distDir, { recursive: true, encoding: 'utf8' })
   expect(files.length).toBeGreaterThan(0)
