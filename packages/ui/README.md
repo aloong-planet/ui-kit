@@ -58,6 +58,50 @@ It loads no React, and resolves `system` against the system appearance at the mo
 whose content security policy allows only `script-src 'self'` passes the preference from its main process and applies
 it in its preload script.
 
+## Tables
+
+```tsx
+import { Table, type TableColumn } from '@aloong-planet/ui'
+
+type Project = { id: string; name: string; status: string }
+const columns: TableColumn<Project>[] = [
+  { id: 'name', header: dict.project, value: row => row.name, sortable: true },
+  { id: 'status', header: dict.status, value: row => row.status,
+    filter: { label: dict.filterStatus, allLabel: dict.allStatuses, options: statusOptions } },
+]
+
+function Projects({ rows }: { rows: Project[] }) {
+  return <Table aria-label={dict.projects} rows={rows} columns={columns} rowKey={row => row.id}
+    search={{ label: dict.searchProjects, placeholder: dict.searchHint }} emptyMessage={dict.noMatches}
+    rowLink={row => ({ href: `/projects/${encodeURIComponent(row.id)}`, label: row.name })} />
+}
+```
+
+A filter option has a `value` and a display `label`. Column filters match the underlying `value` exactly. Search matches values across columns unless a column sets `searchable: false`. Use `cell` to format a value or render a separate action. Return `null` from `rowLink` for records without destinations.
+
+## Application navigation
+
+```tsx
+import { Sidebar, Breadcrumb } from '@aloong-planet/ui'
+
+const projects = { href: '/projects', label: dict.projects }
+
+function ProjectNavigation() {
+  return (
+    <>
+      <Sidebar
+        aria-label={dict.mainNavigation}
+        groups={[{ id: 'workspace', label: dict.workspace, items: [projects] }]}
+        currentHref={projects.href}
+      />
+      <Breadcrumb aria-label={dict.pageHierarchy} ancestors={[projects]} current={project.name} />
+    </>
+  )
+}
+```
+
+Use `currentHref` to highlight the active section, including on its detail pages. Give each navigation landmark its own accessible name. For a top-level page, pass an empty `ancestors` array.
+
 ## Touch-friendly buttons
 
 ```tsx

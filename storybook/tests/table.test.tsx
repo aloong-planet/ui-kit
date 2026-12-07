@@ -1,0 +1,139 @@
+import { Table } from '@aloong-planet/ui'
+import { composeStories } from '@storybook/react-vite'
+import { within } from 'storybook/test'
+import { afterEach, expect, it } from 'vitest'
+import { commands, userEvent } from 'vitest/browser'
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    openLinkInNewTab(label: string): Promise<string>
+  }
+}
+import preview from '../.storybook/preview'
+import * as stories from '../stories/components-table.stories'
+import { mount, unmount } from './support/mount'
+
+const { Default, Empty } = composeStories(stories, preview)
+const originalUrl = window.location.href
+afterEach(() => {
+  unmount()
+  window.history.replaceState(null, '', originalUrl)
+})
+
+function projectNames(canvas: HTMLElement) {
+  return [...canvas.querySelectorAll('tbody tr')].map(row => row.querySelector('td')?.textContent)
+}
+
+it('keeps header filters, cross-column search and sort active together and lets the reader recover from no matches', async () => {
+  const canvas = mount(<Default />)
+  const screen = within(canvas)
+  const issues = screen.getByRole('button', { name: 'Issues' })
+  await userEvent.click(issues)
+  expect(issues.closest('th')?.getAttribute('aria-sort')).toBe('ascending')
+  const status = screen.getByRole('combobox', { name: 'Filter by status' })
+  await userEvent.click(status)
+  await userEvent.click(await within(document.body).findByRole('option', { name: 'Active' }))
+  const search = screen.getByRole('searchbox', { name: 'Search projects' })
+  await userEvent.fill(search, 'aTLAs')
+  expect(projectNames(canvas)).toEqual(['Cedar', 'Atlas'])
+  await userEvent.fill(search, 'missing project')
+  expect(screen.getByText('No matching projects')).toBeVisible()
+  await userEvent.clear(search)
+  expect(projectNames(canvas)).toEqual(['Cedar', 'Maple', 'Atlas'])
+  await userEvent.click(status)
+  await userEvent.click(await within(document.body).findByRole('option', { name: 'All statuses' }))
+  expect(projectNames(canvas)).toEqual(['Delta', 'Birch', 'Cedar', 'Maple', 'Atlas'])
+  await userEvent.click(issues)
+  expect(issues.closest('th')?.getAttribute('aria-sort')).toBe('descending')
+  expect(projectNames(canvas)).toEqual(['Atlas', 'Maple', 'Birch', 'Cedar', 'Delta'])
+  await userEvent.click(issues)
+  expect(projectNames(canvas)).toEqual(['Atlas', 'Birch', 'Cedar', 'Delta', 'Maple'])
+  expect(issues.closest('th')?.hasAttribute('aria-sort')).toBe(false)
+  await userEvent.click(issues)
+  await userEvent.click(issues)
+  expect(issues.closest('th')?.getAttribute('aria-sort')).toBe('descending')
+  const name = screen.getByRole('button', { name: 'Project' })
+  await userEvent.click(name)
+  expect(name.closest('th')?.getAttribute('aria-sort')).toBe('ascending')
+  expect(issues.closest('th')?.hasAttribute('aria-sort')).toBe(false)
+})
+
+it('keeps column headers and the caller’s message visible for an initially empty table', () => {
+  const screen = within(mount(<Empty />))
+  expect(screen.getByRole('columnheader', { name: 'Project' })).toBeVisible()
+  expect(screen.getByRole('cell', { name: 'No projects yet' })).toBeVisible()
+})
+
+it('clears one column while keeping the other column filtered', async () => {
+  const rows = [{ name: 'Birch', area: 'East' }, { name: 'Ash', area: 'East' }, { name: 'Elm', area: 'West' }]
+  const columns = (['name', 'area'] as const).map(id => ({ id, header: id, value: (row: typeof rows[number]) => row[id],
+    filter: { label: id, allLabel: 'All', options: [...new Set(rows.map(row => row[id]))].map(value => ({ value, label: value })) } }))
+  const canvas = mount(<Table aria-label="Trees" rows={rows} columns={columns} rowKey={row => row.name} emptyMessage="No trees" />)
+  async function select(label: string, value: string) {
+    await userEvent.click(within(canvas).getByRole('combobox', { name: label }))
+    await userEvent.click(await within(document.body).findByRole('option', { name: value }))
+  }
+  await select('area', 'East')
+  await select('name', 'Ash')
+  expect(projectNames(canvas)).toEqual(['Ash'])
+  await select('name', 'All')
+  expect(projectNames(canvas)).toEqual(['Birch', 'Ash'])
+})
+
+it('keeps a long sortable heading on one line in a narrow table', () => {
+  const header = 'Open issues reported during current quarter'
+  const canvas = mount(<div style={{ width: 150 }}><Table rows={[2]} columns={[{ id: 'count', header, sortable: true, value: n => n }]}
+    aria-label="Issues" rowKey={n => n} emptyMessage="Empty" /></div>)
+  const label = within(canvas).getByText(header)
+  expect(getComputedStyle(label).textOverflow).toBe('ellipsis')
+  expect(getComputedStyle(label).whiteSpace).toBe('nowrap')
+  expect(label.scrollWidth).toBeGreaterThan(label.clientWidth)
+  expect(label.clientWidth).toBeGreaterThan(0)
+})
+
+it('lets native media and disclosure controls in a linked row receive the pointer', async () => {
+  const canvas = mount(<Table rows={[1]} columns={[
+    { id: 'player', header: 'Audio', cell: () => <audio controls /> },
+    { id: 'notes', header: 'Notes', cell: () => <details>Transcript</details> },
+  ]} aria-label="Recordings" rowKey={n => n} rowLink={() => ({ href: '#record', label: 'Open record' })} emptyMessage="Empty" />)
+  for (const tag of ['audio', 'details'] as const) {
+    const control = canvas.querySelector(tag)!
+    control.scrollIntoView({ block: 'center', inline: 'center' })
+    const rect = control.getBoundingClientRect()
+    expect(document.elementFromPoint(rect.left + 10, rect.top + rect.height / 2)).toBe(control)
+    await userEvent.click(control, { position: { x: 10, y: rect.height / 2 } })
+    expect(window.location.href).toBe(originalUrl)
+  }
+  expect(canvas.querySelector('details')).toHaveAttribute('open')
+})
+
+it('opens a row destination in another tab on a modified click', async () => {
+  mount(<Table rows={[1]} columns={[{ id: 'name', header: 'Name', value: () => 'Atlas' }]} aria-label="Projects"
+    rowKey={n => n} rowLink={() => ({ href: 'about:blank#atlas', label: 'Open Atlas' })} emptyMessage="Empty" />)
+  expect(await commands.openLinkInNewTab('Open Atlas')).toBe('about:blank#atlas')
+  expect(window.location.href).toBe(originalUrl)
+})
+
+it('opens the native row link from cell padding and the keyboard while the action keeps its own click', async () => {
+  const canvas = mount(<Default />)
+  const screen = within(canvas)
+  const link = screen.getByRole('link', { name: 'Open Atlas' })
+  const cell = screen.getByRole('cell', { name: 'River' })
+  const rect = cell.getBoundingClientRect()
+  const x = rect.right - 2
+  const y = rect.bottom - 2
+  expect(document.elementFromPoint(x, y)).toBe(link)
+  const linkRect = link.getBoundingClientRect()
+  await userEvent.click(link, { position: { x: x - linkRect.left, y: y - linkRect.top } })
+  await expect.poll(() => window.location.hash).toBe('#atlas')
+  window.history.replaceState(null, '', originalUrl)
+  const action = screen.getByRole('button', { name: 'Pin Atlas' })
+  await userEvent.click(action)
+  expect(action).toHaveAttribute('aria-pressed', 'true')
+  expect(window.location.href).toBe(originalUrl)
+  await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+  expect(link).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  await expect.poll(() => window.location.hash).toBe('#atlas')
+  expect(screen.queryByRole('link', { name: 'Open Delta' })).toBeNull()
+})

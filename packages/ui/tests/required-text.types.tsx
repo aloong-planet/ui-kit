@@ -6,6 +6,9 @@
 import { X } from 'lucide-react'
 import {
   Badge,
+  Breadcrumb,
+  Sidebar,
+  Table,
   Button,
   Card,
   ConfirmDialog,
@@ -22,6 +25,25 @@ import {
 declare const name: string
 declare const setOpen: (open: boolean) => void
 declare const confirm: () => void
+
+const tableData = { rows: [1], rowKey: (value: number) => value, columns: [{ id: 'n', header: name, value: (n: number) => n }] }
+export const tables = [
+  <Table key="label" {...tableData} aria-label={name} emptyMessage={name} />,
+  // @ts-expect-error the table needs an accessible name
+  <Table key="no label" {...tableData} emptyMessage={name} />,
+  // @ts-expect-error the table needs its empty message
+  <Table key="no empty message" {...tableData} aria-label={name} />,
+]
+export const navigation = [
+  <Sidebar key="sidebar" groups={[]} aria-labelledby={name} />,
+  // @ts-expect-error the navigation landmark needs an accessible name
+  <Sidebar key="unnamed sidebar" groups={[]} />,
+  <Breadcrumb key="breadcrumb" ancestors={[]} current={name} aria-label={name} />,
+  // @ts-expect-error the breadcrumb landmark needs an accessible name
+  <Breadcrumb key="unnamed breadcrumb" ancestors={[]} current={name} />,
+  // @ts-expect-error the current page needs its own label
+  <Breadcrumb key="no current page" ancestors={[]} aria-label={name} />,
+]
 
 export const badges = [
   // @ts-expect-error a badge needs its text
