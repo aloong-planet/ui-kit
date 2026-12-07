@@ -112,13 +112,17 @@ and a 14px check.
 - components::REQ-004/AC-05: Arrow keys move the highlight, Enter selects, and Esc closes the popup and
   returns focus to the trigger; a click outside closes it.
 - components::REQ-004/AC-06: The trigger is 28px tall, as tall as a `default` button.
-- components::REQ-004/AC-07: The popup is at least as wide as the trigger, and as wide as its longest option within
-  the room from the trigger's left edge to the window's right edge, with its left edge on the trigger's wherever the
-  trigger stands; an option longer than that room follows components::REQ-001/AC-05.
+- components::REQ-004/AC-07: The popup is at least as wide as the trigger, and as wide as its longest option or group
+  heading within the room from the trigger's left edge to the window's right edge, with its left edge on the trigger's
+  wherever the trigger stands; an option longer than that room follows components::REQ-001/AC-05.
 - components::REQ-004/AC-08: A click outside the open popup also acts on the element it lands on, as it would with
   the popup closed.
 - components::REQ-004/AC-09: A select used without a selected value, or with a value that is none of its options,
   fails the type check.
+- components::REQ-004/AC-10: A group can have a heading above its options: 24px tall, in `text-xs` semibold and
+  `--muted-foreground`, its text in line with the options' labels. The pointer over a heading shows no wash, the
+  highlight passes over it, and a click on it selects nothing and leaves the popup open. Screen readers announce it
+  as the name of its group. A heading too long for the popup follows components::REQ-001/AC-05.
 
 ### components::REQ-005 Segmented control
 
@@ -438,32 +442,30 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
 - **A caller that wants more in a drawer or a confirm dialog** — a description under the drawer's title, an action
   beside it, buttons pinned under the drawer's body, a third button in the dialog: the drawer's header holds only its
   title and close button, it has no footer, and the dialog has only its two buttons. Anything else goes in the body
-  the caller passes, and scrolls with it (components::REQ-009/AC-05, REQ-010/AC-07).
+  the caller passes (components::REQ-009/AC-05, components::REQ-010/AC-07).
 - **A long unbroken word in a drawer or a confirm dialog** (a path, a URL): it breaks onto the next line instead of
   running past the panel or the box (components::REQ-001/AC-05).
 - **The element that had focus when a drawer or a confirm dialog opened is gone when it closes** (the confirmed action
   removed it): a confirm dialog opened from inside an open drawer moves focus into the drawer; otherwise focus is left
   on the page, for the app to move on to where its work flow continues.
-- **A confirm dialog opened from inside an open drawer**: it dims the drawer under its own scrim, and Esc closes the
-  dialog alone (components::REQ-010/AC-08, AC-09).
+- **A confirm dialog opened from inside an open drawer**: components::REQ-010/AC-08, components::REQ-010/AC-09.
 - **An open drawer or confirm dialog removed from the page** (the app leaves the view that holds it while it is
   open): the page behind it scrolls again, and focus returns as it does on closing.
-- **A select, a segmented control or tabs without a selected value**: the type check fails; none has a state without
-  a selected value (components::REQ-004/AC-09, components::REQ-005/AC-06, components::REQ-013/AC-05).
+- **A select, a segmented control or tabs without a selected value**: components::REQ-004/AC-09,
+  components::REQ-005/AC-06, components::REQ-013/AC-05.
 - **A select, a segmented control or tabs whose option values are typed only as `string`**, such as options built from
   data fetched at run time: the type check lets any string through as the selected value, and rejects only a value the
   options' types rule out (components::REQ-004/AC-09, components::REQ-005/AC-06, components::REQ-013/AC-05).
 - **A select, a segmented control or tabs given a value none of their options holds** at run time, through options
   typed only as `string` or options that changed under a value the app stored: components::REQ-016.
-- **Something interactive inside a `selectable` card**, such as a button in its action: not supported. The card is a
-  button itself, and a control inside a button cannot be used reliably by pointer, keyboard or screen reader; a card
-  that needs an action of its own is a `default` card.
+- **Something interactive inside a `selectable` card**, such as a button in its action: not supported; a card that
+  needs an action of its own is a `default` card.
 - **A selected tab the app disables**, alone or with every other tab: it stays selected and its panel shows, also
   once the tabs are enabled again, and the tabs report no change; the selection changes only when the user picks a tab
   or the app passes a value, whether the app holds the selection or leaves it to the tabs (components::REQ-013).
 - **`page` tabs on a surface other than the page's ground**, such as inside a card: the selected tab keeps its
-  `--background` ground, which joins a panel on the page's `--background` but not one on a `--card` ground; the tabs
-  are drawn for the page (components::REQ-013).
+  `--background` ground, which joins a panel on the page's `--background` but not one on a `--card` ground
+  (components::REQ-013).
 - **The selected segment activated again**: components::REQ-005/AC-05.
 - **A click outside an open select popup**: components::REQ-004/AC-05, components::REQ-004/AC-08.
 - **A `link` button given a size**: components::REQ-002/AC-04.
@@ -473,11 +475,11 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
 - **A tooltip's trigger inside a container whose rules select its children**, such as Tailwind's `space-x-*`,
   `divide-*` and `last:`: the tooltip adds no element to that container, so those rules see the caller's elements
   alone.
-- **A consumer that wants an arrow on a tooltip**: the kit's tooltip draws none and takes no option for one, and Base
-  UI's `Tooltip.Arrow` cannot be added through it; such a consumer builds that tooltip on Base UI itself.
+- **A consumer that wants an arrow on a tooltip**: Base UI's `Tooltip.Arrow` cannot be added through the kit's
+  tooltip; such a consumer builds that tooltip on Base UI itself.
 - **A toast raised before any Toaster is mounted** — at startup, or by code that runs before React has rendered the
-  Toaster: it is held and appears when a Toaster mounts (components::REQ-011/AC-09). If no Toaster ever mounts, the
-  toasts held are never shown, and nothing reports it.
+  Toaster: components::REQ-011/AC-09. If no Toaster ever mounts, the toasts held are never shown, and nothing
+  reports it.
 - **More toasts than the window holds**: the column is at most as tall as the window, keeping 18px above its top toast
   as below its bottom one, and scrolls once the toasts overflow it, starting at the newest (components::REQ-011/AC-08).
   The wheel over the toasts scrolls it, while beside them the pointer still reaches the page beneath; Tab after F6
@@ -686,5 +688,4 @@ specs; see `AGENTS.md`).
 - **A loading state on buttons, a clear button in the search box, and a placeholder in a select with nothing
   selected**: not part of the first release's look.
 - **Right-to-left languages**: no app that uses the kit has one; the components are not checked mirrored.
-  Supporting them later means reopening this decision and checking every component mirrored.
 - **Showing a cut label in full on hover**: a caller that needs it wraps the control in a tooltip.

@@ -161,6 +161,58 @@ export const Groups: Story = {
   },
 }
 
+// components::REQ-004/AC-10, for the owner to confirm the look: the story measures each heading's height, type and
+// colour, where its text starts, and that it names its group. How the pointer and the keyboard pass over a heading is
+// checked in tests/components-select.test.tsx.
+export const GroupHeadings: Story = {
+  render: () => (
+    <Select
+      className="w-44"
+      aria-label="Project"
+      groups={[
+        {
+          heading: 'Recent',
+          options: [
+            { value: 'atlas', label: 'Atlas' },
+            { value: 'beacon', label: 'Beacon' },
+          ],
+        },
+        { heading: 'Archived', options: [{ value: 'comet', label: 'Comet' }] },
+      ]}
+      defaultValue="atlas"
+    />
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Project' }))
+    const surface = await popup()
+    const headings = ['Recent', 'Archived'].map((name) => {
+      const group = within(surface).getByRole('group', { name })
+      const heading = group.firstElementChild
+      if (!(heading instanceof HTMLElement)) throw new Error(`no heading in the group ${name}`)
+      const style = getComputedStyle(heading)
+      return {
+        text: heading.textContent,
+        height: heading.getBoundingClientRect().height,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        colour: style.color,
+        textLeft: heading.getBoundingClientRect().left + parseFloat(style.paddingLeft),
+      }
+    })
+    const labelLefts = within(surface)
+      .getAllByRole('option')
+      .map((option) => optionLabel(option).getBoundingClientRect().left)
+    const muted = computed('color', 'var(--muted-foreground)')
+    await expect({ headings, options: labelLefts.length }).toEqual({
+      headings: [
+        { text: 'Recent', height: 24, fontSize: '11px', fontWeight: '600', colour: muted, textLeft: labelLefts[0] },
+        { text: 'Archived', height: 24, fontSize: '11px', fontWeight: '600', colour: muted, textLeft: labelLefts[0] },
+      ],
+      options: 3,
+    })
+  },
+}
+
 // components::REQ-004/AC-02: a trigger with no room below it
 export const NearBottom: Story = {
   render: () => (

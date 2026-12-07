@@ -17,7 +17,7 @@ import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, unmount } from './support/mount'
 import { trigger } from './support/select'
 
-const { Default, InScrollingArea, Disabled } = composeStories(stories, preview)
+const { Default, InScrollingArea, Disabled, GroupHeadings } = composeStories(stories, preview)
 
 const viewport = { width: window.innerWidth, height: window.innerHeight }
 
@@ -223,6 +223,79 @@ test('a disabled select ignores the pointer and cannot be opened by pointer or k
   await frames(3)
   expect({ open: isOpen(), label: element.textContent }).toEqual({ open: false, label: 'Last updated' })
   expect(Disabled.args.onValueChange).not.toHaveBeenCalled()
+})
+
+// components::REQ-004/AC-10: ArrowDown from the last option of one group highlights the first of the next, the heading
+// under the pointer shows no wash, and a click on it leaves the popup open and the value as it was
+test('the highlight and the pointer pass over a group heading', async () => {
+  const canvas = mount(<GroupHeadings />)
+  const element = trigger(canvas)
+  await userEvent.tab()
+  await userEvent.keyboard('{Enter}')
+  const surface = await popup()
+  const wash = computed('color', 'var(--accent)')
+  const washed = () =>
+    [...surface.querySelectorAll<HTMLElement>('*')]
+      .filter((node) => getComputedStyle(node).backgroundColor === wash)
+      .map((node) => node.textContent)
+  await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+  const highlighted = washed()
+  const heading = within(surface).getByRole('group', { name: 'Archived' }).firstElementChild
+  if (!(heading instanceof HTMLElement)) throw new Error('no heading')
+  await userEvent.hover(heading)
+  const headingWashed = getComputedStyle(heading).backgroundColor === wash
+  await userEvent.click(heading)
+  await frames(2)
+  expect({ highlighted, headingWashed, open: isOpen(), label: element.textContent }).toEqual({
+    highlighted: ['Comet'],
+    headingWashed: false,
+    open: true,
+    label: 'Atlas',
+  })
+})
+
+// components::REQ-004/AC-07: a heading longer than the trigger and every option, with room for it before the window's
+// right edge
+test('a group heading longer than every option widens the popup', async () => {
+  const canvas = mount(
+    <Select
+      className="w-24"
+      aria-label="Project"
+      groups={[{ heading: 'Projects opened this month', options: [{ value: 'atlas', label: 'Atlas' }] }]}
+      defaultValue="atlas"
+    />,
+  )
+  const element = trigger(canvas)
+  await userEvent.click(element)
+  const surface = await popup()
+  const heading = within(surface).getByRole('group', { name: 'Projects opened this month' }).firstElementChild
+  if (!(heading instanceof HTMLElement)) throw new Error('no heading')
+  const box = surface.getBoundingClientRect()
+  const anchor = element.getBoundingClientRect()
+  expect({
+    cut: heading.scrollWidth > heading.clientWidth,
+    widerThanTrigger: box.width > anchor.width,
+    left: box.left,
+    inWindow: box.right <= window.innerWidth,
+  }).toEqual({ cut: false, widerThanTrigger: true, left: anchor.left, inWindow: true })
+})
+
+// components::REQ-004/AC-10, components::REQ-001/AC-05: a heading longer than the window
+test('a group heading longer than the window is cut with an ellipsis', async () => {
+  const long = `Every project on this machine, ${'and on every other machine signed in to this account, '.repeat(6)}newest first`
+  const canvas = mount(
+    <Select aria-label="Project" groups={[{ heading: long, options: [{ value: 'atlas', label: 'Atlas' }] }]} defaultValue="atlas" />,
+  )
+  await userEvent.click(trigger(canvas))
+  const surface = await popup()
+  const heading = within(surface).getByRole('group', { name: long }).firstElementChild
+  if (!(heading instanceof HTMLElement)) throw new Error('no heading')
+  expect({
+    ellipsis: getComputedStyle(heading).textOverflow,
+    cut: heading.scrollWidth > heading.clientWidth,
+    height: heading.getBoundingClientRect().height,
+    inWindow: surface.getBoundingClientRect().right <= window.innerWidth,
+  }).toEqual({ ellipsis: 'ellipsis', cut: true, height: 24, inWindow: true })
 })
 
 // components::CON-001, the name taken from a label on the page through `aria-labelledby`
