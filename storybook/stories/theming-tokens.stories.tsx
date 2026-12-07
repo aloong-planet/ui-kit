@@ -59,6 +59,14 @@ const colourTokens = [
   '--trigger-hover-border bg-trigger-hover-border text-trigger-hover-border border-trigger-hover-border',
   '--trigger-open bg-trigger-open text-trigger-open border-trigger-open',
   '--trigger-open-border bg-trigger-open-border text-trigger-open-border border-trigger-open-border',
+  '--tonal-primary bg-tonal-primary text-tonal-primary border-tonal-primary',
+  '--tonal-primary-border bg-tonal-primary-border text-tonal-primary-border border-tonal-primary-border',
+  '--tonal-primary-hover bg-tonal-primary-hover text-tonal-primary-hover border-tonal-primary-hover',
+  '--tonal-primary-hover-border bg-tonal-primary-hover-border text-tonal-primary-hover-border border-tonal-primary-hover-border',
+  '--tonal-danger bg-tonal-danger text-tonal-danger border-tonal-danger',
+  '--tonal-danger-border bg-tonal-danger-border text-tonal-danger-border border-tonal-danger-border',
+  '--tonal-danger-hover bg-tonal-danger-hover text-tonal-danger-hover border-tonal-danger-hover',
+  '--tonal-danger-hover-border bg-tonal-danger-hover-border text-tonal-danger-hover-border border-tonal-danger-hover-border',
 ].map((entry) => {
   const [token, bg, text, border] = entry.split(' ')
   return { token, bg, text, border }
@@ -130,7 +138,7 @@ export const Tokens: Story = {
   // The utilities in the toolbar's state. The sheet is what the owner switches with the toolbar, so checking it leaves
   // the root as the toolbar set it; the other state is checked by `UtilitiesFollowTheRoot`.
   play: async ({ canvasElement, globals }) => {
-    await expect(colourTokens).toHaveLength(47)
+    await expect(colourTokens).toHaveLength(55)
     await expect(utilityMismatches(canvasElement)).toEqual([])
     await expect(root.getAttribute('data-theme')).toBe(globals.theme)
   },
@@ -214,7 +222,7 @@ export const LookValuesInEveryThemeLightDarkAndLook: Story = {
         if (actual !== expected) mismatches.push(`${name}: ${token} is ${actual}, not ${expected}`)
       }
     }
-    await expect(Object.keys(lookStates[0].values)).toHaveLength(15)
+    await expect(Object.keys(lookStates[0].values)).toHaveLength(27)
     await expect(mismatches).toEqual([])
   },
 }

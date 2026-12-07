@@ -80,23 +80,23 @@ light and in dark ([selection look](selection-look.md)).
 | `--card-foreground` | Text on cards |
 | `--popover` | Floating surfaces: select popups, date picker popups, drawers, dialogs |
 | `--popover-foreground` | Text on select popups, date picker popups, drawers and dialogs |
-| `--primary` | The brand colour: selected text, the primary button's fill, the date picker's current day |
+| `--primary` | The brand colour: selected text, the primary button's tone, the date picker's current day |
 | `--primary-foreground` | Text and icons on a `--primary` fill |
-| `--primary-strong` | The deeper brand text: the selected option's label, the label or title of a chosen item |
+| `--primary-strong` | The deeper brand text: the selected option's label, the label or title of a chosen item, the primary button's label |
 | `--muted` | Quiet grounds |
 | `--muted-foreground` | Secondary text, placeholders, icons at rest |
 | `--accent` | The hover wash, and the wash of a badge |
 | `--accent-foreground` | Text on the `--accent` wash |
 | `--accent-strong` | The selected-row wash, one step deeper than hover |
-| `--destructive` | The danger button's fill |
-| `--destructive-foreground` | Text on it |
+| `--destructive` | The danger colour: the danger button's tone |
+| `--destructive-foreground` | Text on a `--destructive` fill |
 | `--border` | Dividers, card borders, the rule and the selected tab's border of page tabs, the ground of the muted badge, skeleton blocks |
 | `--border-strong` | Borders of controls, of select popups, date picker popups, drawers and dialogs, of `neutral` and `dashed` badges and of dashed cards; the deep skeleton block |
 | `--input` | Borders of text fields |
 | `--ring` | The keyboard focus ring and a focused field's border |
 | `--success` / `--success-foreground` | Success toasts and badges |
 | `--warning` / `--warning-foreground` | Warning badges |
-| `--error` / `--error-foreground` | Error toasts and [in-page alerts](inline-alert.md); `--error-foreground` also colours an invalid [text field](text-field.md)'s border and its message |
+| `--error` / `--error-foreground` | Error toasts and [in-page alerts](inline-alert.md); `--error-foreground` also colours an invalid [text field](text-field.md)'s border and its message, and the danger button's label |
 | `--weekend` / `--weekend-muted` | The date picker's Saturdays and Sundays and their weekday names; `--weekend-muted` its Saturdays and Sundays of the months before and after; the same in every theme |
 | `--note` / `--note-foreground` | Note badges |
 | `--risk` / `--risk-foreground` | The dashed border and the text of a risk badge |
@@ -111,6 +111,9 @@ light and in dark ([selection look](selection-look.md)).
 | `--trigger-open` / `--trigger-open-border` / `--shadow-trigger-open` | A trigger's ground, border and shadow while its popup is open |
 | `--shadow-selected-day` | The shadow of the date picker's selected day |
 | `--shadow-focus` | The glow around keyboard focus: none in `lifted` |
+| `--tonal-primary` / `--tonal-primary-border` / `--tonal-primary-hover` / `--tonal-primary-hover-border` | The primary button's ground and border at rest and under the pointer |
+| `--tonal-danger` / `--tonal-danger-border` / `--tonal-danger-hover` / `--tonal-danger-hover-border` | The danger button's ground and border at rest and under the pointer |
+| `--shadow-tonal-primary` / `--shadow-tonal-primary-hover` / `--shadow-tonal-danger` / `--shadow-tonal-danger-hover` | The primary and the danger button's shadow at rest and under the pointer |
 
 `@aloong-planet/ui/theme.css` also maps each general token into Tailwind's theme, so that a consumer can use
 it in utility classes (`bg-primary`, `text-muted-foreground`, `border-border-strong`), and colours the page

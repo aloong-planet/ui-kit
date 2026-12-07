@@ -31,8 +31,8 @@ component has one standard form.
 Applies to every interactive component in this spec.
 
 - components::REQ-001/AC-01: Keyboard focus shows a solid 2px `--ring` outline inside the element, along its edge
-  and over its content; on a solid fill (the `primary` and `danger` buttons, the date picker's selected day) the
-  outline is in the element's text colour. Pointer focus shows no outline. The search box and the [text field](text-field.md) show their focus on their border
+  and over its content; on the `primary` and `danger` buttons and the date picker's selected day the outline is in
+  the element's text colour. Pointer focus shows no outline. The search box and the [text field](text-field.md) show their focus on their border
   instead, whether the keyboard or the pointer focused them (components::REQ-003/AC-02,
   [text-field::REQ-003/AC-02](text-field.md)).
 - components::REQ-001/AC-02: A disabled control shows its muted look, the control at 45% opacity, does not react
@@ -58,8 +58,8 @@ pointer, a `--primary` border and the wash.
 | Variant | Look |
 |---|---|
 | `default` | The standard form above |
-| `primary` | `--primary` fill, `--primary-foreground` text — for an app's prominent main action |
-| `danger` | `--destructive` fill and border, `--destructive-foreground` text |
+| `primary` | A `--primary` tint ([selection-look::REQ-008](selection-look.md)) — for an app's main action |
+| `danger` | A `--destructive` tint ([selection-look::REQ-008](selection-look.md)) |
 | `ghost` | No ground or border, `--muted-foreground` text; under the pointer, the wash and `--primary` text |
 | `link` | Inline text in the font of the text around it, underlined in `--border-strong`; under the pointer, `--foreground` text and an underline in the text colour |
 
@@ -493,8 +493,8 @@ specs; see `AGENTS.md`).
 - **One standard form per kind of component, with variants only where the purpose differs.** A second way of
   drawing the same thing for the same purpose gives apps a choice that means nothing and lets their looks
   drift apart. Rejected: several forms of a component for the same purpose.
-- **A filled `primary` button.** Apps need a prominent main action; its text takes the card colour, which
-  reads on the brand colour in every theme. Rejected: outlined buttons only.
+- **A tinted `primary` button.** Apps need a prominent main action, drawn in the brand colour
+  ([selection-look::REQ-008](selection-look.md)). Rejected: outlined buttons only.
 - **Button heights align controls that sit side by side.** Icon-only and text buttons, search boxes, text fields,
   select triggers, segmented controls and tabs line up in toolbars, forms and rows at 28px beside a `default` button
   (a `page` tab) or 22px beside an `sm` one (a `pill` tab). Rejected: a 32px `icon`

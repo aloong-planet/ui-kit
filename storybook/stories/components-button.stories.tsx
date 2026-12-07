@@ -8,6 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Copy, Plus, X } from 'lucide-react'
 import { expect, fn } from 'storybook/test'
 import { button } from './support/button'
+import { cast } from './support/choice'
 import { computed } from './support/computed'
 
 const meta = {
@@ -47,22 +48,34 @@ export const Variants: Story = {
     </div>
   ),
   // components::REQ-002/AC-01 at rest, and package::REQ-002/AC-01: each variant shows the tokens its row names, so
-  // the consumer has compiled the Button's classes from the package; and a link is inline text, on the line of the
-  // text around it
+  // the consumer has compiled the Button's classes from the package; the tonal buttons, their ground, border, label
+  // and shadow in the look in force (selection-look::REQ-008/AC-01, AC-03, AC-05); and a link is inline text, on the
+  // line of the text around it
   play: async ({ canvasElement }) => {
-    const looks = {
-      default: ['var(--background)', 'var(--border-strong)', 'var(--foreground)'],
-      primary: ['var(--primary)', 'var(--primary)', 'var(--primary-foreground)'],
-      danger: ['var(--destructive)', 'var(--destructive)', 'var(--destructive-foreground)'],
-      ghost: ['transparent', 'transparent', 'var(--muted-foreground)'],
+    const looks: Record<string, { ground: string; border: string; text: string; shadow?: string }> = {
+      default: { ground: 'var(--background)', border: 'var(--border-strong)', text: 'var(--foreground)' },
+      primary: {
+        ground: 'var(--tonal-primary)',
+        border: 'var(--tonal-primary-border)',
+        text: 'var(--primary-strong)',
+        shadow: 'var(--shadow-tonal-primary)',
+      },
+      danger: {
+        ground: 'var(--tonal-danger)',
+        border: 'var(--tonal-danger-border)',
+        text: 'var(--error-foreground)',
+        shadow: 'var(--shadow-tonal-danger)',
+      },
+      ghost: { ground: 'transparent', border: 'transparent', text: 'var(--muted-foreground)' },
     }
-    for (const [name, [ground, border, text]] of Object.entries(looks)) {
+    for (const [name, { ground, border, text, shadow }] of Object.entries(looks)) {
       const style = getComputedStyle(button(canvasElement, name))
-      await expect({ name, ground: style.backgroundColor, border: style.borderTopColor, text: style.color }).toEqual({
+      await expect({ name, ground: style.backgroundColor, border: style.borderTopColor, text: style.color, shadow: cast(style.boxShadow) }).toEqual({
         name,
         ground: computed('color', ground),
         border: computed('color', border),
         text: computed('color', text),
+        shadow: shadow ? cast(computed('box-shadow', shadow)) : [],
       })
     }
     const link = getComputedStyle(button(canvasElement, 'link'))

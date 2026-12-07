@@ -8,6 +8,7 @@ import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-button.stories'
 import { button } from '../stories/support/button'
+import { cast } from '../stories/support/choice'
 import { computed } from '../stories/support/computed'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, unmount } from './support/mount'
@@ -17,7 +18,7 @@ const { Variants, Sizes, NarrowRow, Disabled } = composeStories(stories, preview
 afterEach(unmount)
 
 // The colours a button shows; the border's and the underline's only where it has them (`link` has no border and is
-// the only one underlined)
+// the only one underlined); and the shadows it casts
 function look(element: Element) {
   const style = getComputedStyle(element)
   return {
@@ -25,21 +26,33 @@ function look(element: Element) {
     border: style.borderTopWidth === '0px' ? undefined : style.borderTopColor,
     text: style.color,
     underline: style.textDecorationLine === 'none' ? undefined : style.textDecorationColor,
+    shadow: cast(style.boxShadow),
+  }
+}
+
+// A tonal button under the pointer: its tone's deeper ground, border and shadow, the label as at rest
+// (selection-look::REQ-008/AC-02, AC-04)
+function tonalUnderPointer(atRest: ReturnType<typeof look>, tone: 'primary' | 'danger') {
+  return {
+    ...atRest,
+    ground: computed('color', `var(--tonal-${tone}-hover)`),
+    border: computed('color', `var(--tonal-${tone}-hover-border)`),
+    shadow: cast(computed('box-shadow', `var(--shadow-tonal-${tone}-hover)`)),
   }
 }
 
 const variants = ['default', 'primary', 'danger', 'ghost', 'link']
 
 // components::REQ-002/AC-01: under the pointer, `default` takes a `--primary` border and the wash, `ghost` the wash and
-// `--primary` text, and `link` `--foreground` text with an underline in the text colour; `primary` and `danger`, whose
-// rows describe no change, keep their look at rest
+// `--primary` text, and `link` `--foreground` text with an underline in the text colour; `primary` and `danger` deepen
+// their tint, border and shadow in the look in force (selection-look::REQ-008/AC-02, AC-04), and keep their label
 test('each variant under the pointer shows the look its row describes', async () => {
   const canvas = mount(<Variants />)
   const atRest = Object.fromEntries(variants.map((name) => [name, look(button(canvas, name))]))
   const underPointer = {
     default: { ...atRest.default, ground: computed('color', 'var(--accent)'), border: computed('color', 'var(--primary)') },
-    primary: atRest.primary,
-    danger: atRest.danger,
+    primary: tonalUnderPointer(atRest.primary, 'primary'),
+    danger: tonalUnderPointer(atRest.danger, 'danger'),
     ghost: { ...atRest.ghost, ground: computed('color', 'var(--accent)'), text: computed('color', 'var(--primary)') },
     link: {
       ...atRest.link,
@@ -47,7 +60,10 @@ test('each variant under the pointer shows the look its row describes', async ()
       underline: computed('color', 'var(--foreground)'),
     },
   }
-  expect(atRest.default.border).not.toBe(underPointer.default.border)
+  for (const name of ['default', 'primary', 'danger']) {
+    const { ground, border } = underPointer[name as 'default' | 'primary' | 'danger']
+    expect({ name, ground: atRest[name].ground, border: atRest[name].border }).not.toEqual({ name, ground, border })
+  }
   for (const name of variants) {
     const element = button(canvas, name)
     await userEvent.hover(element)
@@ -61,7 +77,7 @@ test('large buttons follow their variant at rest and on hover across themes and 
   for (const theme of ['purple', 'blue', 'amber'] as const) {
     for (const mode of ['light', 'dark', 'system'] as const) {
       applyTheme(theme, mode)
-      expect(look(button(canvas, 'primary lg')).ground).toBe(computed('color', 'var(--primary)'))
+      expect(look(button(canvas, 'primary lg')).ground).toBe(computed('color', 'var(--tonal-primary)'))
       for (const variant of ['default', 'primary', 'danger', 'ghost']) {
         const large = button(canvas, `${variant} lg`)
         const regular = button(canvas, `${variant} default`)
@@ -107,15 +123,15 @@ test('a narrow row keeps the short target, full accessible label and separate hi
 })
 
 // components::REQ-001/AC-01 and selection-look::REQ-007: keyboard focus shows its outline on each variant, in the
-// text's colour on the solid fills of `primary` and `danger`, and the glow in glass; focus from the pointer shows none
-test('keyboard focus outlines every variant, in its text colour on a solid fill, and pointer focus does not', async () => {
+// label's colour on the tonal buttons `primary` and `danger`, and the glow in glass; focus from the pointer shows none
+test('keyboard focus outlines every variant, in its label colour on a tonal button, and pointer focus does not', async () => {
   const canvas = mount(<Variants />)
-  const onFill = ['primary', 'danger']
+  const labels: Record<string, string> = { primary: 'var(--primary-strong)', danger: 'var(--error-foreground)' }
   for (const name of variants) {
     const element = button(canvas, name)
     await userEvent.tab()
     expect(document.activeElement).toBe(element)
-    const colour = onFill.includes(name) ? getComputedStyle(element).color : undefined
+    const colour = labels[name] ? computed('color', labels[name]) : undefined
     expect({ name, focus: keyboardFocus(element) }).toEqual({ name, focus: shownFocus(colour) })
   }
   for (const name of variants) {
