@@ -10,8 +10,10 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-tabs.stories'
+import { choiceIn, boxLook, inEachLook } from '../stories/support/choice'
 import { computed } from '../stories/support/computed'
-import { mount, unmount } from './support/mount'
+import { keyboardFocus, shownFocus } from './support/focus'
+import { mount, rerender, unmount } from './support/mount'
 import { shown, tab } from './support/tabs'
 
 const { Page, Pill, Disabled } = composeStories(stories, preview)
@@ -30,31 +32,61 @@ function look(element: Element) {
   return { ground: style.backgroundColor, border: style.borderTopColor, text: style.color, weight: style.fontWeight }
 }
 
-function outline(element: Element) {
-  const style = getComputedStyle(element)
-  return { style: style.outlineStyle, width: style.outlineWidth, colour: style.outlineColor, offset: style.outlineOffset }
-}
-
-// components::REQ-013/AC-01 under the pointer, for each variant: an unselected tab shows `--foreground` text and keeps
-// its ground and border, while the selected one keeps its look
-test.each([
-  { variant: 'page', Story: Page, selected: 'Overview', other: 'Activity', ground: 'transparent', border: 'transparent', weight: '400' },
-  { variant: 'pill', Story: Pill, selected: 'All', other: 'Open', ground: 'var(--card)', border: 'var(--border-strong)', weight: '600' },
-])('an unselected $variant tab under the pointer shows --foreground text, the selected one keeps its look', async ({ Story, selected, other, ground, border, weight }) => {
-  const canvas = mount(<Story />)
-  const selectedTab = tab(canvas, selected)
-  const otherTab = tab(canvas, other)
+// components::REQ-013/AC-01 `page` row under the pointer: an unselected tab shows `--foreground` text and keeps its
+// ground and border, while the selected one keeps its look
+test('an unselected page tab under the pointer shows --foreground text, the selected one keeps its look', async () => {
+  const canvas = mount(<Page />)
+  const selectedTab = tab(canvas, 'Overview')
+  const otherTab = tab(canvas, 'Activity')
   const selectedLook = look(selectedTab)
   await userEvent.hover(otherTab)
   expect(look(otherTab)).toEqual({
-    ground: computed('color', ground),
-    border: computed('color', border),
+    ground: computed('color', 'transparent'),
+    border: computed('color', 'transparent'),
     text: computed('color', 'var(--foreground)'),
-    weight,
+    weight: '400',
   })
   expect(look(selectedTab)).toEqual(selectedLook)
   await userEvent.hover(selectedTab)
   expect(look(selectedTab)).toEqual(selectedLook)
+})
+
+// components::REQ-013/AC-01 `pill` row under the pointer, in either look: an unselected pill is a choice under the
+// pointer in `--foreground` text, and the selected one stays chosen, under the pointer as well (selection-look::REQ-001,
+// REQ-002)
+test('an unselected pill under the pointer takes a choice\'s ground and --foreground text, the selected one stays chosen', async () => {
+  const canvas = mount(<Pill />)
+  const all = tab(canvas, 'All')
+  const open = tab(canvas, 'Open')
+  await userEvent.hover(open)
+  expect(inEachLook(() => [boxLook(open), boxLook(all)])).toEqual(inEachLook(() => [choiceIn('hover'), choiceIn('chosen')]))
+  expect(getComputedStyle(open).color).toBe(computed('color', 'var(--foreground)'))
+  await userEvent.hover(all)
+  expect(inEachLook(() => boxLook(all))).toEqual(inEachLook(() => choiceIn('chosen')))
+})
+
+// selection-look::REQ-003/AC-02 on a pill: keyboard focus on a pill that is not selected gives it its ground under the
+// pointer. The arrow keys select the tab they reach, so the app moves the selection away from the focused pill. The
+// pointer is moved off the pill, where an earlier test may have left it, so that the look read is the one keyboard
+// focus gives.
+test('keyboard focus on an unselected pill gives it its ground under the pointer', async () => {
+  const pills = [
+    { value: 'all', label: 'All', panel: <p>Every conversation.</p> },
+    { value: 'open', label: 'Open', panel: <p>The conversations still open.</p> },
+  ] as const
+  const view = (value: 'all' | 'open') => <Tabs aria-label="Conversations" variant="pill" tabs={pills} value={value} onValueChange={() => {}} />
+  const canvas = mount(view('all'))
+  await userEvent.tab()
+  const all = tab(canvas, 'All')
+  expect(document.activeElement).toBe(all)
+  rerender(view('open'))
+  await userEvent.unhover(all)
+  expect({ focused: document.activeElement === all, selected: all.getAttribute('aria-selected'), hovered: all.matches(':hover') }).toEqual({
+    focused: true,
+    selected: 'false',
+    hovered: false,
+  })
+  expect(inEachLook(() => boxLook(all))).toEqual(inEachLook(() => choiceIn('hover', true)))
 })
 
 // components::REQ-013/AC-02 and AC-03: Tab reaches the selected tab, the arrow keys move between the tabs and select
@@ -89,17 +121,16 @@ test('a click selects a tab of uncontrolled tabs and shows its panel', async () 
   expect(shown(canvas)).toEqual({ selected: ['Open3'], panels: ['The conversations still open.'] })
 })
 
-// components::REQ-001/AC-01: keyboard focus shows a 2px `--ring` outline 2px outside the tab, and on the panel when Tab
-// moves on to it; focus from the pointer shows none
-test('keyboard focus outlines a tab and the panel in --ring 2px outside them, and pointer focus does not', async () => {
+// components::REQ-001/AC-01 and selection-look::REQ-007: keyboard focus on the tab, and on the panel when Tab moves on
+// to it; focus from the pointer shows none
+test('keyboard focus outlines a tab and the panel, and pointer focus does not', async () => {
   const canvas = mount(<Page />)
-  const ring = { style: 'solid', width: '2px', colour: computed('color', 'var(--ring)'), offset: '2px' }
   await userEvent.tab()
-  expect(outline(tab(canvas, 'Overview'))).toEqual(ring)
+  expect(keyboardFocus(tab(canvas, 'Overview'))).toEqual(shownFocus())
   await userEvent.tab()
   const panel = canvas.querySelector('[role="tabpanel"]')
   expect(document.activeElement).toBe(panel)
-  expect(panel && outline(panel)).toEqual(ring)
+  expect(panel && keyboardFocus(panel)).toEqual(shownFocus())
   const activity = tab(canvas, 'Activity')
   await userEvent.click(activity)
   expect(document.activeElement).toBe(activity)

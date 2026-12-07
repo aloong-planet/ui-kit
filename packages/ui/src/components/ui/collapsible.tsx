@@ -2,6 +2,7 @@ import { Collapsible as Primitive } from "@base-ui/react/collapsible"
 import { cn } from "cn"
 import { ChevronRight } from "lucide-react"
 import { Component, createRef, type ReactNode } from "react"
+import { focusVisibleClass } from "../../lib/focus"
 
 export type CollapsibleProps = {
   label: string
@@ -13,7 +14,7 @@ export type CollapsibleProps = {
 
 const triggerClass = cn(
   "flex min-h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-left text-sm text-foreground outline-none hover:bg-accent",
-  "focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring",
+  focusVisibleClass,
   "disabled:pointer-events-none disabled:opacity-45 aria-expanded:[&>svg]:rotate-90",
 )
 const chevronClass = "shrink-0"

@@ -24,16 +24,15 @@ export function inside(element: HTMLElement) {
   return { top: rect.top + top, right: rect.right - right, bottom: rect.bottom - bottom, left: rect.left + left, width: rect.width - left - right }
 }
 
-// The look of a card and of its title and description: its ground, its border, its text colour and the rings drawn
-// inside its box, on the layer over its children
+// The look of a card and of its title and description: its ground, its border, its text colour and the shadows it
+// casts
 export function look(element: HTMLElement) {
   const style = getComputedStyle(element)
-  const layer = getComputedStyle(element, '::after')
   return {
     ground: style.backgroundColor,
     border: [style.borderTopWidth, style.borderTopStyle, style.borderTopColor],
     text: style.color,
-    ring: [...castShadows(style.boxShadow), ...castShadows(layer.boxShadow)].filter((shadow) => shadow !== 'none'),
+    shadow: castShadows(style.boxShadow).filter((shadow) => shadow !== 'none'),
     title: getComputedStyle(part(element, 'title')).color,
     description: getComputedStyle(part(element, 'description')).color,
   }
@@ -44,23 +43,29 @@ export const defaultLook = () => ({
   ground: computed('color', 'var(--card)'),
   border: ['1px', 'solid', computed('color', 'var(--border)')],
   text: computed('color', 'var(--card-foreground)'),
-  ring: [],
+  shadow: [],
   title: computed('color', 'var(--card-foreground)'),
   description: computed('color', 'var(--muted-foreground)'),
 })
 
-// A `selectable` card under the pointer: a `--primary` border and the wash, and no ring
-export const hoveredLook = () => ({
+// An unpressed `selectable` card at rest, a choice at rest in the look in force (selection-look::REQ-001/AC-01,
+// REQ-002/AC-01)
+export const restLook = () => ({
   ...defaultLook(),
-  ground: computed('color', 'var(--accent)'),
-  border: ['1px', 'solid', computed('color', 'var(--primary)')],
+  ground: computed('color', 'var(--choice)'),
+  border: ['1px', 'solid', computed('color', 'var(--choice-border)')],
 })
 
-// A pressed `selectable` card: also a 1px `--primary` ring inside its box, and its title in `--primary`; its
-// description keeps `--muted-foreground`. The ring's layer covers the card's border box and draws 2px, of which the
-// card's clip leaves the 1px inside the border.
+// An unpressed `selectable` card under the pointer or with keyboard focus (selection-look::REQ-001/AC-02,
+// REQ-002/AC-02, REQ-003/AC-02)
+export const hoveredLook = () => ({ ...restLook(), ground: computed('color', 'var(--choice-hover)') })
+
+// A pressed `selectable` card, under the pointer as well: chosen, its title in `--primary-strong`; its description keeps
+// `--muted-foreground` (selection-look::REQ-001/AC-03, REQ-002/AC-03, REQ-003/AC-01)
 export const pressedLook = () => ({
-  ...hoveredLook(),
-  ring: [`${computed('color', 'var(--primary)')} 0px 0px 0px 2px inset`],
-  title: computed('color', 'var(--primary)'),
+  ...restLook(),
+  ground: computed('color', 'var(--chosen)'),
+  border: ['1px', 'solid', computed('color', 'var(--chosen-border)')],
+  shadow: castShadows(computed('box-shadow', 'var(--shadow-chosen)')),
+  title: computed('color', 'var(--primary-strong)'),
 })

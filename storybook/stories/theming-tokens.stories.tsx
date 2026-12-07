@@ -7,7 +7,7 @@ import { applyTheme } from '@aloong-planet/ui/apply-theme'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
 import { computed } from './support/computed'
-import { tokenValues } from './theming-token-values'
+import { lookValues, tokenValues } from './theming-token-values'
 
 // Every general token with a colour, then its background, text and border utilities, written out in full so that
 // Tailwind finds and compiles them
@@ -48,6 +48,17 @@ const colourTokens = [
   '--overlay bg-overlay text-overlay border-overlay',
   '--scrollbar-thumb bg-scrollbar-thumb text-scrollbar-thumb border-scrollbar-thumb',
   '--scrollbar-thumb-hover bg-scrollbar-thumb-hover text-scrollbar-thumb-hover border-scrollbar-thumb-hover',
+  '--choice bg-choice text-choice border-choice',
+  '--choice-border bg-choice-border text-choice-border border-choice-border',
+  '--choice-hover bg-choice-hover text-choice-hover border-choice-hover',
+  '--chosen bg-chosen text-chosen border-chosen',
+  '--chosen-border bg-chosen-border text-chosen-border border-chosen-border',
+  '--trigger bg-trigger text-trigger border-trigger',
+  '--trigger-border bg-trigger-border text-trigger-border border-trigger-border',
+  '--trigger-hover bg-trigger-hover text-trigger-hover border-trigger-hover',
+  '--trigger-hover-border bg-trigger-hover-border text-trigger-hover-border border-trigger-hover-border',
+  '--trigger-open bg-trigger-open text-trigger-open border-trigger-open',
+  '--trigger-open-border bg-trigger-open-border text-trigger-open-border border-trigger-open-border',
 ].map((entry) => {
   const [token, bg, text, border] = entry.split(' ')
   return { token, bg, text, border }
@@ -64,7 +75,7 @@ type Story = StoryObj<typeof meta>
 const root = document.documentElement
 
 function propertyOf(token: string): 'color' | 'box-shadow' {
-  return token === '--shadow-pop' ? 'box-shadow' : 'color'
+  return token.startsWith('--shadow-') ? 'box-shadow' : 'color'
 }
 
 function utility(canvas: HTMLElement, name: string): Element {
@@ -119,7 +130,7 @@ export const Tokens: Story = {
   // The utilities in the toolbar's state. The sheet is what the owner switches with the toolbar, so checking it leaves
   // the root as the toolbar set it; the other state is checked by `UtilitiesFollowTheRoot`.
   play: async ({ canvasElement, globals }) => {
-    await expect(colourTokens).toHaveLength(36)
+    await expect(colourTokens).toHaveLength(47)
     await expect(utilityMismatches(canvasElement)).toEqual([])
     await expect(root.getAttribute('data-theme')).toBe(globals.theme)
   },
@@ -163,6 +174,47 @@ export const ValuesInEveryThemeAndLightDark: Story = {
       }
     }
     await expect(Object.keys(tokenValues['purple-light'])).toHaveLength(37)
+    await expect(mismatches).toEqual([])
+  },
+}
+
+// The states of the root contract with a look, each theme and light/dark in each look, and a root without `data-look`
+const lookStates = [
+  ...(['purple', 'blue', 'amber'] as const).flatMap((theme) =>
+    (['light', 'dark'] as const).flatMap((mode) =>
+      (['lifted', 'glass'] as const).map((look) => ({
+        name: `${theme} ${mode} ${look}`,
+        values: lookValues(tokenValues[`${theme}-${mode}`], look, mode === 'dark'),
+        write: () => applyTheme(theme, mode, look),
+      })),
+    ),
+  ),
+  {
+    name: 'purple light, no data-look',
+    values: lookValues(tokenValues['purple-light'], 'lifted', false),
+    write: () => {
+      applyTheme('purple', 'light', 'glass')
+      root.removeAttribute('data-look')
+    },
+  },
+]
+
+// theming::REQ-003/AC-04 and REQ-004/AC-01: every look token takes its value for the look in force, from the general
+// tokens of the theme and light/dark in force; a root without `data-look` gets the lifted values
+export const LookValuesInEveryThemeLightDarkAndLook: Story = {
+  tags: ['!dev'],
+  render: () => <div />,
+  play: async () => {
+    const mismatches: string[] = []
+    for (const { name, values, write } of lookStates) {
+      write()
+      for (const [token, value] of Object.entries(values)) {
+        const actual = computed(propertyOf(token), `var(${token})`)
+        const expected = computed(propertyOf(token), value)
+        if (actual !== expected) mismatches.push(`${name}: ${token} is ${actual}, not ${expected}`)
+      }
+    }
+    await expect(Object.keys(lookStates[0].values)).toHaveLength(15)
     await expect(mismatches).toEqual([])
   },
 }

@@ -1,11 +1,11 @@
-import { ThemeProvider, type Mode, type Theme } from '@aloong-planet/ui'
+import { ThemeProvider, type Look, type Mode, type Theme } from '@aloong-planet/ui'
 import type { Preview } from '@storybook/react-vite'
 
 import '../src/styles.css'
 
 const preview: Preview = {
-  // components::REQ-015/AC-02: the toolbar switches the theme and the mode, and every story renders inside the
-  // ThemeProvider they select, as the pages of an app do
+  // components::REQ-015/AC-02: the toolbar switches the theme, the mode and the look, and every story renders inside
+  // the ThemeProvider they select, as the pages of an app do
   globalTypes: {
     theme: {
       description: 'Theme',
@@ -31,11 +31,22 @@ const preview: Preview = {
         ],
       },
     },
+    look: {
+      description: 'Look',
+      toolbar: {
+        title: 'Look',
+        dynamicTitle: true,
+        items: [
+          { value: 'lifted', title: 'Lifted' },
+          { value: 'glass', title: 'Glass' },
+        ],
+      },
+    },
   },
-  initialGlobals: { theme: 'purple', mode: 'system' },
+  initialGlobals: { theme: 'purple', mode: 'system', look: 'lifted' },
   decorators: [
     (Story, { globals }) => (
-      <ThemeProvider theme={globals.theme as Theme} mode={globals.mode as Mode}>
+      <ThemeProvider theme={globals.theme as Theme} mode={globals.mode as Mode} look={globals.look as Look}>
         <Story />
       </ThemeProvider>
     ),

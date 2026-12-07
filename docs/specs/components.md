@@ -20,7 +20,7 @@ component has one standard form.
 
 - **Variant**: a form of a component the caller chooses for a different purpose (a danger button, a pill
   tab). Another way of drawing the same thing for the same purpose is not a variant.
-- **Wash**: the pale `--accent` ground of a hovered or selected item ([theming](theming.md) `theming::REQ-004`).
+- **Wash**: the pale `--accent` ground ([theming](theming.md) `theming::REQ-004`).
 - **Floating surface**: a select popup, a date picker's popup ([date picker](date-picker.md)), a tooltip, a toast, a
   drawer or a dialog.
 
@@ -30,9 +30,9 @@ component has one standard form.
 
 Applies to every interactive component in this spec.
 
-- components::REQ-001/AC-01: Keyboard focus shows a 2px `--ring` outline. It sits 2px outside the element,
-  except inside a container that clips its children (the segmented control), where it sits 2px inside.
-  Pointer focus shows no outline. The search box and the [text field](text-field.md) show their focus on their border
+- components::REQ-001/AC-01: Keyboard focus shows a solid 2px `--ring` outline inside the element, along its edge
+  and over its content; on a solid fill (the `primary` and `danger` buttons, the date picker's selected day) the
+  outline is in the element's text colour. Pointer focus shows no outline. The search box and the [text field](text-field.md) show their focus on their border
   instead, whether the keyboard or the pointer focused them (components::REQ-003/AC-02,
   [text-field::REQ-003/AC-02](text-field.md)).
 - components::REQ-001/AC-02: A disabled control shows its muted look, the control at 45% opacity, does not react
@@ -40,8 +40,8 @@ Applies to every interactive component in this spec.
 - components::REQ-001/AC-03: Select popups, drawers and dialogs use the `--popover` ground and a 1px
   `--border-strong` border; tooltips and toasts take their own grounds (components::REQ-008,
   components::REQ-011). Every floating surface casts the `--shadow-pop` shadow.
-- components::REQ-001/AC-04: No component animates a colour change, so switching the theme or light/dark
-  recolours every component at once ([theming](theming.md) `theming::REQ-003/AC-03`).
+- components::REQ-001/AC-04: No component animates a change of colour or shadow ([theming](theming.md)
+  `theming::REQ-003/AC-03`).
 - components::REQ-001/AC-05: The labels of buttons, select triggers and options, segments, tabs and badges
   stay on one line and are cut with an ellipsis when the space runs out; the text of toasts, tooltips,
   dialogs and drawers wraps. Disclosure labels follow [collapsible::REQ-001/AC-08](collapsible.md), and a text field's
@@ -101,9 +101,8 @@ value none of its options holds leaves no option selected (components::REQ-016).
 corners and 4px of padding around its options, which are 32px tall, in `text-sm` semibold, with `rounded-md` corners
 and a 14px check.
 
-- components::REQ-004/AC-01: The trigger shows the selected option's label in a `--background` ground with a
-  1px `--border-strong` border; under the pointer and while open, a `--primary` border and the wash; its
-  chevron turns 180° while open.
+- components::REQ-004/AC-01: The trigger shows the selected option's label in the look of a trigger
+  ([selection look](selection-look.md) `selection-look::REQ-005`); its chevron turns 180° while open.
 - components::REQ-004/AC-02: The popup opens 6px from the trigger, below it, or above it when there is not
   room below; when its options do not fit, they scroll inside it.
 - components::REQ-004/AC-03: An option under the pointer or the keyboard highlight shows the wash; the
@@ -115,7 +114,7 @@ and a 14px check.
 - components::REQ-004/AC-06: The trigger is 28px tall, as tall as a `default` button.
 - components::REQ-004/AC-07: The popup is at least as wide as the trigger, and as wide as its longest option within
   the room from the trigger's left edge to the window's right edge, with its left edge on the trigger's wherever the
-  trigger stands; an option longer than that room is cut with an ellipsis (components::REQ-001/AC-05).
+  trigger stands; an option longer than that room follows components::REQ-001/AC-05.
 - components::REQ-004/AC-08: A click outside the open popup also acts on the element it lands on, as it would with
   the popup closed.
 - components::REQ-004/AC-09: A select used without a selected value, or with a value that is none of its options,
@@ -123,22 +122,19 @@ and a 14px check.
 
 ### components::REQ-005 Segmented control
 
-Segments side by side in one bordered container with `rounded-md` corners, one of them selected, or none when the
-value is none of its options (components::REQ-016).
+Segments side by side in one container ([selection look](selection-look.md) `selection-look::REQ-004`), one of them
+selected, or none when the value is none of its options (components::REQ-016).
 
 | Size | Use | Box |
 |---|---|---|
 | `default` | Settings and forms | 28px tall, as tall as a `default` button, `text-sm` |
 | `sm` | Inline in toolbars and headers | 22px tall, as tall as an `sm` button, `text-xs` |
 
-- components::REQ-005/AC-01: The selected segment shows the wash, `--accent-foreground` text and a heavier
-  weight; the others show `--muted-foreground` text, and `--foreground` text on the `--background` ground
-  under the pointer.
+- components::REQ-005/AC-01: The selected segment is chosen (selection-look::REQ-003, selection-look::REQ-004); the
+  others show `--muted-foreground` text, `--foreground` under the pointer.
 - components::REQ-005/AC-02: It is announced as a group of mutually exclusive options under the label the
   caller passes (components::CON-001), and arrow keys move between its segments.
-- components::REQ-005/AC-03: Selecting a segment deselects the one selected before; the container's 1px
-  `--border-strong` border clips the segments at its rounded corners, and a 1px `--border-strong` line parts
-  neighbouring segments, so a selected and a hovered segment side by side read as two.
+- components::REQ-005/AC-03: Selecting a segment deselects the one selected before.
 - components::REQ-005/AC-04: Each size renders the height and text size its row gives.
 - components::REQ-005/AC-05: Activating the selected segment again leaves it selected.
 - components::REQ-005/AC-06: A segmented control used without a selected value, or with a value that is none of its
@@ -159,7 +155,7 @@ corners and `text-sm` text.
 | Variant | Look |
 |---|---|
 | `default` | `--card` ground, 1px `--border` border, `--card-foreground` text |
-| `selectable` | As `default`, as a button; under the pointer, a `--primary` border and the wash; when selected, also a 1px `--primary` ring and its title in `--primary` |
+| `selectable` | A button, drawn as a choice ([selection look](selection-look.md)) |
 | `dashed` | `--background` ground, 1px dashed `--border-strong` border, `--muted-foreground` text — for empty states and notes |
 
 A card is `default` unless the caller names another variant.
@@ -326,7 +322,7 @@ and no panel showing (components::REQ-016). Tabs are `page` unless the caller na
 | Variant | Use | Look |
 |---|---|---|
 | `page` | Switching the sections of a page | Folder tabs above a 1px `--border` rule; the selected tab takes the `--background` ground, a 1px `--border` border on its top and sides, and `--primary` text in a heavier weight, and joins the panel below it; the others show `--muted-foreground` text, `--foreground` under the pointer |
-| `pill` | Switching between categories of a list | Separate pill buttons on a `--card` ground with a 1px `--border-strong` border and `--muted-foreground` text, `--foreground` under the pointer; the selected one shows the wash, `--primary-strong` text and a `--primary` border |
+| `pill` | Switching between categories of a list | Separate pill buttons, drawn as choices ([selection look](selection-look.md)), with `--muted-foreground` text, `--foreground` under the pointer |
 
 A tab of either variant can show a count after its label, in a lighter tone, 4px after the label. A `page` tab is
 28px tall, as tall as a `default` button, in `text-sm`, with 13px between its sides and its label and `rounded-md`
@@ -361,8 +357,8 @@ Applies to the select popup and the tooltip.
 
 - components::REQ-015/AC-01: Every component has stories showing every variant, size and state this spec
   names.
-- components::REQ-015/AC-02: The Storybook toolbar switches the theme (`purple`, `blue`, `amber`) and the
-  mode (`system`, `light`, `dark`), and every story follows the switch.
+- components::REQ-015/AC-02: The Storybook toolbar switches the theme (`purple`, `blue`, `amber`), the mode
+  (`system`, `light`, `dark`) and the look (`lifted`, `glass`), and every story follows the switch.
 - components::REQ-015/AC-03: Storybook uses the kit exactly as a consumer does ([package](package.md)
   `package::REQ-002`).
 
@@ -427,8 +423,8 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 ### components::CON-004 Components read only tokens (direct acceptance)
 
 Applies to: every component in this spec. Every colour a component shows comes from a general token
-([theming](theming.md) `theming::REQ-004`); no component writes a colour value or branches on the theme or
-on light/dark.
+([theming](theming.md) `theming::REQ-004`); no component writes a colour value or branches on the theme, on
+light/dark or on the look.
 
 ### components::CON-005 One Toaster per document (direct acceptance)
 

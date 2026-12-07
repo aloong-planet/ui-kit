@@ -2,6 +2,9 @@
 // `:hover` and `:focus-visible` as it would for a person. Each test renders a date picker of its own, as an app would,
 // styled by Storybook's stylesheet, which is written as a consumer app's; the scroll and resize tests render the
 // InScrollingArea story.
+// Gap: a dropdown whose list is open while the pointer is elsewhere (selection-look, the boundary on a dropdown while
+// its list is open): the tests open the list with a click, and while it is open a pointer move does not reach the page,
+// so the dropdown stays under the pointer. A test that opens the list from the keyboard would reach it.
 // Gap: what a screen reader actually says, and when, needs a live VoiceOver trial; these tests check the semantics a
 // screen reader announces from (the dialog's name, each day's name, `aria-selected`, `aria-current`).
 import { DatePicker } from '@aloong-planet/ui'
@@ -12,9 +15,11 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-date-picker.stories'
+import { boxLook, cast, inEachLook, triggerIn } from '../stories/support/choice'
 import { computed } from '../stories/support/computed'
 import { calendar, days, isOpen, monthButton, shownMonth } from '../stories/support/date-picker'
 import { frames } from '../stories/support/frames'
+import { focusGlow, keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
 const { InScrollingArea } = composeStories(stories, preview)
@@ -588,9 +593,9 @@ test('the trigger is announced as opening a dialog, expanded while open', async 
   ])
 })
 
-// date-picker::REQ-001/AC-02 while open: the trigger shows the select trigger's open look, a `--primary` border and the
-// wash, with its chevron turned 180°; at rest, none of them
-test('while the popup is open, the trigger shows a --primary border and the wash, its chevron turned', async () => {
+// date-picker::REQ-001/AC-02 and selection-look::REQ-005, in either look: the trigger at rest, and while the popup is
+// open, its chevron turned 180°
+test('the trigger shows its look at rest and while the popup is open, its chevron turned', async () => {
   const canvas = mount(
     <div className="flex gap-3">
       <DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />
@@ -598,19 +603,37 @@ test('while the popup is open, the trigger shows a --primary border and the wash
     </div>,
   )
   const trigger = opener(canvas)
-  const look = () => {
-    const chevron = trigger.querySelector('svg')
-    if (!chevron) throw new Error('no chevron')
-    const style = getComputedStyle(trigger)
-    return { ground: style.backgroundColor, border: style.borderTopColor, chevron: getComputedStyle(chevron).rotate }
+  const chevron = () => {
+    const icon = trigger.querySelector('svg')
+    if (!icon) throw new Error('no chevron')
+    return getComputedStyle(icon).rotate
   }
-  const atRest = look()
+  const atRest = { looks: inEachLook(() => boxLook(trigger)), chevron: chevron() }
   await open(canvas)
   // The pointer is moved off the trigger, so the look is the open one and not the hovered one
   await userEvent.hover(within(canvas).getByRole('button', { name: 'Elsewhere' }))
-  expect({ atRest, open: look() }).toEqual({
-    atRest: { ground: computed('color', 'var(--background)'), border: computed('color', 'var(--border-strong)'), chevron: 'none' },
-    open: { ground: computed('color', 'var(--accent)'), border: computed('color', 'var(--primary)'), chevron: '180deg' },
+  expect({ atRest, open: { looks: inEachLook(() => boxLook(trigger)), chevron: chevron() } }).toEqual({
+    atRest: { looks: inEachLook(() => triggerIn('rest')), chevron: 'none' },
+    open: { looks: inEachLook(() => triggerIn('open')), chevron: '180deg' },
+  })
+})
+
+// date-picker::REQ-006/AC-03 and selection-look::REQ-005, in either look: a dropdown is drawn as a trigger at rest and
+// under the pointer, and keeps its look under the pointer while a click has its list open, not the open look of the
+// select's and the date picker's triggers (selection-look, the boundary on a dropdown while its list is open). The
+// click's focus is focus from the pointer, so no glow is among its shadows (components::REQ-001/AC-01).
+test('a dropdown is drawn as a trigger at rest and under the pointer, and keeps that look while its list is open', async () => {
+  const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
+  const year = within(surface).getByRole('combobox', { name: 'Year' })
+  const atRest = inEachLook(() => boxLook(year))
+  await userEvent.hover(year)
+  const hovered = inEachLook(() => boxLook(year))
+  await userEvent.click(year)
+  const listOpen = { open: year.matches(':open'), looks: inEachLook(() => boxLook(year)) }
+  expect({ atRest, hovered, listOpen }).toEqual({
+    atRest: inEachLook(() => triggerIn('rest')),
+    hovered: inEachLook(() => triggerIn('hover')),
+    listOpen: { open: true, looks: inEachLook(() => triggerIn('hover')) },
   })
 })
 
@@ -807,6 +830,9 @@ test('a day under the pointer shows the wash, the selected day keeps its fill, t
     await userEvent.hover(selected)
     const fill = computed('color', 'var(--primary)')
     const transparent = computed('color', 'transparent')
+    // selection-look::REQ-006: the selected day casts its shadow, in either look
+    const selectedShadow = inEachLook(() => cast(getComputedStyle(selected).boxShadow))
+    expect(selectedShadow).toEqual(inEachLook(() => cast(computed('box-shadow', 'var(--shadow-selected-day)'))))
     expect({ atRest, hovered, selected: look(selected) }).toEqual({
       atRest: {
         current: [transparent, computed('color', 'var(--primary)'), '600'],
@@ -851,22 +877,62 @@ test('in a week from Sunday, the weekend columns\' names and weekend days are in
   }
 })
 
-// date-picker::REQ-006/AC-07: keyboard focus on a day and on a dropdown shows a 2px `--ring` outline 2px outside it; the
-// day focused as the popup opens from a press on the trigger shows none
-test('keyboard focus outlines a day and a dropdown in --ring, and focus from the pointer does not', async () => {
+// date-picker::REQ-006/AC-07: keyboard focus on a day, on the selected day (in its text's colour, on its fill) and on a
+// dropdown; the day focused as the popup opens from a press on the trigger shows none
+test('keyboard focus outlines a day, the selected day and a dropdown, and focus from the pointer does not', async () => {
   const canvas = mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />)
   await open(canvas)
-  const outline = (element: Element | null) => {
-    if (!element) throw new Error('nothing focused')
-    const style = getComputedStyle(element)
-    return [style.outlineStyle, style.outlineWidth, style.outlineColor, style.outlineOffset]
+  const focused = () => {
+    if (!document.activeElement) throw new Error('nothing focused')
+    return document.activeElement
   }
-  const fromPointer = outline(document.activeElement)
+  const fromPointer = getComputedStyle(focused()).outlineStyle
   await userEvent.keyboard('{ArrowRight}')
-  const day = outline(document.activeElement)
+  const day = keyboardFocus(focused())
+  await userEvent.keyboard('{ArrowLeft}')
+  const selected = focused()
+  const selectedFocus = keyboardFocus(selected)
   // The day is the popup's last control, so Tab moves on to its first, a dropdown (date-picker::REQ-002/AC-05, AC-07)
   await userEvent.keyboard('{Tab}')
-  const dropdown = [document.activeElement?.tagName, ...outline(document.activeElement)]
-  const ring = ['solid', '2px', computed('color', 'var(--ring)'), '2px']
-  expect({ fromPointer: fromPointer[0], day, dropdown }).toEqual({ fromPointer: 'none', day: ring, dropdown: ['SELECT', ...ring] })
+  const dropdown = { tag: focused().tagName, focus: keyboardFocus(focused()) }
+  const isSelected = selected.closest('[role="gridcell"]')?.getAttribute('aria-selected')
+  expect({ fromPointer, day, selected: [selected.getAttribute('aria-label'), isSelected, selectedFocus], dropdown }).toEqual({
+    fromPointer: 'none',
+    day: shownFocus(),
+    selected: ['Wednesday, December 16, 2026', 'true', shownFocus(getComputedStyle(selected).color)],
+    dropdown: { tag: 'SELECT', focus: shownFocus() },
+  })
+})
+
+// components::REQ-001/AC-01 and date-picker::REQ-006/AC-07: a dropdown that a click focuses shows no keyboard focus,
+// though Chromium counts that focus as keyboard focus (`:focus-visible`) on a `<select>`; a key pressed on it shows its
+// keyboard focus, as Chromium shows a clicked button's; and once the focus has left it, Shift+Tab back onto it shows its
+// keyboard focus, whatever the pointer did before. A click opens the dropdown's list and a second click closes it. Each
+// key is pressed while the list is closed: a key pressed while it was open showed the keyboard focus in Chromium on
+// macOS and not in the CI's Chromium on Linux. The last pair of clicks focuses it from the pointer again, so that the
+// focus leaves it while it shows none.
+test('a dropdown the pointer focuses shows no keyboard focus until a key is pressed on it', async () => {
+  const surface = await open(mount(<DatePicker {...base} defaultValue={new Date(2026, 11, 16)} />))
+  const year = within(surface).getByRole('combobox', { name: 'Year' })
+  const noFocus = { focused: true, outline: 'none', glow: { lifted: false, glass: false } }
+  const read = () => ({ focused: document.activeElement === year, outline: getComputedStyle(year).outlineStyle, glow: focusGlow(year) })
+  await userEvent.click(year)
+  const clicked = read()
+  await userEvent.click(year)
+  const closed = { open: year.matches(':open'), ...read() }
+  await userEvent.keyboard('{Shift}')
+  const keyPressed = { focused: document.activeElement === year, focus: keyboardFocus(year) }
+  await userEvent.click(year)
+  await userEvent.click(year)
+  const clickedAgain = { open: year.matches(':open'), ...read() }
+  await userEvent.click(within(surface).getByRole('button', { name: 'Previous month' }))
+  await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+  const tabbedBack = { focused: document.activeElement === year, focus: keyboardFocus(year) }
+  expect({ clicked, closed, keyPressed, clickedAgain, tabbedBack }).toEqual({
+    clicked: noFocus,
+    closed: { open: false, ...noFocus },
+    keyPressed: { focused: true, focus: shownFocus() },
+    clickedAgain: { open: false, ...noFocus },
+    tabbedBack: { focused: true, focus: shownFocus() },
+  })
 })

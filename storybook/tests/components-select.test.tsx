@@ -9,9 +9,11 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-select.stories'
+import { boxLook, inEachLook, triggerIn } from '../stories/support/choice'
 import { computed } from '../stories/support/computed'
 import { frames } from '../stories/support/frames'
 import { isOpen, optionLabel, popup } from '../stories/support/select'
+import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, unmount } from './support/mount'
 import { trigger } from './support/select'
 
@@ -42,21 +44,20 @@ function look(element: Element) {
   }
 }
 
-// components::REQ-004/AC-01: under the pointer and while open, the trigger shows a `--primary` border and the wash,
-// and its chevron is turned 180° only while open
-test('the trigger shows a --primary border and the wash under the pointer and while open, its chevron turned while open', async () => {
+// components::REQ-004/AC-01 and selection-look::REQ-005, in either look: the trigger at rest, under the pointer and
+// while open, and its chevron turned 180° only while open
+test('the trigger shows its look at rest, under the pointer and while open, its chevron turned while open', async () => {
   const canvas = mount(<Default />)
   const element = trigger(canvas)
-  const atRest = look(element)
-  const marked = { ground: computed('color', 'var(--accent)'), border: computed('color', 'var(--primary)') }
-  expect(atRest).not.toEqual({ ...atRest, ...marked })
+  const shown = () => ({ looks: inEachLook(() => boxLook(element)), chevron: look(element).chevron })
+  expect(shown()).toEqual({ looks: inEachLook(() => triggerIn('rest')), chevron: 'none' })
   await userEvent.hover(element)
-  expect(look(element)).toEqual({ ...marked, chevron: 'none' })
+  expect(shown()).toEqual({ looks: inEachLook(() => triggerIn('hover')), chevron: 'none' })
   await userEvent.click(element)
   await popup()
   // The pointer is moved off the trigger, so the look is the open one and not the hovered one
   await userEvent.hover(canvas.querySelector('button:not([role])') ?? document.body)
-  expect(look(element)).toEqual({ ...marked, chevron: '180deg' })
+  expect(shown()).toEqual({ looks: inEachLook(() => triggerIn('open')), chevron: '180deg' })
 })
 
 // components::REQ-004/AC-03: an option under the pointer shows the wash, the selected one included, which keeps its
@@ -193,20 +194,14 @@ test('a resize of the window moves the open popup with its trigger and leaves it
   })
 })
 
-// components::REQ-001/AC-01: keyboard focus shows a 2px `--ring` outline 2px outside the trigger; focus that comes back
-// to the trigger after the pointer picked an option shows none
-test('keyboard focus outlines the trigger in --ring 2px outside it, and pointer focus does not', async () => {
+// components::REQ-001/AC-01 and selection-look::REQ-007: keyboard focus on the trigger; focus that comes back to the
+// trigger after the pointer picked an option shows none
+test('keyboard focus outlines the trigger, and pointer focus does not', async () => {
   const canvas = mount(<Default />)
   const element = trigger(canvas)
   await userEvent.tab()
   expect(document.activeElement).toBe(element)
-  const style = getComputedStyle(element)
-  expect({ style: style.outlineStyle, width: style.outlineWidth, colour: style.outlineColor, offset: style.outlineOffset }).toEqual({
-    style: 'solid',
-    width: '2px',
-    colour: computed('color', 'var(--ring)'),
-    offset: '2px',
-  })
+  expect(keyboardFocus(element)).toEqual(shownFocus())
   element.blur()
   await userEvent.click(element)
   const surface = await popup()

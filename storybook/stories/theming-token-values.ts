@@ -237,3 +237,62 @@ export const tokenValues = {
     '--scrollbar-thumb-hover': 'rgba(255, 255, 255, 0.36)',
   },
 } as const satisfies Record<string, Record<string, string>>
+
+type Palette = (typeof tokenValues)[keyof typeof tokenValues]
+
+const mix = (colour: string, share: number, into: string) => `color-mix(in srgb, ${colour} ${share}%, ${into})`
+const tint = (colour: string, share: number) => mix(colour, share, 'transparent')
+const noShadow = '0 0 #0000'
+
+// The value of every look token (theming::REQ-004) in a theme's light or dark palette and a look: the shares and
+// shadows the selection look gives (selection-look::REQ-001, REQ-002, REQ-005 to REQ-007), written out over the
+// palette's literal values, so that a test can compare what the browser computes against them
+export function lookValues(palette: Palette, look: 'lifted' | 'glass', dark: boolean): Record<string, string> {
+  const card = palette['--card']
+  const primary = palette['--primary']
+  if (look === 'lifted') {
+    const choice = dark ? mix('#000000', 30, card) : mix(palette['--foreground'], 6, card)
+    const choiceHover = mix(card, dark ? 45 : 55, choice)
+    const edge = dark ? 'rgba(255, 255, 255, 0.07)' : 'transparent'
+    return {
+      '--choice': choice,
+      '--choice-border': 'transparent',
+      '--choice-hover': choiceHover,
+      '--chosen': card,
+      '--chosen-border': edge,
+      '--shadow-chosen': dark
+        ? '0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 18px -6px rgba(0, 0, 0, 0.7)'
+        : '0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -6px rgba(0, 0, 0, 0.18)',
+      '--trigger': choice,
+      '--trigger-border': 'transparent',
+      '--trigger-hover': choiceHover,
+      '--trigger-hover-border': 'transparent',
+      '--trigger-open': card,
+      '--trigger-open-border': edge,
+      '--shadow-trigger-open': dark
+        ? '0 1px 2px rgba(0, 0, 0, 0.5), 0 3px 8px -2px rgba(0, 0, 0, 0.6)'
+        : '0 1px 2px rgba(0, 0, 0, 0.08), 0 3px 8px -2px rgba(0, 0, 0, 0.14)',
+      '--shadow-selected-day': `0 2px 6px -1px ${tint(primary, dark ? 60 : 50)}`,
+      '--shadow-focus': noShadow,
+    }
+  }
+  const pointer = tint(primary, dark ? 16 : 8)
+  const pointerBorder = tint(primary, 45)
+  return {
+    '--choice': tint(card, dark ? 35 : 60),
+    '--choice-border': dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(255, 255, 255, 0.85)',
+    '--choice-hover': tint(card, dark ? 55 : 85),
+    '--chosen': tint(primary, dark ? 24 : 14),
+    '--chosen-border': tint(primary, dark ? 50 : 30),
+    '--shadow-chosen': `inset 0 1px 0 rgba(255, 255, 255, ${dark ? 0.1 : 0.6}), 0 10px 24px -10px ${tint(primary, dark ? 80 : 60)}`,
+    '--trigger': palette['--background'],
+    '--trigger-border': palette['--border-strong'],
+    '--trigger-hover': pointer,
+    '--trigger-hover-border': pointerBorder,
+    '--trigger-open': pointer,
+    '--trigger-open-border': pointerBorder,
+    '--shadow-trigger-open': noShadow,
+    '--shadow-selected-day': `0 4px 12px -3px ${tint(primary, dark ? 80 : 65)}`,
+    '--shadow-focus': `0 0 0 1px ${tint(primary, 22)}, 0 0 18px 2px ${tint(primary, dark ? 40 : 30)}`,
+  }
+}

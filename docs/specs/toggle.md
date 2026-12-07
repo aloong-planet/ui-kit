@@ -19,7 +19,7 @@ A command such as Bold can be on or off independently of other commands. A group
 - toggle::REQ-001/AC-03: With `pressed: boolean`, the button shows and announces the state the caller supplies; changing the prop alone never calls the change callback. Passing both `pressed` and `defaultPressed` fails the type check.
 - toggle::REQ-001/AC-04: A click, Enter or Space requests the opposite state exactly once through `onPressedChange?: (pressed: boolean) => void`. Keyboard focus remains on the button. Activating a toggle in a form does not submit the form.
 - toggle::REQ-001/AC-05: `disabled?: boolean` prevents pointer and keyboard activation and reports no request; the supplied pressed state remains visible and exposed.
-- toggle::REQ-001/AC-06: One text size, 28px tall with `text-sm` and `rounded-md` corners. At rest it has a `--background` ground, `--foreground` text and a `--border-strong` border. Hover uses the wash. While pressed it keeps the wash, a `--primary` border and semibold `--accent-foreground` text, even under the pointer. Weight, not colour alone, distinguishes pressed from unpressed.
+- toggle::REQ-001/AC-06: One text size, 28px tall with `text-sm` and `rounded-md` corners and `--foreground` text, drawn as a choice of [selection look](selection-look.md), pressed being chosen.
 
 ## Failure modes and boundaries
 

@@ -12,6 +12,7 @@ import preview from '../.storybook/preview'
 import * as stories from '../stories/components-text-field.stories'
 import { computed } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
+import { focusGlow, shownGlow } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
 const { Empty, WithError } = composeStories(stories, preview)
@@ -27,8 +28,8 @@ const focusFrom = {
   pointer: (element: HTMLElement) => userEvent.click(element),
 }
 
-// text-field::REQ-003/AC-02: focus from the keyboard and focus from the pointer each turn the border `--ring` and show
-// no outline
+// text-field::REQ-003/AC-02 and selection-look::REQ-007: focus from the keyboard and focus from the pointer each turn
+// the border `--ring`, with no outline and no shadow but the glow in the glass look
 test.each(['keyboard', 'pointer'] as const)('focus from the %s turns the border --ring, with no outline', async (from) => {
   const element = field(mount(<Empty />))
   const ring = computed('color', 'var(--ring)')
@@ -36,10 +37,11 @@ test.each(['keyboard', 'pointer'] as const)('focus from the %s turns the border 
   await focusFrom[from](element)
   expect(document.activeElement).toBe(element)
   const style = getComputedStyle(element)
-  expect({ border: style.borderTopColor, outline: style.outlineStyle, shadow: style.boxShadow }).toEqual({
+  expect({ border: style.borderTopColor, outline: style.outlineStyle, shadow: castShadows(style.boxShadow), glow: focusGlow(element) }).toEqual({
     border: ring,
     outline: 'none',
-    shadow: 'none',
+    shadow: [],
+    glow: shownGlow,
   })
 })
 
@@ -58,11 +60,13 @@ test.each(['keyboard', 'pointer'] as const)('focus from the %s thickens an inval
     shadow: castShadows(style.boxShadow),
     outline: style.outlineStyle,
     box: element.getBoundingClientRect().toJSON() as DOMRect,
+    glow: focusGlow(element),
   }).toEqual({
     border: ['1px', error],
     shadow: [computed('box-shadow', 'inset 0 0 0 1px var(--error-foreground)')],
     outline: 'none',
     box: before,
+    glow: shownGlow,
   })
 })
 

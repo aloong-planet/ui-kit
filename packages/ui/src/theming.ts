@@ -8,8 +8,12 @@ export type Theme = 'purple' | 'blue' | 'amber'
 /** The light/dark preference (theming::REQ-002): `system` follows the system appearance. */
 export type Mode = 'system' | 'light' | 'dark'
 
+/** How chosen items, items under the pointer and keyboard focus are drawn (theming::REQ-003). */
+export type Look = 'lifted' | 'glass'
+
 const themes: readonly string[] = ['purple', 'blue', 'amber'] satisfies Theme[]
 const modes: readonly string[] = ['system', 'light', 'dark'] satisfies Mode[]
+const looks: readonly string[] = ['lifted', 'glass'] satisfies Look[]
 
 /** The media query whose match is the system appearance being dark. */
 export const darkSchemeQuery = '(prefers-color-scheme: dark)'
@@ -20,19 +24,20 @@ export function knownMode(mode: Mode): Mode {
 }
 
 /**
- * Writes `theme` and the effective light/dark of `mode` on the root element, resolving `system` against the
- * system appearance at the moment of the call. An unknown theme is taken as `purple` and an unknown mode as
- * `system`, so a value read from damaged storage still gives a working page.
+ * Writes `theme`, the effective light/dark of `mode` and `look` on the root element, resolving `system` against the
+ * system appearance at the moment of the call. An unknown theme is taken as `purple`, an unknown mode as `system` and
+ * a missing or unknown look as `lifted`, so a value read from damaged storage still gives a working page.
  *
  * Called before the document has a root element, as an Electron preload script is, it writes them as soon as the
  * parser creates the root element: the mutation is delivered as a microtask, before the parser runs the page's first
  * script and before anything is painted.
  */
-export function applyTheme(theme: Theme, mode: Mode): void {
+export function applyTheme(theme: Theme, mode: Mode, look?: Look): void {
   const inForce = knownMode(mode)
   const dark = inForce === 'system' ? window.matchMedia(darkSchemeQuery).matches : inForce === 'dark'
   const write = (root: Element) => {
     root.setAttribute('data-theme', themes.includes(theme) ? theme : 'purple')
+    root.setAttribute('data-look', look !== undefined && looks.includes(look) ? look : 'lifted')
     root.classList.toggle('dark', dark)
   }
   const root = document.documentElement as Element | null

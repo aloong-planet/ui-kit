@@ -3,6 +3,7 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { createContext, useContext, useId, type ComponentProps, type ReactNode } from "react"
+import { focusVisibleClass } from "../../lib/focus"
 
 // components::REQ-006, restyled from shadcn/ui's Mira card to the kit's look and scale (components::CON-003): a card
 // and the parts it stacks, each optional — a header (a title, a description under it and an action at its top-right
@@ -25,15 +26,11 @@ const slot = {
 
 // An image placed directly in the card spans its full width; as the card's first child it runs to the top edge and as
 // its last child to the bottom edge (components::REQ-006/AC-05). The card clips it, so its corners follow the card's
-// inside its border. A `selectable` card is a toggle button: under the pointer it shows a `--primary` border and the
-// wash, and pressed it keeps them and adds a 1px `--primary` ring drawn inside the card's own box, which a hovered
-// card next to it does not have, so a pressed card and a hovered one beside it are told apart (components::REQ-006
-// `selectable`). The ring is drawn on a layer over the card's children, since an inset shadow on the card itself is
-// painted under them and an image at the card's edge would hide it: the layer covers the card's border box with the
-// card's corners and draws a 2px inset ring, and the card clips it to the inside of its border, which leaves the
-// ring's inner 1px. Keyboard focus shows a 2px `--ring` outline 2px outside the card, pointer focus none
-// (components::REQ-001/AC-01); disabled, the card is muted and lets the pointer through (components::REQ-001/AC-02).
-// No colour changes with a transition (components::REQ-001/AC-04).
+// inside its border. A `selectable` card is a toggle button drawn as a choice (components::REQ-006 `selectable`,
+// selection-look::REQ-001 to REQ-003). Its chosen border is the card's own, which lies outside the box its children
+// fill, so an image at its edge does not cover it; the outline of keyboard focus (components::REQ-001/AC-01) is painted
+// after the children. Disabled, the card is muted and lets the pointer through (components::REQ-001/AC-02). No colour
+// changes with a transition (components::REQ-001/AC-04).
 const cardVariants = cva(
   "group/card flex flex-col overflow-hidden rounded-lg border text-sm has-[>img:first-child]:pt-0 has-[>img:last-child]:pb-0",
   {
@@ -41,7 +38,10 @@ const cardVariants = cva(
       variant: {
         default: "border-border bg-card text-card-foreground",
         selectable:
-          "cursor-pointer border-border bg-card text-card-foreground outline-none select-none hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring data-disabled:pointer-events-none data-disabled:opacity-45 relative after:pointer-events-none after:absolute after:-inset-px after:rounded-lg data-pressed:border-primary data-pressed:bg-accent data-pressed:after:inset-ring-2 data-pressed:after:inset-ring-primary",
+          [
+            "cursor-pointer border-choice-border bg-choice text-card-foreground outline-none select-none not-data-pressed:hover:bg-choice-hover not-data-pressed:focus-visible:bg-choice-hover data-pressed:border-chosen-border data-pressed:bg-chosen data-pressed:shadow-chosen data-disabled:pointer-events-none data-disabled:opacity-45",
+            focusVisibleClass,
+          ],
         dashed: "border-dashed border-border-strong bg-background text-muted-foreground",
       },
       size: {
@@ -151,12 +151,12 @@ function CardHeader({ className, ...props }: ComponentProps<"div">) {
   )
 }
 
-// Pressed, a `selectable` card shows its title in `--primary`
+// A pressed `selectable` card shows its title in `--primary-strong` (selection-look::REQ-003/AC-01)
 function CardTitle({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot={slot.title}
-      className={cn("text-sm font-semibold group-data-pressed/card:text-primary", className)}
+      className={cn("text-sm font-semibold group-data-pressed/card:text-primary-strong", className)}
       {...props}
     />
   )

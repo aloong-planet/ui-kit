@@ -1,9 +1,9 @@
-// The general tokens `pnpm check:tokens` reads from the token table of theming::REQ-004, and every form of table it
-// stops on rather than read fewer rows. The spec is given as lines in the shape of docs/specs/theming.md: prose with
+// The tokens `pnpm check:tokens` reads from the token table of theming::REQ-004, the look tokens among them, and every
+// form of table it stops on rather than read fewer rows. The spec is given as lines in the shape of docs/specs/theming.md: prose with
 // backticked tokens before the table, a column after the Kit token one that names tokens too, the acceptance criteria
 // after it, and a table under the next heading.
 import { describe, expect, it } from 'vitest'
-import { tableTokens, TokenTableError } from '../scripts/token-table.ts'
+import { lookTokens, tableTokens, TokenTableError } from '../scripts/token-table.ts'
 
 const spec = [
   '# Theming', // 1
@@ -34,9 +34,9 @@ function edited(line: number, count: number, ...replacement: string[]): string[]
   return [...spec.slice(0, line - 1), ...replacement, ...spec.slice(line - 1 + count)]
 }
 
-function stopOf(lines: string[]): { line: number; problem: string } {
+function stopOf(lines: string[], read: (lines: string[]) => string[] = tableTokens): { line: number; problem: string } {
   try {
-    tableTokens(lines)
+    read(lines)
   } catch (error) {
     if (error instanceof TokenTableError) return { line: error.line, problem: error.message }
     throw error
@@ -84,5 +84,25 @@ describe('the token table of theming::REQ-004', () => {
     const stop = stopOf(lines)
     expect(stop.line).toBe(line)
     expect(stop.problem).toContain(problem)
+  })
+})
+
+// theming::REQ-004: the look tokens are the rows from `--choice` on
+describe('the look tokens of the token table', () => {
+  const withLook = edited(
+    12,
+    0,
+    '| `--choice` / `--choice-hover` | A choice at rest and under the pointer |',
+    '| `--shadow-focus` | The glow around keyboard focus |',
+  )
+
+  it('are the tokens of the rows from `--choice` on, in order', () => {
+    expect(lookTokens(withLook)).toEqual(['--choice', '--choice-hover', '--shadow-focus'])
+  })
+
+  it('stop the check at the heading when no row starts with `--choice`', () => {
+    const stop = stopOf(spec, lookTokens)
+    expect(stop.line).toBe(3)
+    expect(stop.problem).toContain('no `--choice` row')
   })
 })

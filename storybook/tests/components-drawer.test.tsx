@@ -8,9 +8,9 @@ import { Button, Drawer } from '@aloong-planet/ui'
 import { useState } from 'react'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-drawer.stories'
-import { computed } from '../stories/support/computed'
 import { isOpen, opened } from '../stories/support/dialog'
 import { button } from './support/button'
+import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, unmount } from './support/mount'
 
 const { Default, LongContent } = composeStories(stories, preview)
@@ -144,24 +144,20 @@ async function openByPointer(canvas: HTMLElement): Promise<{ opener: HTMLButtonE
   return { opener, panel: await opened('dialog') }
 }
 
-// components::REQ-001/AC-01 on the drawer: opened from the keyboard, the close button that takes focus shows the 2px
-// `--ring` outline 2px outside it; opened by the pointer, it takes focus without one. Each opens a drawer on a fresh
+// components::REQ-001/AC-01 on the drawer: opened from the keyboard, the close button that takes focus shows keyboard
+// focus; opened by the pointer, it takes focus without an outline. Each opens a drawer on a fresh
 // page: Chromium carries a focus ring over from an element that showed one to the next element focused by script.
 test.each([
-  ['the keyboard', openByKeyboard, { focused: true, style: 'solid', width: '2px', ring: true, offset: '2px' }],
-  ['the pointer', openByPointer, { focused: true, style: 'none' }],
-])('opened by %s, the close button takes focus with the outline keyboard focus shows, or without it', async (_, open, expected) => {
+  ['the keyboard', openByKeyboard, true],
+  ['the pointer', openByPointer, false],
+])('opened by %s, the close button takes focus with the outline keyboard focus shows, or without it', async (_, open, keyboard) => {
   const canvas = mount(<Default />)
   const { panel } = await open(canvas)
   const close = closeButton(panel)
-  const style = getComputedStyle(close)
   expect({
     focused: document.activeElement === close,
-    style: style.outlineStyle,
-    width: style.outlineWidth,
-    ring: style.outlineColor === computed('color', 'var(--ring)'),
-    offset: style.outlineOffset,
-  }).toMatchObject(expected)
+    focus: keyboard ? keyboardFocus(close) : getComputedStyle(close).outlineStyle,
+  }).toEqual({ focused: true, focus: keyboard ? shownFocus() : 'none' })
 })
 
 // A page whose drawer sits in a view that a button in the drawer leaves, as an app leaves the view holding an open

@@ -1,5 +1,6 @@
-// The general tokens, as `pnpm check:tokens` reads them from the token table under theming::REQ-004 in
-// docs/specs/theming.md: the Kit token column, one or more tokens to a row (`--success` / `--success-foreground`).
+// The tokens, as `pnpm check:tokens` reads them from the token table under theming::REQ-004 in
+// docs/specs/theming.md: the Kit token column, one or more tokens to a row (`--success` / `--success-foreground`); the
+// look tokens are those of the rows from `--choice` on, the general tokens the others.
 
 // The spec's table cannot be read as the token table: read any other way, it would yield fewer tokens than the spec
 // lists, and the check would pass. `line` is the line of the spec the problem is on, counted from 1.
@@ -64,4 +65,16 @@ export function tableTokens(lines: string[]): string[] {
   }
   if (found.length === 0) stopAt(first + 1, 'the token table has no rows')
   return found
+}
+
+// The look tokens: those of the rows from `--choice` on (theming::REQ-004)
+export function lookTokens(lines: string[]): string[] {
+  const tokens = tableTokens(lines)
+  const first = tokens.indexOf('--choice')
+  if (first === -1)
+    stopAt(
+      lines.findIndex((line) => line.startsWith('### theming::REQ-004 ')) + 1,
+      'the token table has no `--choice` row: the look tokens are the rows from it on',
+    )
+  return tokens.slice(first)
 }

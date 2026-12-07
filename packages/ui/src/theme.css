@@ -4,13 +4,17 @@
    (package::REQ-002).
 
    The tokens follow the document root contract (theming::REQ-003): the root element's `data-theme` holds the
-   theme, and the class `dark` is on it exactly when the effective light/dark is dark.
+   theme, the class `dark` is on it exactly when the effective light/dark is dark, and `data-look` holds the look.
    - `:root` holds every token as purple light, so a root without `data-theme` is purple, and `:root.dark` holds
      every token as purple dark. Light and dark each declare every token, also where the two values are equal, so
      what a token is in dark is read in the dark block rather than worked out from what it inherits.
    - A `data-theme` block holds only the tokens that change with the theme, in light and in dark alike; the others
      come from the two blocks above. Its dark block outranks both of them (three selector parts against two), so the
      outcome does not depend on the order of the blocks.
+   - The look tokens (theming::REQ-004, the selection look) are declared as `lifted` in `:root` and `:root.dark`, and
+     as `glass` in the two `data-look` blocks at the end. Each takes its value from the general tokens on the same
+     root, so it follows the theme in force, and the theme blocks declare none. The glass dark block outranks
+     `:root.dark` (three selector parts against two).
    An app declares a token of its own on the same selectors (theming::REQ-009). `pnpm check:tokens` takes the tokens
    from the token table of theming::REQ-004, and checks that every token is declared in every block where it belongs
    and has its entry in the Tailwind mapping below. */
@@ -61,6 +65,23 @@
   --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.14);
   --scrollbar-thumb: rgba(0, 0, 0, 0.25);
   --scrollbar-thumb-hover: rgba(0, 0, 0, 0.4);
+  /* The lifted look (selection look): a choice recessed into the surface, the chosen one raised as a card */
+  --choice: color-mix(in srgb, var(--foreground) 6%, var(--card));
+  --choice-border: transparent;
+  --choice-hover: color-mix(in srgb, var(--card) 55%, var(--choice));
+  --chosen: var(--card);
+  --chosen-border: transparent;
+  --shadow-chosen: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -6px rgba(0, 0, 0, 0.18);
+  --trigger: var(--choice);
+  --trigger-border: transparent;
+  --trigger-hover: var(--choice-hover);
+  --trigger-hover-border: transparent;
+  --trigger-open: var(--card);
+  --trigger-open-border: transparent;
+  --shadow-trigger-open: 0 1px 2px rgba(0, 0, 0, 0.08), 0 3px 8px -2px rgba(0, 0, 0, 0.14);
+  --shadow-selected-day: 0 2px 6px -1px color-mix(in srgb, var(--primary) 50%, transparent);
+  /* No glow: a transparent shadow, so that it can stand in a list of shadows */
+  --shadow-focus: 0 0 #0000;
   /* The base of the radius steps below, the same in every theme and in light and dark */
   --radius: 8.75px;
 }
@@ -147,6 +168,21 @@
   --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.55);
   --scrollbar-thumb: rgba(255, 255, 255, 0.22);
   --scrollbar-thumb-hover: rgba(255, 255, 255, 0.36);
+  --choice: color-mix(in srgb, #000000 30%, var(--card));
+  --choice-border: transparent;
+  --choice-hover: color-mix(in srgb, var(--card) 45%, var(--choice));
+  --chosen: var(--card);
+  --chosen-border: rgba(255, 255, 255, 0.07);
+  --shadow-chosen: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 18px -6px rgba(0, 0, 0, 0.7);
+  --trigger: var(--choice);
+  --trigger-border: transparent;
+  --trigger-hover: var(--choice-hover);
+  --trigger-hover-border: transparent;
+  --trigger-open: var(--card);
+  --trigger-open-border: rgba(255, 255, 255, 0.07);
+  --shadow-trigger-open: 0 1px 2px rgba(0, 0, 0, 0.5), 0 3px 8px -2px rgba(0, 0, 0, 0.6);
+  --shadow-selected-day: 0 2px 6px -1px color-mix(in srgb, var(--primary) 60%, transparent);
+  --shadow-focus: 0 0 #0000;
 }
 
 :root.dark[data-theme="blue"] {
@@ -191,8 +227,46 @@
   --ring: #c4a46a;
 }
 
-/* Each general token in Tailwind's theme, for utilities such as `bg-primary`, `text-muted-foreground` and
-   `border-border-strong`. `inline` makes a utility read the token itself, so it follows the theme and light/dark;
+/* The glass look (selection look): a choice translucent over what is behind it, the chosen one tinted with the brand
+   colour; triggers framed, tinted under the pointer and while open; keyboard focus with a glow */
+:root[data-look="glass"] {
+  --choice: color-mix(in srgb, var(--card) 60%, transparent);
+  --choice-border: rgba(255, 255, 255, 0.85);
+  --choice-hover: color-mix(in srgb, var(--card) 85%, transparent);
+  --chosen: color-mix(in srgb, var(--primary) 14%, transparent);
+  --chosen-border: color-mix(in srgb, var(--primary) 30%, transparent);
+  --shadow-chosen: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 24px -10px color-mix(in srgb, var(--primary) 60%, transparent);
+  --trigger: var(--background);
+  --trigger-border: var(--border-strong);
+  --trigger-hover: color-mix(in srgb, var(--primary) 8%, transparent);
+  --trigger-hover-border: color-mix(in srgb, var(--primary) 45%, transparent);
+  --trigger-open: color-mix(in srgb, var(--primary) 8%, transparent);
+  --trigger-open-border: color-mix(in srgb, var(--primary) 45%, transparent);
+  --shadow-trigger-open: 0 0 #0000;
+  --shadow-selected-day: 0 4px 12px -3px color-mix(in srgb, var(--primary) 65%, transparent);
+  --shadow-focus: 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+:root.dark[data-look="glass"] {
+  --choice: color-mix(in srgb, var(--card) 35%, transparent);
+  --choice-border: rgba(255, 255, 255, 0.07);
+  --choice-hover: color-mix(in srgb, var(--card) 55%, transparent);
+  --chosen: color-mix(in srgb, var(--primary) 24%, transparent);
+  --chosen-border: color-mix(in srgb, var(--primary) 50%, transparent);
+  --shadow-chosen: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 24px -10px color-mix(in srgb, var(--primary) 80%, transparent);
+  --trigger: var(--background);
+  --trigger-border: var(--border-strong);
+  --trigger-hover: color-mix(in srgb, var(--primary) 16%, transparent);
+  --trigger-hover-border: color-mix(in srgb, var(--primary) 45%, transparent);
+  --trigger-open: color-mix(in srgb, var(--primary) 16%, transparent);
+  --trigger-open-border: color-mix(in srgb, var(--primary) 45%, transparent);
+  --shadow-trigger-open: 0 0 #0000;
+  --shadow-selected-day: 0 4px 12px -3px color-mix(in srgb, var(--primary) 80%, transparent);
+  --shadow-focus: 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+
+/* Each token in Tailwind's theme, for utilities such as `bg-primary`, `text-muted-foreground`, `border-border-strong`
+   and `shadow-chosen`. `inline` makes a utility read the token itself, so it follows the theme and light/dark;
    `reference` emits no theme variables, since `--shadow-pop` would otherwise be declared as a variable of itself. */
 @theme inline reference {
   --color-background: var(--background);
@@ -234,6 +308,21 @@
   --color-scrollbar-thumb: var(--scrollbar-thumb);
   --color-scrollbar-thumb-hover: var(--scrollbar-thumb-hover);
   --shadow-pop: var(--shadow-pop);
+  --color-choice: var(--choice);
+  --color-choice-border: var(--choice-border);
+  --color-choice-hover: var(--choice-hover);
+  --color-chosen: var(--chosen);
+  --color-chosen-border: var(--chosen-border);
+  --shadow-chosen: var(--shadow-chosen);
+  --color-trigger: var(--trigger);
+  --color-trigger-border: var(--trigger-border);
+  --color-trigger-hover: var(--trigger-hover);
+  --color-trigger-hover-border: var(--trigger-hover-border);
+  --color-trigger-open: var(--trigger-open);
+  --color-trigger-open-border: var(--trigger-open-border);
+  --shadow-trigger-open: var(--shadow-trigger-open);
+  --shadow-selected-day: var(--shadow-selected-day);
+  --shadow-focus: var(--shadow-focus);
 }
 
 /* The type and radius scale (theming::REQ-008). Kit components set their font family, font sizes and radii only from

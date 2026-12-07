@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom'
 import { within } from 'storybook/test'
 import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
 afterEach(unmount)
@@ -211,8 +212,7 @@ test('the keyboard outline and hover fill follow the active theme immediately', 
     for (const mode of ['light', 'dark', 'system'] as const) {
       rerender(view(theme, mode))
       const style = getComputedStyle(trigger)
-      expect([style.outlineWidth, style.outlineStyle, style.outlineOffset]).toEqual(['2px', 'solid', '2px'])
-      expect(style.outlineColor).toBe(computed('color', 'var(--ring)'))
+      expect(keyboardFocus(trigger)).toEqual(shownFocus())
       expect(style.backgroundColor).toBe(computed('color', 'var(--accent)'))
       expect(style.color).toBe(computed('color', 'var(--foreground)'))
       expect(style.transitionDuration).toBe('0s')

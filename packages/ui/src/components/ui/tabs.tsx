@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { useRef, useState, type ReactNode } from "react"
 import { useValueNoneOfOptionsWarning } from "../../hooks/use-value-none-of-options-warning"
+import { focusVisibleClass } from "../../lib/focus"
 import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
 
 // components::REQ-013, restyled from shadcn/ui's Mira tabs to the kit's look and scale (components::CON-003), and taking
@@ -12,9 +13,9 @@ import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
 // for panels that show at once; Base UI's default would leave the selection to Enter or Space. A disabled tab is muted
 // and lets the pointer through (components::REQ-001/AC-02); the arrow keys still reach it, without selecting it
 // (components::REQ-013/AC-04). A selected tab the app disables stays selected, its panel showing: the selection
-// changes only when the user picks a tab or the app passes a value. Keyboard focus shows a 2px `--ring` outline 2px
-// outside a tab or the panel, pointer focus none (components::REQ-001/AC-01). Labels stay on one line and are cut
-// with an ellipsis (components::REQ-001/AC-05); no colour changes with a transition (components::REQ-001/AC-04).
+// changes only when the user picks a tab or the app passes a value. Keyboard focus on a tab or the panel by
+// components::REQ-001/AC-01. Labels stay on one line and are cut with an ellipsis (components::REQ-001/AC-05); no colour
+// changes with a transition (components::REQ-001/AC-04).
 const rootVariants = cva("flex min-w-0 flex-col", {
   variants: {
     variant: {
@@ -36,17 +37,18 @@ const listVariants = cva("flex min-w-0", {
 })
 
 // A tab is one line of inline content that its box cuts with an ellipsis; the line height fills the box inside its
-// border, which centres the label. Under the pointer an unselected tab of either variant shows `--foreground` text and
-// keeps its ground and border; the selected tab keeps its look. A `page` tab reaches 1px below the row onto the rule,
+// border, which centres the label. Under the pointer an unselected tab of either variant shows `--foreground` text; a
+// `page` tab keeps its ground and border, and a `pill` tab is drawn as a choice (components::REQ-013). The selected tab
+// keeps its look. A `page` tab reaches 1px below the row onto the rule,
 // so the selected one, whose bottom border takes the `--background` ground, covers the rule under it and joins the
 // panel below it.
 const tabVariants = cva(
-  "block min-w-0 cursor-pointer truncate border outline-none select-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring data-disabled:pointer-events-none data-disabled:opacity-45",
+  ["block min-w-0 cursor-pointer truncate border outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-45", focusVisibleClass],
   {
     variants: {
       variant: {
         page: "-mb-px h-7 rounded-t-md border-transparent px-3.25 text-sm leading-6.5 text-muted-foreground not-data-active:hover:text-foreground data-active:border-border data-active:border-b-background data-active:bg-background data-active:font-semibold data-active:text-primary",
-        pill: "h-5.5 rounded-md border-border-strong bg-card px-2.5 text-xs leading-5 font-semibold text-muted-foreground not-data-active:hover:text-foreground data-active:border-primary data-active:bg-accent data-active:text-primary-strong",
+        pill: "h-5.5 rounded-md border-choice-border bg-choice px-2.5 text-xs leading-5 font-semibold text-muted-foreground not-data-active:hover:bg-choice-hover not-data-active:hover:text-foreground not-data-active:focus-visible:bg-choice-hover data-active:border-chosen-border data-active:bg-chosen data-active:text-primary-strong data-active:shadow-chosen",
       },
     },
   }
@@ -56,8 +58,7 @@ const tabVariants = cva(
 const countClass = "ms-1 opacity-75"
 
 // The panel has no ground and no padding of its own: its content brings its own
-const panelClass =
-  "min-w-0 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+const panelClass = cn("min-w-0 outline-none", focusVisibleClass)
 
 type Tab<V extends string> = {
   value: V

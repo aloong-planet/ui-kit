@@ -14,12 +14,12 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-toast.stories'
-import { computed } from '../stories/support/computed'
 import { opened } from '../stories/support/dialog'
 import { inFront } from '../stories/support/floating'
 import { frames } from '../stories/support/frames'
 import { region, shown, toasts } from '../stories/support/toast'
 import { button } from './support/button'
+import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, unmount } from './support/mount'
 
 const { Success } = composeStories(stories, preview)
@@ -112,8 +112,8 @@ test('a toast can be swiped away down or to the right', async () => {
 })
 
 // components::REQ-011/AC-10 and components::REQ-001/AC-01 on a toast: F6 moves the keyboard to the toasts' region, and
-// Tab from there to the newest toast and on to each older one in turn (Base UI); the toast with keyboard focus shows a
-// 2px `--ring` outline 2px outside it
+// Tab from there to the newest toast and on to each older one in turn (Base UI); the toast with keyboard focus shows the
+// keyboard focus of components::REQ-001/AC-01
 test('the keyboard reaches each toast, newest first, and the toast it is on shows the keyboard focus outline', async () => {
   mount(<Success />)
   toast.success('Saved the first file')
@@ -132,13 +132,7 @@ test('the keyboard reaches each toast, newest first, and the toast it is on show
     'Could not save the second file',
     'Saved the first file',
   ])
-  const style = getComputedStyle(first)
-  expect({ style: style.outlineStyle, width: style.outlineWidth, colour: style.outlineColor, offset: style.outlineOffset }).toEqual({
-    style: 'solid',
-    width: '2px',
-    colour: computed('color', 'var(--ring)'),
-    offset: '2px',
-  })
+  expect(keyboardFocus(first)).toEqual(shownFocus())
 })
 
 // A window 300px tall and more toasts than it holds: eight, raised oldest first, returned from top to bottom as they

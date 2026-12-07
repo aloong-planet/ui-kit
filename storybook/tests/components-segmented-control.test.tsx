@@ -10,8 +10,10 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-segmented-control.stories'
+import { choiceIn, boxLook, inEachLook } from '../stories/support/choice'
 import { computed } from '../stories/support/computed'
-import { mount, unmount } from './support/mount'
+import { keyboardFocus, shownFocus } from './support/focus'
+import { mount, rerender, unmount } from './support/mount'
 import { checked, segment } from './support/segmented-control'
 
 const { Default, Disabled } = composeStories(stories, preview)
@@ -25,39 +27,49 @@ function reported() {
   return vi.mocked(spy).mockClear()
 }
 
-function look(element: Element) {
-  const style = getComputedStyle(element)
-  return { ground: style.backgroundColor, text: style.color, weight: style.fontWeight }
-}
+const ranges = [
+  { value: 'day', label: 'Day' },
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+] as const
 
-// components::REQ-005/AC-01 under the pointer: an unselected segment shows `--foreground` text on the `--background`
-// ground, while the selected one keeps its look, so a hovered segment next to the selected one is told apart from it
-// by its ground. components::REQ-005/AC-03: neighbouring segments are parted by a 1px `--border-strong` line, so a
-// selected and a hovered segment side by side read as two when their grounds are close.
-test('an unselected segment under the pointer shows --foreground on --background, the selected one keeps its look', async () => {
+// components::REQ-005/AC-01 and selection-look::REQ-004/AC-02 under the pointer, in either look: an unselected segment
+// takes a choice's ground and border under the pointer and `--foreground` text, while the selected one stays chosen,
+// under the pointer as well; at rest a segment has no ground or border, so no line stands between segments
+test('an unselected segment under the pointer takes a choice\'s ground, the selected one stays chosen', async () => {
   const canvas = mount(<Default />)
   const day = segment(canvas, 'Day')
   const week = segment(canvas, 'Week')
-  const selected = look(week)
+  const month = segment(canvas, 'Month')
+  const transparent = computed('color', 'transparent')
+  expect(inEachLook(() => boxLook(month))).toEqual(inEachLook(() => ({ ground: transparent, border: ['1px', transparent], shadow: [] })))
   await userEvent.hover(day)
-  expect(look(day)).toEqual({
-    ground: computed('color', 'var(--background)'),
-    text: computed('color', 'var(--foreground)'),
-    weight: '400',
-  })
-  expect(look(week)).toEqual(selected)
+  expect(inEachLook(() => [boxLook(day), boxLook(week)])).toEqual(inEachLook(() => [choiceIn('hover'), choiceIn('chosen')]))
+  expect(getComputedStyle(day).color).toBe(computed('color', 'var(--foreground)'))
   await userEvent.hover(week)
-  expect(look(week)).toEqual(selected)
-  const lines = ['Day', 'Week', 'Month'].map((label) => {
-    const style = getComputedStyle(segment(canvas, label))
-    return { label, line: style.borderLeftWidth === '0px' ? undefined : [style.borderLeftWidth, style.borderLeftColor] }
+  expect(inEachLook(() => boxLook(week))).toEqual(inEachLook(() => choiceIn('chosen')))
+})
+
+// selection-look::REQ-003/AC-02 on a segment: keyboard focus on a segment that is not selected gives it its ground
+// under the pointer. The arrow keys select the segment they reach, so the app moves the selection away from the
+// focused segment. The pointer is moved off the segment, where an earlier test may have left it, so that the ground
+// read is the one keyboard focus gives.
+test('keyboard focus on an unselected segment gives it its ground under the pointer', async () => {
+  const view = (value: 'day' | 'week' | 'month') => (
+    <SegmentedControl aria-label="Range" options={ranges} value={value} onValueChange={() => {}} />
+  )
+  const canvas = mount(view('week'))
+  await userEvent.tab()
+  const week = segment(canvas, 'Week')
+  expect(document.activeElement).toBe(week)
+  rerender(view('day'))
+  await userEvent.unhover(week)
+  expect({ focused: document.activeElement === week, checked: week.getAttribute('aria-checked'), hovered: week.matches(':hover') }).toEqual({
+    focused: true,
+    checked: 'false',
+    hovered: false,
   })
-  const line = ['1px', computed('color', 'var(--border-strong)')]
-  expect(lines).toEqual([
-    { label: 'Day', line: undefined },
-    { label: 'Week', line },
-    { label: 'Month', line },
-  ])
+  expect(inEachLook(() => boxLook(week).ground)).toEqual(inEachLook(() => choiceIn('hover').ground))
 })
 
 // components::REQ-005/AC-02 and AC-03: Tab reaches the selected segment, the arrow keys move between segments and
@@ -95,20 +107,14 @@ test('activating the selected segment again leaves it selected', async () => {
   expect(onValueChange.mock.calls.filter(([value]) => value !== 'week')).toEqual([])
 })
 
-// components::REQ-001/AC-01: keyboard focus shows a 2px `--ring` outline 2px inside the segment, so it stays within the
-// segment's box, which the container clips; focus from the pointer shows none
-test('keyboard focus outlines the segment in --ring 2px inside it, and pointer focus does not', async () => {
+// components::REQ-001/AC-01 and selection-look::REQ-007: keyboard focus on the segment; focus from the pointer shows
+// none
+test('keyboard focus outlines the segment, and pointer focus does not', async () => {
   const canvas = mount(<Default />)
   const week = segment(canvas, 'Week')
   await userEvent.tab()
   expect(document.activeElement).toBe(week)
-  const style = getComputedStyle(week)
-  expect({ style: style.outlineStyle, width: style.outlineWidth, colour: style.outlineColor, offset: style.outlineOffset }).toEqual({
-    style: 'solid',
-    width: '2px',
-    colour: computed('color', 'var(--ring)'),
-    offset: '-2px',
-  })
+  expect(keyboardFocus(week)).toEqual(shownFocus())
   const day = segment(canvas, 'Day')
   await userEvent.click(day)
   expect(document.activeElement).toBe(day)
@@ -123,6 +129,7 @@ test('a disabled segmented control ignores the pointer and cannot be changed by 
   const canvas = mount(<Disabled />)
   const { onValueChange } = Disabled.args
   const day = segment(canvas, 'Day')
+  const look = (element: Element) => ({ ...boxLook(element), text: getComputedStyle(element).color })
   const atRest = look(day)
   await userEvent.hover(day, { force: true })
   expect(look(day)).toEqual(atRest)

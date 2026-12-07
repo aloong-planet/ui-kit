@@ -1,4 +1,5 @@
 import { cn } from "cn"
+import { focusVisibleClass } from "./focus"
 
 // The select's trigger and the place of its popup, kept here because the date picker shares them: its trigger has the
 // select trigger's look (date-picker::REQ-001/AC-02), its year and month dropdowns the trigger's box
@@ -7,18 +8,20 @@ import { cn } from "cn"
 
 // components::REQ-004, restyled from shadcn/ui's Mira select to the kit's look and scale (components::CON-003).
 //
-// The box is 28px tall, as tall as a `default` button, in a `--background` ground with a 1px `--border-strong` border;
-// under the pointer, a `--primary` border and the wash. Keyboard focus draws a 2px `--ring` outline 2px outside it,
-// pointer focus none (components::REQ-001/AC-01). No colour changes with a transition (components::REQ-001/AC-04).
+// The box is 28px tall, as tall as a `default` button, drawn as a trigger at rest and under the pointer
+// (selection-look::REQ-005); the look under the pointer gives way to the open one. No colour changes with a transition
+// (components::REQ-001/AC-04). Keyboard focus (components::REQ-001/AC-01) is added by each box: a date picker dropdown
+// adds it only while the pointer has not focused it.
 export const fieldBoxClass =
-  "h-7 rounded-md border border-border-strong bg-background text-sm text-foreground outline-none hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
+  "h-7 rounded-md border border-trigger-border bg-trigger text-sm text-foreground outline-none not-data-popup-open:hover:border-trigger-hover-border not-data-popup-open:hover:bg-trigger-hover"
 
 // The trigger shows the selected option's label, cut with an ellipsis when it does not fit (components::REQ-001/AC-05),
-// in the box above; while open, a `--primary` border and the wash, and its chevron turns 180°. Disabled, it is muted and
-// lets the pointer through (components::REQ-001/AC-02).
+// in the box above, with keyboard focus; while open, drawn as an open trigger (selection-look::REQ-005), and its chevron
+// turns 180°. Disabled, it is muted and lets the pointer through (components::REQ-001/AC-02).
 export const triggerClass = cn(
-  "group inline-flex max-w-full min-w-0 cursor-pointer items-center gap-2.5 px-3 select-none data-disabled:pointer-events-none data-disabled:opacity-45 data-popup-open:border-primary data-popup-open:bg-accent",
+  "group inline-flex max-w-full min-w-0 cursor-pointer items-center gap-2.5 px-3 select-none data-disabled:pointer-events-none data-disabled:opacity-45 data-popup-open:border-trigger-open-border data-popup-open:bg-trigger-open data-popup-open:shadow-trigger-open",
   fieldBoxClass,
+  focusVisibleClass,
 )
 export const valueClass = "min-w-0 flex-1 truncate text-left font-semibold"
 export const chevronClass = "size-3.5 shrink-0 text-muted-foreground group-data-popup-open:rotate-180"

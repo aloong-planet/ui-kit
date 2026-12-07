@@ -8,6 +8,7 @@ import { Button, Select } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
+import { boxLook, triggerIn } from './support/choice'
 import { computed } from './support/computed'
 import { castShadows, positionerAncestorsWith } from './support/floating'
 import { checkSlot, isOpen, optionLabel, popup } from './support/select'
@@ -58,20 +59,17 @@ export const Default: StoryObj<{ onValueChange: (value: Sort) => void; onClick: 
   // 28px tall like the button beside it, and its chevron unturned
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('combobox', { name: 'Sort by' })
-    const style = getComputedStyle(trigger)
     const chevron = trigger.querySelector('svg')
     if (!chevron) throw new Error('no chevron')
     await expect({
       label: trigger.textContent,
-      ground: style.backgroundColor,
-      border: [style.borderTopWidth, style.borderTopColor],
+      look: boxLook(trigger),
       height: trigger.getBoundingClientRect().height,
       buttonHeight: canvas.getByRole('button', { name: 'Refresh' }).getBoundingClientRect().height,
       chevron: getComputedStyle(chevron).rotate,
     }).toEqual({
       label: 'Last updated',
-      ground: computed('color', 'var(--background)'),
-      border: ['1px', computed('color', 'var(--border-strong)')],
+      look: triggerIn('rest'),
       height: 28,
       buttonHeight: 28,
       chevron: 'none',

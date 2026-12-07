@@ -2,6 +2,7 @@ import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "cn"
 import { Search } from "lucide-react"
 import type { AccessibleNameProps } from "../../lib/props"
+import { fieldFocusClass } from "../../lib/focus"
 
 // components::REQ-003, restyled from shadcn/ui's Mira input-group, its inline-start addon and its input to the kit's
 // look and scale (components::CON-003). The field is 28px tall, as tall as a `default` button, with a `--card` ground
@@ -13,8 +14,10 @@ import type { AccessibleNameProps } from "../../lib/props"
 // (components::REQ-001/AC-04).
 const rootClass = "relative has-disabled:pointer-events-none has-disabled:opacity-45"
 const iconClass = "pointer-events-none absolute inset-y-0 left-2.25 my-auto size-3.25 text-muted-foreground"
-const fieldClass =
-  "h-7 w-full min-w-0 rounded-md border border-input bg-card ps-6.75 pe-2.75 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring"
+const fieldClass = cn(
+  "h-7 w-full min-w-0 rounded-md border border-input bg-card ps-6.75 pe-2.75 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring",
+  fieldFocusClass,
+)
 
 type BaseProps = Omit<
   InputPrimitive.Props,

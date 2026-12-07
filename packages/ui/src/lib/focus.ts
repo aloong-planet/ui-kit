@@ -1,0 +1,18 @@
+// Keyboard focus, shared by every component that shows it (components::REQ-001/AC-01, selection-look::REQ-007). The
+// classes are written out in full so that Tailwind finds them.
+// - `outline-solid` besides `outline-2`: `outline-none` leaves the outline style variable that `outline-2` reads at
+//   `none`, and the outline would not show.
+// - The glow stands in the place of Tailwind's ring offset shadow in the element's list of shadows, so the element's
+//   own shadow (`--tw-shadow`) and ring (`--tw-ring-shadow`) stay drawn with it. It is set as that variable, for the
+//   list another class of the element writes, and the list is written here as well, for an element that has none.
+
+/** The outline and, in the glass look, the glow, while the element has keyboard focus */
+export const focusVisibleClass =
+  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring focus-visible:[--tw-ring-offset-shadow:var(--shadow-focus)] focus-visible:[box-shadow:var(--tw-inset-shadow,0_0_transparent),var(--tw-inset-ring-shadow,0_0_transparent),var(--shadow-focus),var(--tw-ring-shadow,0_0_transparent),var(--tw-shadow,0_0_transparent)]"
+
+/** On a solid fill the outline takes the text's colour, since `--ring` is the fill's `--primary` in every theme */
+export const focusOnFillClass = "focus-visible:outline-current"
+
+/** The glow of a field while it has the focus, from the keyboard or the pointer; its border shows the focus itself */
+export const fieldFocusClass =
+  "focus:[--tw-ring-offset-shadow:var(--shadow-focus)] focus:[box-shadow:var(--tw-inset-shadow,0_0_transparent),var(--tw-inset-ring-shadow,0_0_transparent),var(--shadow-focus),var(--tw-ring-shadow,0_0_transparent),var(--tw-shadow,0_0_transparent)]"
