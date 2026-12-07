@@ -17,7 +17,7 @@ const projects: Project[] = [
 const columns: TableColumn<Project>[] = [
   { id: 'name', header: 'Project', sortable: true, value: row => row.name },
   { id: 'owner', header: 'Owner', value: row => row.owner },
-  { id: 'status', header: 'Status', value: row => row.status,
+  { id: 'status', header: 'Status', sortable: true, value: row => row.status,
     cell: row => <Badge variant={row.status === 'Active' ? 'success' : 'neutral'}>{row.status}</Badge>,
     filter: { label: 'Filter by status', allLabel: 'All statuses',
       options: ['Active', 'Planned', 'Archived'].map(value => ({ value, label: value })) } },

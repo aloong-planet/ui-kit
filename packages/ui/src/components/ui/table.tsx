@@ -1,11 +1,11 @@
 import { cn } from "cn"
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
+import { Funnel, Triangle } from "lucide-react"
 import { useState, type Key } from "react"
 import { focusVisibleClass } from "../../lib/focus"
 import type { AccessibleNameProps } from "../../lib/props"
 import { filterKey, visibleRows, type TableColumn, type TableSort } from "../../lib/table-rows"
 import { SearchBox } from "./search-box"
-import { Select } from "./select"
+import { SelectControl } from "./select"
 
 export type { TableColumn } from "../../lib/table-rows"
 
@@ -22,14 +22,17 @@ export type TableProps<Row> = AccessibleNameProps & {
 const searchClass = "max-w-xs"
 const surfaceClass = "w-full overflow-x-auto rounded-lg border border-border bg-card text-card-foreground"
 const tableClass = "w-full border-collapse text-start text-sm"
-const headClass = "border-b border-border bg-background text-muted-foreground"
-const headerClass = "px-3.5 py-1.25 text-start align-top text-xs font-semibold"
-const headerTextClass = "inline-block leading-5.5"
-const sortClass = cn("inline-flex max-w-full min-h-5.5 cursor-pointer items-center gap-1 rounded-sm hover:text-foreground", focusVisibleClass)
+const headClass = "border-b border-border bg-muted text-foreground"
+const headerClass = "relative p-2 text-start align-middle font-semibold not-last:after:pointer-events-none not-last:after:absolute not-last:after:inset-e-0 not-last:after:top-1/2 not-last:after:h-[1.6em] not-last:after:w-px not-last:after:-translate-y-1/2 not-last:after:bg-border-strong"
+const headerContentClass = "flex min-h-5.5 items-center gap-1"
+const headerTextClass = "min-w-0 flex-1 truncate"
+const sortClass = cn("flex min-h-5.5 min-w-0 flex-1 cursor-pointer items-center justify-between gap-1 rounded-sm text-start hover:text-primary-strong", focusVisibleClass)
 const sortLabelClass = "truncate"
-const sortIconClass = "size-3 shrink-0"
-const filterClass = "mt-1"
-const cellClass = "px-3.5 py-1.75 align-middle"
+const caretsClass = "flex shrink-0 flex-col text-muted-foreground"
+const caretClass = "size-2 fill-current"
+const filterIconClass = "size-3.5"
+const filterClass = cn("inline-grid size-5.5 shrink-0 cursor-pointer place-items-center rounded-sm hover:bg-accent data-popup-open:bg-accent", focusVisibleClass)
+const cellClass = "p-2 align-middle"
 const emptyClass = "p-4 text-center text-muted-foreground"
 const headerScope = "col"
 const buttonType = "button"
@@ -45,26 +48,35 @@ function ColumnHeader<Row>({ column, direction, changeSort, filterValue, changeF
   filterValue?: string
   changeFilter: (value: string) => void
 }) {
-  const Icon = direction === "ascending" ? ArrowUp : direction === "descending" ? ArrowDown : ArrowUpDown
   const filter = column.filter
   const options = filter?.options.map(option => ({ value: filterKey(option.value), label: option.label })) ?? []
+  const selected = options.find(option => option.value === filterValue)
   return (
-    <th scope={headerScope} aria-sort={direction} className={cn(headerClass, column.sortable && "max-w-0")}>
-      {column.sortable ? (
-        <button type={buttonType} onClick={changeSort} className={sortClass}>
-          <span className={sortLabelClass}>{column.header}</span><Icon aria-hidden className={sortIconClass} />
-        </button>
-      ) : <span className={headerTextClass}>{column.header}</span>}
-      {filter && (
-        <div className={filterClass}>
-          <Select
+    <th scope={headerScope} aria-sort={direction} className={cn(headerClass, column.sortable && "max-w-0 min-w-18", column.sortable && filter && "min-w-24", direction && "bg-accent")}>
+      <div className={headerContentClass}>
+        {column.sortable ? (
+          <button type={buttonType} onClick={changeSort} className={sortClass}>
+            <span className={sortLabelClass}>{column.header}</span>
+            <span aria-hidden className={caretsClass}>
+              <Triangle className={cn(caretClass, direction === "ascending" && "text-primary")} />
+              <Triangle className={cn(caretClass, "rotate-180", direction === "descending" && "text-primary")} />
+            </span>
+          </button>
+        ) : <span className={headerTextClass}>{column.header}</span>}
+        {filter && (
+          <SelectControl
             aria-label={filter.label}
             options={[{ value: "", label: filter.allLabel }, ...options]}
-            value={filterValue && options.some(option => option.value === filterValue) ? filterValue : ""}
+            value={selected?.value ?? ""}
             onValueChange={changeFilter}
+            trigger={{
+              icon: <Funnel aria-hidden className={cn(filterIconClass, selected && "fill-current")} />,
+              className: cn(filterClass, selected ? "text-primary" : "text-muted-foreground"),
+              description: selected?.label ?? filter.allLabel,
+            }}
           />
-        </div>
-      )}
+        )}
+      </div>
     </th>
   )
 }

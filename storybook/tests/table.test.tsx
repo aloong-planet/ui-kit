@@ -24,6 +24,33 @@ function projectNames(canvas: HTMLElement) {
   return [...canvas.querySelectorAll('tbody tr')].map(row => row.querySelector('td')?.textContent)
 }
 
+it('places independent sort and filter controls on one header line and describes the selected filter', async () => {
+  const canvas = mount(<Default />)
+  const screen = within(canvas)
+  const sort = screen.getByRole('button', { name: 'Status' })
+  const filter = screen.getByRole('combobox', { name: 'Filter by status' })
+  const sortBox = sort.getBoundingClientRect()
+  const filterBox = filter.getBoundingClientRect()
+  expect(Math.abs(sortBox.top + sortBox.height / 2 - filterBox.top - filterBox.height / 2)).toBeLessThan(1)
+  expect(sortBox.right).toBeLessThanOrEqual(filterBox.left)
+  expect(filter).toHaveAccessibleDescription('All statuses')
+  await userEvent.click(sort)
+  await userEvent.tab()
+  expect(filter).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  expect(await within(document.body).findByRole('option', { name: 'Active' })).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  expect(filter).toHaveFocus()
+  expect(sort.closest('th')).toHaveAttribute('aria-sort', 'ascending')
+  await userEvent.click(filter)
+  await userEvent.click(await within(document.body).findByRole('option', { name: 'Active' }))
+  expect(filter).toHaveAccessibleDescription('Active')
+  expect(sort.closest('th')).toHaveAttribute('aria-sort', 'ascending')
+  await userEvent.click(sort)
+  expect(sort.closest('th')).toHaveAttribute('aria-sort', 'descending')
+  expect(filter).toHaveAccessibleDescription('Active')
+})
+
 it('keeps header filters, cross-column search and sort active together and lets the reader recover from no matches', async () => {
   const canvas = mount(<Default />)
   const screen = within(canvas)
