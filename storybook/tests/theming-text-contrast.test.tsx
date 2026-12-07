@@ -8,9 +8,12 @@
 // text with.
 // Excluded: the badge's `AppColours` story, which draws an app's own colours (theming.md, Out of Scope); and
 // components-storybook, which shows no kit component.
+// Last, keyboard focus is walked from the start of the story with Playwright's Tab key, and the texts inside each
+// element it reaches are measured again in each state, which reaches an unchosen item a group gives the focus to when
+// its value is none of its options.
 // Not driven: a text over a ground that is not one of its ancestors (the ground is worked out from the text's own
-// ancestors); a state a story's play function does not leave and the pointer does not reach, such as an item
-// highlighted by the keyboard in a list the story leaves closed.
+// ancestors); a state a story's play function does not leave and that neither the pointer nor the Tab key reaches,
+// such as an item highlighted by the arrow keys in a list the story leaves closed.
 import { composeStories } from '@storybook/react-vite'
 import { userEvent as storyUserEvent, within } from 'storybook/test'
 import { beforeAll, expect, test } from 'vitest'
@@ -31,6 +34,8 @@ const storyFiles = Object.entries(files)
 const excluded = new Set(['badge:AppColours'])
 // The skeleton is a placeholder block (components::REQ-012): its stories draw no text, so none is measured there
 const drawNoText = new Set(['skeleton'])
+// The skeleton and the badge, a label (components::REQ-007), take no keyboard focus, so no stop is reached there
+const takeNoFocus = new Set(['skeleton', 'badge'])
 
 type Run = { run: (context?: unknown) => Promise<void> }
 
@@ -75,14 +80,38 @@ function pointerTargets(): Element[] {
   })
 }
 
-// theming::QR-001/AC-01 and the failure-mode entry on translucent grounds: each text a story draws, at rest and with
-// each element that responds to the pointer under it, meets the bar against the ground behind it, a translucent ground
+// The most Tab presses a story's walk takes before it counts as not ending
+const mostTabStops = 100
+
+// Walks keyboard focus from the start of `container`, one Tab press at a time with Playwright's keyboard, which the
+// browser treats as the user's, and calls `reached` with each element the focus lands on while it shows its keyboard
+// focus. The walk ends when the focus comes back to an element it has reached, as in a dialog that keeps the focus, or
+// leaves the page; it returns how many elements it reached, and whether it ended before `mostTabStops` presses.
+async function walkTabStops(container: HTMLElement, reached: (element: Element) => void): Promise<{ stops: number; ended: boolean }> {
+  container.tabIndex = -1
+  container.focus()
+  const stops: Element[] = []
+  for (let press = 0; press < mostTabStops; press++) {
+    await userEvent.keyboard('{Tab}')
+    const focused = document.activeElement
+    if (!focused || focused === document.body || focused === container || stops.includes(focused)) {
+      return { stops: stops.length, ended: true }
+    }
+    stops.push(focused)
+    reached(focused)
+  }
+  return { stops: stops.length, ended: false }
+}
+
+// theming::QR-001/AC-01 and the failure-mode entry on translucent grounds: each text a story draws, at rest, with each
+// element that responds to the pointer under it, and with keyboard focus on each element Tab reaches, meets the bar against the ground behind it, a translucent ground
 // drawn over what is behind it on the page (`--background`); text of a disabled control is exempt
 test.each(storyFiles)('every text the $name stories draw meets WCAG AA in every theme, mode and look', { timeout: 600_000 }, async ({ name, module }) => {
   const stories = composeStories(module as never, preview) as Record<string, Run>
   const lines: string[] = []
   const playErrors: string[] = []
   let measured = 0
+  let focusStops = 0
   let previous: HTMLElement | undefined
   for (const [storyName, Story] of Object.entries(stories)) {
     const story = `${name}:${storyName}`
@@ -109,11 +138,18 @@ test.each(storyFiles)('every text the $name stories draw meets WCAG AA in every 
       lines.push(...underTheBar(target, `${story} with ${label} under the pointer`))
       await userEvent.unhover(target, { timeout: 1000 }).catch(() => undefined)
     }
+    const walk = await walkTabStops(container, (stop) => {
+      const label = `${stop.tagName.toLowerCase()} "${(stop.textContent ?? '').trim().slice(0, 20)}"`
+      lines.push(...underTheBar(stop, `${story} with keyboard focus on ${label}`))
+    })
+    if (!walk.ended) lines.push(`${story}: the Tab walk did not end within ${mostTabStops} presses`)
+    focusStops += walk.stops
   }
   previous?.remove()
-  expect({ playErrors, someTextMeasured: measured > 0, underTheBar: lines }).toEqual({
+  expect({ playErrors, someTextMeasured: measured > 0, someFocusReached: focusStops > 0, underTheBar: lines }).toEqual({
     playErrors: [],
     someTextMeasured: !drawNoText.has(name),
+    someFocusReached: !takeNoFocus.has(name),
     underTheBar: [],
   })
 })

@@ -320,16 +320,16 @@ specs; see `AGENTS.md`).
   stops it, naming the line. Rejected: a list of the tokens kept in the check beside the table, which a row added to
   the table alone passed.
 
-- **The text tokens carry theming::QR-001; the grounds do not move for it.** A text colour sits, in its theme and
-  light/dark, no further toward the theme's text (or, in dark, toward white) than the step, along its own hue, that
-  clears 4.5:1 on every ground it is drawn on; `--muted-foreground` has one value per theme and light/dark, which
-  clears its darkest grounds, the `glass` chosen ground and the muted badge's `--border`. Purple light's `--primary`
-  clears the bar as text on `--accent`, and `--accent-foreground` and `--ring` take its value. Rejected: lightening the
-  grounds, which weakens the hover wash and the chosen
-  grounds every component draws state with; a lighter `--muted-foreground` for the common surfaces with other text
-  tokens for the badge and the chosen card, which leaves an app's muted text on `--border` under the bar; and drawing
-  text on the wash in `--primary-strong` while `--primary` keeps its value, which leaves `--primary` as text, its
-  role in theming::REQ-004, under the bar on `--background`.
+- **The text tokens carry theming::QR-001; a token that is only a ground does not move for it.** A text colour sits,
+  in its theme and light/dark, no further toward the theme's text (or, in dark, toward white) than the step, along its
+  own hue, that clears 4.5:1 on every ground it is drawn on; `--muted-foreground` has one value per theme and
+  light/dark, which clears its darkest grounds, the `glass` chosen ground and the muted badge's `--border`. Purple
+  light's `--primary`, a text colour and a fill, clears the bar as text on `--accent` and darkens as a fill with it,
+  and `--accent-foreground` and `--ring` take its value. Rejected: lightening the grounds, which weakens the hover
+  wash and the chosen grounds every component draws state with; a lighter `--muted-foreground` for the common surfaces
+  with other text tokens for the badge and the chosen card, which leaves an app's muted text on `--border` under the
+  bar; and drawing text on the wash in `--primary-strong` while `--primary` keeps its value, which leaves `--primary`
+  as text, its role in theming::REQ-004, under the bar on `--background`.
 
 ## Out of Scope
 

@@ -17,7 +17,8 @@
      `:root.dark` (three selector parts against two).
    The colours text is drawn in are set so that the components' text, and the text tokens on the grounds an app draws
    them on, meet WCAG 2.x AA contrast in every theme, light/dark and look (theming::QR-001), which
-   `storybook/tests/theming-text-contrast.test.tsx` measures; the grounds do not move for it.
+   `storybook/tests/theming-text-contrast.test.tsx` measures. A token that is only a ground does not move for it;
+   purple light's `--primary` is a text colour and a fill, and darkens as both.
    An app declares a token of its own on the same selectors (theming::REQ-009). `pnpm check:tokens` takes the tokens
    from the token table of theming::REQ-004, and checks that every token is declared in every block where it belongs
    and has its entry in the Tailwind mapping below. */
