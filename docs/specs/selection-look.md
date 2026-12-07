@@ -14,7 +14,7 @@ action filled solid with its colour outweighs everything around it.
 ## Solution
 
 The kit draws chosen items, items under the pointer and keyboard focus in one of two looks, which the app chooses for
-the whole page ([theming](theming.md) `theming::REQ-003`): `lifted`, where a choice sits recessed and the chosen one
+the whole page ([theming](theming.md) `theming::REQ-003`): <!-- members: Look -->`lifted`, where a choice sits recessed and the chosen one
 rises as a card, and `glass`, where a choice is translucent and the chosen one takes a tint of the brand colour.
 Keyboard focus is a solid outline inside the focused element's edge in both looks, with a glow around it in `glass`.
 The `primary` and `danger` buttons take a tint of their colour, raised in `lifted` and translucent in `glass`, which
