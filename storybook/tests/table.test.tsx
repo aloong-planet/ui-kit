@@ -120,12 +120,16 @@ it('draws compact record cells and separates adjacent columns and rows', () => {
 it('keeps header filters, cross-column search and sort active together and lets the reader recover from no matches', async () => {
   const canvas = mount(<Default />)
   const screen = within(canvas)
+  const projects = screen.getByRole<HTMLTableElement>('table', { name: 'Projects' })
+  const summary = () => [...projects.tFoot!.rows[0].cells].map(cell => cell.textContent)
+  expect(summary()).toEqual(['Total issues', '', '', '19', ''])
   const issues = screen.getByRole('button', { name: 'Issues' })
   await userEvent.click(issues)
   expect(issues.closest('th')?.getAttribute('aria-sort')).toBe('ascending')
   const status = screen.getByRole('combobox', { name: 'Filter by status' })
   await userEvent.click(status)
   await userEvent.click(await within(document.body).findByRole('option', { name: 'Active' }))
+  expect(summary()).toEqual(['Total issues', '', '', '17', ''])
   const search = screen.getByRole('searchbox', { name: 'Search projects' })
   await userEvent.fill(search, 'aTLAs')
   expect(projectNames(canvas)).toEqual(['Cedar', 'Atlas'])
@@ -208,9 +212,18 @@ it('lets native media and disclosure controls in a linked row receive the pointe
   expect(canvas.querySelector('details')).toHaveAttribute('open')
 })
 
-it('opens a row destination in another tab on a modified click', async () => {
-  mount(<Table rows={[1]} columns={[{ id: 'name', header: 'Name', value: () => 'Atlas' }]} aria-label="Projects"
-    rowKey={n => n} rowLink={() => ({ href: 'about:blank#atlas', label: 'Open Atlas' })} emptyMessage="Empty" />)
+it.each([false, true])('opens a row destination in another tab on a modified click (pinned: %s)', async pinned => {
+  const canvas = mount(<div style={{ width: 500 }}><Table rows={[1]} columns={[
+    { id: 'name', header: 'Name', value: () => 'Atlas' },
+    { id: 'owner', header: 'Owner', value: () => 'River' },
+    { id: 'issues', header: 'Issues', value: () => 10 },
+  ]} aria-label="Projects" scroll={pinned ? { x: 800 } : undefined} fixedColumns={pinned ? 'both' : undefined}
+    rowKey={n => n} rowLink={() => ({ href: 'about:blank#atlas', label: 'Open Atlas' })} emptyMessage="Empty" /></div>)
+  if (pinned) {
+    const area = within(canvas).getByRole('table').parentElement!
+    area.scrollLeft = 140
+    expect(area.scrollLeft).toBe(140)
+  }
   expect(await commands.openLinkInNewTab('Open Atlas')).toBe('about:blank#atlas')
   expect(window.location.href).toBe(originalUrl)
 })

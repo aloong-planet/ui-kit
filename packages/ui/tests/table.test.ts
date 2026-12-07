@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { visibleRows, type TableColumn } from '../src/lib/table-rows'
+import { columnLayout, visibleRows, type TableColumn } from '../src/lib/table-rows'
 
 const records = [
   { name: 'Birch', team: 'East', status: 'Open', count: 10 },
@@ -14,6 +14,17 @@ const columns: TableColumn<(typeof records)[number]>[] = [
   { id: 'status', header: 'Status', value: row => row.status, searchable: false, filter: filter(['Open', 'Open later']) },
   { id: 'count', header: 'Count', value: row => row.count, sortable: true },
 ]
+
+it('lays out uneven groups in leaf order and ignores branches with no leaves', () => {
+  const { leaves, tiers } = columnLayout([columns[0], { id: 'details', header: 'Details', children: [
+    columns[1], { id: 'empty', header: 'Empty', children: [{ id: 'also-empty', header: '', children: [] }] },
+    { id: 'work', header: 'Work', children: columns.slice(2) },
+  ] }])
+  expect(leaves.map(column => column.id)).toEqual(['name', 'team', 'status', 'count'])
+  expect(tiers.map(tier => tier.map(({ column, colSpan, rowSpan }) => [column.id, colSpan, rowSpan]))).toEqual([
+    [['name', 1, 3], ['details', 3, 1]], [['team', 1, 2], ['work', 2, 1]], [['status', 1, 1], ['count', 1, 1]],
+  ])
+})
 
 it.each([
   ['eAsT', [['status', 'string:Open']], ['Birch', 'Eastern ash']],

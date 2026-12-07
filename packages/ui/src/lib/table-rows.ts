@@ -25,6 +25,39 @@ export type TableColumn<Row> = { id: string; header: string } & (
   }
 )
 
+export type TableColumnGroup<Row> = {
+  id: string
+  header: string
+  children: readonly TableColumnDefinition<Row>[]
+}
+export type TableColumnDefinition<Row> = TableColumn<Row> | TableColumnGroup<Row>
+
+type HeaderCell<Row> = { column: TableColumnDefinition<Row>; start: number; colSpan: number; rowSpan: number }
+
+export function columnLayout<Row>(columns: readonly TableColumnDefinition<Row>[]) {
+  const leaves: TableColumn<Row>[] = []
+  const tiers: HeaderCell<Row>[][] = []
+
+  function visit(column: TableColumnDefinition<Row>, depth: number) {
+    const start = leaves.length
+    if ('children' in column) {
+      for (const child of column.children) visit(child, depth + 1)
+      if (start === leaves.length) return
+    } else {
+      leaves.push(column)
+    }
+    const tier = tiers[depth] ??= []
+    tier.push({ column, start, colSpan: leaves.length - start, rowSpan: 1 })
+  }
+  for (const column of columns) visit(column, 0)
+  tiers.forEach((tier, depth) => {
+    for (const cell of tier) {
+      if (!('children' in cell.column)) cell.rowSpan = tiers.length - depth
+    }
+  })
+  return { leaves, tiers }
+}
+
 export type TableSort = { id: string; direction: "ascending" | "descending" }
 
 // The select takes strings. Keep numeric and textual options distinct, including a caller's empty string.
