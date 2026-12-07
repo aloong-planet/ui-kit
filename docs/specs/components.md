@@ -324,7 +324,7 @@ and no panel showing (components::REQ-016). Tabs are `page` unless the caller na
 | `page` | Switching the sections of a page | Folder tabs above a 1px `--border` rule; the selected tab takes the `--background` ground, a 1px `--border` border on its top and sides, and `--primary` text in a heavier weight, and joins the panel below it; the others show `--muted-foreground` text, `--foreground` under the pointer |
 | `pill` | Switching between categories of a list | Separate pill buttons, drawn as choices ([selection look](selection-look.md)), with `--muted-foreground` text, `--foreground` under the pointer |
 
-A tab of either variant can show a count after its label, in a lighter tone, 4px after the label. A `page` tab is
+A tab of either variant can show a count in its label's colour, 4px after the label. A `page` tab is
 28px tall, as tall as a `default` button, in `text-sm`, with 13px between its sides and its label and `rounded-md`
 top corners; the tabs stand 2px apart, and the panel starts directly under the rule. A `pill` tab is 22px tall, as
 tall as an `sm` button, in `text-xs` semibold, with 10px between its sides and its label and `rounded-md` corners;

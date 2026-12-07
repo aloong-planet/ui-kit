@@ -15,7 +15,8 @@ The kit defines the colour tokens for three themes × light/dark under shadcn/ui
 components taken from shadcn/ui read them unchanged. The theme, the effective light/dark and the look in force are
 written onto the document root — inside React by a ThemeProvider, and before React starts by a synchronous
 apply function. The app decides which theme, mode and look are in force, and stores that choice itself. An app
-that needs colours of its own defines them on the same contract, in the app.
+that needs colours of its own defines them on the same contract, in the app. The kit's text stays readable on the
+grounds it is drawn on, to WCAG's AA contrast for text.
 
 ## Terms
 
@@ -212,6 +213,23 @@ vertical and horizontal, in place of the platform's.
 - theming::REQ-010/AC-07: A browser without WebKit's scrollbar pseudo-elements (Firefox) draws its own thin
   scrollbar in the `--scrollbar-thumb` colour, at the width it chooses and with no hover shade.
 
+## Quality Requirements
+
+### theming::QR-001 Text contrast
+
+Applies to: every text the kit's components draw, and every text token on the grounds listed below, in every theme,
+in light and dark, and in each look. The bar is WCAG 2.x level AA for text (SC 1.4.3): a contrast ratio of at least
+4.5:1, or 3:1 for large-scale text as WCAG defines it. A translucent ground counts as composited over `--background`.
+
+- theming::QR-001/AC-01: Each text a component draws meets the bar against the ground behind it, placeholders
+  included, in each state the component draws it in: at rest, under the pointer, chosen or selected, open, and with
+  keyboard focus. Text of a disabled control (components::REQ-001/AC-02) is exempt.
+- theming::QR-001/AC-02: Each `-foreground` token meets the bar on its own ground: `--foreground` on `--background`,
+  and `--<name>-foreground` on `--<name>` for `card`, `popover`, `primary`, `accent`, `destructive`, `success`,
+  `warning`, `error`, `note` and `tooltip`; `--tooltip-warning` meets it on `--tooltip`.
+- theming::QR-001/AC-03: `--muted-foreground`, and `--primary` and `--primary-strong` as text, meet the bar on
+  `--background`, `--card`, `--popover`, `--muted` and `--accent`.
+
 ## Constraints
 
 ### theming::CON-001 The kit stores nothing (direct acceptance)
@@ -243,6 +261,9 @@ same root element.
   theming::REQ-010/AC-06): Chromium-based browsers then ignore the kit's scrollbar rules for that element and draw the
   platform's scrollbar.
 - **A browser without WebKit's scrollbar pseudo-elements** (Firefox): see theming::REQ-010/AC-07.
+- **A translucent ground over something other than `--background`** (a `glass` choice an app sets on an image or on
+  a colour of its own): theming::QR-001 holds only over `--background`; over anything else the text's contrast is the
+  app's to check.
 
 ## Implementation Decisions
 
@@ -299,9 +320,24 @@ specs; see `AGENTS.md`).
   stops it, naming the line. Rejected: a list of the tokens kept in the check beside the table, which a row added to
   the table alone passed.
 
+- **The text tokens carry theming::QR-001; the grounds do not move for it.** A text colour sits, in its theme and
+  light/dark, no further toward the theme's text (or, in dark, toward white) than the step, along its own hue, that
+  clears 4.5:1 on every ground it is drawn on; `--muted-foreground` has one value per theme and light/dark, which
+  clears its darkest grounds, the `glass` chosen ground and the muted badge's `--border`. Purple light's `--primary`
+  clears the bar as text on `--accent`, and `--accent-foreground` and `--ring` take its value. Rejected: lightening the
+  grounds, which weakens the hover wash and the chosen
+  grounds every component draws state with; a lighter `--muted-foreground` for the common surfaces with other text
+  tokens for the badge and the chosen card, which leaves an app's muted text on `--border` under the bar; and drawing
+  text on the wash in `--primary-strong` while `--primary` keeps its value, which leaves `--primary` as text, its
+  role in theming::REQ-004, under the bar on `--background`.
+
 ## Out of Scope
 
 - **Themes beyond the three, and high-contrast variants.**
+- **Non-text contrast (WCAG 2.x SC 1.4.11)** of control borders, icons and state indicators: the kit's control
+  borders do not meet it, and meeting it takes visibly darker borders on every control, a look change of its own.
+- **The contrast of an app's own colours**, its app tokens (theming::REQ-009) and text it draws on the kit's grounds
+  in colours of its own: the app's to check.
 - **shadcn/ui's chart (`--chart-*`) and sidebar (`--sidebar-*`) tokens**: the first release has no chart or
   sidebar component.
 - **Colours for content the kit does not render**, such as headings of rendered markdown.
