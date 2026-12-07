@@ -27,6 +27,10 @@ const itemTextClass = "min-w-0 flex-1 truncate"
 const checkSlotClass = "inline-flex size-3.5 shrink-0"
 const checkClass = "size-3.5 text-primary"
 const separatorClass = "mx-2 my-1 h-px bg-border"
+// A group's heading: not an option, so it takes no wash, the highlight passes over it and a click on it selects
+// nothing; its text stands where the options' labels do, and a long one is cut with an ellipsis
+// (components::REQ-004/AC-10, components::REQ-001/AC-05)
+const headingClass = "h-6 cursor-default truncate px-2.5 text-xs leading-6 font-semibold text-muted-foreground select-none"
 
 type Option<V extends string> = { value: V; label: ReactNode }
 
@@ -37,10 +41,13 @@ type BaseProps<V extends string> = {
   onValueChange?: (value: V) => void
 }
 
+// A group of options, with or without a heading above them (components::REQ-004/AC-10)
+type Group<V extends string> = readonly Option<V>[] | { heading: ReactNode; options: readonly Option<V>[] }
+
 // The options, in one list or in groups parted by a 1px `--border` divider (components::REQ-004/AC-04)
 type OptionsProps<V extends string> =
   | { options: readonly Option<V>[]; groups?: never }
-  | { options?: never; groups: readonly (readonly Option<V>[])[] }
+  | { options?: never; groups: readonly Group<V>[] }
 
 // components::REQ-004/AC-09: a select always has a selected value, so it takes `value` or `defaultValue`, one of its
 // options, and fails the type check without either.
@@ -60,8 +67,10 @@ function Select<V extends string>({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
 }: SelectProps<V>) {
-  const lists = groups ?? (options ? [options] : [])
-  const all = lists.flat()
+  const lists = (groups ?? (options ? [options] : [])).map((group) =>
+    "options" in group ? group : { heading: undefined, options: group },
+  )
+  const all = lists.flatMap((list) => list.options)
   const values = all.map((option) => option.value)
   // An uncontrolled select holds its value here and passes it on as a controlled value, so the value stays when Base
   // UI would change it on its own (below)
@@ -114,10 +123,13 @@ function Select<V extends string>({
           <SelectPrimitive.Popup ref={popupRef} className={popupClass}>
             <SelectPrimitive.List>
               {lists.map((list, index) => (
-                <Fragment key={list[0]?.value ?? index}>
+                <Fragment key={list.options[0]?.value ?? index}>
                   {index > 0 && <SelectPrimitive.Separator className={separatorClass} />}
                   <SelectPrimitive.Group>
-                    {list.map((option) => (
+                    {list.heading !== undefined && (
+                      <SelectPrimitive.GroupLabel className={headingClass}>{list.heading}</SelectPrimitive.GroupLabel>
+                    )}
+                    {list.options.map((option) => (
                       <SelectPrimitive.Item key={option.value} value={option.value} className={itemClass}>
                         <SelectPrimitive.ItemText className={itemTextClass}>{option.label}</SelectPrimitive.ItemText>
                         <span className={checkSlotClass}>

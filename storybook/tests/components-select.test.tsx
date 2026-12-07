@@ -17,7 +17,7 @@ import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, unmount } from './support/mount'
 import { trigger } from './support/select'
 
-const { Default, InScrollingArea, Disabled } = composeStories(stories, preview)
+const { Default, InScrollingArea, Disabled, GroupHeadings } = composeStories(stories, preview)
 
 const viewport = { width: window.innerWidth, height: window.innerHeight }
 
@@ -229,6 +229,54 @@ test('a disabled select ignores the pointer and cannot be opened by pointer or k
   await frames(3)
   expect({ open: isOpen(), label: element.textContent }).toEqual({ open: false, label: 'Last updated' })
   expect(Disabled.args.onValueChange).not.toHaveBeenCalled()
+})
+
+// components::REQ-004/AC-10: a group's heading is not an option. The highlight goes from the last option of one group
+// to the first of the next, the pointer over a heading leaves it without the wash, and a click on it selects nothing and leaves the
+// popup open.
+test('the highlight and the pointer pass over a group heading', async () => {
+  const canvas = mount(<GroupHeadings />)
+  const element = trigger(canvas)
+  await userEvent.tab()
+  await userEvent.keyboard('{Enter}')
+  const surface = await popup()
+  const wash = computed('color', 'var(--accent)')
+  const washed = () =>
+    [...surface.querySelectorAll<HTMLElement>('*')]
+      .filter((node) => getComputedStyle(node).backgroundColor === wash)
+      .map((node) => node.textContent)
+  await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+  const highlighted = washed()
+  const heading = within(surface).getByRole('group', { name: 'Archived' }).firstElementChild
+  if (!(heading instanceof HTMLElement)) throw new Error('no heading')
+  await userEvent.hover(heading)
+  const headingWashed = getComputedStyle(heading).backgroundColor === wash
+  await userEvent.click(heading)
+  await frames(2)
+  expect({ highlighted, headingWashed, open: isOpen(), label: element.textContent }).toEqual({
+    highlighted: ['Comet'],
+    headingWashed: false,
+    open: true,
+    label: 'Atlas',
+  })
+})
+
+// components::REQ-001/AC-05: a group heading longer than the popup stays on one line, cut with an ellipsis
+test('a group heading longer than the window is cut with an ellipsis', async () => {
+  const long = `Every project on this machine, ${'and on every other machine signed in to this account, '.repeat(6)}newest first`
+  const canvas = mount(
+    <Select aria-label="Project" groups={[{ heading: long, options: [{ value: 'atlas', label: 'Atlas' }] }]} defaultValue="atlas" />,
+  )
+  await userEvent.click(trigger(canvas))
+  const surface = await popup()
+  const heading = within(surface).getByRole('group', { name: long }).firstElementChild
+  if (!(heading instanceof HTMLElement)) throw new Error('no heading')
+  expect({
+    ellipsis: getComputedStyle(heading).textOverflow,
+    cut: heading.scrollWidth > heading.clientWidth,
+    height: heading.getBoundingClientRect().height,
+    inWindow: surface.getBoundingClientRect().right <= window.innerWidth,
+  }).toEqual({ ellipsis: 'ellipsis', cut: true, height: 24, inWindow: true })
 })
 
 // components::CON-001: a select named by a label on the page, through `aria-labelledby`, has its trigger announced under

@@ -42,7 +42,7 @@ Applies to every interactive component in this spec.
   components::REQ-011). Every floating surface casts the `--shadow-pop` shadow.
 - components::REQ-001/AC-04: No component animates a change of colour or shadow ([theming](theming.md)
   `theming::REQ-003/AC-03`).
-- components::REQ-001/AC-05: The labels of buttons, select triggers and options, segments, tabs and badges
+- components::REQ-001/AC-05: The labels of buttons, select triggers, options and group headings, segments, tabs and badges
   stay on one line and are cut with an ellipsis when the space runs out; the text of toasts, tooltips,
   dialogs and drawers wraps. Disclosure labels follow [collapsible::REQ-001/AC-08](collapsible.md), and a text field's
   label and message [text-field::REQ-003/AC-05](text-field.md), instead.
@@ -119,6 +119,10 @@ and a 14px check.
   the popup closed.
 - components::REQ-004/AC-09: A select used without a selected value, or with a value that is none of its options,
   fails the type check.
+- components::REQ-004/AC-10: A group can have a heading above its options, the text the caller passes: 24px tall,
+  in `text-xs` semibold and `--muted-foreground`, its text in line with the options' labels. A heading is not an
+  option: the pointer over it shows no wash, the highlight passes over it, and a click on it selects nothing and
+  leaves the popup open. Screen readers announce it as the name of its group.
 
 ### components::REQ-005 Segmented control
 
