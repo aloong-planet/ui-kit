@@ -7,7 +7,7 @@ import { columnLayout, filterKey, visibleRows, type TableColumn, type TableColum
 import { SearchBox } from "./search-box"
 import { SelectControl } from "./select"
 
-export type { TableColumn, TableColumnGroup, TableColumnDefinition } from "../../lib/table-rows"
+export type { TableCellAction, TableColumn, TableColumnGroup, TableColumnDefinition } from "../../lib/table-rows"
 
 export type TableProps<Row> = AccessibleNameProps & {
   rows: readonly Row[]
@@ -45,9 +45,11 @@ const groupScope = 'colgroup'
 const headerScope = "col"
 const buttonType = "button"
 
-// Sticky cells have their own containing block. In a pinned layout each cell gets a native link
-// surface, with only the first exposed to the keyboard and accessibility tree.
+// Use native pointer targets for padding too. Custom controls remain above the target.
+// A row link needs separate surfaces when a column is sticky or has its own action.
 const linkClass = cn("absolute inset-0 z-0", focusVisibleClass)
+const actionTargetClass = cn(linkClass, 'cursor-pointer')
+const actionTextClass = 'pointer-events-none text-primary-strong underline underline-offset-2'
 const customCellClass = "relative z-10 pointer-events-none [&_:is(a[href],button,input,label,select,textarea,summary,details,audio[controls],video[controls],iframe,[tabindex],[contenteditable]:not([contenteditable=false]),[role=button],[role=link])]:pointer-events-auto"
 
 function ColumnHeader<Row>({ column, direction, changeSort, filterValue, changeFilter }: {
@@ -130,11 +132,12 @@ export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessag
     }
   }
 
+  const hasCellActions = leaves.some(column => column.cellAction)
   const bodyCellClasses = leaves.map((_, index) => {
     const edge = pinned(index)
     return cn(cellPadding, 'align-middle', separate && 'group-not-last:border-b border-border',
       bordered && index < leaves.length - 1 && gridRule,
-      edge || (fixedColumns && 'relative'), edge && 'bg-inherit')
+      edge || ((fixedColumns || hasCellActions) && 'relative'), edge && 'bg-inherit')
   })
 
   function changeSort(id: string) {
@@ -175,15 +178,25 @@ export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessag
           <tbody>
             {visible.map(row => {
               const link = rowLink?.(row)
+              const actions = hasCellActions ? leaves.map(column => column.cellAction?.(row)) : undefined
+              const rowLinkIndex = link && actions ? actions.findIndex(action => !action) : 0
               return (
-                <tr key={rowKey(row)} className={cn('group bg-card', !separate && 'border-b border-border last:border-0', link && 'relative isolate hover:bg-accent')}>
-                  {leaves.map((column, index) => (
-                    <td key={column.id} className={bodyCellClasses[index]}>
-                      {link && (index === 0 || fixedColumns) && <a href={link.href} aria-label={link.label}
-                        aria-hidden={index > 0 || undefined} tabIndex={index > 0 ? -1 : undefined} className={linkClass} />}
-                      {column.cell ? <div className={link ? customCellClass : undefined}>{column.cell(row)}</div> : column.value?.(row)}
+                <tr key={rowKey(row)} className={cn('group bg-card', !separate && 'border-b border-border last:border-0', link && rowLinkIndex >= 0 && 'relative isolate hover:bg-accent')}>
+                  {leaves.map((column, index) => {
+                    const action = actions?.[index]
+                    const secondary = index !== rowLinkIndex
+                    return <td key={column.id} className={action ? cn(bodyCellClasses[index], 'hover:bg-accent') : bodyCellClasses[index]}>
+                      {action ? (action.href !== undefined
+                        ? <a href={action.href} aria-label={action.label} className={actionTargetClass} />
+                        : <button type={buttonType} onClick={action.onClick} aria-label={action.label} className={actionTargetClass} />
+                      ) : link && (!secondary || fixedColumns || hasCellActions) && (
+                        <a href={link.href} aria-label={link.label} aria-hidden={secondary || undefined}
+                          tabIndex={secondary ? -1 : undefined} className={linkClass} />
+                      )}
+                      {column.cell ? <div className={link || action ? customCellClass : undefined}>{column.cell(row)}</div>
+                        : action ? <span className={actionTextClass}>{column.value?.(row)}</span> : column.value?.(row)}
                     </td>
-                  ))}
+                  })}
                 </tr>
               )
             })}

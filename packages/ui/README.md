@@ -79,6 +79,17 @@ function Projects({ rows }: { rows: Project[] }) {
 
 A filter option has a `value` and a display `label`. Column filters match the underlying `value` exactly. Search matches values across columns unless a column sets `searchable: false`. Use `cell` to format a value or render a separate action. Return `null` from `rowLink` for records without destinations.
 
+To make **only the name cell** open details, give the column a `cellAction` and omit `rowLink`. The whole cell, including padding, becomes a native link:
+
+```tsx
+const nameColumn: TableColumn<Project> = {
+  id: 'name', header: dict.project, value: row => row.name,
+  cellAction: row => ({ href: `/projects/${encodeURIComponent(row.id)}`, label: row.name }),
+}
+```
+
+For a detail drawer instead, use `cellAction: row => ({ label: row.name, onClick: () => setDetail(row) })`. The cell is a keyboard-operable button; the app renders the detail view. Return `null` to omit the action for a particular record. When using `rowLink` as well, it applies to the remaining cells, not to a cell with its own action. Controls inside custom cell content keep their own clicks.
+
 The default `compact` density uses 8px cell padding. Use `density="middle"` for 12px vertical and 8px horizontal padding, or `density="spacious"` for 16px on all sides. Set `bordered` at any density to draw a grid.
 
 Group columns by nesting `children` under a unique `id` and `header`. The `TableColumnDefinition<Row>` type accepts both leaves and groups. The following report pins the first and last columns, sets a minimum table width of 960px and keeps all header tiers visible within a 360px scroll area.

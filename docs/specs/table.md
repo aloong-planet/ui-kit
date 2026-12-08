@@ -31,6 +31,9 @@ A table shows records under named columns. Readers can narrow the rows, order th
 - table::REQ-003/AC-01: When a row has a destination, its primary link is reachable with Tab and opens with Enter. Clicking any ordinary cell or its padding opens that same destination. Browser link actions include opening in a new tab.
 - table::REQ-003/AC-02: An action in a cell operates independently. A row without a destination has no row link.
 
+- table::REQ-003/AC-03: A leaf column can give an individual record cell a named link or button. Clicking its displayed value or its padding activates that cell's destination or action. The link supports Enter and native browser link actions; the button supports Enter and Space. The caller supplies the destination or opens its own detail view.
+- table::REQ-003/AC-04: The cell action takes precedence over the row destination within that cell. Other cells keep their own behaviour. If every cell provides an action of its own, there is no separate row link. A column can omit its action for a record. Controls in custom content keep their own clicks; headers and summaries do not activate a record cell.
+
 ### table::REQ-004 Compact layout (direct acceptance)
 
 In the default compact density, headers, body and summary cells have 8px padding on each side. Middle density uses 12px vertical and 8px horizontal padding. Spacious density uses 16px on each side. The header uses a muted ground. With default borders, a short centred vertical rule separates adjacent column labels. Column labels occupy one line and end in an ellipsis when the text exceeds the space available inside its header cell.

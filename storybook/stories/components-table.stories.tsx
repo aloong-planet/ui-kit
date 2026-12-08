@@ -1,4 +1,4 @@
-import { Badge, Button, Table, type TableColumn, type TableColumnGroup, type TableProps } from '@aloong-planet/ui'
+import { Badge, Button, Drawer, Table, type TableColumn, type TableColumnGroup, type TableProps } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
@@ -6,13 +6,13 @@ const meta = { title: 'Components/Table' } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 
-type Project = { id: string; name: string; owner: string; status: string; issues: number }
+type Project = { id: string; name: string; owner: string; status: string; issues: number; description: string }
 const projects: Project[] = [
-  { id: 'atlas', name: 'Atlas', owner: 'River', status: 'Active', issues: 10 },
-  { id: 'birch', name: 'Birch', owner: 'Atlas team', status: 'Planned', issues: 2 },
-  { id: 'cedar', name: 'Cedar', owner: 'Atlas team', status: 'Active', issues: 2 },
-  { id: 'delta', name: 'Delta', owner: 'Sam', status: 'Archived', issues: 0 },
-  { id: 'maple', name: 'Maple', owner: 'Sol', status: 'Active', issues: 5 },
+  { id: 'atlas', name: 'Atlas', owner: 'River', status: 'Active', issues: 10, description: 'Build a searchable map of the trail network.' },
+  { id: 'birch', name: 'Birch', owner: 'Atlas team', status: 'Planned', issues: 2, description: 'Plan the first offline edition of the trail guide.' },
+  { id: 'cedar', name: 'Cedar', owner: 'Atlas team', status: 'Active', issues: 2, description: 'Survey trail crossings before the spring reopening.' },
+  { id: 'delta', name: 'Delta', owner: 'Sam', status: 'Archived', issues: 0, description: 'Preserve the field notes from the river survey.' },
+  { id: 'maple', name: 'Maple', owner: 'Sol', status: 'Active', issues: 5, description: 'Update signage along the northern trail.' },
 ]
 const columns: TableColumn<Project>[] = [
   { id: 'name', header: 'Project', sortable: true, value: row => row.name },
@@ -61,3 +61,46 @@ export const ReleaseReport: Story = { render: () => <ProjectTable report bordere
 export const Empty: Story = { render: () => (
   <Table aria-label="Projects" rows={[]} columns={columns} rowKey={row => row.id} emptyMessage="No projects yet" />
 ) }
+
+function ProjectsByName({ cellAction }: Pick<TableColumn<Project>, 'cellAction'>) {
+  return <Table className="w-full max-w-3xl" aria-label="Projects" rows={projects}
+    columns={[{ ...project, header: 'Name', cellAction }, owner, status, issues]}
+    rowKey={row => row.id} emptyMessage="No projects" />
+}
+
+function ProjectDetails({ row }: { row: Project }) {
+  return <div className="space-y-3 text-sm">
+    <p>{row.description}</p>
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+      <dt>Owner</dt><dd>{row.owner}</dd>
+      <dt>Status</dt><dd>{row.status}</dd>
+      <dt>Open issues</dt><dd>{row.issues}</dd>
+    </dl>
+  </div>
+}
+
+export const CellLink: Story = { render: () => (
+  <div className="w-full max-w-3xl space-y-3">
+    <h2 className="text-lg font-semibold">Projects</h2>
+    <ProjectsByName cellAction={row => ({ href: `#project-${row.id}`, label: `View ${row.name} details` })} />
+    {projects.map(row => <section key={row.id} id={`project-${row.id}`} aria-labelledby={`title-${row.id}`}
+      className="hidden space-y-2 rounded-lg border border-border bg-card p-4 text-card-foreground target:block">
+      <h3 className="font-semibold" id={`title-${row.id}`}>{row.name} details</h3>
+      <ProjectDetails row={row} />
+    </section>)}
+  </div>
+) }
+
+function ProjectDetailsDrawer() {
+  const [selected, setSelected] = useState<Project | null>(null)
+  return <div className="w-full max-w-3xl space-y-3">
+    <h2 className="text-lg font-semibold">Projects</h2>
+    <ProjectsByName cellAction={row => ({ onClick: () => setSelected(row), label: `View ${row.name} details` })} />
+    <Drawer open={selected !== null} onOpenChange={open => { if (!open) setSelected(null) }}
+      title={selected && `${selected.name} details`} closeLabel="Close details">
+      {selected && <ProjectDetails row={selected} />}
+    </Drawer>
+  </div>
+}
+
+export const CellDetails: Story = { render: () => <ProjectDetailsDrawer /> }

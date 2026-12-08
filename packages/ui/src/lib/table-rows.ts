@@ -8,7 +8,16 @@ type Filter = {
   options: readonly { value: Value; label: string }[]
 }
 
-export type TableColumn<Row> = { id: string; header: string } & (
+export type TableCellAction = { label: string } & (
+  | { href: string; onClick?: never }
+  | { onClick: () => void; href?: never }
+)
+
+export type TableColumn<Row> = {
+  id: string
+  header: string
+  cellAction?: (row: Row) => TableCellAction | null | undefined
+} & (
   | {
     value: (row: Row) => Value
     cell?: (row: Row) => ReactNode
