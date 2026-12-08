@@ -63,7 +63,7 @@ it in its preload script.
 ```tsx
 import { Table, type TableColumn } from '@aloong-planet/ui'
 
-type Project = { id: string; name: string; status: string }
+type Project = { id: string; name: string; status: string; issues: number }
 const columns: TableColumn<Project>[] = [
   { id: 'name', header: dict.project, value: row => row.name, sortable: true },
   { id: 'status', header: dict.status, value: row => row.status,
@@ -78,6 +78,32 @@ function Projects({ rows }: { rows: Project[] }) {
 ```
 
 A filter option has a `value` and a display `label`. Column filters match the underlying `value` exactly. Search matches values across columns unless a column sets `searchable: false`. Use `cell` to format a value or render a separate action. Return `null` from `rowLink` for records without destinations.
+
+To make **only the name cell** open details, give the column a `cellAction` and omit `rowLink`. The cell keeps its table semantics; a native link inside it covers the value and padding:
+
+```tsx
+const nameColumn: TableColumn<Project> = {
+  id: 'name', header: dict.project, value: row => row.name,
+  cellAction: row => ({ href: `/projects/${encodeURIComponent(row.id)}`, label: row.name }),
+}
+```
+
+For a detail drawer instead, use `cellAction: row => ({ label: row.name, onClick: () => setDetail(row) })`. A keyboard-operable button inside the cell covers the same area; the app renders the detail view. Return `null` to omit the action for a particular record. When using `rowLink` as well, it applies to the remaining cells, not to a cell with its own action. Controls inside custom cell content keep their own clicks. An embedded Web Component owns the area of its host, including any controls in its shadow tree; the surrounding cell padding still activates the cell action.
+
+The default `compact` density uses 8px cell padding. Use `density="middle"` for 12px vertical and 8px horizontal padding, or `density="spacious"` for 16px on all sides. Set `bordered` at any density to draw a grid.
+
+Group columns by nesting `children` under a unique `id` and `header`. The `TableColumnDefinition<Row>` type accepts both leaves and groups. The following report pins the first and last columns, sets a minimum table width of 960px and keeps all header tiers visible within a 360px scroll area.
+
+```tsx
+<Table aria-label={dict.projects} rows={rows} rowKey={row => row.id} emptyMessage={dict.noMatches}
+  columns={[columns[0], { id: 'activity', header: dict.activity, children: [columns[1],
+    { id: 'issues', header: dict.issues, value: row => row.issues, sortable: true },
+  ] }]}
+  density="middle" bordered scroll={{ x: 960, y: 360 }} fixedColumns="both"
+  summary={visible => ({ name: dict.total, issues: visible.reduce((sum, row) => sum + row.issues, 0) })} />
+```
+
+`summary` receives the filtered rows in display order, including an empty array when no rows match. Return content keyed by leaf ID. Omitted cells stay blank. Use `fixedColumns="first"` or `"last"` to pin just one edge. Both scroll dimensions are optional and measured in pixels. In a narrow or shallow viewport, fixed cells scroll with the table on any axis where they would leave less than one line-height for the records. They pin again when space permits.
 
 ## Application navigation
 

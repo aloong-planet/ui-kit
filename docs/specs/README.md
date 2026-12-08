@@ -17,7 +17,7 @@ that spec's file.
 | [Theming](theming.md) | The three themes in light and dark, their tokens, how the theme, mode and look reach the document root, the type and radius scale, the scrollbars, and the contrast the kit's text keeps |
 | [Selection look](selection-look.md) | How chosen items, items under the pointer, keyboard focus and the primary and danger buttons are drawn in the two looks, <!-- members: Look -->lifted and glass |
 | [Components](components.md) | Shared component rules, controls and sizes, overlays and Storybook |
-| [Table](table.md) | Search, filter and sort records and follow row links |
+| [Table](table.md) | Search, filter and sort records, follow row or cell links, and open details from a cell button |
 | [Sidebar](sidebar.md) | Navigate application sections through grouped links |
 | [Breadcrumb](breadcrumb.md) | Follow a page's hierarchy back to its ancestors |
 | [Collapsible](collapsible.md) | A labelled button that opens and closes its own details |

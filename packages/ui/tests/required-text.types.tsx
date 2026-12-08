@@ -9,6 +9,7 @@ import {
   Breadcrumb,
   Sidebar,
   Table,
+  type TableCellAction,
   Button,
   Card,
   ConfirmDialog,
@@ -33,6 +34,14 @@ export const tables = [
   <Table key="no label" {...tableData} emptyMessage={name} />,
   // @ts-expect-error the table needs its empty message
   <Table key="no empty message" {...tableData} aria-label={name} />,
+]
+export const cellActions: TableCellAction[] = [
+  { label: name, href: '/details' },
+  { label: name, onClick: confirm },
+  // @ts-expect-error a cell action needs an accessible name
+  { href: '/details' },
+  // @ts-expect-error a cell cannot be both a navigation link and a command button
+  { label: name, href: '/details', onClick: confirm },
 ]
 export const navigation = [
   <Sidebar key="sidebar" groups={[]} aria-labelledby={name} />,

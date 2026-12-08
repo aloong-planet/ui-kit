@@ -46,7 +46,11 @@ type OptionsProps<V extends string> =
 // components::REQ-004/AC-09, components::CON-001
 export type SelectProps<V extends string = string> = BaseProps<V> & OptionsProps<V> & SelectedValueProps<V> & AccessibleNameProps
 
-function Select<V extends string>({
+type TriggerContent = { icon: ReactNode; className: string; description: string }
+
+// The table supplies an icon trigger for the same single-choice popup.
+export function SelectControl<V extends string>({
+  trigger,
   className,
   disabled,
   onValueChange,
@@ -56,7 +60,7 @@ function Select<V extends string>({
   defaultValue,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
-}: SelectProps<V>) {
+}: SelectProps<V> & { trigger?: TriggerContent }) {
   const lists = (groups ?? (options ? [options] : [])).map((group) =>
     "options" in group ? group : { heading: undefined, options: group },
   )
@@ -99,16 +103,18 @@ function Select<V extends string>({
       modal={false}
       disabled={disabled}
     >
-      <SelectPrimitive.Trigger aria-label={ariaLabel} aria-labelledby={ariaLabelledBy} className={cn(triggerClass, className)}>
-        {/* The label of the option holding the value, where Base UI would show the value itself for one none of the
-            options holds (components::REQ-016/AC-02) */}
-        <SelectPrimitive.Value className={valueClass}>
-          {(current: V | null) => all.find((option) => option.value === current)?.label ?? null}
-        </SelectPrimitive.Value>
-        <ChevronDown aria-hidden className={chevronClass} />
+      <SelectPrimitive.Trigger aria-label={ariaLabel} aria-labelledby={ariaLabelledBy}
+        aria-description={trigger?.description} title={trigger?.description} className={cn(trigger?.className ?? triggerClass, className)}>
+        {trigger ? trigger.icon : <>
+          <SelectPrimitive.Value className={valueClass}>
+            {(current: V | null) => all.find((option) => option.value === current)?.label ?? null}
+          </SelectPrimitive.Value>
+          <ChevronDown aria-hidden className={chevronClass} />
+        </>}
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Positioner {...popupPlacement} alignItemWithTrigger={false} className={positionerClass}>
+        <SelectPrimitive.Positioner {...popupPlacement} align={trigger ? "end" : popupPlacement.align}
+          collisionAvoidance={trigger ? undefined : popupPlacement.collisionAvoidance} alignItemWithTrigger={false} className={positionerClass}>
           <SelectPrimitive.Popup ref={popupRef} className={popupClass}>
             <SelectPrimitive.List>
               {lists.map((list, index) => (
@@ -139,4 +145,6 @@ function Select<V extends string>({
   )
 }
 
-export { Select }
+export function Select<V extends string>(props: SelectProps<V>) {
+  return <SelectControl<V> {...props} />
+}
