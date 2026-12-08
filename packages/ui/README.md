@@ -79,7 +79,7 @@ function Projects({ rows }: { rows: Project[] }) {
 
 A filter option has a `value` and a display `label`. Column filters match the underlying `value` exactly. Search matches values across columns unless a column sets `searchable: false`. Use `cell` to format a value or render a separate action. Return `null` from `rowLink` for records without destinations.
 
-To make **only the name cell** open details, give the column a `cellAction` and omit `rowLink`. The whole cell, including padding, becomes a native link:
+To make **only the name cell** open details, give the column a `cellAction` and omit `rowLink`. The cell keeps its table semantics; a native link inside it covers the value and padding:
 
 ```tsx
 const nameColumn: TableColumn<Project> = {
@@ -88,7 +88,7 @@ const nameColumn: TableColumn<Project> = {
 }
 ```
 
-For a detail drawer instead, use `cellAction: row => ({ label: row.name, onClick: () => setDetail(row) })`. The cell is a keyboard-operable button; the app renders the detail view. Return `null` to omit the action for a particular record. When using `rowLink` as well, it applies to the remaining cells, not to a cell with its own action. Controls inside custom cell content keep their own clicks. An embedded Web Component owns the area of its host, including any controls in its shadow tree; the surrounding cell padding still activates the cell action.
+For a detail drawer instead, use `cellAction: row => ({ label: row.name, onClick: () => setDetail(row) })`. A keyboard-operable button inside the cell covers the same area; the app renders the detail view. Return `null` to omit the action for a particular record. When using `rowLink` as well, it applies to the remaining cells, not to a cell with its own action. Controls inside custom cell content keep their own clicks. An embedded Web Component owns the area of its host, including any controls in its shadow tree; the surrounding cell padding still activates the cell action.
 
 The default `compact` density uses 8px cell padding. Use `density="middle"` for 12px vertical and 8px horizontal padding, or `density="spacious"` for 16px on all sides. Set `bordered` at any density to draw a grid.
 

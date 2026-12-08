@@ -141,9 +141,10 @@ it('keeps a control in custom cell content independent and falls back to the row
   await expect.poll(() => window.location.hash).toBe('#row-Birch')
 })
 
-it('lets an embedded shadow button receive the pointer without opening the cell', async () => {
-  const tag = 'test-table-pin'
-  if (!customElements.get(tag)) customElements.define(tag, class extends HTMLElement {
+it.each([false, true])('lets an embedded shadow button receive the pointer (customized built-in: %s)', async builtIn => {
+  const tag = builtIn ? 'test-table-pin-span' : 'test-table-pin'
+  const Host = builtIn ? HTMLSpanElement : HTMLElement
+  if (!customElements.get(tag)) customElements.define(tag, class extends Host {
     constructor() {
       super()
       const pin = document.createElement('button')
@@ -151,16 +152,16 @@ it('lets an embedded shadow button receive the pointer without opening the cell'
       pin.onclick = () => { pin.textContent = 'Pinned' }
       this.attachShadow({ mode: 'open' }).append(pin)
     }
-  })
+  }, builtIn ? { extends: 'span' } : undefined)
   function PinControl() {
     const [ready, setReady] = useState(false)
-    return ready ? createElement(tag) : <button onClick={() => setReady(true)}>Load control</button>
+    return ready ? createElement(builtIn ? 'span' : tag, { is: builtIn ? tag : undefined, id: tag }) : <button onClick={() => setReady(true)}>Load control</button>
   }
   const screen = within(mount(<Table aria-label="Items" rows={[1]} rowKey={String} emptyMessage="Empty" columns={[
     { id: 'name', header: 'Name', cell: () => <PinControl />, cellAction: () => ({ label: 'Details', href: '#details' }) },
   ]} />))
   await userEvent.click(screen.getByRole('button', { name: 'Load control' }))
-  const host = screen.getByRole('table').querySelector(tag)!
+  const host = screen.getByRole('table').querySelector(`#${tag}`)!
   const pin = host.shadowRoot!.querySelector('button')!
   const box = pin.getBoundingClientRect()
   await clickAt({ x: box.left + box.width / 2, y: box.top + box.height / 2 })

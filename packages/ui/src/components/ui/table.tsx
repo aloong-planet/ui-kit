@@ -57,7 +57,10 @@ const customCellClass = "relative z-10 pointer-events-none [&_:is(a[href],button
 function trackCellWidgets(body: HTMLTableSectionElement | null) {
   if (!body) return
   function mark(element: Element) {
-    if (element instanceof HTMLElement && element.localName.includes('-')) element.setAttribute('data-table-widget', '')
+    if (element instanceof HTMLElement && (element.localName.includes('-') || element.hasAttribute('is') ||
+      customElements.getName?.(element.constructor as CustomElementConstructor))) {
+      element.setAttribute('data-table-widget', '')
+    }
   }
   function scan(node: Node) {
     if (!(node instanceof Element)) return
