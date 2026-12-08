@@ -8,7 +8,7 @@ Readers need to find a record among rows with similar names, compare values, and
 
 ## Solution
 
-A table shows records under named columns. Readers can narrow the rows, order them by a column and follow a row to its destination.
+A table shows records under named columns. Readers can narrow the rows, order them by a column and open a record from a row or an individual cell.
 
 ## Functional Requirements
 
@@ -28,11 +28,10 @@ A table shows records under named columns. Readers can narrow the rows, order th
 
 ### table::REQ-003 Open a record
 
-- table::REQ-003/AC-01: When a row has a destination, its primary link is reachable with Tab and opens with Enter. Clicking any ordinary cell or its padding opens that same destination. Browser link actions include opening in a new tab.
-- table::REQ-003/AC-02: An action in a cell operates independently. A row without a destination has no row link.
-
-- table::REQ-003/AC-03: A leaf column can give an individual record cell a named link or button. Clicking its displayed value or its padding activates that cell's destination or action. The link supports Enter and native browser link actions; the button supports Enter and Space. The caller supplies the destination or opens its own detail view.
-- table::REQ-003/AC-04: The cell action takes precedence over the row destination within that cell. Other cells keep their own behaviour. If every cell provides an action of its own, there is no separate row link. A column can omit its action for a record. Controls in custom content keep their own clicks, and embedded Web Components receive pointer input within their host. Headers and summaries do not activate a record cell.
+- table::REQ-003/AC-01: When a row link is present, Tab reaches it once per row and Enter opens its destination. Clicking an ordinary cell or its padding opens the same destination. Browser link actions include opening in a new tab.
+- table::REQ-003/AC-02: Controls in custom cell content keep their own clicks. A row without a destination has no row link.
+- table::REQ-003/AC-03: A leaf column can give an individual record cell a named link or button. Clicking its noninteractive content or its padding activates the cell action. A plain value is underlined in the theme’s strong primary colour, and the cell takes the accent background on hover. Enter follows the link, which supports native browser link actions. Enter or Space invokes the button. The caller supplies the destination or opens its own detail view.
+- table::REQ-003/AC-04: A cell action takes precedence over the row destination within that cell. A column can omit its action for a record. The row destination applies to the remaining cells. If every cell has its own action, there is no separate row link. Embedded Web Components receive pointer input within their host. Headers and summaries do not activate a record cell.
 
 ### table::REQ-004 Compact layout (direct acceptance)
 
