@@ -88,7 +88,7 @@ const nameColumn: TableColumn<Project> = {
 }
 ```
 
-For a detail drawer instead, use `cellAction: row => ({ label: row.name, onClick: () => setDetail(row) })`. The cell is a keyboard-operable button; the app renders the detail view. Return `null` to omit the action for a particular record. When using `rowLink` as well, it applies to the remaining cells, not to a cell with its own action. Controls inside custom cell content keep their own clicks.
+For a detail drawer instead, use `cellAction: row => ({ label: row.name, onClick: () => setDetail(row) })`. The cell is a keyboard-operable button; the app renders the detail view. Return `null` to omit the action for a particular record. When using `rowLink` as well, it applies to the remaining cells, not to a cell with its own action. Controls inside custom cell content keep their own clicks. An embedded Web Component owns the area of its host, including any controls in its shadow tree; the surrounding cell padding still activates the cell action.
 
 The default `compact` density uses 8px cell padding. Use `density="middle"` for 12px vertical and 8px horizontal padding, or `density="spacious"` for 16px on all sides. Set `bordered` at any density to draw a grid.
 

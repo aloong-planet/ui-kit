@@ -50,7 +50,27 @@ const buttonType = "button"
 const linkClass = cn("absolute inset-0 z-0", focusVisibleClass)
 const actionTargetClass = cn(linkClass, 'cursor-pointer')
 const actionTextClass = 'pointer-events-none text-primary-strong underline underline-offset-2'
-const customCellClass = "relative z-10 pointer-events-none [&_:is(a[href],button,input,label,select,textarea,summary,details,audio[controls],video[controls],iframe,[tabindex],[contenteditable]:not([contenteditable=false]),[role=button],[role=link])]:pointer-events-auto"
+const customCellClass = "relative z-10 pointer-events-none [&_:is(a[href],button,input,label,select,textarea,summary,details,audio[controls],video[controls],iframe,[tabindex],[contenteditable]:not([contenteditable=false]),[role=button],[role=link],[data-table-widget])]:pointer-events-auto"
+
+// CSS selectors cannot reach a web component's shadow controls (including closed roots).
+// Let the host own its hit area, also when a custom cell mounts the widget later.
+function trackCellWidgets(body: HTMLTableSectionElement | null) {
+  if (!body) return
+  function mark(element: Element) {
+    if (element instanceof HTMLElement && element.localName.includes('-')) element.setAttribute('data-table-widget', '')
+  }
+  function scan(node: Node) {
+    if (!(node instanceof Element)) return
+    mark(node)
+    node.querySelectorAll('*').forEach(mark)
+  }
+  scan(body)
+  const observer = new MutationObserver(records => {
+    for (const record of records) record.addedNodes.forEach(scan)
+  })
+  observer.observe(body, { childList: true, subtree: true })
+  return () => observer.disconnect()
+}
 
 function ColumnHeader<Row>({ column, direction, changeSort, filterValue, changeFilter }: {
   column: TableColumn<Row>
@@ -175,7 +195,7 @@ export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessag
               })}
             </tr>)}
           </thead>
-          <tbody>
+          <tbody ref={leaves.some(column => column.cell && (rowLink || column.cellAction)) ? trackCellWidgets : undefined}>
             {visible.map(row => {
               const link = rowLink?.(row)
               const actions = hasCellActions ? leaves.map(column => column.cellAction?.(row)) : undefined

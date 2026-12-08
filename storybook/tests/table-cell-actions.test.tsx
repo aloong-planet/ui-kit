@@ -1,6 +1,6 @@
 import { Button, Table } from '@aloong-planet/ui'
 import { composeStories } from '@storybook/react-vite'
-import { useState } from 'react'
+import { createElement, useState } from 'react'
 import { within } from 'storybook/test'
 import { afterEach, expect, it } from 'vitest'
 import { commands, userEvent } from 'vitest/browser'
@@ -141,6 +141,33 @@ it('keeps a control in custom cell content independent and falls back to the row
   await expect.poll(() => window.location.hash).toBe('#row-Birch')
 })
 
+it('lets an embedded shadow button receive the pointer without opening the cell', async () => {
+  const tag = 'test-table-pin'
+  if (!customElements.get(tag)) customElements.define(tag, class extends HTMLElement {
+    constructor() {
+      super()
+      const pin = document.createElement('button')
+      pin.textContent = 'Pin'
+      pin.onclick = () => { pin.textContent = 'Pinned' }
+      this.attachShadow({ mode: 'open' }).append(pin)
+    }
+  })
+  function PinControl() {
+    const [ready, setReady] = useState(false)
+    return ready ? createElement(tag) : <button onClick={() => setReady(true)}>Load control</button>
+  }
+  const screen = within(mount(<Table aria-label="Items" rows={[1]} rowKey={String} emptyMessage="Empty" columns={[
+    { id: 'name', header: 'Name', cell: () => <PinControl />, cellAction: () => ({ label: 'Details', href: '#details' }) },
+  ]} />))
+  await userEvent.click(screen.getByRole('button', { name: 'Load control' }))
+  const host = screen.getByRole('table').querySelector(tag)!
+  const pin = host.shadowRoot!.querySelector('button')!
+  const box = pin.getBoundingClientRect()
+  await clickAt({ x: box.left + box.width / 2, y: box.top + box.height / 2 })
+  expect(pin).toHaveTextContent('Pinned')
+  expect(window.location.href).toBe(originalUrl)
+})
+
 it.each([false, true])('keeps distinct cell and row destinations after sorting (pinned: %s)', async pinned => {
   const screen = within(mount(<div style={{ width: 'min(420px, 90vw)' }}>
     <Table aria-label="Projects" rows={['Maple', 'Atlas']} rowKey={String} emptyMessage="Empty"
@@ -166,5 +193,11 @@ it.each([false, true])('keeps distinct cell and row destinations after sorting (
   await clickAt(paddingPoint(name))
   await expect.poll(() => window.location.hash).toBe('#details-Atlas')
   await clickAt(paddingPoint(status))
+  await expect.poll(() => window.location.hash).toBe('#row-Atlas')
+  window.history.replaceState(null, '', originalUrl)
+  within(name).getByRole('link', { name: 'View Atlas details' }).focus()
+  await userEvent.tab()
+  expect(screen.getByRole('link', { name: 'Open row Atlas' })).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
   await expect.poll(() => window.location.hash).toBe('#row-Atlas')
 })

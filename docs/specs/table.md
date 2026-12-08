@@ -32,7 +32,7 @@ A table shows records under named columns. Readers can narrow the rows, order th
 - table::REQ-003/AC-02: An action in a cell operates independently. A row without a destination has no row link.
 
 - table::REQ-003/AC-03: A leaf column can give an individual record cell a named link or button. Clicking its displayed value or its padding activates that cell's destination or action. The link supports Enter and native browser link actions; the button supports Enter and Space. The caller supplies the destination or opens its own detail view.
-- table::REQ-003/AC-04: The cell action takes precedence over the row destination within that cell. Other cells keep their own behaviour. If every cell provides an action of its own, there is no separate row link. A column can omit its action for a record. Controls in custom content keep their own clicks; headers and summaries do not activate a record cell.
+- table::REQ-003/AC-04: The cell action takes precedence over the row destination within that cell. Other cells keep their own behaviour. If every cell provides an action of its own, there is no separate row link. A column can omit its action for a record. Controls in custom content keep their own clicks, and embedded Web Components receive pointer input within their host. Headers and summaries do not activate a record cell.
 
 ### table::REQ-004 Compact layout (direct acceptance)
 
