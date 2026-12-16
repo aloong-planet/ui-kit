@@ -64,17 +64,20 @@ passes the amounts, the words and the series' colours. The controls that choose 
   amount's share of the bar.
 - charts::REQ-002/AC-03: A bar whose total is above 0 is at least 2px tall and a segment whose amount is above 0 at
   least 1px, whatever their share. A datum whose total is 0 has no bar and keeps its place.
-- charts::REQ-002/AC-04: The gap between two bars is 15% of a place's width and at most 10px. A bar is at most 80px wide.
+- charts::REQ-002/AC-04: A bar is as wide as its place less 15% of the place's width, the 15% at most 10px, and at most
+  80px wide.
 - charts::REQ-002/AC-05: The top segment of a bar has 2px top corners, and every other corner is square.
 - charts::REQ-002/AC-06: The hatched part of a segment lies at its foot, in the segment's colour with diagonal stripes of
-  the card's ground over it at 45%. An amount in `hatched` above the series' amount counts as the whole amount.
+  the card's ground at 45% opacity over it: 3px wide, 3px apart and falling to the right at 45°. An amount in
+  `hatched` above the series' amount counts as the whole amount.
 - charts::REQ-002/AC-07: A faded bar is drawn at 16% opacity, and at 50% while it is the active bar (charts::REQ-005).
 - charts::REQ-002/AC-08: Nothing moves as the chart appears or its data changes.
 
 ### charts::REQ-003 Value axis
 
 - charts::REQ-003/AC-01: The axis stands left of the bars: labels from 0 up, each with a 1px dashed `--border` line
-  across the bars' area, behind the bars, at the height a bar of that amount reaches.
+  across the bars' area, behind the bars, at the height a bar of that amount reaches. The bars' area starts 9px under
+  the chart's top, which is the room half of the topmost label takes.
 - charts::REQ-003/AC-02: The labels are the multiples of one step, from 0 to the last that does not exceed the tallest
   bar's total. The step is the smallest of 1, 2 or 5 times a power of ten, fractions included, that gives at most five
   labels above 0; when every amount drawn is a whole number, the step is at least 1.
@@ -84,8 +87,8 @@ passes the amounts, the words and the series' colours. The controls that choose 
 
 ### charts::REQ-004 Category labels
 
-- charts::REQ-004/AC-01: A label stands under its bar's middle, `text-xs` in `--muted-foreground`, moved sideways at the
-  ends of the row so that it stays within the chart.
+- charts::REQ-004/AC-01: A label stands under its bar's middle, `text-xs` in `--muted-foreground`, its baseline 15px
+  under the bars' area in a row 20px high, moved sideways at the ends of the row so that it stays within the chart.
 - charts::REQ-004/AC-02: Labels never overlap: at least 4px stands between two. Where they do not fit, the later of two
   that collide is left out, from left to right, until the rest fit. At least one label stays.
 - charts::REQ-004/AC-03: `categoryLabel` is given the datum of the nearest earlier label that is shown, so a label can
@@ -103,8 +106,9 @@ passes the amounts, the words and the series' colours. The controls that choose 
 - charts::REQ-005/AC-01: The pointer over a datum's place, at any height of the bars' area, makes its bar the active
   bar; leaving the bars' area ends that.
 - charts::REQ-005/AC-02: The active bar has a 1px `--primary` outline 1px outside it, and its tooltip shows at once: the
-  title, then one line for each series whose amount is above 0, in the order of `series`, with the series' colour, name
-  and amount, then the note.
+  title in semibold, then one line for each series whose amount is above 0, in the order of `series`, then the note. A
+  series' line has a 10px key in its colour, its name 6px after it, and the amount at the line's end, at least 18px
+  after the name.
 - charts::REQ-005/AC-03: The tooltip has the ground, text colour, text size, corners, padding, widest width and shadow
   of the kit's tooltip ([components::REQ-008](components.md)) and stands in front of the page as it does
   ([components::REQ-001/AC-06](components.md)).
@@ -113,7 +117,8 @@ passes the amounts, the words and the series' colours. The controls that choose 
   Nothing that clips the chart clips it.
 - charts::REQ-005/AC-05: The pointer passes through the tooltip to the bars behind it.
 - charts::REQ-005/AC-06: The tooltip closes when anything outside it scrolls or the window is resized, and opens again at
-  the pointer's next move over the chart.
+  the pointer's next move over the chart. The scroll the browser makes to bring the chart into view as it takes keyboard
+  focus leaves the tooltip open, as [components::REQ-014/AC-01](components.md) has it for a tooltip's trigger.
 - charts::REQ-005/AC-07: When the data changes under a resting pointer, the tooltip follows its datum, by `key`, and
   closes when that datum is gone.
 - charts::REQ-005/AC-08: A datum with no bar (charts::REQ-002/AC-03) has no outline, and its tooltip stands above the foot
@@ -122,8 +127,9 @@ passes the amounts, the words and the series' colours. The controls that choose 
 ### charts::REQ-006 Legend
 
 - charts::REQ-006/AC-01: With two series or more, a legend under the category labels lists every series in the order of
-  `series`: a 10px swatch in its colour and its name, `text-xs` in `--muted-foreground`. It wraps where the chart is too
-  narrow for one line. With one series there is no legend.
+  `series`: a 10px swatch in its colour and its name 6px after it, `text-xs` in `--muted-foreground`. It starts 6px
+  under the labels' row, has 16px between two entries, and wraps where the chart is too narrow for one line, with 4px
+  between two lines. With one series there is no legend.
 
 ### charts::REQ-007 Keyboard and screen readers
 
@@ -142,9 +148,9 @@ passes the amounts, the words and the series' colours. The controls that choose 
 ### charts::CON-001 The shared component rules (direct acceptance)
 
 Applies to: every chart. [components::CON-001](components.md), [components::CON-002](components.md),
-[components::CON-003](components.md), [components::REQ-001/AC-04](components.md) and
-[components::REQ-015](components.md) hold for a chart as for any other component. In Storybook the charts stand in a
-group of their own, Charts.
+[components::REQ-001/AC-04](components.md) and [components::REQ-015](components.md) hold for a chart as for any other
+component. As an exception to [components::CON-003](components.md), a chart takes from its counterpart the library that
+draws it, and none of its source. In Storybook the charts stand in a group of their own, Charts.
 
 ### charts::CON-002 A series' colour is the app's (direct acceptance)
 

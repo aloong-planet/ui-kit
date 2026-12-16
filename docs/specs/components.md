@@ -11,7 +11,7 @@ look would copy those inconsistencies along with it.
 
 ## Solution
 
-The kit supplies themed controls, navigation, feedback and content containers. Its shared requirements apply to every component in components::CON-003.
+The kit supplies themed controls, navigation, feedback, content containers and charts. Its shared requirements apply to every component in components::CON-003.
 
 ## Terms
 
