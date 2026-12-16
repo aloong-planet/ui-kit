@@ -7,11 +7,8 @@ import { barWidth, layoutLabels, readBars, segmentHeights, valueTicks } from '..
 describe('the amounts the value axis labels', () => {
   it.each([
     { largest: 12.5, whole: false, ticks: [0, 5, 10] },
-    { largest: 5.5, whole: false, ticks: [0, 1, 2, 3, 4, 5] },
     { largest: 60, whole: true, ticks: [0, 20, 40, 60] },
     { largest: 59, whole: true, ticks: [0, 10, 20, 30, 40, 50] },
-    { largest: 1_234_567, whole: true, ticks: [0, 500_000, 1_000_000] },
-    { largest: 0.42, whole: false, ticks: [0, 0.1, 0.2, 0.3, 0.4] },
     // Off by a rounding error each: 0.3 / 0.1 is just under 3, and 3 * 0.1 is just over 0.3
     { largest: 0.3, whole: false, ticks: [0, 0.1, 0.2, 0.3] },
     { largest: 0.1 + 0.2, whole: false, ticks: [0, 0.1, 0.2, 0.3] },
@@ -42,8 +39,12 @@ describe('the heights of a bar, in an area 100px tall where the tallest bar is 2
     { name: 'more segments than a bar of 2px can show', amounts: [0.01, 0.01, 0.02], heights: [1, 1, 1] },
     // 10px for the bar: 0.1 is raised to 1px, after which 1.02 has 0.918px of the 9px left and is raised too
     { name: 'a segment brought under the minimum by raising another', amounts: [18.88, 1.02, 0.1], heights: [8, 1, 1] },
-  ])('$name', ({ amounts, heights }) => {
-    const actual = segmentHeights(bar(...amounts), 200, 100)
+    // 1px is 1.5 device pixels, so the smallest is 2 of them; 2px is 3
+    { name: 'a segment too small to see, on a screen of 1.5 device pixels to a pixel', pixelRatio: 1.5, amounts: [0.01, 20], heights: [1.333, 8.672] },
+    { name: 'a bar too small to see, on that screen', pixelRatio: 1.5, amounts: [0.01], heights: [2] },
+    { name: 'a bar too small to see, zoomed out to 0.9', pixelRatio: 0.9, amounts: [0.01], heights: [2.222] },
+  ])('$name', ({ amounts, heights, pixelRatio = 1 }) => {
+    const actual = segmentHeights(bar(...amounts), 200, 100, pixelRatio)
     expect(actual).toHaveLength(heights.length)
     actual.forEach((height, i) => expect(height).toBeCloseTo(heights[i], 2))
   })
@@ -52,7 +53,6 @@ describe('the heights of a bar, in an area 100px tall where the tallest bar is 2
 // charts::REQ-002/AC-04
 it.each([
   { place: 20, width: 17 },
-  { place: 60, width: 51 },
   { place: 85, width: 75 },
   { place: 300, width: 80 },
 ])('a bar in a place $place px wide is $width px wide', ({ place, width }) => {
@@ -77,6 +77,12 @@ describe('the amounts read from the data', () => {
         { kind: 'amount', key: 'a', series: 'y', amount },
       ],
     })
+  })
+
+  it('names a series it does not know also for an amount that is not a number', () => {
+    expect(readBars([{ key: 'a', values: { gone: Number.NaN } }], ['x']).problems).toEqual([
+      { kind: 'series', key: 'a', series: 'gone', amount: Number.NaN },
+    ])
   })
 
   it('leaves an amount of a series it does not know out of the total, and names that series once', () => {

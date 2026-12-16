@@ -90,9 +90,10 @@ function opacityOf(element: Element): number {
 const textFieldTypes = ['text', 'search', 'email', 'url', 'tel', 'password', 'number']
 
 // The texts `element` draws itself, each with the colour it is drawn in: its own text nodes; a text field's value, or
-// its placeholder while it has none; the option a native dropdown shows
+// its placeholder while it has none; the option a native dropdown shows. Text in an SVG is painted with its fill.
 function ownTexts(element: Element): { text: string; colour: string }[] {
-  const colour = getComputedStyle(element).color
+  const style = getComputedStyle(element)
+  const colour = element instanceof SVGTextContentElement ? style.fill : style.color
   if (element instanceof HTMLTextAreaElement || (element instanceof HTMLInputElement && textFieldTypes.includes(element.type))) {
     if (element.value) return [{ text: element.value, colour }]
     if (element.placeholder) return [{ text: element.placeholder, colour: getComputedStyle(element, '::placeholder').color }]

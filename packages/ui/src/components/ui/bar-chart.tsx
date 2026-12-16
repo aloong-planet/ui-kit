@@ -93,33 +93,52 @@ function ColourKey({ color, className }: { color: string; className?: string }) 
   )
 }
 
-// The width of `element` and the font its text is drawn in, once it is on the page
-function useMeasuredBox(element: RefObject<HTMLElement | null>) {
-  const [box, setBox] = useState<{ width: number; font: string } | null>(null)
-  useLayoutEffect(() => {
-    const measured = element.current
-    if (!measured) return undefined
-    const read = (width: number) => {
-      const { fontStyle, fontWeight, fontSize, fontFamily } = getComputedStyle(measured)
-      const font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`
-      setBox((box) => (box?.width === width && box.font === font ? box : { width, font }))
-    }
-    read(measured.clientWidth)
-    // charts::REQ-001/AC-03
-    const observer = new ResizeObserver(([entry]) => read(entry.contentRect.width))
-    observer.observe(measured)
-    return () => observer.disconnect()
-  }, [element])
-  return box
+const sample = "Mix 0,123"
+
+// The width `text` has when `probe`, an element of the chart, draws it: with every style the chart's own text takes from
+// the page around it. It is asked again for the same texts as the chart's width changes, so it keeps what it read.
+function textMeter(probe: SVGTextElement) {
+  const widths = new Map<string, number>()
+  return (text: string): number => {
+    const known = widths.get(text)
+    if (known !== undefined) return known
+    probe.textContent = text
+    const width = probe.getComputedTextLength()
+    probe.textContent = sample
+    widths.set(text, width)
+    return width
+  }
 }
 
-let canvas: CanvasRenderingContext2D | null | undefined
+// What the chart's sizes come from, read once it is on the page: the width of `element`, the device pixels to a CSS
+// pixel, and the width of a text. `probe` holds the sample between two readings, so that a change of its size tells of a
+// change in how the chart's text is drawn, such as a font that has loaded.
+type Box = { width: number; pixelRatio: number; sampleWidth: number; textWidth: (text: string) => number }
 
-function textWidth(text: string, font: string): number {
-  canvas ??= document.createElement("canvas").getContext("2d")
-  if (!canvas) return 0
-  canvas.font = font
-  return canvas.measureText(text).width
+function useMeasuredBox(element: RefObject<HTMLElement | null>, probe: RefObject<SVGTextElement | null>) {
+  const [box, setBox] = useState<Box | null>(null)
+  useLayoutEffect(() => {
+    const measured = element.current
+    const text = probe.current
+    if (!measured || !text) return undefined
+    const read = () => {
+      // No width at all while the chart is not displayed
+      const width = parseFloat(getComputedStyle(measured).width) || 0
+      const pixelRatio = devicePixelRatio
+      const sampleWidth = text.getComputedTextLength()
+      setBox((box) => {
+        if (box?.sampleWidth !== sampleWidth) return { width, pixelRatio, sampleWidth, textWidth: textMeter(text) }
+        return box.width === width && box.pixelRatio === pixelRatio ? box : { ...box, width, pixelRatio }
+      })
+    }
+    read()
+    // charts::REQ-001/AC-03
+    const observer = new ResizeObserver(read)
+    observer.observe(measured)
+    observer.observe(text)
+    return () => observer.disconnect()
+  }, [element, probe])
+  return box
 }
 
 // Where one bar stands, from the left of the bars' area, and the heights of its segments from the foot up
@@ -131,6 +150,7 @@ type Row = { index: number; segments: Segment[]; place: Place; faded: boolean }
 type PlotProps = {
   width: number
   height: number
+  pixelRatio: number
   axisWidth: number
   ticks: number[]
   largest: number
@@ -151,7 +171,7 @@ const column = (x: number, top: number, width: number, bottom: number, radius: n
 // The drawing, which a screen reader does not read: charts::REQ-007/AC-03 gives it the same content. The call is marked
 // pure, or a bundler keeps it, and all of Recharts with it, in an app that uses no chart (charts::CON-004).
 const Plot = /* @__PURE__ */ memo(function Plot(props: PlotProps) {
-  const { width, height, axisWidth, ticks, largest, bars, places, labels, series, formatValue, faded, activeFaded } = props
+  const { width, height, pixelRatio, axisWidth, ticks, largest, bars, places, labels, series, formatValue, faded, activeFaded } = props
   const hatch = useId()
   const hatchFill = `url(#${hatch})`
   // When the data changes, Recharts draws its old rows once more before it takes the new ones, so a row holds all that
@@ -175,8 +195,9 @@ const Plot = /* @__PURE__ */ memo(function Plot(props: PlotProps) {
     const { amount, hatched } = segments[at]
     const { left, width: wide } = place
     const x = axisWidth + left
-    // To whole device pixels, so that no light line shows between two segments that meet inside one
-    const snap = (value: number) => Math.round(value * devicePixelRatio) / devicePixelRatio
+    // To whole device pixels, so that no light line shows between two segments that meet inside one. The two edges of a
+    // segment can both stand half way between two, off by a rounding error each, and have to go the same way.
+    const snap = (value: number) => Math.round(value * pixelRatio + 1e-6) / pixelRatio
     const top = snap(y)
     const bottom = snap(y + tall)
     // charts::REQ-002/AC-05
@@ -199,7 +220,8 @@ const Plot = /* @__PURE__ */ memo(function Plot(props: PlotProps) {
   }
 
   return (
-    <div aria-hidden>
+    // Out of the layout, or a flex item or a grid track around the chart could not become narrower than the last drawing
+    <div aria-hidden className={"absolute top-0 left-0"}>
       <Recharts
         // Recharts stacks the bars in the order they were first drawn in, whatever their order is now
         key={JSON.stringify(series.map(({ id }) => id))}
@@ -333,7 +355,8 @@ function BarChart<Datum extends BarChartDatum>({
 }: BarChartProps<Datum>) {
   const plotRef = useRef<HTMLDivElement>(null)
   const areaRef = useRef<HTMLDivElement>(null)
-  const box = useMeasuredBox(plotRef)
+  const probeRef = useRef<SVGTextElement>(null)
+  const box = useMeasuredBox(plotRef, probeRef)
   const [active, setActive] = useState<Active | null>(null)
 
   const { bars, problems } = useMemo(() => readBars(data, series.map(({ id }) => id)), [data, series])
@@ -343,14 +366,13 @@ function BarChart<Datum extends BarChartDatum>({
     const largest = bars.reduce((most, { total }) => Math.max(most, total), 0)
     const whole = bars.every(({ segments }) => segments.every(({ amount }) => Number.isInteger(amount)))
     const ticks = valueTicks(largest, whole)
-    const { width, font } = box ?? { width: 0, font: "" }
-    const measure = (text: string) => (box ? textWidth(text, font) : 0)
+    const { width, pixelRatio, textWidth: measure } = box ?? { width: 0, pixelRatio: 1, textWidth: () => 0 }
     const axisWidth = Math.max(minAxisWidth, ...ticks.map((tick) => Math.ceil(measure(formatValue(tick))) + axisGap))
     const areaWidth = Math.max(0, width - axisWidth)
     const placeWidth = areaWidth / Math.max(1, bars.length)
     const wide = barWidth(placeWidth)
     const places = bars.map((bar, index): Place => {
-      const heights = segmentHeights(bar, largest, height)
+      const heights = segmentHeights(bar, largest, height, pixelRatio)
       return { left: placeWidth * index + (placeWidth - wide) / 2, width: wide, heights, height: heights.reduce((sum, one) => sum + one, 0) }
     })
     const centres = bars.map((_, index) => axisWidth + placeWidth * (index + 0.5))
@@ -409,10 +431,14 @@ function BarChart<Datum extends BarChartDatum>({
   return (
     <div className={cn(rootClass, className)}>
       <div ref={plotRef} className={"relative"} style={{ height: topMargin + height + categoryRow }}>
+        <svg aria-hidden width={1} height={1} className={"invisible absolute"}>
+          <text ref={probeRef}>{sample}</text>
+        </svg>
         {box && box.width > 0 && (
           <Plot
             width={box.width}
             height={height}
+            pixelRatio={box.pixelRatio}
             axisWidth={axisWidth}
             ticks={layout.ticks}
             largest={layout.largest}
@@ -439,9 +465,7 @@ function BarChart<Datum extends BarChartDatum>({
           onFocus={(event) => {
             if (event.currentTarget.matches(":focus-visible")) show(0, "keyboard")
           }}
-          onBlur={() => {
-            if (active?.by === "keyboard") close()
-          }}
+          onBlur={close}
           onKeyDown={keyed}
         >
           {open && places[shown].height > 0 && (

@@ -40,8 +40,8 @@ test('a bundle that imports only the apply-theme entry point holds no React code
   expect(moduleIds.filter((id) => /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id))).toEqual([])
 })
 
-// charts::CON-004. The app that uses a chart shows that the search finds the charts' code where there is some, and that
-// the kit brings all of it: the build stops on a module it cannot find.
+// charts::CON-004. The app that uses a chart shows that the search finds the charts' code where there is some. That the
+// kit brings all that code needs is tested in the kit's own tests (packages/ui/tests/package.test.ts).
 test("the charts' code is in the bundle of an app that uses a chart, and of no other", async () => {
   const [without, withChart] = await Promise.all([
     bundleApp('no-chart-entry.ts', 'production'),

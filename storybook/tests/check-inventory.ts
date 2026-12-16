@@ -28,8 +28,9 @@ const root = resolve(import.meta.dirname, '../..')
 let api: Map<string, ComponentInventory>
 beforeAll(() => { api = publicComponents(root) })
 
-// The groups the components stand in (components::REQ-015, charts::CON-001)
+// The groups the components stand in (components::REQ-015, charts::CON-001). A component is a chart when its name says so.
 const componentTitle = /^(Components|Charts)\//
+const groupOf = (name: string) => (/chart$/i.test(name) ? 'Charts' : 'Components')
 
 function storySizes(name: string, inventory: ComponentInventory, story: ReactNode) {
   samples.clear()
@@ -52,6 +53,10 @@ it('checks the component titles and Sizes stories in the configured Storybook in
   const storyName = (title: string) => title.replace(componentTitle, '')
   const titlesByFile = new Map(stories.map(entry => [entry.importPath, storyName(entry.title)]))
   const issues = compareComponents(names, [...titlesByFile.values()]).map(problem => `Storybook component titles: ${problem}`)
+  for (const title of new Set(stories.map(entry => entry.title))) {
+    const group = groupOf(storyName(title))
+    if (!title.startsWith(`${group}/`)) issues.push(`${title}: expected in the group ${group}`)
+  }
   for (const [name, inventory] of api) {
     if (!inventory.sizes.length) continue
     const sizes = stories.filter(entry => componentKey(storyName(entry.title)) === componentKey(name) && entry.exportName === 'Sizes')

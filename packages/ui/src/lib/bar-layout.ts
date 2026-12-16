@@ -32,7 +32,7 @@ export function readBars(data: readonly BarAmounts[], seriesIds: readonly string
     }
     for (const amounts of [values, hatched]) {
       for (const [series, amount] of Object.entries(amounts)) {
-        if (known.has(series) || unknown.has(series) || !amount) continue
+        if (known.has(series) || unknown.has(series) || amount === 0) continue
         unknown.add(series)
         problems.push({ kind: "series", key, series, amount })
       }
@@ -54,17 +54,20 @@ const minSegmentHeight = 1
 
 // charts::REQ-002/AC-01, charts::REQ-002/AC-02, charts::REQ-002/AC-03. The height of each segment of `bar`, from the
 // foot up, where a total of `largest` is `height` tall. Segments whose share is under the minimum take the minimum and
-// the others share what is left, which can bring another under it, so it repeats until none is.
-export function segmentHeights(bar: Bar, largest: number, height: number): number[] {
+// the others share what is left, which can bring another under it, so it repeats until none is. The minimums are whole
+// device pixels, `pixelRatio` of which are a CSS pixel, so that a segment keeps its own when its edges are drawn on them.
+export function segmentHeights(bar: Bar, largest: number, height: number, pixelRatio: number): number[] {
   const amounts = bar.segments.map(({ amount }) => amount)
   if (amounts.length === 0) return []
-  const barHeight = Math.max((bar.total / largest) * height, minBarHeight, amounts.length * minSegmentHeight)
+  const inWholePixels = (size: number) => Math.ceil(size * pixelRatio) / pixelRatio
+  const minSegment = inWholePixels(minSegmentHeight)
+  const barHeight = Math.max((bar.total / largest) * height, inWholePixels(minBarHeight), amounts.length * minSegment)
   const raised = new Set<number>()
   for (;;) {
-    const left = barHeight - raised.size * minSegmentHeight
+    const left = barHeight - raised.size * minSegment
     const sum = amounts.reduce((total, amount, i) => (raised.has(i) ? total : total + amount), 0)
-    const heights = amounts.map((amount, i) => (raised.has(i) ? minSegmentHeight : (amount / sum) * left))
-    const under = heights.flatMap((value, i) => (!raised.has(i) && value < minSegmentHeight ? [i] : []))
+    const heights = amounts.map((amount, i) => (raised.has(i) ? minSegment : (amount / sum) * left))
+    const under = heights.flatMap((value, i) => (!raised.has(i) && value < minSegment ? [i] : []))
     if (under.length === 0 || raised.size + under.length === amounts.length) {
       return under.length === 0 ? heights : amounts.map(() => barHeight / amounts.length)
     }

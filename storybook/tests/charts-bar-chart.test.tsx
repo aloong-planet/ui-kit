@@ -122,13 +122,30 @@ test('the bars stand in equal places, as tall as their totals, their segments st
   expect(document.getAnimations()).toEqual([])
 })
 
-// charts::REQ-001/AC-03
-test('the chart follows the width of its place', async () => {
-  const canvas = mount(chart())
+// charts::REQ-001/AC-03. A flex item and a grid track are as wide as their content needs at the least.
+test.each([
+  { place: 'a block', style: {} },
+  { place: 'a flex item', style: { display: 'flex' } },
+  { place: 'a grid track', style: { display: 'grid', gridTemplateColumns: '1fr' } },
+])('the chart follows the width of its place, $place', async ({ style }) => {
+  const canvas = mount(<div style={{ width: 232, ...style }}><div style={{ flex: 1 }}><BarChart {...props} /></div></div>)
   const place = canvas.firstElementChild as HTMLElement
-  place.style.width = '432px'
-  await expect.poll(() => segments().at(0)?.box).toEqual({ left: 10, bottom: 0, width: 80, height: 75 })
-  expect(area().getBoundingClientRect().width).toBe(400)
+  for (const { width, box } of [
+    { width: 432, box: { left: 10, bottom: 0, width: 80, height: 75 } },
+    { width: 232, box: { left: 3.8, bottom: 0, width: 42.5, height: 75 } },
+  ]) {
+    place.style.width = `${width}px`
+    await expect.poll(() => segments().at(0)?.box).toEqual(box)
+    expect(area().getBoundingClientRect().width).toBe(width - 32)
+  }
+})
+
+// charts::REQ-002/AC-03, with the edges of the 1px segment half way between two pixels: 7 of 176 is 3.5px of 88
+test('a segment at the smallest height keeps it on the page, in a chart of the height it has by default', () => {
+  mount(chart({ height: undefined, data: [{ key: 'm', floor: 1, values: { x: 176 } }, { key: 'n', floor: 2, values: { x: 6, y: 1 } }] }))
+  expect(area().getBoundingClientRect().height).toBe(88)
+  const heights = segments().map(({ box }) => box.height)
+  expect([heights[0], heights[2]]).toEqual([88, 1])
 })
 
 // charts::REQ-002/AC-05, charts::REQ-002/AC-06, charts::CON-002
@@ -154,6 +171,9 @@ test('only the top of a bar is rounded, and the hatched part lies at the foot of
   ])
   const stripe = getComputedStyle(only('pattern rect'))
   expect([stripe.fill, stripe.fillOpacity]).toEqual([computed('color', 'var(--card)'), '0.45'])
+  const pattern = only<SVGPatternElement>('pattern')
+  expect(pattern.patternTransform.baseVal.getItem(0).angle).toBe(-45)
+  expect([...document.querySelectorAll('[data-hatched]')].map((part) => getComputedStyle(part).fill)).toEqual(Array(2).fill(`url("#${pattern.id}")`))
   const colour = (id: string) => getComputedStyle(only(`[data-datum="0"][data-segment="${id}"] > path`)).fill
   expect([colour('x'), colour('y')]).toEqual(['rgb(10, 20, 30)', 'rgb(200, 100, 0)'])
 })
@@ -183,8 +203,37 @@ test('each amount on the value axis has its line at the height a bar of that amo
     computed('color', 'var(--muted-foreground)'),
     '11px',
   ])
+  expect(line.strokeDasharray).not.toBe('none')
   // Behind the bars: an element later in the drawing covers one before it
   expect(gridLines()[4].compareDocumentPosition(only('[data-datum="0"][data-segment="x"]')) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
+})
+
+// charts::REQ-003/AC-02: what the amounts of the whole chart have to do with the step
+test('a chart of small counts labels no fractions, and one of fractions does', () => {
+  const upTo = (amount: number) => chart({ data: [{ key: 'a', floor: 1, values: { x: 2 } }, { key: 'b', floor: 2, values: { x: amount } }] })
+  mount(upTo(1))
+  expect(valueLabels().map((label) => label.textContent)).toEqual(['0°', '1°', '2°'])
+  rerender(upTo(1.5))
+  expect(valueLabels().map((label) => label.textContent)).toEqual(['0°', '0.5°', '1°', '1.5°', '2°'])
+})
+
+// charts::REQ-003/AC-03, charts::REQ-004/AC-02: the text as the page around the chart has it drawn, also when that changes
+test('the labels keep clear of one another and of the edge in widely spaced capitals', async () => {
+  const canvas = mount(chart({ formatValue: (amount) => `${amount} kilowatt hours`, categoryLabel: ({ key }) => `room ${key}` }, { width: 400 }))
+  const place = canvas.firstElementChild as HTMLElement
+  const room = () => {
+    const labels = [...document.querySelectorAll('[data-category-label]')].map((label) => label.getBoundingClientRect())
+    return {
+      left: Math.min(...valueLabels().map((label) => label.getBoundingClientRect().left)) - place.getBoundingClientRect().left,
+      between: Math.min(...labels.slice(1).map((label, i) => label.left - labels[i].right)),
+    }
+  }
+  const { left } = area().getBoundingClientRect()
+  place.style.letterSpacing = '0.3em'
+  place.style.textTransform = 'uppercase'
+  await expect.poll(() => area().getBoundingClientRect().left).toBeGreaterThan(left + 20)
+  expect(room().left).toBeGreaterThanOrEqual(-0.5)
+  expect(room().between).toBeGreaterThanOrEqual(3.5)
 })
 
 // charts::REQ-003/AC-03, charts::REQ-003/AC-04
@@ -211,6 +260,8 @@ test('the category labels stand under their bars within the chart, written from 
   expect(second.box.left - first.box.right).toBeGreaterThanOrEqual(3.5)
   expect((second.box.left + second.box.right) / 2 - ground.left).toBeCloseTo(125, 0)
   expect(first.box.top).toBeGreaterThanOrEqual(ground.bottom)
+  const { fill, fontSize } = getComputedStyle(only('[data-category-label="0"]'))
+  expect([fill, fontSize]).toEqual([computed('color', 'var(--muted-foreground)'), '11px'])
 
   rerender(chart({ categoryLabel: ({ key }) => (key === 'd' ? 'The last of the rooms' : '') }))
   const [last, ...others] = labels()
@@ -403,7 +454,7 @@ test('the keyboard reads every bar, one stop in the Tab order', async () => {
 
 // charts::REQ-007/AC-01: the chart takes the pointer's focus with no outline and no jump to the first bar
 test('a press on a bar leaves that bar active, and the arrow keys go on from it', async () => {
-  mount(chart())
+  mount(<div>{chart()}<button type="button">After</button></div>)
   await userEvent.click(area(), { position: { x: 75, y: 50 } })
   expect(getComputedStyle(area()).outlineStyle).toBe('none')
   expect(title()).toEqual(['Room b, floor 2'])
@@ -411,6 +462,13 @@ test('a press on a bar leaves that bar active, and the arrow keys go on from it'
   expect(announced()).toBe('')
   await userEvent.keyboard('{ArrowRight}')
   expect(title()).toEqual(['Room c, floor 3'])
+
+  // charts::REQ-007/AC-04, with the pointer still over the bar
+  await userEvent.click(area(), { position: { x: 76, y: 50 } })
+  expect(title()).toEqual(['Room b, floor 2'])
+  await userEvent.keyboard('{Tab}')
+  expect(document.activeElement).toBe(document.querySelector('button'))
+  expect(tooltips()).toEqual([])
 })
 
 // charts::REQ-007/AC-04, with the focus in the drawer and not on the chart
@@ -469,7 +527,7 @@ test('a chart with no data keeps its height and its legend and takes no focus', 
   const empty = only<HTMLElement>('[role="img"]', canvas)
   expect(empty).toHaveAccessibleName('Use by room')
   expect(empty.getBoundingClientRect().height).toBe(100)
-  expect(canvas.querySelectorAll('text')).toHaveLength(0)
+  expect(canvas.querySelectorAll('[data-value-label], [data-category-label]')).toHaveLength(0)
   expect(canvas.querySelectorAll('li')).toHaveLength(2)
   await userEvent.hover(empty)
   expect(tooltips()).toEqual([])
