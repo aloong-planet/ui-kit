@@ -31,8 +31,8 @@ export function readBars(data: readonly BarAmounts[], seriesIds: readonly string
       return 0
     }
     for (const amounts of [values, hatched]) {
-      for (const [series, amount] of Object.entries(amounts)) {
-        if (known.has(series) || unknown.has(series) || amount === 0) continue
+      for (const [series, amount] of Object.entries<number | undefined>(amounts)) {
+        if (known.has(series) || unknown.has(series) || amount === undefined || amount === 0) continue
         unknown.add(series)
         problems.push({ kind: "series", key, series, amount })
       }

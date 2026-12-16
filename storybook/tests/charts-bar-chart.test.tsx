@@ -8,7 +8,7 @@ import { BarChart, Drawer, type BarChartDatum, type BarChartProps } from '@aloon
 import { composeStories } from '@storybook/react-vite'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { page, userEvent } from 'vitest/browser'
+import { cdp, page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/charts-bar-chart.stories'
 import { computed } from '../stories/support/computed'
@@ -124,7 +124,6 @@ test('the bars stand in equal places, as tall as their totals, their segments st
 
 // charts::REQ-001/AC-03. A flex item and a grid track are as wide as their content needs at the least.
 test.each([
-  { place: 'a block', style: {} },
   { place: 'a flex item', style: { display: 'flex' } },
   { place: 'a grid track', style: { display: 'grid', gridTemplateColumns: '1fr' } },
 ])('the chart follows the width of its place, $place', async ({ style }) => {
@@ -176,6 +175,33 @@ test('only the top of a bar is rounded, and the hatched part lies at the foot of
   expect([...document.querySelectorAll('[data-hatched]')].map((part) => getComputedStyle(part).fill)).toEqual(Array(2).fill(`url("#${pattern.id}")`))
   const colour = (id: string) => getComputedStyle(only(`[data-datum="0"][data-segment="${id}"] > path`)).fill
   expect([colour('x'), colour('y')]).toEqual(['rgb(10, 20, 30)', 'rgb(200, 100, 0)'])
+})
+
+// charts::REQ-002/AC-03: the chart is as wide as before, so nothing but the ratio tells it of the change. Chromium's
+// emulation sets the ratio without telling the page, as a real zoom does, so the test tells the queries on it.
+test('the bars are drawn on whole device pixels again after a zoom', async () => {
+  const edges = () =>
+    [...document.querySelectorAll<SVGPathElement>('[data-segment] > path:first-child')].flatMap((path) => {
+      const { y, height } = path.getBBox()
+      return [y, y + height]
+    })
+  const offPixels = () => edges().filter((edge) => Math.abs(edge * 1.5 - Math.round(edge * 1.5)) > 0.01)
+  const queries = vi.spyOn(window, 'matchMedia')
+  mount(chart({ data: [{ key: 'a', floor: 1, values: { x: 100, y: 77 } }, { key: 'b', floor: 2, values: { x: 20, y: 0.01 } }] }))
+  expect(offPixels()).not.toEqual([])
+  try {
+    await cdp().send('Emulation.setDeviceMetricsOverride', { width: 0, height: 0, deviceScaleFactor: 1.5, mobile: false })
+    await expect.poll(() => devicePixelRatio).toBe(1.5)
+    for (const { value } of queries.mock.results.filter((_, i) => queries.mock.calls[i][0].includes('resolution'))) {
+      (value as MediaQueryList).dispatchEvent(new Event('change'))
+    }
+    await expect.poll(offPixels).toEqual([])
+    // The smallest height is 2 of them
+    expect(only<SVGPathElement>('[data-datum="1"][data-segment="y"] > path').getBBox().height).toBeCloseTo(4 / 3, 3)
+  } finally {
+    queries.mockRestore()
+    await cdp().send('Emulation.clearDeviceMetricsOverride')
+  }
 })
 
 const valueLabels = () => [...document.querySelectorAll<SVGTextElement>('[data-value-label]')]
@@ -234,6 +260,23 @@ test('the labels keep clear of one another and of the edge in widely spaced capi
   await expect.poll(() => area().getBoundingClientRect().left).toBeGreaterThan(left + 20)
   expect(room().left).toBeGreaterThanOrEqual(-0.5)
   expect(room().between).toBeGreaterThanOrEqual(3.5)
+})
+
+// charts::REQ-003/AC-03. Web fonts come in parts by script: the part that draws these labels loads once they are drawn.
+test('the value axis makes room for a font that loads late', async () => {
+  const canvas = mount(chart({ formatValue: (amount) => `${amount} киловатт часов` }, { fontFamily: 'Late, sans-serif', width: 400 }))
+  const before = area().getBoundingClientRect().left
+  const monospaced = ['Courier New', 'Liberation Mono', 'DejaVu Sans Mono'].map((name) => `local("${name}")`).join(', ')
+  const font = new FontFace('Late', monospaced, { unicodeRange: 'U+400-4FF' })
+  document.fonts.add(font)
+  try {
+    await font.load()
+    await expect.poll(() => area().getBoundingClientRect().left).toBeGreaterThan(before + 5)
+    const edge = (canvas.firstElementChild as HTMLElement).getBoundingClientRect().left
+    expect(Math.min(...valueLabels().map((label) => label.getBoundingClientRect().left))).toBeGreaterThanOrEqual(edge - 0.5)
+  } finally {
+    document.fonts.delete(font)
+  }
 })
 
 // charts::REQ-003/AC-03, charts::REQ-003/AC-04

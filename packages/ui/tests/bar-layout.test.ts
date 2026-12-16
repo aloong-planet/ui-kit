@@ -86,8 +86,10 @@ describe('the amounts read from the data', () => {
   })
 
   it('leaves an amount of a series it does not know out of the total, and names that series once', () => {
+    // An app can hide a series this way, and the type check lets it
+    const hiding: { x: number; gone: number; hidden?: number } = { x: 1, gone: 0, hidden: undefined }
     const data = [
-      { key: 'a', values: { x: 1, gone: 0 } },
+      { key: 'a', values: hiding },
       { key: 'b', values: { x: 1, gone: 7 } },
       { key: 'c', values: { x: 1, gone: 7 }, hatched: { gone: 7 } },
     ]

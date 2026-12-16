@@ -112,7 +112,8 @@ function textMeter(probe: SVGTextElement) {
 
 // What the chart's sizes come from, read once it is on the page: the width of `element`, the device pixels to a CSS
 // pixel, and the width of a text. `probe` holds the sample between two readings, so that a change of its size tells of a
-// change in how the chart's text is drawn, such as a font that has loaded.
+// change in how the chart's text is drawn. A font that loads can leave the sample as it was, since web fonts come in
+// parts by script, so a font that has loaded starts the measuring anew whatever it changed.
 type Box = { width: number; pixelRatio: number; sampleWidth: number; textWidth: (text: string) => number }
 
 function useMeasuredBox(element: RefObject<HTMLElement | null>, probe: RefObject<SVGTextElement | null>) {
@@ -136,8 +137,23 @@ function useMeasuredBox(element: RefObject<HTMLElement | null>, probe: RefObject
     const observer = new ResizeObserver(read)
     observer.observe(measured)
     observer.observe(text)
-    return () => observer.disconnect()
+    const fontsLoaded = () => setBox((box) => box && { ...box, sampleWidth: text.getComputedTextLength(), textWidth: textMeter(text) })
+    document.fonts.addEventListener("loadingdone", fontsLoaded)
+    return () => {
+      observer.disconnect()
+      document.fonts.removeEventListener("loadingdone", fontsLoaded)
+    }
   }, [element, probe])
+  // A zoom or a move to another screen, which leaves a chart of a fixed width as wide as it was. The query asks for the
+  // ratio it has, so it is made again for each new one.
+  const pixelRatio = box?.pixelRatio
+  useEffect(() => {
+    if (pixelRatio === undefined) return undefined
+    const query = matchMedia(`(resolution: ${pixelRatio}dppx)`)
+    const changed = () => setBox((box) => box && { ...box, pixelRatio: devicePixelRatio })
+    query.addEventListener("change", changed)
+    return () => query.removeEventListener("change", changed)
+  }, [pixelRatio])
   return box
 }
 
