@@ -423,6 +423,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Table | `table` and `data-table` |
 | Sidebar | `sidebar` |
 | Breadcrumb | `breadcrumb` |
+| Bar chart | `chart` |
 
 ### components::CON-004 Components read only tokens (direct acceptance)
 
@@ -683,7 +684,7 @@ specs; see `AGENTS.md`).
 
 ## Out of Scope
 
-- **Menus, filter chips, app navigation rails and charts**: outside the kit's component set.
+- **Menus, filter chips and app navigation rails**: outside the kit's component set.
 - **More than one tooltip form**, such as a light tooltip or a CSS-only tooltip on chart bars.
 - **A loading state on buttons, a clear button in the search box, and a placeholder in a select with nothing
   selected**: not part of the first release's look.

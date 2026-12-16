@@ -105,6 +105,7 @@ light and in dark ([selection look](selection-look.md)).
 | `--overlay` | The scrim behind drawers and dialogs, the same in light and dark |
 | `--shadow-pop` | The shadow of every floating surface |
 | `--scrollbar-thumb` / `--scrollbar-thumb-hover` | The scrollbar thumb at rest and under the pointer, the same in every theme |
+| `--chart-1` / `--chart-2` / `--chart-3` / `--chart-4` / `--chart-5` | The colours an app gives a chart's series ([charts](charts.md)), the same in every theme |
 | `--choice` / `--choice-border` / `--choice-hover` | A choice at rest, its border, and its ground under the pointer |
 | `--chosen` / `--chosen-border` / `--shadow-chosen` | A chosen choice's ground, border and shadow |
 | `--trigger` / `--trigger-border` / `--trigger-hover` / `--trigger-hover-border` | A trigger's ground and border at rest and under the pointer |
@@ -341,7 +342,7 @@ specs; see `AGENTS.md`).
   borders do not meet it, and meeting it takes visibly darker borders on every control, a look change of its own.
 - **The contrast of an app's own colours**, its app tokens (theming::REQ-009) and text it draws on the kit's grounds
   in colours of its own: the app's to check.
-- **shadcn/ui's chart (`--chart-*`) and sidebar (`--sidebar-*`) tokens**: charts are outside the component set, and the [Sidebar](sidebar.md) uses general surface, text and selection tokens.
+- **shadcn/ui's sidebar (`--sidebar-*`) tokens**: the [Sidebar](sidebar.md) uses general surface, text and selection tokens.
 - **Colours for content the kit does not render**, such as headings of rendered markdown.
 - **A thumb that shows only while scrolling**, as macOS's overlay scrollbars do: a drawn scrollbar cannot
   hide on its own, and showing it on scroll would take a script on every scrolling area.
