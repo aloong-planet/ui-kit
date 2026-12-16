@@ -26,6 +26,7 @@ export const examples = <>
     disabled
     className="w-64"
   />
+  <TextField {...field} type="password" />
   {/* @ts-expect-error A field needs its label. */}
   <TextField />
   {/* @ts-expect-error The label is plain text. */}
@@ -38,6 +39,6 @@ export const examples = <>
   <TextField {...field} aria-describedby="hint" />
   {/* @ts-expect-error The message marks the field invalid. */}
   <TextField {...field} aria-invalid />
-  {/* @ts-expect-error The field is a single-line text field. */}
-  <TextField {...field} type="password" />
+  {/* @ts-expect-error The field takes plain text or a password. */}
+  <TextField {...field} type="email" />
 </>

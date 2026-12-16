@@ -78,6 +78,24 @@ export const WithValue: Story = {
   render: () => <HeldField className="w-64" label="Name" initial="agent-shed" />,
 }
 
+export const Password: Story = {
+  render: () => <HeldField className="w-64" label="API key" initial="not-a-real-key" type="password" autoComplete="off" />,
+  // text-field::REQ-001/AC-06: the browser's own masking is read, and the box against text-field::REQ-003/AC-01
+  play: async ({ canvas, canvasElement }) => {
+    const field = canvas.getByLabelText('API key')
+    const style = getComputedStyle(field)
+    await expect(field).toBe(parts(canvasElement).input)
+    await expect(field).toHaveValue('not-a-real-key')
+    await expect({
+      role: canvas.queryByRole('textbox'),
+      type: field.getAttribute('type'),
+      masked: style.getPropertyValue('-webkit-text-security'),
+      height: field.getBoundingClientRect().height,
+      border: style.borderTopColor,
+    }).toEqual({ role: null, type: 'password', masked: 'disc', height: 28, border: computed('color', 'var(--input)') })
+  },
+}
+
 export const WithError: Story = {
   name: 'With error',
   render: () => <TextField className="w-64" label="Name" placeholder="e.g. api-server" error="Enter a name." />,
