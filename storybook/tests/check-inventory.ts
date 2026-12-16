@@ -28,6 +28,9 @@ const root = resolve(import.meta.dirname, '../..')
 let api: Map<string, ComponentInventory>
 beforeAll(() => { api = publicComponents(root) })
 
+// The groups the components stand in (components::REQ-015, charts::CON-001)
+const componentTitle = /^(Components|Charts)\//
+
 function storySizes(name: string, inventory: ComponentInventory, story: ReactNode) {
   samples.clear()
   renderToStaticMarkup(story)
@@ -44,11 +47,11 @@ function storySizes(name: string, inventory: ComponentInventory, story: ReactNod
 it('checks the component titles and Sizes stories in the configured Storybook index', async () => {
   const index = await buildIndex({ configDir: resolve(root, 'storybook/.storybook'), ignorePreview: true, cache })
   const stories = Object.values(index.entries).filter(entry => entry.type === 'story')
-    .filter(entry => entry.subtype === 'story' && entry.title.startsWith('Components/'))
+    .filter(entry => entry.subtype === 'story' && componentTitle.test(entry.title))
   const names = [...api.keys()]
-  const storyName = (title: string) => title.slice('Components/'.length)
+  const storyName = (title: string) => title.replace(componentTitle, '')
   const titlesByFile = new Map(stories.map(entry => [entry.importPath, storyName(entry.title)]))
-  const issues = compareComponents(names, [...titlesByFile.values()]).map(problem => `Storybook Components titles: ${problem}`)
+  const issues = compareComponents(names, [...titlesByFile.values()]).map(problem => `Storybook component titles: ${problem}`)
   for (const [name, inventory] of api) {
     if (!inventory.sizes.length) continue
     const sizes = stories.filter(entry => componentKey(storyName(entry.title)) === componentKey(name) && entry.exportName === 'Sizes')

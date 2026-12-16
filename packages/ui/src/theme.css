@@ -64,6 +64,12 @@
   --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.14);
   --scrollbar-thumb: rgba(0, 0, 0, 0.25);
   --scrollbar-thumb-hover: rgba(0, 0, 0, 0.4);
+  /* A chart's series (theming::REQ-004): data, so the theme blocks leave them alone */
+  --chart-1: #0160c1;
+  --chart-2: #ed5f18;
+  --chart-3: #009b8e;
+  --chart-4: #9a0a70;
+  --chart-5: #516000;
   /* The lifted look (selection look): a choice recessed into the surface, the chosen one raised as a card */
   --choice: color-mix(in srgb, var(--foreground) 6%, var(--card));
   --choice-border: transparent;
@@ -181,6 +187,11 @@
   --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.55);
   --scrollbar-thumb: rgba(255, 255, 255, 0.22);
   --scrollbar-thumb-hover: rgba(255, 255, 255, 0.36);
+  --chart-1: #1577c8;
+  --chart-2: #ed7b15;
+  --chart-3: #2db68e;
+  --chart-4: #bc378d;
+  --chart-5: #61721c;
   --choice: color-mix(in srgb, #000000 30%, var(--card));
   --choice-border: transparent;
   --choice-hover: color-mix(in srgb, var(--card) 45%, var(--choice));
@@ -357,6 +368,11 @@
   --color-overlay: var(--overlay);
   --color-scrollbar-thumb: var(--scrollbar-thumb);
   --color-scrollbar-thumb-hover: var(--scrollbar-thumb-hover);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --shadow-pop: var(--shadow-pop);
   --color-choice: var(--choice);
   --color-choice-border: var(--choice-border);

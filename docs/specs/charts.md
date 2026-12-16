@@ -77,7 +77,7 @@ passes the amounts, the words and the series' colours. The controls that choose 
   across the bars' area, behind the bars, at the height a bar of that amount reaches.
 - charts::REQ-003/AC-02: The labels are the multiples of one step, from 0 to the last that does not exceed the tallest
   bar's total. The step is the smallest of 1, 2 or 5 times a power of ten, fractions included, that gives at most five
-  labels above 0.
+  labels above 0; when every amount drawn is a whole number, the step is at least 1.
 - charts::REQ-003/AC-03: The labels are `text-xs` in `--muted-foreground`, end 6px left of the bars' area and are never
   cut: the axis is 32px wide, or as wide as its longest label and that space need.
 - charts::REQ-003/AC-04: When every total is 0, there are no labels and no lines.
@@ -133,8 +133,9 @@ passes the amounts, the words and the series' colours. The controls that choose 
   datum, those without a bar included, and stop at the ends; Home and End move to the first and the last.
 - charts::REQ-007/AC-03: The active bar reached by keyboard shows its tooltip as it does under the pointer, and
   everything the tooltip says is announced.
-- charts::REQ-007/AC-04: Esc closes the tooltip, opened by pointer or keyboard, and the focus stays. Leaving the chart
-  with the keyboard closes it too.
+- charts::REQ-007/AC-04: Esc closes the tooltip, opened by pointer or keyboard, and the focus stays. A drawer or a
+  dialog the chart stands in stays open, and closes at the next press. Leaving the chart with the keyboard closes the
+  tooltip too.
 
 ## Constraints
 
@@ -169,9 +170,11 @@ beyond React. The code of the charts is left out of the bundle of an app that im
 - **An amount that is negative, infinite or not a number**: in `values` or `hatched`, it counts as 0 everywhere in the
   chart, and in development the chart logs one console warning naming the datum's `key` and the series; a production
   build logs nothing.
-- **An amount under an `id` no series has**: it is not drawn and not counted in the total, and is warned about in the
-  same way.
-- **A series hidden by the app**: the app leaves it out of `series`; the others keep their colours (charts::CON-002).
+- **An amount above 0 under an `id` no series has**: it is not drawn and not counted in the total. In development the
+  chart logs one console warning for each such `id`, naming it and the first datum that has it; a production build logs
+  nothing.
+- **A series hidden by the app**: the app leaves it out of `series` and out of every datum; the others keep their colours
+  (charts::CON-002).
 - **More series than the theme's chart colours**: the app passes colours of its own.
 - **Hundreds of bars in a narrow chart**: the bars keep charts::REQ-002/AC-04's share of their place and may be thinner
   than 1px; the active bar's tooltip and the keyboard still reach each of them.
@@ -190,9 +193,11 @@ Each decision carries its reason and the alternative it rejected (this repositor
   beside it, and adding amounts up by day, week or month. Rejected: switches built into the chart, as Cloudscape
   builds in a filter of the series, since each app offers its own choices.
 - **Drawn with Recharts, behind one component whose props carry what the kit guarantees.** It is what shadcn/ui's
-  `chart` is built on, and further charts share its scales, stacking and pointer and keyboard handling. The owner's
-  choice. Rejected: drawing with no library, which an app loads faster but has every further chart written from nothing; and shadcn/ui's parts alone, with which each app assembles its own chart and the type check cannot
-  require the texts of components::CON-001.
+  `chart` is built on, and further charts share its scales, axes and stacking. The owner's choice. The pointer and the
+  keyboard are the kit's own work: Recharts' own has no Home or End and leaves its tooltip open on a scroll.
+  Rejected: drawing with no library, which an app loads faster but has every further chart written from nothing; and
+  shadcn/ui's parts alone, with which each app assembles its own chart and the type check cannot require the texts of
+  components::CON-001.
 - **The kit's type scale and tooltip, also in a chart** (charts::REQ-003/AC-03, charts::REQ-004/AC-01,
   charts::REQ-005/AC-03). The owner's choice. Rejected: smaller axis text and a tooltip of the chart's own.
 - **A series' colour is required** (charts::CON-002), so leaving a series out never repaints the others, and a colour
