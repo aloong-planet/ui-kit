@@ -685,7 +685,7 @@ specs; see `AGENTS.md`).
 ## Out of Scope
 
 - **Menus, filter chips and app navigation rails**: outside the kit's component set.
-- **More than one tooltip form**, such as a light tooltip or a CSS-only tooltip on chart bars.
+- **More than one tooltip form**, such as a light tooltip.
 - **A loading state on buttons, a clear button in the search box, and a placeholder in a select with nothing
   selected**: not part of the first release's look.
 - **Right-to-left languages**: no app that uses the kit has one; the components are not checked mirrored.
