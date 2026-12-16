@@ -184,6 +184,9 @@ other prop of a text input reaches the input, `ref` included, so your app can ca
 field, marks the field invalid, describes it, and is announced politely when it appears or changes. An empty string is
 no error. `monospace` sets the typed text and the placeholder in `font-mono`.
 
+Pass `type="password"` for a password or an API key: the browser hides the characters. Set `autoComplete` as well,
+to `current-password` or `new-password`, so that a password manager knows which one the field holds.
+
 ## Date pickers
 
 ```tsx

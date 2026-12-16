@@ -20,7 +20,8 @@ the field, so that the person and a screen reader are told what is wrong with th
 
 - text-field::REQ-001/AC-01: `@aloong-planet/ui` exports `TextField` and `TextFieldProps`. `label: string` is required:
   it is shown above the field and is the field's accessible name. Omitting it, passing anything but a string, or
-  passing `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-invalid` or `type` fails the type check.
+  passing `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-invalid` or a `type` that
+  text-field::REQ-001/AC-06 does not name fails the type check.
 - text-field::REQ-001/AC-02: Every other prop a single-line input takes reaches the input element, among them `value`
   and `defaultValue`, `onChange`, `onValueChange` (called with the new value), keyboard handlers such as `onKeyDown`,
   `autoComplete`, `spellCheck`, `name`, `placeholder`, `disabled` and `id`. A `ref` reaches the input element, so the
@@ -30,6 +31,9 @@ the field, so that the person and a screen reader are told what is wrong with th
 - text-field::REQ-001/AC-04: A click on the label moves the focus into the field.
 - text-field::REQ-001/AC-05: `className?: string` sizes the field and places it in the layout; the label, the box and
   the message span the width it gives, and without it they span the width of their container.
+- text-field::REQ-001/AC-06: `type?: "text" | "password"`, `"text"` by default. With `"password"` the field is the
+  browser's password input: every typed character shows as a dot, and a screen reader is told that the field holds a
+  password.
 
 ### text-field::REQ-002 The error message
 
@@ -81,6 +85,10 @@ decision carries its reason and the alternative it rejected (this repository kee
 - **The field is named by its visible label and takes no `aria-label`.** The name a screen reader reads is then the
   text on the screen. Rejected: a name passed apart from the label, which can differ from what is shown; a field
   named only by `aria-label` is the search box's case.
+- **A password is a `type` of the text field.** It takes the same label, message and look, and only the display of the
+  typed value differs. The browser's own password input hides the value and tells password managers and screen
+  readers what the field is. Rejected: a second component, which would repeat every rule of this one; and hiding the
+  characters of a text input with styles, after which the field still reports itself as plain text.
 - **The box is the search box's** (text-field::REQ-003/AC-01), under the decision in [components](components.md) that
   controls side by side share the button heights. Rejected: a taller box in a text size off the type scale, as a
   consumer's sketch drew it.
@@ -109,6 +117,7 @@ decision carries its reason and the alternative it rejected (this repository kee
 
 - **Validating the value**: the app decides whether a value is acceptable and what the message says; the kit only
   shows the message the app passes.
+- **A button that reveals a password**: no consumer needs it yet, and it can be added later without breaking a caller.
 - **A hint or description line, a character counter, a clear button, leading or trailing adornments, a required
   marker, sizes and multi-line text**: no consumer needs them yet, and each can be added later without breaking a
   caller.

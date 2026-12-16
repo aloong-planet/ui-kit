@@ -30,13 +30,15 @@ export type TextFieldProps = InputProps & {
   label: string
   // text-field::REQ-002/AC-01
   error?: string
+  // text-field::REQ-001/AC-06
+  type?: "text" | "password"
   // text-field::REQ-003/AC-06
   monospace?: boolean
   // text-field::REQ-001/AC-05
   className?: string
 }
 
-function TextField({ label, error, monospace = false, className, id, ...props }: TextFieldProps) {
+function TextField({ label, error, type = "text", monospace = false, className, id, ...props }: TextFieldProps) {
   const generatedId = useId()
   const inputId = id ?? `${generatedId}field`
   const messageId = `${generatedId}message`
@@ -49,7 +51,7 @@ function TextField({ label, error, monospace = false, className, id, ...props }:
       <InputPrimitive
         {...props}
         id={inputId}
-        type={"text"}
+        type={type}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? messageId : undefined}
         className={cn(fieldClass, monospace && "font-mono")}
