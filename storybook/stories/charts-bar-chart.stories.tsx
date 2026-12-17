@@ -88,17 +88,23 @@ const units = [
   { value: 'month', label: 'Month' },
 ] as const
 
-const counts = { day: ['30', '60', '180'], week: ['12', '26'], month: ['6', '12'] }
+const counts = { day: ['30', '60', '90', '180'], week: ['13', '26', '52', 'all'], month: ['12', '24', '48', 'all'] }
 
-const sources = [{ value: 'all', label: 'All' }, ...three.map(({ id, label }) => ({ value: id, label }))]
+const sources = [{ value: 'total', label: 'Total' }, ...three.map(({ id, label }) => ({ value: id, label }))]
 
 const monthAndYear = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' })
 
+// The year where it changes, since weeks and months can go back several years
 const byUnit = {
   day: byDay,
-  week: { categoryLabel: byDay.categoryLabel, tooltip: { title: ({ day }: Day) => `Week of ${fullDay.format(day)}` } },
+  week: {
+    categoryLabel: ({ day }: Day, previous: Day | null) =>
+      `${month.format(day)} ${day.getDate()}${day.getFullYear() === (previous?.day ?? today).getFullYear() ? '' : `, ${day.getFullYear()}`}`,
+    tooltip: { title: ({ day }: Day) => `Week of ${fullDay.format(day)}` },
+  },
   month: {
-    categoryLabel: ({ day }: Day) => month.format(day),
+    categoryLabel: ({ day }: Day, previous: Day | null) =>
+      `${month.format(day)}${previous?.day.getFullYear() === day.getFullYear() ? '' : ` ${day.getFullYear()}`}`,
     tooltip: { title: ({ day }: Day) => monthAndYear.format(day) },
   },
 }
@@ -109,10 +115,12 @@ function firstDay(day: Date, unit: Unit): Date {
   return new Date(day.getFullYear(), day.getMonth(), day.getDate() - back)
 }
 
-const record = days(351, three, new Date(2026, 0, 1))
-const firstMeasured = new Date(2026, 10, 1)
+// Longer than the largest count of each unit, so that `all` shows more
+const record = days(1753, three, new Date(2022, 2, 1))
+const today = record[record.length - 1].day
+const estimated = (day: Date) => day >= new Date(2026, 10, 10) && day < new Date(2026, 11, 1)
 
-// One datum for each day, week or month of the record, the amounts of the days before the first measured one hatched
+// One datum for each day, week or month of the record, the amounts of the estimated days hatched
 function addUp(unit: Unit, series: readonly BarChartSeries[]) {
   type Bar = { key: string; day: Date; values: Record<string, number>; hatched: Record<string, number> }
   const bars = new Map<string, Bar>()
@@ -122,7 +130,7 @@ function addUp(unit: Unit, series: readonly BarChartSeries[]) {
     const bar = bars.get(key) ?? { key, day: first, values: {}, hatched: {} }
     for (const { id } of series) {
       bar.values[id] = (bar.values[id] ?? 0) + values[id]
-      if (day < firstMeasured) bar.hatched[id] = (bar.hatched[id] ?? 0) + values[id]
+      if (estimated(day)) bar.hatched[id] = (bar.hatched[id] ?? 0) + values[id]
     }
     bars.set(key, bar)
   }
@@ -132,10 +140,12 @@ function addUp(unit: Unit, series: readonly BarChartSeries[]) {
 export const InCardWithSwitches: Story = {
   render: function Render() {
     const [unit, setUnit] = useState<Unit>('day')
-    const [count, setCount] = useState({ day: '60', week: '26', month: '12' })
-    const [source, setSource] = useState('all')
-    const series = source === 'all' ? three : three.filter(({ id }) => id === source)
-    const from = source === 'all' ? 'by source' : `from ${series[0].label}`
+    const [count, setCount] = useState({ day: '30', week: '13', month: '12' })
+    const [source, setSource] = useState('total')
+    const series = source === 'total' ? three : three.filter(({ id }) => id === source)
+    const bars = addUp(unit, series)
+    const span = count[unit] === 'all' ? `all ${unit}s` : `last ${count[unit]} ${unit}s`
+    const from = source === 'total' ? 'by source' : `from ${series[0].label}`
     return (
       <Card className="w-[720px] max-w-full">
         <CardHeader>
@@ -163,15 +173,15 @@ export const InCardWithSwitches: Story = {
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <BarChart
-            label={`Energy used each ${unit}, ${from}, last ${count[unit]} ${unit}s`}
+            label={`Energy used each ${unit}, ${from}, ${span}`}
             categoryLabel={byUnit[unit].categoryLabel}
             formatValue={energy}
-            tooltip={{ ...byDay.tooltip, ...byUnit[unit].tooltip, note: source === 'all' ? byDay.tooltip.note : undefined }}
+            tooltip={{ ...byDay.tooltip, ...byUnit[unit].tooltip, note: source === 'total' ? byDay.tooltip.note : undefined }}
             series={series}
-            data={addUp(unit, series).slice(-Number(count[unit]))}
+            data={count[unit] === 'all' ? bars : bars.slice(-Number(count[unit]))}
             height={110}
           />
-          <CardDescription>Striped amounts are estimates, from before the meters were installed on November 1.</CardDescription>
+          <CardDescription>Striped amounts are estimates: the meters were being replaced from November 10 to 30.</CardDescription>
         </CardContent>
       </Card>
     )
