@@ -1,7 +1,19 @@
 // The BarChart (the charts spec) in a consumer of the kit, for the owner to confirm its look (charts::CON-001). Where
 // its parts stand, and what the pointer and the keyboard do to it, are checked in tests/charts-bar-chart.test.tsx.
-import { BarChart, type BarChartDatum, type BarChartProps, type BarChartSeries } from '@aloong-planet/ui'
+import {
+  BarChart,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  SegmentedControl,
+  type BarChartDatum,
+  type BarChartProps,
+  type BarChartSeries,
+} from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 import { frames } from './support/frames'
 
 const meta = {
@@ -21,9 +33,9 @@ const gas = { id: 'gas', label: 'Gas', color: 'var(--chart-4)' }
 const grid = { id: 'grid', label: 'Grid', color: 'var(--chart-5)' }
 
 // A run of days with amounts that look like a real record: a swing over the week, some days with nothing
-function days(count: number, series: readonly BarChartSeries[]): Day[] {
+function days(count: number, series: readonly BarChartSeries[], first = new Date(2026, 9, 19)): Day[] {
   return Array.from({ length: count }, (_, i) => {
-    const day = new Date(2026, 9, 19 + i)
+    const day = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i)
     const values = Object.fromEntries(
       series.map(({ id }, at) => {
         const swing = 1 + Math.sin(i / 3 + at) + Math.cos(i * (at + 2))
@@ -64,6 +76,106 @@ export const Default: Story = {
 // charts::REQ-006/AC-01: no legend
 export const OneSeries: Story = {
   render: () => card(<BarChart {...byDay} series={[solar]} data={days(30, [solar])} />),
+}
+
+// What an app adds around the chart, which has none of it built in: a card, the switches in its header, adding up by
+// week and month, and a note on what the stripes mean
+type Unit = 'day' | 'week' | 'month'
+
+const units = [
+  { value: 'day', label: 'Day' },
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+] as const
+
+const counts = { day: ['30', '60', '180'], week: ['12', '26'], month: ['6', '12'] }
+
+const sources = [{ value: 'all', label: 'All' }, ...three.map(({ id, label }) => ({ value: id, label }))]
+
+const monthAndYear = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' })
+
+const byUnit = {
+  day: byDay,
+  week: { categoryLabel: byDay.categoryLabel, tooltip: { title: ({ day }: Day) => `Week of ${fullDay.format(day)}` } },
+  month: {
+    categoryLabel: ({ day }: Day) => month.format(day),
+    tooltip: { title: ({ day }: Day) => monthAndYear.format(day) },
+  },
+}
+
+// The first day of the day's week, from Monday, or of its month
+function firstDay(day: Date, unit: Unit): Date {
+  const back = { day: 0, week: (day.getDay() + 6) % 7, month: day.getDate() - 1 }[unit]
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate() - back)
+}
+
+const record = days(351, three, new Date(2026, 0, 1))
+const firstMeasured = new Date(2026, 10, 1)
+
+// One datum for each day, week or month of the record, the amounts of the days before the first measured one hatched
+function addUp(unit: Unit, series: readonly BarChartSeries[]) {
+  type Bar = { key: string; day: Date; values: Record<string, number>; hatched: Record<string, number> }
+  const bars = new Map<string, Bar>()
+  for (const { day, values } of record) {
+    const first = firstDay(day, unit)
+    const key = first.toDateString()
+    const bar = bars.get(key) ?? { key, day: first, values: {}, hatched: {} }
+    for (const { id } of series) {
+      bar.values[id] = (bar.values[id] ?? 0) + values[id]
+      if (day < firstMeasured) bar.hatched[id] = (bar.hatched[id] ?? 0) + values[id]
+    }
+    bars.set(key, bar)
+  }
+  return [...bars.values()]
+}
+
+export const InCardWithSwitches: Story = {
+  render: function Render() {
+    const [unit, setUnit] = useState<Unit>('day')
+    const [count, setCount] = useState({ day: '60', week: '26', month: '12' })
+    const [source, setSource] = useState('all')
+    const series = source === 'all' ? three : three.filter(({ id }) => id === source)
+    const from = source === 'all' ? 'by source' : `from ${series[0].label}`
+    return (
+      <Card className="w-[720px] max-w-full">
+        <CardHeader>
+          <CardTitle>Energy used</CardTitle>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <SegmentedControl aria-label="Group by" size="sm" options={units} value={unit} onValueChange={setUnit} />
+            <span>Last</span>
+            <SegmentedControl
+              aria-label={`Number of ${unit}s`}
+              size="sm"
+              options={counts[unit].map((value) => ({ value, label: value }))}
+              value={count[unit]}
+              onValueChange={(next) => setCount({ ...count, [unit]: next })}
+            />
+            <span>{unit}s</span>
+            <SegmentedControl
+              aria-label="Source"
+              className="ml-auto"
+              size="sm"
+              options={sources}
+              value={source}
+              onValueChange={setSource}
+            />
+          </div>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2">
+          <BarChart
+            label={`Energy used each ${unit}, ${from}, last ${count[unit]} ${unit}s`}
+            categoryLabel={byUnit[unit].categoryLabel}
+            formatValue={energy}
+            tooltip={{ ...byDay.tooltip, ...byUnit[unit].tooltip, note: source === 'all' ? byDay.tooltip.note : undefined }}
+            series={series}
+            data={addUp(unit, series).slice(-Number(count[unit]))}
+            height={110}
+          />
+          <CardDescription>Striped amounts are estimates, from before the meters were installed on November 1.</CardDescription>
+        </CardContent>
+      </Card>
+    )
+  },
 }
 
 const five = [solar, wind, hydro, gas, grid]
