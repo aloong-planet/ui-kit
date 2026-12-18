@@ -45,6 +45,8 @@ test('texts are read with the colour they are drawn in, on the ground behind the
     <div style="opacity: 0.45"><span style="color: #000000">Label of a disabled field</span><input disabled /></div>
     <div style="opacity: 0.45"><span style="color: #000000">Faded, nothing disabled</span></div>
     <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">For screen readers</span>
+    <span style="position: absolute; top: -2000px">Above the page</span>
+    <svg style="color: #000000"><text y="20" fill="#767676">In a drawing</text></svg>
     <div style="background-image: linear-gradient(#000000, #ffffff)"><span style="color: #000000">On a gradient</span></div>
   `
   const read = textContrasts(fixture).map(({ text, ratio, required, disabled }) => ({
@@ -65,6 +67,7 @@ test('texts are read with the colour they are drawn in, on the ground behind the
     { text: 'Off', ratio: 1.6, required: 4.5, disabled: true },
     { text: 'Label of a disabled field', ratio: 3.4, required: 4.5, disabled: true },
     { text: 'Faded, nothing disabled', ratio: 3.4, required: 4.5, disabled: false },
+    { text: 'In a drawing', ratio: 4.5, required: 4.5, disabled: false },
     { text: 'On a gradient', ratio: null, required: 4.5, disabled: false },
   ])
 })

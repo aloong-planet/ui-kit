@@ -90,9 +90,10 @@ function opacityOf(element: Element): number {
 const textFieldTypes = ['text', 'search', 'email', 'url', 'tel', 'password', 'number']
 
 // The texts `element` draws itself, each with the colour it is drawn in: its own text nodes; a text field's value, or
-// its placeholder while it has none; the option a native dropdown shows
+// its placeholder while it has none; the option a native dropdown shows. Text in an SVG is painted with its fill.
 function ownTexts(element: Element): { text: string; colour: string }[] {
-  const colour = getComputedStyle(element).color
+  const style = getComputedStyle(element)
+  const colour = element instanceof SVGTextContentElement ? style.fill : style.color
   if (element instanceof HTMLTextAreaElement || (element instanceof HTMLInputElement && textFieldTypes.includes(element.type))) {
     if (element.value) return [{ text: element.value, colour }]
     if (element.placeholder) return [{ text: element.placeholder, colour: getComputedStyle(element, '::placeholder').color }]
@@ -147,7 +148,8 @@ const hex = (colour: RGB) => '#' + colour.map((channel) => Math.round(channel).t
 /**
  * Every text drawn in `scope` and its descendants, with its contrast. A text counts as drawn when its element is shown
  * at a size larger than a pixel and is not wholly transparent: text kept for screen readers only (Tailwind's
- * `sr-only`, 1px wide) is not drawn.
+ * `sr-only`, 1px wide) is not drawn, nor is text above or left of the page, where no scroll reaches (the text a chart's
+ * library measures).
  */
 export function textContrasts(scope: Element): TextContrast[] {
   const found: TextContrast[] = []
@@ -158,6 +160,7 @@ export function textContrasts(scope: Element): TextContrast[] {
     const style = getComputedStyle(element)
     const opacity = opacityOf(element)
     if (box.width <= 1 || box.height <= 1 || style.visibility !== 'visible' || opacity === 0) continue
+    if (box.bottom + window.scrollY <= 0 || box.right + window.scrollX <= 0) continue
     const ground = groundOf(element)
     const required = requiredRatio(parseFloat(style.fontSize), Number(style.fontWeight))
     const disabled = inDisabledControl(element)

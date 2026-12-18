@@ -120,6 +120,44 @@ Give `pagination` to page the matching rows, starting at its `pageSize`. Its tex
 
 To load one page at a time, also give `remote={{ state, total, onChange }}` and pass that page as `rows`. The table then shows `rows` as supplied and does not search, filter, sort or page them, and `summary` receives them alone. Each change in its controls calls `onChange` with the whole new state (`search`, `filters`, `sort`, `page` and `pageSize`, the `TableQuery` type), which your app keeps, passes back as `state` and uses to load the next page; `total` is the number of records in the whole result. The table has no loading state. `Pagination` is also exported for lists that are not tables; it takes `page`, `pageSize`, `total` and `onPageChange` beside the same texts.
 
+## Charts
+
+```tsx
+import { BarChart, type BarChartDatum } from '@aloong-planet/ui'
+
+type Day = BarChartDatum & { day: Date }
+
+<BarChart<Day>
+  label={dict.usePerDay}
+  data={days.map(({ day, solar, grid }) => ({ key: day.toISOString(), day, values: { solar, grid } }))}
+  series={[
+    { id: 'solar', label: dict.solar, color: 'var(--chart-1)' },
+    { id: 'grid', label: dict.grid, color: 'var(--chart-2)' },
+  ]}
+  categoryLabel={({ day }, previous) => formatDay(day, previous?.day)}
+  formatValue={formatShort}
+  tooltip={{ title: ({ day }) => formatFullDay(day), value: formatExact, note: totalOf }}
+/>
+```
+
+One bar stands for each entry of `data`, from left to right, with a segment for each series, the first at the foot. Give
+every entry a unique `key`, and its amounts in `values` by series `id`. Fields of your own, such as `day`, reach
+`categoryLabel` and the functions of `tooltip`.
+
+- `color` is any CSS colour. `theme.css` has five for charts, `--chart-1` to `--chart-5`, which are the same in every
+  theme, some a little deeper in light than in dark, and can be told apart with a colour vision deficiency. In light
+  some of them are still pale against a white card.
+- `categoryLabel` also receives the entry of the label before it, or `null`, so it can write the month only where it
+  changes. Labels that would overlap are left out.
+- `hatched` in an entry, also by series `id`, says how much of an amount to draw with stripes, such as an estimate.
+  `faded` draws the whole bar faded.
+- `height` is the height of the bars' area in pixels, 88 when left out. `className` sets the chart's width.
+- To hide a series, leave it out of `series` and out of `values`. An amount under an unknown `id` is not drawn, and a
+  negative, infinite or `NaN` amount counts as 0; both log a warning in development.
+
+The keyboard reaches the chart with Tab and its bars with the arrow keys, Home and End. An app that uses no chart does not
+load the charts' code.
+
 ## Application navigation
 
 ```tsx

@@ -48,6 +48,11 @@ const colourTokens = [
   '--overlay bg-overlay text-overlay border-overlay',
   '--scrollbar-thumb bg-scrollbar-thumb text-scrollbar-thumb border-scrollbar-thumb',
   '--scrollbar-thumb-hover bg-scrollbar-thumb-hover text-scrollbar-thumb-hover border-scrollbar-thumb-hover',
+  '--chart-1 bg-chart-1 text-chart-1 border-chart-1',
+  '--chart-2 bg-chart-2 text-chart-2 border-chart-2',
+  '--chart-3 bg-chart-3 text-chart-3 border-chart-3',
+  '--chart-4 bg-chart-4 text-chart-4 border-chart-4',
+  '--chart-5 bg-chart-5 text-chart-5 border-chart-5',
   '--choice bg-choice text-choice border-choice',
   '--choice-border bg-choice-border text-choice-border border-choice-border',
   '--choice-hover bg-choice-hover text-choice-hover border-choice-hover',
@@ -138,7 +143,7 @@ export const Tokens: Story = {
   // The utilities in the toolbar's state. The sheet is what the owner switches with the toolbar, so checking it leaves
   // the root as the toolbar set it; the other state is checked by `UtilitiesFollowTheRoot`.
   play: async ({ canvasElement, globals }) => {
-    await expect(colourTokens).toHaveLength(55)
+    await expect(colourTokens).toHaveLength(60)
     await expect(utilityMismatches(canvasElement)).toEqual([])
     await expect(root.getAttribute('data-theme')).toBe(globals.theme)
   },
@@ -181,7 +186,7 @@ export const ValuesInEveryThemeAndLightDark: Story = {
         if (actual !== expected) mismatches.push(`${name}: ${token} is ${actual}, not ${expected}`)
       }
     }
-    await expect(Object.keys(tokenValues['purple-light'])).toHaveLength(37)
+    await expect(Object.keys(tokenValues['purple-light'])).toHaveLength(42)
     await expect(mismatches).toEqual([])
   },
 }

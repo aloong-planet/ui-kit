@@ -7,6 +7,7 @@
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
+import { bundleApp } from './support/bundle-app'
 import { bundleApplyTheme } from './support/bundle-apply-theme'
 
 const consumerDir = fileURLToPath(new URL('..', import.meta.url))
@@ -37,4 +38,16 @@ test('a bundle that imports only the apply-theme entry point holds no React code
   const { code, moduleIds } = await bundleApplyTheme()
   expect(code).toContain('function applyTheme')
   expect(moduleIds.filter((id) => /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id))).toEqual([])
+})
+
+// charts::CON-004. The app that uses a chart shows that the search finds the charts' code where there is some. That the
+// kit brings all that code needs is tested in the kit's own tests (packages/ui/tests/package.test.ts).
+test("the charts' code is in the bundle of an app that uses a chart, and of no other", async () => {
+  const [without, withChart] = await Promise.all([
+    bundleApp('no-chart-entry.ts', 'production'),
+    bundleApp('value-warning-entry.ts', 'production'),
+  ])
+  const charts = (ids: string[]) => ids.filter((id) => /[\\/]node_modules[\\/](recharts|victory-vendor|d3-[a-z]+|@reduxjs|react-redux|immer)[\\/]/.test(id))
+  expect(charts(withChart.moduleIds).length).toBeGreaterThan(0)
+  expect(charts(without.moduleIds)).toEqual([])
 })

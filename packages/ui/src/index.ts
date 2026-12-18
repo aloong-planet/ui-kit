@@ -1,6 +1,7 @@
 // The package entry (package::REQ-001)
 export { Alert, type AlertProps } from './components/ui/alert'
 export { Badge, type BadgeProps } from './components/ui/badge'
+export { BarChart, type BarChartDatum, type BarChartProps, type BarChartSeries } from './components/ui/bar-chart'
 export { Breadcrumb, type BreadcrumbProps } from './components/ui/breadcrumb'
 export { Button, type ButtonProps } from './components/ui/button'
 export {

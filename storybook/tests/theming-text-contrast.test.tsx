@@ -1,4 +1,4 @@
-// theming::QR-001. The first tests run every component story as Storybook runs it, inside the toolbar's ThemeProvider
+// theming::QR-001. The first tests run every component and chart story as Storybook runs it, inside the toolbar's ThemeProvider
 // and with its play function, which leaves the component open, chosen or with keyboard focus where the story shows
 // that, at the 1200 by 900 viewport Storybook's own test run gives a story. With the story shown, the root is put into
 // each theme, light/dark and look in turn, and every text on the page is measured against the ground behind it; then
@@ -26,9 +26,9 @@ const themes = ['purple', 'blue', 'amber'] as const
 const looks = ['lifted', 'glass'] as const
 const rootStates = themes.flatMap((theme) => [false, true].flatMap((dark) => looks.map((look) => ({ theme, dark, look }))))
 
-const files = import.meta.glob<Record<string, unknown>>('../stories/components-*.stories.tsx', { eager: true })
+const files = import.meta.glob<Record<string, unknown>>('../stories/{components,charts}-*.stories.tsx', { eager: true })
 const storyFiles = Object.entries(files)
-  .map(([path, module]) => ({ name: path.replace(/^.*components-|\.stories\.tsx$/g, ''), module }))
+  .map(([path, module]) => ({ name: path.replace(/^.*\/(components-)?|\.stories\.tsx$/g, ''), module }))
   .filter(({ name }) => name !== 'storybook')
 const excluded = new Set(['badge:AppColours'])
 // The skeleton is a placeholder block (components::REQ-012): its stories draw no text, so none is measured there

@@ -21,6 +21,7 @@ that spec's file.
 | [Sidebar](sidebar.md) | Navigate application sections through grouped links |
 | [Breadcrumb](breadcrumb.md) | Follow a page's hierarchy back to its ancestors |
 | [Pagination](pagination.md) | Move through a long list one page at a time and see the range shown |
+| [Charts](charts.md) | Bars split into stacked segments, with axes, a tooltip and a legend, for reading amounts over time or across categories |
 | [Collapsible](collapsible.md) | A labelled button that opens and closes its own details |
 | [Toggle](toggle.md) | A standalone button with a stable name and a pressed state |
 | [In-page alert](inline-alert.md) | Persistent messages in the page that can be announced without interrupting reading |

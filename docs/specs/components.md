@@ -11,7 +11,7 @@ look would copy those inconsistencies along with it.
 
 ## Solution
 
-The kit supplies themed controls, navigation, feedback and content containers. Its shared requirements apply to every component in components::CON-003.
+The kit supplies themed controls, navigation, feedback, content containers and charts. Its shared requirements apply to every component in components::CON-003.
 
 ## Terms
 
@@ -424,6 +424,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Sidebar | `sidebar` |
 | Breadcrumb | `breadcrumb` |
 | Pagination | `pagination` |
+| Bar chart | `chart` |
 
 ### components::CON-004 Components read only tokens (direct acceptance)
 
@@ -684,8 +685,8 @@ specs; see `AGENTS.md`).
 
 ## Out of Scope
 
-- **Menus, filter chips, app navigation rails and charts**: outside the kit's component set.
-- **More than one tooltip form**, such as a light tooltip or a CSS-only tooltip on chart bars.
+- **Menus, filter chips and app navigation rails**: outside the kit's component set.
+- **More than one tooltip form**, such as a light tooltip.
 - **A loading state on buttons, a clear button in the search box, and a placeholder in a select with nothing
   selected**: not part of the first release's look.
 - **Right-to-left languages**: no app that uses the kit has one; the components are not checked mirrored.
