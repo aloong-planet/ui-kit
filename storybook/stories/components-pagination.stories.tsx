@@ -17,13 +17,13 @@ type Args = Pick<PaginationProps, 'page' | 'pageSize' | 'total' | 'onPageChange'
 }
 type Story = StoryObj<Args>
 
-export const texts = {
+const texts = {
   'aria-label': 'Pages of users',
   previousLabel: 'Previous page',
   nextLabel: 'Next page',
   pageLabel: (page: number) => `Page ${page}`,
 } satisfies Partial<PaginationProps>
-export const rangeLabel = ({ from, to, total }: { from: number; to: number; total: number }) => `${from}–${to} of ${total} users`
+const rangeLabel = ({ from, to, total }: { from: number; to: number; total: number }) => `${from}–${to} of ${total} users`
 
 // A control as an app uses one: its page and page size held in the app's state, and every report also passed to the
 // story's spies, which the tests read
