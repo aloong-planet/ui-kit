@@ -1,6 +1,6 @@
 # Table
 
-> Related: [components](components.md)
+> Related: [components](components.md), [pagination](pagination.md)
 
 ## Problem Statement
 

@@ -52,7 +52,7 @@ The control is one line: the range text at its leading edge; the page-size selec
 page buttons and the next button at its trailing edge. When the line is too narrow the trailing group wraps below
 the range text. The previous and next buttons are `ghost` buttons of the `icon` size (components::REQ-002) with a
 chevron pointing back and forward. Page buttons are `ghost` buttons 28px tall and at least 28px wide in `text-sm`.
-The current page's button is drawn as a chosen choice ([selection-look](selection-look.md)
+The current page's button is drawn like a chosen choice ([selection-look](selection-look.md)
 `selection-look::REQ-001/AC-03`, `selection-look::REQ-002/AC-03`, `selection-look::REQ-003/AC-01`). The ellipsis and
 the range text are in `--muted-foreground`.
 
