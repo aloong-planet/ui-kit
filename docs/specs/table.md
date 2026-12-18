@@ -63,8 +63,9 @@ An optional summary below the records receives the visible rows in displayed ord
 With paging and every record supplied, the table shows its matching records one page at a time, with a
 [pagination](pagination.md) control on a line below the table.
 
-- table::REQ-009/AC-01: A page holds the records found by table::REQ-001, in the order of table::REQ-002, starting
-  with the caller's page size. The control's total is the number of matching records.
+- table::REQ-009/AC-01: A page holds the records found by table::REQ-001, in the order of table::REQ-002. Until a
+  page size is chosen in the control, the page size is the caller's, also when paging is turned on after the table
+  first shows its records. The control's total is the number of matching records.
 - table::REQ-009/AC-02: Changing the search text, a column filter, the sort or the page size shows page 1.
 - table::REQ-009/AC-03: When the supplied records change so that the current page is past the last page, the last
   page is shown. Otherwise the current page stays.
@@ -105,7 +106,7 @@ the sort, the page and the page size. The [pagination](pagination.md) control be
 - The table operates on the records the caller supplies. The caller owns data retrieval and the URLs of record destinations.
 - Paging takes the texts and page-size options of the pagination control ([pagination](pagination.md), Implementation
   Decisions) without its page, page size, total and change callbacks, which the table supplies. Under table::REQ-009 it
-  also takes the page size to start with. Under table::REQ-010 the table also takes `remote`, and giving `remote`
+  also takes the caller's page size. Under table::REQ-010 the table also takes `remote`, and giving `remote`
   without paging fails the type check:
 
 | Field of `remote` | Type | Meaning |
