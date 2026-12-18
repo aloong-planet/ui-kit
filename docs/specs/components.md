@@ -423,6 +423,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Table | `table` and `data-table` |
 | Sidebar | `sidebar` |
 | Breadcrumb | `breadcrumb` |
+| Pagination | `pagination` |
 
 ### components::CON-004 Components read only tokens (direct acceptance)
 
@@ -653,7 +654,7 @@ specs; see `AGENTS.md`).
   lie behind the open drawer or have nothing to do with the dialog; and a prop naming where focus returns, which can be
   added later without breaking a caller once an app needs it.
 - **The confirm dialog is at most 520px wide**, `min(520px, 88vw)`: the width of Ant Design's Modal, chosen by the
-  owner (「Ant Design's 520px」, 2026-11-16) as a confirm dialog's width from an established design system. Rejected:
+  owner as a confirm dialog's width from an established design system. Rejected:
   a 720px box, a width made for reading documents; and shadcn/ui's 384px.
 - **The caller marks the confirming action destructive, rather than choosing its button.** The caller says what the
   action is and the kit picks the `danger` or the `primary` button. Rejected: a prop naming the button's variant,
