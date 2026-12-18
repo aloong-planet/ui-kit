@@ -1,7 +1,7 @@
 // What the charts spec's Implementation Decisions ask of the five chart colours (theming::REQ-004): 3:1 against every
-// ground a chart stands on in dark, in every theme (light has the same colours, some below 3:1 by the owner's choice),
-// and any two apart from each other, also for a reader who cannot tell red from green. Their values are written out in
-// stories/theming-token-values.ts; a theme's grounds can change without them.
+// ground a chart stands on in dark, in every theme (light has some a little deeper, yet below 3:1 by the owner's
+// choice), and any two apart from each other, also for a reader who cannot tell red from green. Their values are
+// written out in stories/theming-token-values.ts; a theme's grounds can change without them.
 import { afterEach, expect, test } from 'vitest'
 import { computed } from '../stories/support/computed'
 import '../src/styles.css'

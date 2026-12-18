@@ -64,12 +64,12 @@
   --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.14);
   --scrollbar-thumb: rgba(0, 0, 0, 0.25);
   --scrollbar-thumb-hover: rgba(0, 0, 0, 0.4);
-  /* A chart's series (theming::REQ-004): data, so the theme blocks leave them alone, and the same in light and dark */
-  --chart-1: #0bc18d;
-  --chart-2: #f4ce23;
+  /* A chart's series (theming::REQ-004): data, so the theme blocks leave them alone; some are deeper in light */
+  --chart-1: #08c18d;
+  --chart-2: #ccac15;
   --chart-3: #0083e0;
   --chart-4: #e16c10;
-  --chart-5: #cba1fa;
+  --chart-5: #c59bf3;
   /* The lifted look (selection look): a choice recessed into the surface, the chosen one raised as a card */
   --choice: color-mix(in srgb, var(--foreground) 6%, var(--card));
   --choice-border: transparent;
