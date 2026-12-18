@@ -54,7 +54,7 @@ test('moves to the previous, the next and a numbered page and marks the current 
   await userEvent.click(canvas.getByRole('button', { name: 'Previous page' }))
   expect(shown(nav)).toEqual(['1', '2', '3', '4*', '5', '…', '10'])
   await userEvent.click(canvas.getByRole('button', { name: 'Page 10' }))
-  expect(shown(nav)).toEqual(['1', '…', '9', '10*'])
+  expect(shown(nav)).toEqual(['1', '…', '6', '7', '8', '9', '10*'])
   await userEvent.click(canvas.getByRole('button', { name: 'Page 10' }))
   expect(reported.page.mock.calls).toEqual([[6], [5], [4], [10]])
 })

@@ -13,19 +13,12 @@ export function pageWithin(page: number, count: number) {
   return Math.min(Math.max(page, 1), count)
 }
 
-// pagination::REQ-001/AC-03: the first, the last, the current page and its neighbours; a single page left out is shown
+// pagination::REQ-001/AC-03: past seven pages, seven items: the first page, page 2 or a gap, three pages around the
+// current one kept within pages 3 to count − 2, the page before the last or a gap, and the last page
 export function pageItems(current: number, count: number): PageItem[] {
-  const shown = [...new Set([1, current - 1, current, current + 1, count])]
-    .filter(page => page >= 1 && page <= count)
-    .sort((a, b) => a - b)
-  const items: PageItem[] = []
-  for (const page of shown) {
-    const previous = items.at(-1)
-    if (typeof previous === 'number' && page - previous === 2) items.push(previous + 1)
-    else if (typeof previous === 'number' && page - previous > 2) items.push('gap')
-    items.push(page)
-  }
-  return items
+  if (count <= 7) return Array.from({ length: count }, (_, index) => index + 1)
+  const start = Math.max(Math.min(current - 1, count - 4), 3)
+  return [1, start > 3 ? 'gap' : 2, start, start + 1, start + 2, start + 2 < count - 2 ? 'gap' : count - 1, count]
 }
 
 // pagination::REQ-002: positions counted from 1 across the whole list; 0 and 0 for an empty list

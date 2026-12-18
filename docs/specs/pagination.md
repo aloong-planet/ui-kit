@@ -24,9 +24,12 @@ The page count is the total divided by the page size, rounded up, and at least 1
 - pagination::REQ-001/AC-02: On the first page the previous button is unavailable, and on the last page the next
   button is; each keeps its place and stays reachable with Tab, otherwise following components::REQ-001/AC-02
   ([components](components.md)).
-- pagination::REQ-001/AC-03: The page buttons shown are the first page, the last page, the current page and the
-  pages immediately before and after it. Two or more consecutive pages left out are replaced by one ellipsis; a single
-  page left out is shown as its button.
+- pagination::REQ-001/AC-03: With seven pages or fewer every page has its button. With more, seven items show on
+  every page, in order: the first page; page 2 or an ellipsis; three consecutive pages; the page before the last or an
+  ellipsis; the last page. The three consecutive pages are the current page and the pages immediately before and after
+  it, moved inward as little as needed to start no earlier than page 3 and end no later than two pages before the last.
+  The second item is page 2 when the three start at page 3, and the sixth is the page before the last when the three
+  end two pages before the last; otherwise each is an ellipsis standing for the pages left out.
 - pagination::REQ-001/AC-04: With a single page the previous button, the page buttons and the next button are not
   shown. The range text (pagination::REQ-002) and the page-size select (pagination::REQ-003) still show when given.
 - pagination::REQ-001/AC-05: The previous button, the page buttons and the next button sit in a navigation landmark
