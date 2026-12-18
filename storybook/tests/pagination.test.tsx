@@ -1,11 +1,13 @@
 // The Pagination's stories (stories/components-pagination.stories.tsx) under a real pointer and keyboard, rendered as
 // Storybook renders them. The page rules themselves are unit-tested in packages/ui/tests/pagination.test.ts; these tests
-// check that the control shows and reports what those rules give.
+// check that the control shows and reports what those rules give. Not tested: components::CON-003 (the control comes from
+// shadcn/ui's `pagination`), a fact about where its source comes from that the rendered control does not show.
 import { Pagination } from '@aloong-planet/ui'
 import { composeStories } from '@storybook/react-vite'
+import { StrictMode } from 'react'
 import { within } from 'storybook/test'
 import { afterEach, expect, test, vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-pagination.stories'
 import { boxLook, choiceIn, inEachLook } from '../stories/support/choice'
@@ -14,7 +16,12 @@ import { mount, rerender, unmount } from './support/mount'
 
 const { Default, FirstPage, LastPage, SinglePage, PagesOnly, Narrow } = composeStories(stories, preview)
 
-afterEach(unmount)
+const viewport = { width: window.innerWidth, height: window.innerHeight }
+
+afterEach(async () => {
+  unmount()
+  await page.viewport(viewport.width, viewport.height)
+})
 
 function spies(story: { args: { onPageChange?: unknown; onPageSizeChange?: unknown } }) {
   return {
@@ -63,6 +70,10 @@ test.each([
   expect(button).toHaveAttribute('aria-disabled', 'true')
   expect(button).toBeVisible()
   expect(getComputedStyle(button).opacity).toBe('0.45')
+  const look = () => ({ background: getComputedStyle(button).backgroundColor, color: getComputedStyle(button).color })
+  const atRest = look()
+  await userEvent.hover(button, { force: true })
+  expect(look()).toEqual(atRest)
   button.focus()
   expect(button).toHaveFocus()
   await userEvent.keyboard('{Enter}')
@@ -106,10 +117,13 @@ test('shows the range of the current page, and neither range nor select when the
   expect(bare.getByRole('button', { name: 'Page 5' })).toHaveAttribute('aria-current', 'page')
 })
 
-// pagination::REQ-003/AC-01, pagination::REQ-003/AC-02
-test('reports a chosen page size together with page 1', async () => {
-  const reported = spies(Default)
-  const canvas = within(mount(<Default />))
+// pagination::REQ-003/AC-01, pagination::REQ-003/AC-02, from a later page and from page 1 itself
+test.each([
+  ['page 5', Default],
+  ['page 1', FirstPage],
+])('reports a chosen page size together with page 1 on %s', async (_, Story) => {
+  const reported = spies(Story)
+  const canvas = within(mount(<Story />))
   await userEvent.click(canvas.getByRole('combobox', { name: 'Users per page' }))
   const options = within(document.body).getAllByRole('option')
   expect(options.map(option => option.textContent)).toEqual(['10 per page', '20 per page', '50 per page'])
@@ -120,22 +134,32 @@ test('reports a chosen page size together with page 1', async () => {
   expect(canvas.getByText('1–50 of 200 users')).toBeVisible()
 })
 
-// pagination Failure modes and boundaries: a page outside the list
+// pagination Failure modes and boundaries: a page outside the list, in Strict Mode, which runs each effect twice on
+// mounting, as apps do in development
 test.each([
   [12, 10],
   [0, 1],
 ])('reports page %i of a 10-page list once as page %i and shows that page as current', (page, nearest) => {
   const onPageChange = vi.fn()
-  const view = (total: number) => <Pagination aria-label="Pages" previousLabel="Previous" nextLabel="Next"
-    pageLabel={n => `Page ${n}`} page={page} pageSize={10} total={total} onPageChange={onPageChange} />
+  const view = (total: number) => <StrictMode><Pagination aria-label="Pages" previousLabel="Previous" nextLabel="Next"
+    pageLabel={n => `Page ${n}`} page={page} pageSize={10} total={total} onPageChange={onPageChange} /></StrictMode>
   const canvas = within(mount(view(100)))
   expect(canvas.getByRole('button', { name: `Page ${nearest}` })).toHaveAttribute('aria-current', 'page')
   rerender(view(100))
   expect(onPageChange.mock.calls).toEqual([[nearest]])
 })
 
-// pagination::REQ-004 and selection-look on the current page, at rest and under the pointer
+// Which way a step's chevron points: from where its stroke starts toward its middle, the tip
+function pointsTo(button: HTMLElement) {
+  const stroke = button.querySelector('svg path') as SVGPathElement
+  const tip = stroke.getPointAtLength(stroke.getTotalLength() / 2).x
+  return tip < stroke.getPointAtLength(0).x ? 'left' : 'right'
+}
+
+// pagination::REQ-004 and selection-look on the current page, at rest and under the pointer, on a line wide enough for
+// every part
 test('lays out one line of 28px controls and draws the current page as a chosen choice', async () => {
+  await page.viewport(1024, 768)
   const canvas = within(mount(<Default />))
   const range = canvas.getByText('81–100 of 200 users')
   const select = canvas.getByRole('combobox', { name: 'Users per page' })
@@ -144,6 +168,9 @@ test('lays out one line of 28px controls and draws the current page as a chosen 
   expect(Math.abs(range.getBoundingClientRect().left - line.getBoundingClientRect().left)).toBeLessThan(1)
   expect(Math.abs(nav.getBoundingClientRect().right - line.getBoundingClientRect().right)).toBeLessThan(1)
   expect(select.getBoundingClientRect().right).toBeLessThanOrEqual(nav.getBoundingClientRect().left)
+  expect(nav.getBoundingClientRect().top).toBeLessThan(range.getBoundingClientRect().bottom)
+  expect(pointsTo(canvas.getByRole('button', { name: 'Previous page' }))).toBe('left')
+  expect(pointsTo(canvas.getByRole('button', { name: 'Next page' }))).toBe('right')
   const muted = computed('color', 'var(--muted-foreground)')
   expect(getComputedStyle(range).color).toBe(muted)
   const gap = nav.querySelector('li[aria-hidden="true"]')!

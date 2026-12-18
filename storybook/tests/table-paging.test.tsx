@@ -2,6 +2,7 @@
 // named User 01 to User 45, every third one an Admin from User 01 and an Editor from User 02, with (index × 7) mod 23
 // logins, index counted from 0. The pagination control's own behaviour is in tests/pagination.test.tsx.
 import { Table, type TableColumn, type TableQuery } from '@aloong-planet/ui'
+import { StrictMode } from 'react'
 import { composeStories } from '@storybook/react-vite'
 import { within } from 'storybook/test'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -61,9 +62,21 @@ const columns: TableColumn<{ name: string }>[] = [{ id: 'name', header: 'Name', 
 const paging = { 'aria-label': 'Pages of users', previousLabel: 'Previous', nextLabel: 'Next', pageLabel: (n: number) => `Page ${n}`,
   rangeLabel: ({ from, to, total }: { from: number; to: number; total: number }) => `${from}–${to} of ${total} users` }
 
+const rows = (count: number) => Array.from({ length: count }, (_, index) => ({ name: user(index + 1) }))
+
+// table::REQ-009/AC-01 when the caller turns paging on after the table has shown its records
+test("starts at the caller's page size when paging is turned on after the first render", () => {
+  const view = (paged: boolean) => <Table aria-label="Users" rows={rows(45)} columns={columns} rowKey={row => row.name}
+    emptyMessage="None" pagination={paged ? { ...paging, pageSize: 20 } : undefined} />
+  const canvas = mount(view(false))
+  expect(names(canvas)).toHaveLength(45)
+  rerender(view(true))
+  expect(range(canvas)).toBe('1–20 of 45 users')
+  expect(names(canvas)).toEqual(Array.from({ length: 20 }, (_, index) => user(index + 1)))
+})
+
 // table::REQ-009/AC-03
 test('shows the last page when the records shrink past the current page, and otherwise keeps it', async () => {
-  const rows = (count: number) => Array.from({ length: count }, (_, index) => ({ name: user(index + 1) }))
   const view = (count: number) => <Table aria-label="Users" rows={rows(count)} columns={columns} rowKey={row => row.name}
     emptyMessage="None" pagination={{ ...paging, pageSize: 20 }} />
   const canvas = mount(view(45))
@@ -130,6 +143,16 @@ test('shows the supplied page as it is and reports the whole new state on each c
   expect(screen.getByRole('searchbox', { name: 'Search people' })).toHaveValue('An')
 })
 
+// table::REQ-010/AC-02 from page 1, where the control's page 1 is no move: the chosen size goes out once, and a later
+// page goes out with the caller's size
+test('reports a page size chosen on page 1, and the next page with the size the caller holds', async () => {
+  const onChange = vi.fn()
+  const canvas = mount(remoteTable(onChange, { page: 1 }))
+  await choose(canvas, 'People per page', '50 per page')
+  await page(canvas, 2)
+  expect(onChange.mock.calls).toEqual([[{ ...state, pageSize: 50, page: 1 }], [{ ...state, page: 2 }]])
+})
+
 // table::REQ-010/AC-03: the sort cycle starts ascending on another column
 test('reports an ascending sort when the caller has none', async () => {
   const onChange = vi.fn()
@@ -146,10 +169,11 @@ test('gives the summary only the supplied records', () => {
   expect(within(canvas).getByText('3 shown')).toBeVisible()
 })
 
-// table Failure modes and boundaries under table::REQ-010
+// table Failure modes and boundaries under table::REQ-010, in Strict Mode, which runs each effect twice on mounting, as
+// apps do in development
 test('reports the last page for a page past the total and shows an unknown filter value as all values', () => {
   const onChange = vi.fn()
-  const canvas = mount(remoteTable(onChange, { page: 9, filters: { role: 'Owner' } }, 45))
+  const canvas = mount(<StrictMode>{remoteTable(onChange, { page: 9, filters: { role: 'Owner' } }, 45)}</StrictMode>)
   expect(onChange.mock.calls).toEqual([[{ ...state, filters: { role: 'Owner' }, page: 3 }]])
   expect(within(canvas).getByRole('combobox', { name: 'Filter by role' })).toHaveAccessibleDescription('All roles')
 })

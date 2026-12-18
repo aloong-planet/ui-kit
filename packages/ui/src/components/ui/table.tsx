@@ -24,6 +24,8 @@ export type TableQuery = {
   pageSize: number
 }
 export type TableRemote = { state: TableQuery; total: number; onChange: (state: TableQuery) => void }
+// The same state as the table holds it, whose page size is the caller's starting one until one is chosen
+type HeldQuery = Omit<TableQuery, 'pageSize'> & { pageSize?: number }
 
 type BaseProps<Row> = AccessibleNameProps & {
   rows: readonly Row[]
@@ -139,55 +141,43 @@ function ColumnHeader<Row>({ column, direction, changeSort, filterValue, changeF
 
 export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessage, density = 'compact',
   bordered, scroll, fixedColumns, summary, className, pagination, remote, ...name }: TableProps<Row>) {
-  const [ownQuery, setOwnQuery] = useState("")
-  const [ownFilters, setOwnFilters] = useState<ReadonlyMap<string, string>>(() => new Map())
-  const [ownSort, setOwnSort] = useState<TableSort | null>(null)
-  const [ownPage, setOwnPage] = useState(1)
-  const [ownPageSize, setOwnPageSize] = useState(() => pagination && 'pageSize' in pagination ? pagination.pageSize : 1)
-  // A page size chosen in the control arrives just before its page 1, and both go out in one report (table::REQ-010/AC-02)
+  // The state the table holds when the caller holds none; its page size stays unset until one is chosen, so that the
+  // caller's starting size applies whenever paging is on (table::REQ-009/AC-01)
+  const [own, setOwn] = useState<HeldQuery>({ search: "", filters: {}, sort: null, page: 1 })
+  // A page size chosen in the control arrives just before its page 1, and both go out in one change
+  // (table::REQ-009/AC-02, table::REQ-010/AC-02)
   const chosenSize = useRef<number | undefined>(undefined)
   const { leaves, tiers } = columnLayout(columns)
   // Under table::REQ-010 the controls show the caller's state and report each change to it; otherwise the table holds
-  // the state itself, and a change of search, filter, sort or page size shows page 1 (table::REQ-009/AC-02)
-  const state = remote?.state
-  const query = state ? state.search : ownQuery
-  const filters: ReadonlyMap<string, string> = state
-    ? new Map(Object.entries(state.filters).map(([id, value]) => [id, filterKey(value)]))
-    : ownFilters
-  const sort: TableSort | null = state ? state.sort && { id: state.sort.column, direction: state.sort.direction } : ownSort
-  const report = (change: Partial<TableQuery>) => state && remote.onChange({ ...state, page: 1, ...change })
-  function changeQuery(next: string) {
-    if (state) return report({ search: next })
-    setOwnQuery(next)
-    setOwnPage(1)
-  }
+  // the state itself. Either way a change of search, filter, sort or page size shows page 1 (table::REQ-009/AC-02,
+  // table::REQ-010/AC-04).
+  const held: HeldQuery = remote ? remote.state : own
+  const change = (next: Partial<TableQuery>) => remote
+    ? remote.onChange({ ...remote.state, page: 1, ...next })
+    : setOwn(current => ({ ...current, page: 1, ...next }))
+  const filters: ReadonlyMap<string, string> =
+    new Map(Object.entries(held.filters).map(([id, value]) => [id, filterKey(value)]))
+  const sort: TableSort | null = held.sort && { id: held.sort.column, direction: held.sort.direction }
   function changeFilter(column: TableColumn<Row>, key: string) {
-    if (state) {
-      const option = column.filter?.options.find(candidate => filterKey(candidate.value) === key)
-      const others = Object.entries(state.filters).filter(([id]) => id !== column.id)
-      return report({ filters: Object.fromEntries(option ? [...others, [column.id, option.value]] : others) })
-    }
-    setOwnFilters(current => new Map(current).set(column.id, key))
-    setOwnPage(1)
+    const option = column.filter?.options.find(candidate => filterKey(candidate.value) === key)
+    const others = Object.entries(held.filters).filter(([id]) => id !== column.id)
+    change({ filters: Object.fromEntries(option ? [...others, [column.id, option.value]] : others) })
   }
   function changeSort(id: string) {
-    const next: TableSort | null = sort?.id !== id ? { id, direction: "ascending" }
-      : sort.direction === "ascending" ? { id, direction: "descending" } : null
-    if (state) return report({ sort: next && { column: next.id, direction: next.direction } })
-    setOwnSort(next)
-    setOwnPage(1)
+    const next = sort?.id !== id ? "ascending" : sort.direction === "ascending" ? "descending" : null
+    change({ sort: next && { column: id, direction: next } })
   }
   // table::REQ-009/AC-01: a page of the matching records; table::REQ-010/AC-01: the supplied records as they are
-  const matching = state ? rows : visibleRows(rows, leaves, search ? query : "", filters, sort)
-  const pageSize = state ? state.pageSize : ownPageSize
-  const total = state ? remote.total : matching.length
+  const matching = remote ? rows : visibleRows(rows, leaves, search ? held.search : "", filters, sort)
+  const pageSize = held.pageSize ?? (pagination && 'pageSize' in pagination ? pagination.pageSize : Infinity)
+  const total = remote ? remote.total : matching.length
   // A page past the last is shown as the last and reported as such by the control, which keeps the held page in step
   // (table::REQ-009/AC-03, and the table's boundary under table::REQ-010)
-  const requested = state ? state.page : ownPage
-  const page = pageWithin(requested, pageCount(total, pageSize))
-  const visible = pagination && !state ? matching.slice((page - 1) * pageSize, page * pageSize) : matching
+  const page = pageWithin(held.page, pageCount(total, pageSize))
+  const paged = pagination && !remote
+  const visible = paged ? matching.slice((page - 1) * pageSize, page * pageSize) : matching
   // table::REQ-009/AC-04, table::REQ-010/AC-05
-  const totals = summary?.(visible, pagination && !state ? matching : undefined)
+  const totals = summary?.(visible, paged ? matching : undefined)
   const tableRef = useRef<HTMLTableElement>(null)
   const [edgesFit, setEdgesFit] = useState(true)
   const [headFits, setHeadFits] = useState(true)
@@ -234,7 +224,7 @@ export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessag
     <div className={cn("min-w-0 space-y-2", className)}>
       {search && (
         <SearchBox className={searchClass} aria-label={search.label} placeholder={search.placeholder}
-          value={query} onChange={event => changeQuery(event.target.value)} />
+          value={held.search} onChange={event => change({ search: event.target.value })} />
       )}
       <div className={cn(surfaceClass, 'isolate')} style={{ maxHeight: scroll?.y }}>
         <table ref={tableRef} {...name} className={cn(tableClass, separate && 'border-separate border-spacing-0')} style={{ minWidth: scroll?.x }}>
@@ -294,18 +284,12 @@ export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessag
         </table>
       </div>
       {pagination && (
-        <Pagination {...pagination} page={requested} pageSize={pageSize} total={total}
-          pageSizes={pagination.pageSizes && { ...pagination.pageSizes, onChange: size => {
-            if (state) chosenSize.current = size
-            else setOwnPageSize(size)
-          } }}
+        <Pagination {...pagination} page={held.page} pageSize={pageSize} total={total}
+          pageSizes={pagination.pageSizes && { ...pagination.pageSizes, onChange: size => { chosenSize.current = size } }}
           onPageChange={next => {
-            if (state) {
-              const size = chosenSize.current
-              chosenSize.current = undefined
-              return remote.onChange({ ...state, page: next, pageSize: size ?? state.pageSize })
-            }
-            setOwnPage(next)
+            const size = chosenSize.current
+            chosenSize.current = undefined
+            change(size === undefined ? { page: next } : { page: next, pageSize: size })
           }} />
       )}
     </div>

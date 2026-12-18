@@ -1,6 +1,6 @@
 import { cn } from "cn"
 import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react"
-import { useEffect, useEffectEvent } from "react"
+import { useEffect, useEffectEvent, useRef } from "react"
 import { pageCount, pageItems, pageRange, pageWithin } from "../../lib/pagination"
 import type { AccessibleNameProps } from "../../lib/props"
 import { Button } from "./button"
@@ -58,11 +58,16 @@ function Pagination({ page, pageSize, total, onPageChange, previousLabel, nextLa
   className, ...name }: PaginationProps) {
   const count = pageCount(total, pageSize)
   const current = pageWithin(page, count)
-  // pagination Failure modes and boundaries: a page outside the list is reported once as the nearest page
+  // pagination Failure modes and boundaries: a page outside the list is reported once as the nearest page. A render
+  // with the same page and nearest page reports no more, nor does Strict Mode running the effect a second time.
   const report = useEffectEvent((nearest: number) => onPageChange(nearest))
+  const reported = useRef<string | undefined>(undefined)
+  const outside = current !== page ? `${page}:${current}` : undefined
   useEffect(() => {
-    if (current !== page) report(current)
-  }, [current, page])
+    if (outside === reported.current) return
+    reported.current = outside
+    if (outside !== undefined) report(current)
+  }, [outside, current])
   const items = pageItems(current, count)
   function go(target: number) {
     if (target !== current) onPageChange(target)
