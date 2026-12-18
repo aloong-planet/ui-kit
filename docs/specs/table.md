@@ -1,6 +1,6 @@
 # Table
 
-> Related: [components](components.md)
+> Related: [components](components.md), [pagination](pagination.md)
 
 ## Problem Statement
 
@@ -8,7 +8,7 @@ Readers need to find a record among rows with similar names, compare values, and
 
 ## Solution
 
-A table shows records under named columns. Readers can narrow the rows, order them by a column and open a record from a row or an individual cell.
+A table shows records under named columns. Readers can narrow the rows, order them by a column, move through them page by page and open a record from a row or an individual cell.
 
 ## Functional Requirements
 
@@ -58,15 +58,67 @@ An optional summary below the records receives the visible rows in displayed ord
 - table::REQ-008/AC-02: During horizontal scrolling the caller can pin the first leaf, last leaf or both. Their header, body and summary cells stay at the corresponding viewport edge. The remaining columns scroll normally. Horizontal and vertical scrolling can be used together.
 - table::REQ-008/AC-03: Pinning preserves row destinations, native modified-click behaviour and independent actions inside cells.
 
+### table::REQ-009 Page through supplied records
+
+With paging and every record supplied, the table shows its matching records one page at a time, with a
+[pagination](pagination.md) control on a line below the table.
+
+- table::REQ-009/AC-01: A page holds the records found by table::REQ-001, in the order of table::REQ-002. Until a
+  page size is chosen in the control, the page size is the caller's, also when paging is turned on after the table
+  first shows its records. The control's total is the number of matching records.
+- table::REQ-009/AC-02: Changing the search text, a column filter, the sort or the page size shows page 1.
+- table::REQ-009/AC-03: When the supplied records change so that the current page is past the last page, the last
+  page is shown. Otherwise the current page stays.
+- table::REQ-009/AC-04: The summary of table::REQ-007 receives the current page's records, and every matching record in
+  displayed order as a second argument.
+
+### table::REQ-010 Records the caller loads one page at a time
+
+The caller supplies one page of records, the total and the table's state: the search text, the active column filters,
+the sort, the page and the page size. The [pagination](pagination.md) control below the table takes the caller's total.
+
+- table::REQ-010/AC-01: The table shows the supplied records in their supplied order. It does not search, filter, sort
+  or page them.
+- table::REQ-010/AC-02: Each change made in the table's controls — a character typed in the search field, a filter
+  choice, a sort header activation, a page or a page size — reports the table's whole new state to the caller at
+  once. The controls show the state the caller supplies.
+- table::REQ-010/AC-03: The sort cycle and the rules on combining search and filters are those of table::REQ-001 and
+  table::REQ-002, carried by the reported state.
+- table::REQ-010/AC-04: A change of the search text, a column filter, the sort or the page size reports page 1.
+- table::REQ-010/AC-05: The summary of table::REQ-007 receives the supplied records only.
+
 ## Failure modes and boundaries
 
 - Fixed headers and edge columns in table::REQ-008/AC-01 and table::REQ-008/AC-02 need room for the remaining content. On either axis, if the requested fixed cells would leave less than one table line-height of space, those cells scroll with the records on that axis. Pinning resumes when the space returns.
 - Empty input and no matches both follow table::REQ-001/AC-03.
 - A numeric value of `NaN` follows the ordered values in both directions. Rows with `NaN` keep their supplied order.
 - A column displaying a formatted value uses the caller's underlying value for sorting and filtering. An action column need not supply a value.
+- Under table::REQ-010, a page past the last page for the caller's total follows the pagination boundary on such a
+  page ([pagination](pagination.md), Failure modes and boundaries). A column filter in the caller's state whose value
+  none of that column's options holds shows the all-values choice.
+- Under table::REQ-010 the table has no loading state: it shows the records and the empty message the caller supplies
+  until the caller supplies others.
 
 ## Implementation Decisions
 
 - The spacing in table::REQ-004 follows the compact [Ant Design Table](https://ant.design/components/table/). The caller supplies the filter options, their labels and the all-values label.
 - Native table headers and cells preserve reading by column and row. Each sortable header contains a button. Spreadsheet cell editing and cell selection would require a different keyboard model.
 - The table operates on the records the caller supplies. The caller owns data retrieval and the URLs of record destinations.
+- Paging takes the texts and page-size options of the pagination control ([pagination](pagination.md), Implementation
+  Decisions) without its page, page size, total and change callbacks, which the table supplies. Under table::REQ-009 it
+  also takes the caller's page size. Under table::REQ-010 the table also takes `remote`, and giving `remote`
+  without paging fails the type check:
+
+| Field of `remote` | Type | Meaning |
+|---|---|---|
+| `state` | `TableQuery` | The state the controls show |
+| `total` | number | Records in the whole result |
+| `onChange` | `(state: TableQuery) => void` | Receives the whole new state |
+
+| Field of `TableQuery` | Type | Meaning |
+|---|---|---|
+| `search` | string | The search text; empty when there is none or the table has no search field |
+| `filters` | `Readonly<Record<string, string \| number>>` | Each column with an active filter, by column ID, to the chosen option's value |
+| `sort` | `{ column: string; direction: 'ascending' \| 'descending' } \| null` | The sorted column by ID, or none |
+| `page` | number | The current page, from 1 |
+| `pageSize` | number | Records per page |

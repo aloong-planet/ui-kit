@@ -103,7 +103,22 @@ Group columns by nesting `children` under a unique `id` and `header`. The `Table
   summary={visible => ({ name: dict.total, issues: visible.reduce((sum, row) => sum + row.issues, 0) })} />
 ```
 
-`summary` receives the filtered rows in display order, including an empty array when no rows match. Return content keyed by leaf ID. Omitted cells stay blank. Use `fixedColumns="first"` or `"last"` to pin just one edge. Both scroll dimensions are optional and measured in pixels. In a narrow or shallow viewport, fixed cells scroll with the table on any axis where they would leave less than one line-height for the records. They pin again when space permits.
+`summary` receives the filtered rows in display order, including an empty array when no rows match (with `pagination` alone, below, the current page's rows, and every matching row as a second argument). Return content keyed by leaf ID. Omitted cells stay blank. Use `fixedColumns="first"` or `"last"` to pin just one edge. Both scroll dimensions are optional and measured in pixels. In a narrow or shallow viewport, fixed cells scroll with the table on any axis where they would leave less than one line-height for the records. They pin again when space permits.
+
+Give `pagination` to page the matching rows, starting at its `pageSize`. Its texts come from your dictionary, and `pageSizes` adds a select for the page size. Changing the search text, a filter, the sort or the page size shows page 1.
+
+```tsx
+<Table aria-label={dict.projects} rows={rows} columns={columns} rowKey={row => row.id} emptyMessage={dict.noMatches}
+  pagination={{
+    'aria-label': dict.projectPages, previousLabel: dict.previousPage, nextLabel: dict.nextPage,
+    pageLabel: page => dict.pageNumber(page),
+    rangeLabel: ({ from, to, total }) => dict.range(from, to, total),
+    pageSizes: { label: dict.perPage, options: [10, 20, 50], optionLabel: size => dict.sizeOption(size) },
+    pageSize: 20,
+  }} />
+```
+
+To load one page at a time, also give `remote={{ state, total, onChange }}` and pass that page as `rows`. The table then shows `rows` as supplied and does not search, filter, sort or page them, and `summary` receives them alone. Each change in its controls calls `onChange` with the whole new state (`search`, `filters`, `sort`, `page` and `pageSize`, the `TableQuery` type), which your app keeps, passes back as `state` and uses to load the next page; `total` is the number of records in the whole result. The table has no loading state. `Pagination` is also exported for lists that are not tables; it takes `page`, `pageSize`, `total` and `onPageChange` beside the same texts.
 
 ## Charts
 
