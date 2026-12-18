@@ -105,7 +105,7 @@ light and in dark ([selection look](selection-look.md)).
 | `--overlay` | The scrim behind drawers and dialogs, the same in light and dark |
 | `--shadow-pop` | The shadow of every floating surface |
 | `--scrollbar-thumb` / `--scrollbar-thumb-hover` | The scrollbar thumb at rest and under the pointer, the same in every theme |
-| `--chart-1` / `--chart-2` / `--chart-3` / `--chart-4` / `--chart-5` | The colours an app gives a chart's series ([charts](charts.md)), the same in every theme |
+| `--chart-1` / `--chart-2` / `--chart-3` / `--chart-4` / `--chart-5` | The colours an app gives a chart's series ([charts](charts.md)), the same in every theme and in light and dark |
 | `--choice` / `--choice-border` / `--choice-hover` | A choice at rest, its border, and its ground under the pointer |
 | `--chosen` / `--chosen-border` / `--shadow-chosen` | A chosen choice's ground, border and shadow |
 | `--trigger` / `--trigger-border` / `--trigger-hover` / `--trigger-hover-border` | A trigger's ground and border at rest and under the pointer |

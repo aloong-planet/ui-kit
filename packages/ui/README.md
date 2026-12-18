@@ -130,7 +130,8 @@ every entry a unique `key`, and its amounts in `values` by series `id`. Fields o
 `categoryLabel` and the functions of `tooltip`.
 
 - `color` is any CSS colour. `theme.css` has five for charts, `--chart-1` to `--chart-5`, which are the same in every
-  theme and can be told apart with a colour vision deficiency.
+  theme and in light and dark, and can be told apart with a colour vision deficiency. In light some of them are pale
+  against a white card.
 - `categoryLabel` also receives the entry of the label before it, or `null`, so it can write the month only where it
   changes. Labels that would overlap are left out.
 - `hatched` in an entry, also by series `id`, says how much of an amount to draw with stripes, such as an estimate.

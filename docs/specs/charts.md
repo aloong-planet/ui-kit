@@ -208,12 +208,15 @@ Each decision carries its reason and the alternative it rejected (this repositor
   charts::REQ-005/AC-03). The owner's choice. Rejected: smaller axis text and a tooltip of the chart's own.
 - **A series' colour is required** (charts::CON-002), so leaving a series out never repaints the others, and a colour
   that already means something in the app stays with it. Rejected: colours given out in the order of the series.
-- **Five chart colours, the same in every theme** (`--chart-1` to `--chart-5`, [theming](theming.md)
-  `theming::REQ-004`): they stand for data, which a change of theme does not change. Under simulated protanopia and
-  deuteranopia any two differ by at least 8 in OKLab (×100), and by at least 15 in full colour vision, since a missing
-  segment can bring any two together; each has 3:1 against every theme's `--card` and `--background`, WCAG 2.x
-  SC 1.4.11's bar for graphics, which the kit adopts for these five only. Rejected: shades of the theme's `--primary`,
-  which cannot be told apart in thin segments.
+- **Five chart colours, the same in every theme and in light and dark** (`--chart-1` to `--chart-5`,
+  [theming](theming.md) `theming::REQ-004`): they stand for data, which a change of theme or of light and dark does
+  not change. Bright colours in the manner of Grafana's series colours, the owner's choice. Under simulated protanopia
+  and deuteranopia any two differ by at least 8 in OKLab (×100), and by at least 15 in full colour vision, since a
+  missing segment can bring any two together. In dark each has 3:1 against every theme's `--card` and `--background`,
+  WCAG 2.x SC 1.4.11's bar for graphics, which the kit adopts for these five in dark only; in light some fall below it,
+  the owner's choice, and the legend, the tooltip and the readout of charts::REQ-007 name every series. Rejected:
+  shades of the theme's `--primary`, which cannot be told apart in thin segments; darker colours in light that reach
+  3:1 there.
 - **A hatched part is a share of an amount, not a series of its own** (charts::REQ-002/AC-06), so the legend and the
   tooltip keep one entry for each series. Rejected: a pattern on a series.
 - **Tiny amounts stay visible** (charts::REQ-002/AC-03): a reader can tell a little from nothing. Rejected: exact
