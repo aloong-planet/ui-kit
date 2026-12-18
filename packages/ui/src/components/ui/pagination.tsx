@@ -16,15 +16,19 @@ export type PaginationPageSizes = {
   onChange: (size: number) => void
 }
 
-export type PaginationProps = AccessibleNameProps & {
-  page: number
-  pageSize: number
-  total: number
-  onPageChange: (page: number) => void
+/** The texts of the control, which the table's paging takes as well (components::CON-001) */
+export type PaginationTexts = AccessibleNameProps & {
   previousLabel: string
   nextLabel: string
   pageLabel: (page: number) => string
   rangeLabel?: (range: { from: number; to: number; total: number }) => string
+}
+
+export type PaginationProps = PaginationTexts & {
+  page: number
+  pageSize: number
+  total: number
+  onPageChange: (page: number) => void
   pageSizes?: PaginationPageSizes
   className?: string
 }
