@@ -1,6 +1,8 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactElement } from "react"
+import { useId, useRef, useState, useSyncExternalStore, type ReactElement } from "react"
 import { createPortal } from "react-dom"
+import { useCloseTooltipOnScroll } from "../../hooks/use-close-tooltip-on-scroll"
+import { tooltipClass, tooltipLayerClass } from "../../lib/tooltip-look"
 
 // components::REQ-008, components::CON-003.
 //
@@ -17,38 +19,15 @@ const focusClose = "trigger-focus"
 
 // It never moves to a side on the other axis; along its side it shifts to stay in the window
 // (components::REQ-008/AC-02). Base UI renders it in a portal at the end of the page, out of any ancestor of the
-// trigger that clips. Its stacking order: components::REQ-001/AC-06.
+// trigger that clips.
 const sideOffset = 6
 const collisionAvoidance = { side: "flip", align: "shift", fallbackAxisSide: "none" } as const
-const positionerClass = "z-70"
-
-// A floating surface (components::REQ-008/AC-04, components::REQ-001/AC-03). Its text: components::REQ-001/AC-05.
-const popupClass =
-  "max-w-[440px] rounded-lg bg-tooltip px-2.5 py-1.5 text-sm text-tooltip-foreground shadow-pop outline-none"
 const warningClass = "mt-1 block text-tooltip-warning"
-
-// How long the page stays without a scroll once the browser's scroll that brings a focused trigger into view has
-// stopped; a smooth scroll fires one every frame while it runs
-const focusScrollSettle = 100
 
 // Whether the component renders in a browser rather than on a server, which never changes while it is mounted
 const subscribeToNothing = () => () => {}
 const inBrowserSnapshot = () => true
 const onServerSnapshot = () => false
-
-// Whether all of `element` shows in the window and inside every ancestor that clips it, where the browser does not
-// scroll to bring it into view as it takes focus
-function wholeInView(element: Element): boolean {
-  const box = element.getBoundingClientRect()
-  const root = document.documentElement
-  const inside = (area: { top: number; left: number; bottom: number; right: number }) =>
-    box.top >= area.top && box.left >= area.left && box.bottom <= area.bottom && box.right <= area.right
-  for (let area = element.parentElement; area && area !== root; area = area.parentElement) {
-    const { overflowX, overflowY } = getComputedStyle(area)
-    if ((overflowX !== "visible" || overflowY !== "visible") && !inside(area.getBoundingClientRect())) return false
-  }
-  return inside({ top: 0, left: 0, bottom: root.clientHeight, right: root.clientWidth })
-}
 
 export type TooltipProps = {
   // components::CON-001
@@ -74,41 +53,7 @@ function Tooltip({ text, warning, side = "bottom", children }: TooltipProps) {
   const description = warning === undefined ? text : `${text} ${warning}`
   const inBrowser = useSyncExternalStore(subscribeToNothing, inBrowserSnapshot, onServerSnapshot)
 
-  // components::REQ-014/AC-01, components::REQ-014/AC-02. A tooltip does not scroll itself, so every scroll is one
-  // outside it. Only a tooltip opened by keyboard focus meets the scroll the browser makes to bring its trigger into
-  // view. An instant one has already moved the page when the tooltip opens, and the browser fires its event in the
-  // next frame, before the frame's animation callbacks, so a scroll before the first of them is taken as the focus's. A
-  // smooth one has not started yet, and the trigger is still not wholly in view; it then fires frame after frame. After
-  // either, scrolls are taken as the focus's until none has come for `focusScrollSettle`.
-  useEffect(() => {
-    if (!open) return undefined
-    const close = () => setOpen(false)
-    const trigger = triggerRef.current
-    const focused = trigger?.matches(":focus-visible") === true
-    let phase: "opening" | "focus-scroll" | "open" = focused ? "opening" : "open"
-    let settle: ReturnType<typeof setTimeout> | undefined
-    const following = () => {
-      phase = "focus-scroll"
-      clearTimeout(settle)
-      settle = setTimeout(() => (phase = "open"), focusScrollSettle)
-    }
-    if (focused && trigger && !wholeInView(trigger)) following()
-    const scrolled = () => {
-      if (phase === "open") close()
-      else following()
-    }
-    const opened = requestAnimationFrame(() => {
-      if (phase === "opening") phase = "open"
-    })
-    window.addEventListener("resize", close)
-    document.addEventListener("scroll", scrolled, true)
-    return () => {
-      cancelAnimationFrame(opened)
-      clearTimeout(settle)
-      window.removeEventListener("resize", close)
-      document.removeEventListener("scroll", scrolled, true)
-    }
-  }, [open])
+  useCloseTooltipOnScroll(open, triggerRef, setOpen)
 
   return (
     <TooltipPrimitive.Root
@@ -136,11 +81,11 @@ function Tooltip({ text, warning, side = "bottom", children }: TooltipProps) {
           side={side}
           sideOffset={sideOffset}
           collisionAvoidance={collisionAvoidance}
-          className={positionerClass}
+          className={tooltipLayerClass}
         >
           <TooltipPrimitive.Popup
             ref={popupRef}
-            className={popupClass}
+            className={tooltipClass}
             // components::REQ-008/AC-03: Base UI makes its popup focusable (`tabindex="-1"`), so that a click on it
             // would take the focus off the trigger and onto it
             tabIndex={undefined}

@@ -56,6 +56,24 @@ test('the published manifest declares React 19 peers', () => {
   expect(manifest).toMatchObject({ peerDependencies: { react: '^19.0.0', 'react-dom': '^19.0.0' } })
 })
 
+type Manifest = {
+  dependencies?: Record<string, string>
+  peerDependencies?: Record<string, string>
+  peerDependenciesMeta?: Record<string, { optional?: boolean }>
+}
+
+// charts::CON-004. pnpm installs a missing peer by itself here, and so does npm in an app, but not every package manager.
+test('the kit declares what its dependencies ask their user to install', () => {
+  const read = (path: string) => JSON.parse(readFileSync(path, 'utf8')) as Manifest
+  const { dependencies = {}, peerDependencies = {} } = read(join(packageDir, 'package.json'))
+  const asked = Object.keys(dependencies).flatMap((name) => {
+    const { peerDependencies: peers = {}, peerDependenciesMeta: meta = {} } = read(join(packageDir, 'node_modules', name, 'package.json'))
+    return Object.keys(peers).filter((peer) => !meta[peer]?.optional)
+  })
+  expect(asked).toContain('react-is')
+  expect(asked.filter((peer) => !(peer in dependencies) && !(peer in peerDependencies))).toEqual([])
+})
+
 // package::CON-003
 test('the only stylesheet in the build output is theme.css', () => {
   const files = readdirSync(distDir, { recursive: true, encoding: 'utf8' })
