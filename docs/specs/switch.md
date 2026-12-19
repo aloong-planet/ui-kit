@@ -12,8 +12,6 @@ reader, and the setting's name must stay the same whichever way it is set.
 
 `Switch` is a labelled on/off switch for a setting that takes effect at once.
 
-> Pending: the package root does not yet export `Switch`.
-
 ## Functional Requirements
 
 ### switch::REQ-001 The switch
@@ -40,8 +38,8 @@ reader, and the setting's name must stay the same whichever way it is set.
 - switch::REQ-002/AC-01: The track is 28 × 16px with fully rounded ends; off, it has an `--input` ground and a 12px
   `--card` knob 2px from its left end; on, it has a `--primary` ground and a 12px `--primary-foreground` knob 2px from
   its right end. The knob changes ends at once, without moving across.
-- switch::REQ-002/AC-02: Under the pointer, on the switch or on its label, an off track has an `--border-strong`
-  ground.
+- switch::REQ-002/AC-02: Under the pointer, on the switch or on its label, an off track shows a 1px `--primary` ring
+  inside its edge.
 - switch::REQ-002/AC-03: Keyboard focus shows [components::REQ-001/AC-01](components.md)'s outline along the track's
   edge, in `--primary-foreground` while the switch is on.
 - switch::REQ-002/AC-04: The label is `text-sm` in `--foreground`, and the switch stands 8px after it, centred on the

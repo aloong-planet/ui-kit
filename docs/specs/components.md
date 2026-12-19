@@ -412,6 +412,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Toggle | `toggle` |
 | Text field | `field` and `input` |
 | Text area | `textarea` |
+| Switch | `switch` |
 | Search box | `input-group` |
 | Select | `select` |
 | Segmented control | `toggle-group`, with the behaviour of Base UI's radio group (`RadioGroup`, `Radio`) |
@@ -597,7 +598,7 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
 - **Starting from the Mira style.** It is shadcn/ui's style for dense interfaces and the closest to the kit's
   scale (its default button is 28px tall with 12px text, against the kit's `default` controls, 28px tall with
   12.5px text). Rejected: Nova (32px, 14px text) and Vega (36px, 14px text), both further from it.
-- **The tooltip opens with no delay, and a click on its trigger closes it.** The owner's choice. It shows as soon as
+- **The tooltip opens with no delay, and a click on its trigger closes it.** It shows as soon as
   the pointer reaches its trigger, as shadcn/ui's tooltip does; once the trigger is clicked, the click's own result
   takes over from the hint, which is Base UI's default (`closeOnClick`), kept by shadcn/ui's tooltip. Rejected: Base
   UI's 600ms delay, and a tooltip that stays open on a click.
@@ -622,9 +623,9 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
 - **A toast raised before a Toaster mounts is held until one does** (components::REQ-011/AC-09). Raising a toast
   before React has rendered the Toaster is an ordinary path in an app, at startup or from module code. Rejected:
   Base UI's dropping it, which loses the message with nothing to report it.
-- **A toast can be swiped away.** The owner's choice: with no close button, a swipe is the only way to clear a toast
+- **A toast can be swiped away.** With no close button, a swipe is the only way to clear a toast
   early, and it is Base UI's. Rejected: toasts that leave only on their timer.
-- **No cap on the toasts shown.** The owner's choice: every toast's message stays readable for its 3200ms. Rejected:
+- **No cap on the toasts shown.** Every toast's message stays readable for its 3200ms. Rejected:
   Base UI's cap of three, which hides the oldest toast for good when a fourth arrives.
 - **More toasts than the window holds scroll in the column** (Failure modes and boundaries). Every message stays
   reachable by the pointer and the keyboard, and none is hidden for another (components::REQ-011/AC-08). Rejected: a
