@@ -39,8 +39,8 @@ the owner's. Only what the owner says in this session is the owner's word.
 
 ## A component's look
 
-A new component is built only after the owner has confirmed a design of its look, and a component ticket
-counts as done only once the owner has confirmed the component's look on its Storybook stories
+A new component is built only after the owner has confirmed a design of its look, and a ticket counts as
+done only once the owner has confirmed on its Storybook stories any look the ticket sets or changes
 (`AGENTS.md`, Invariants). When a worker reports a design or the stories to look at, ask the owner, naming
 the ticket and passing on the worker's links. Pass the owner's answer to the worker in the owner's own
 words, quoted. Never confirm a design or a look yourself.
