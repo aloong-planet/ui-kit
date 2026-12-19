@@ -41,4 +41,10 @@ export const examples = <>
   <CheckboxGroup {...group} aria-labelledby="topics-heading" />
   {/* @ts-expect-error Only one owner can hold the value. */}
   <CheckboxGroup {...group} value={['news']} defaultValue={['news']} />
+  {/* @ts-expect-error An option needs its label. */}
+  <CheckboxGroup label="Topics" options={[{ value: 'news' }]} />
+  {/* @ts-expect-error An option's label is plain text. */}
+  <CheckboxGroup label="Topics" options={[{ value: 'news', label: <strong>News</strong> }]} />
+  {/* @ts-expect-error A group's boxes take their state from the group's value, so an option has no indeterminate. */}
+  <CheckboxGroup label="Topics" options={[{ value: 'news', label: 'News', indeterminate: true }]} />
 </>

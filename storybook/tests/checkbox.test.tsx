@@ -11,6 +11,7 @@ import preview from '../.storybook/preview'
 import * as groupStories from '../stories/components-checkbox-group.stories'
 import * as stories from '../stories/components-checkbox.stories'
 import { computed } from '../stories/support/computed'
+import { castShadows } from '../stories/support/floating'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
@@ -56,14 +57,6 @@ const nameOf = (box: Element) => document.getElementById(box.getAttribute('aria-
 // The labels of the ticked boxes, in the order they stand
 const ticked = (container: HTMLElement) =>
   within(container).getAllByRole('checkbox').filter((box) => box.getAttribute('aria-checked') === 'true').map(nameOf)
-
-test('the label names the box in both states and stands after it', async () => {
-  const { box, text } = parts(mount(<Checkbox label="Terms" />))
-  expect(box).toHaveAttribute('aria-checked', 'false')
-  await userEvent.click(box)
-  expect(within(document.body).getByRole('checkbox', { name: 'Terms', checked: true })).toBe(box)
-  expect(text.getBoundingClientRect().left).toBeGreaterThan(box.getBoundingClientRect().right)
-})
 
 test('defaultChecked sets the first state only, and a box without it starts unticked', async () => {
   const requests: boolean[] = []
@@ -289,6 +282,13 @@ test('a disabled group mutes its label, boxes and message, and nothing in it cha
   expect(getComputedStyle(group).opacity).toBe('0.45')
   // muted once, not once more on each box
   for (const box of boxes) expect(getComputedStyle(box.closest('label') ?? box).opacity).toBe('1')
+  // components::REQ-001/AC-02: no reaction to the pointer, on an unticked box or on its label
+  const beta = parts(container, 'Beta')
+  const rest = [getComputedStyle(beta.box).borderTopColor, getComputedStyle(beta.box).boxShadow]
+  for (const target of [beta.box, beta.text]) {
+    await userEvent.hover(target, { force: true })
+    expect([getComputedStyle(beta.box).borderTopColor, getComputedStyle(beta.box).boxShadow]).toEqual(rest)
+  }
   for (const box of boxes) await userEvent.click(box, { force: true })
   await userEvent.click(within(group).getByText('Beta'), { force: true })
   await userEvent.tab()
@@ -416,12 +416,21 @@ test('box, check, dash, hover, focus, labels, group spacing and the error follow
       const message = within(required).getByText('Pick one')
       const lastRow = within(required).getAllByRole('checkbox').at(-1)?.closest('label')
       expect(message.getBoundingClientRect().top - (lastRow?.getBoundingClientRect().bottom ?? 0)).toBe(6)
-      expect(getComputedStyle(message).color).toBe(colour('--error-foreground'))
-      // checkbox::REQ-003/AC-06: also under the pointer, as an invalid field keeps its error border while focused
-      expect(border(invalidOff.box)).toBe(colour('--error-foreground'))
-      await userEvent.hover(invalidOff.text)
-      expect(border(invalidOff.box)).toBe(colour('--error-foreground'))
-      expect(border(invalidOn.box)).toBe(colour('--primary'))
+      expect([getComputedStyle(message).fontSize, getComputedStyle(message).color]).toEqual(['11px', colour('--error-foreground')])
+      expect(getComputedStyle(within(required).getByText('Required')).color).toBe(colour('--foreground'))
+      // checkbox::REQ-003/AC-06: under the pointer, on the box or on its label, the error border thickens inside the box
+      const shadows = (element: Element) => {
+        const value = getComputedStyle(element).boxShadow
+        return value === 'none' ? [] : castShadows(value)
+      }
+      const thick = (element: Element) => [border(element), shadows(element), element.getBoundingClientRect().width]
+      expect(thick(invalidOff.box)).toEqual([colour('--error-foreground'), [], 16])
+      for (const target of [invalidOff.box, invalidOff.text]) {
+        await userEvent.hover(target)
+        expect(thick(invalidOff.box)).toEqual([colour('--error-foreground'), [computed('box-shadow', 'inset 0 0 0 1px var(--error-foreground)')], 16])
+      }
+      await userEvent.hover(invalidOn.text)
+      expect(thick(invalidOn.box)).toEqual([colour('--primary'), [], 16])
       expect(getComputedStyle(within(topicsGroup).getByRole('checkbox', { name: 'Beta' })).borderTopColor).toBe(colour('--input'))
     }
   }

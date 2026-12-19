@@ -73,7 +73,9 @@ under it.
   field's label, 6px above the first box; the boxes stand 8px apart; the message is drawn as that criterion draws a
   field's message, 6px below the last box.
 - checkbox::REQ-003/AC-06: While the group is marked invalid, every box that is not ticked has an
-  `--error-foreground` border.
+  `--error-foreground` border. Under the pointer, on the box or on its label, that border is 2px of
+  `--error-foreground` drawn inside the box, so the box keeps its size, in place of checkbox::REQ-003/AC-01's
+  `--primary`.
 
 ## Failure modes and boundaries
 
@@ -103,6 +105,10 @@ has the kit's components start, and follows the shared requirements of [componen
 - **A ticked box is filled with `--primary`**, as the date picker's selected day is, so the state shows at the box's
   size. Rejected: the tinted grounds of the two looks ([selection look](selection-look.md)), which differ too little
   from an empty box at 16px.
+- **Under the pointer, an invalid group's unticked box thickens its error border** (checkbox::REQ-003/AC-06), as focus
+  thickens an invalid text field's (text-field::REQ-003/AC-03): the error stays while the person points at the box to
+  fix it, and the pointer still shows. Rejected: `--primary`, which hides the error under the pointer; and no change,
+  as shadcn/ui's Mira checkbox, which shows no pointer state on those boxes.
 - **The value reported is in the order of the options**, so an app comparing or storing it gets the same array however
   the boxes were ticked. Rejected: Base UI's order, which is the order of ticking.
 

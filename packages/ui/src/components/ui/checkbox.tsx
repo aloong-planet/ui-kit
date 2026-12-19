@@ -4,6 +4,7 @@ import { Check, Minus } from "lucide-react"
 import { useId, useState } from "react"
 import { checkboxGroupValue } from "../../lib/checkbox-group"
 import { focusVisibleClass } from "../../lib/focus"
+import { FieldMessage, fieldLabelClass } from "./field"
 
 // components::CON-001, checkbox::REQ-001/AC-01: the label is the box's name, so the box takes no ARIA name of its own.
 // JSX accepts any attribute whose name has a dash unless the props declare it, so these are declared as never.
@@ -47,9 +48,10 @@ const boxClass = cn(
 )
 // checkbox::REQ-003/AC-01, under the pointer on the box or on its label
 const hoverClass = "group-hover/checkbox:border-primary"
-// checkbox::REQ-003/AC-06: an unticked box of an invalid group keeps its error border under the pointer, as an invalid
-// field keeps its error border while focused
-const invalidClass = "not-data-checked:not-data-indeterminate:border-error-foreground"
+// checkbox::REQ-003/AC-06: an unticked box of an invalid group has the error border, which under the pointer, on the box
+// or on its label, a 1px inset ring of the same colour thickens inside the box (checkbox::REQ-003/AC-01)
+const invalidClass =
+  "not-data-checked:not-data-indeterminate:border-error-foreground not-data-checked:not-data-indeterminate:group-hover/checkbox:ring-1 not-data-checked:not-data-indeterminate:group-hover/checkbox:ring-inset not-data-checked:not-data-indeterminate:group-hover/checkbox:ring-error-foreground"
 const indicatorClass = "flex"
 const iconClass = "size-3"
 
@@ -122,9 +124,9 @@ export type CheckboxGroupProps<V extends string = string> = {
 // message (text-field::REQ-003/AC-04), 6px from the boxes. Base UI's CheckboxGroup is not used: it reports the values
 // in the order they were ticked, and holds strings only.
 const groupClass = "min-w-0"
-const groupLabelClass = "mb-1.5 block text-sm font-semibold wrap-anywhere text-foreground"
+const groupLabelClass = cn("mb-1.5", fieldLabelClass)
 const optionsClass = "flex flex-col gap-2"
-const messageClass = "mt-1.5 text-xs wrap-anywhere text-error-foreground"
+const messageClass = "mt-1.5"
 
 function CheckboxGroup<V extends string>({
   label,
@@ -175,14 +177,8 @@ function CheckboxGroup<V extends string>({
           />
         ))}
       </div>
-      {/* checkbox::REQ-002/AC-05 with text-field::REQ-002/AC-02: the region is on the page before any message */}
-      <div aria-live={"polite"} aria-atomic>
-        {invalid && (
-          <p id={messageId} className={messageClass}>
-            {error}
-          </p>
-        )}
-      </div>
+      {/* checkbox::REQ-002/AC-05 */}
+      <FieldMessage id={messageId} error={error} className={messageClass} />
     </div>
   )
 }

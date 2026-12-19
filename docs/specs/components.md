@@ -658,8 +658,9 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
   page. Rejected: Base UI's fallback, the element that had focus before some earlier dialog or popup opened, which can
   lie behind the open drawer or have nothing to do with the dialog; and a prop naming where focus returns, which can be
   added later without breaking a caller once an app needs it.
-- **The confirm dialog is at most 520px wide**, `min(520px, 88vw)`: the width of Ant Design's Modal. Rejected: a
-  720px box, a width made for reading documents; and shadcn/ui's 384px.
+- **The confirm dialog is at most 520px wide**, `min(520px, 88vw)`: the width of Ant Design's Modal, chosen by the
+  owner as a confirm dialog's width from an established design system. Rejected:
+  a 720px box, a width made for reading documents; and shadcn/ui's 384px.
 - **The caller marks the confirming action destructive, rather than choosing its button.** The caller says what the
   action is and the kit picks the `danger` or the `primary` button. Rejected: a prop naming the button's variant,
   which would admit looks this spec does not give a confirming action.
@@ -672,7 +673,7 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
   renders it. Rejected: Base UI's default, under which the drawer behind the question stays undimmed when the app
   renders the dialog inside the drawer, and is dimmed when the app renders it outside.
 - **Neither the drawer nor the confirm dialog moves as it opens or closes**: both appear and disappear at once. The
-  kit's floating surfaces share one form, and the select popup does not move (see the tooltip's decision above).
+  kit's floating surfaces share one form, and the select popup does not move.
   Rejected: shadcn/ui's slide and fade of the panel, and the fade and zoom of the dialog.
 - **The floating surfaces stand in a fixed order** (components::REQ-001/AC-06): tooltips in front, then toasts, then
   select popups, drawers and confirm dialogs, among which the one opened last is in front. A toast reports what the
