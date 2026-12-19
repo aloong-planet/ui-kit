@@ -364,8 +364,6 @@ Applies to the select popup and the tooltip.
 - components::REQ-015/AC-04: A form example builds one form from the kit's form controls, refuses values through their
   `error`, and shows the values it submits.
 
-> Pending: Storybook has no form example yet.
-
 ### components::REQ-016 A selected value none of the options
 
 Applies to the select, the segmented control and the tabs, given as `value` or `defaultValue` a value none of their

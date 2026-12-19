@@ -17,7 +17,7 @@ This repository is a pnpm workspace. Besides its private root, it has two packag
 | Directory | Contents |
 |---|---|
 | `packages/ui` | The package `@aloong-planet/ui`: the components, the ThemeProvider, the apply function, the theme stylesheet, and the package's own tests |
-| `storybook` | Storybook, which uses the package exactly as an app does: stories for every component and for the theming, and the browser tests that drive them. It is private and never published |
+| `storybook` | Storybook, which uses the package exactly as an app does: stories for every component, for the theming and for a form built from the form controls, and the browser tests that drive them. It is private and never published |
 
 ## Development
 
