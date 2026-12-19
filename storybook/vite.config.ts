@@ -47,6 +47,25 @@ const wheelOver: BrowserCommand<[label: string, dy: number]> = async (context, l
   await page.mouse.wheel(0, dy)
 }
 
+// Presses the thumb of the slider named `label` at its centre and moves the pointer along the track through each
+// offset from there, in turn, as a hand does; the pointer stays down unless `release`
+const dragThumb: BrowserCommand<[label: string, offsets: number[], release: boolean]> = async (context, label, offsets, release) => {
+  const { page } = context
+  const bounds = await (await context.frame()).getByRole('slider', { name: label, exact: true }).locator('..').boundingBox()
+  if (bounds === null) throw new Error(`No slider named ${label} is shown`)
+  const x = bounds.x + bounds.width / 2
+  const y = bounds.y + bounds.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  for (const offset of offsets) await page.mouse.move(x + offset, y, { steps: 10 })
+  if (release) await page.mouse.up()
+}
+
+// Lets go of the pointer a command left down
+const releasePointer: BrowserCommand<[]> = async ({ page }) => {
+  await page.mouse.up()
+}
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
@@ -71,7 +90,7 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright({ contextOptions: { colorScheme: 'dark' } }),
-            commands: { openLinkInNewTab, dragResizeHandle, wheelOver },
+            commands: { openLinkInNewTab, dragResizeHandle, wheelOver, dragThumb, releasePointer },
             instances: [{ browser: 'chromium' }],
           },
         },
