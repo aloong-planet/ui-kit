@@ -12,8 +12,9 @@
      `data-look` blocks at the end. Each takes its value from the general tokens on the same root, so the theme blocks
      declare none. The glass dark block outranks `:root.dark` (three selector parts against two).
    The colours text is drawn in are set for theming::QR-001, which `storybook/tests/theming-text-contrast.test.tsx`
-   measures. A token that is only a ground does not move for it; purple light's `--primary` is a text colour and a
-   fill, and darkens as both.
+   measures. A token that is only a ground does not move for it. Purple light's `--primary`, as text, falls under the
+   bar on the grounds theming::QR-001/AC-04 exempts; its `--accent-foreground` keeps the deeper purple that clears the
+   bar on `--accent`.
    App tokens: theming::REQ-009. `pnpm check:tokens` takes the tokens from the token table of theming::REQ-004, and
    checks that every token is declared in every block where it belongs and has its entry in the Tailwind mapping
    below. */
@@ -29,20 +30,20 @@
   --card-foreground: #37352f;
   --popover: #ffffff;
   --popover-foreground: #37352f;
-  --primary: #7c5f96;
+  --primary: #8a63b8;
   --primary-foreground: #ffffff;
-  --primary-strong: #694e8d;
+  --primary-strong: #7446a5;
   --muted: #f7f8f9;
   --muted-foreground: #676562;
-  --accent: #f0ebf6;
-  --accent-foreground: #7c5f96;
-  --accent-strong: #e1d7e9;
+  --accent: #f1eafa;
+  --accent-foreground: #8059ad;
+  --accent-strong: #e1d6f1;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
   --border: #e8eaed;
   --border-strong: #d9dce0;
   --input: #d9dce0;
-  --ring: #7c5f96;
+  --ring: #8a63b8;
   --success: #dcfce7;
   --success-foreground: #166534;
   --warning: #fdecdc;
@@ -154,20 +155,20 @@
   --card-foreground: #e6e6e5;
   --popover: #1f2124;
   --popover-foreground: #e6e6e5;
-  --primary: #a084c7;
+  --primary: #b49ae0;
   --primary-foreground: #1f2124;
-  --primary-strong: #c9b3ec;
+  --primary-strong: #d3bef8;
   --muted: #18191b;
-  --muted-foreground: #a09f9c;
+  --muted-foreground: #a5a4a1;
   --accent: #2c2733;
-  --accent-foreground: #a084c7;
+  --accent-foreground: #b49ae0;
   --accent-strong: #413b4e;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
   --border: #2a2c30;
   --border-strong: #34373c;
   --input: #34373c;
-  --ring: #a084c7;
+  --ring: #b49ae0;
   --success: #12301d;
   --success-foreground: #86efac;
   --warning: #3c2417;
