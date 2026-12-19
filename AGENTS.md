@@ -11,6 +11,8 @@ Cross-skill project facts are declared in `capabilities.toml` at the repository 
 - No interface prototypes under `docs/prototypes/`: a component's look is confirmed by the owner on its
   Storybook stories before the component counts as done; `/prototype` is for logic prototypes only (see
   `docs/agents/docs-layout.md`).
+- A new UI component goes to the owner for that confirmation with Storybook already running from its branch's
+  checkout (`pnpm dev`, at <http://localhost:6006> or the port it reports) and links to the component's stories.
 - A pull request that changes `AGENTS.md`, `CLAUDE.md` or anything under `docs/prototypes/` waits for the
   owner's approval before it merges, even when it changes no executable content (see `docs/ops/merging.md`).
 
