@@ -57,10 +57,15 @@ function settle() {
 // theming::QR-001/AC-04: the grounds on which purple light's `--primary`, as text, is exempt
 const primaryExemptGrounds = ['--background', '--muted', '--accent']
 
+// Whether theming::QR-001/AC-04's exemption holds in `theme` and light/dark: purple light only
+function exemptionHolds(theme: string, dark: boolean): boolean {
+  return theme === 'purple' && !dark
+}
+
 // Whether `text` is exempt by theming::QR-001/AC-04 in the theme and light/dark now on the root: drawn in `--primary`,
 // unfaded, on one of the grounds that requirement names, in purple light
 function exempt(text: TextContrast, theme: string, dark: boolean): boolean {
-  if (theme !== 'purple' || dark) return false
+  if (!exemptionHolds(theme, dark)) return false
   return text.colour === hex(drawn('--primary')) && primaryExemptGrounds.some((ground) => text.ground === hex(drawn(ground)))
 }
 
@@ -184,9 +189,6 @@ function drawn(token: string): RGB {
   return over(paint(computed('color', `var(${token})`)), [red, green, blue])
 }
 
-// theming::QR-001/AC-04: the pairs exempt in purple light
-const exemptPairs = new Set(['--primary on --background', '--primary on --muted', '--primary on --accent'])
-
 // theming::QR-001/AC-02, theming::QR-001/AC-03 and theming::QR-001/AC-04
 test('the text tokens meet WCAG AA on the grounds an app draws them on, in every theme, mode and look, but where theming::QR-001/AC-04 exempts them', () => {
   const lines: string[] = []
@@ -196,7 +198,7 @@ test('the text tokens meet WCAG AA on the grounds an app draws them on, in every
     root.setAttribute('data-look', look)
     for (const [text, ground] of tokenPairs) {
       const ratio = contrast(drawn(text), drawn(ground))
-      const isExempt = theme === 'purple' && !dark && exemptPairs.has(`${text} on ${ground}`)
+      const isExempt = exemptionHolds(theme, dark) && text === '--primary' && primaryExemptGrounds.includes(ground)
       if (ratio < 4.5 && !isExempt) lines.push(`${theme} ${dark ? 'dark' : 'light'} ${look}: ${text} on ${ground} ${ratio.toFixed(2)}`)
     }
   }
