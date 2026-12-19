@@ -240,6 +240,17 @@ no error. `monospace` sets the typed text and the placeholder in `font-mono`.
 Pass `type="password"` for a password or an API key: the browser hides the characters. Set `autoComplete` as well,
 to `current-password` or `new-password`, so that a password manager knows which one the field holds.
 
+For a longer answer over several lines, use `TextArea`. It takes the same `label`, `error`, `monospace`, `className`
+and `ref` as `TextField`, and every prop of a `<textarea>`; `onValueChange` reports the new text. `rows` sets its
+height in lines, 3 by default, and the person can drag its corner to make it taller. Return inserts a line break, so
+the text area never submits the form it is in.
+
+```tsx
+import { TextArea } from '@aloong-planet/ui'
+
+<TextArea label={dict.summary} value={summary} onValueChange={setSummary} rows={5} />
+```
+
 ## Date pickers
 
 ```tsx

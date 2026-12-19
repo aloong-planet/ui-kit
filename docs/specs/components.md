@@ -29,9 +29,9 @@ Applies to every interactive component in this spec.
 
 - components::REQ-001/AC-01: Keyboard focus shows a solid 2px `--ring` outline inside the element, along its edge
   and over its content; on the `primary` and `danger` buttons and the date picker's selected day the outline is in
-  the element's text colour. Pointer focus shows no outline. The search box and the [text field](text-field.md) show their focus on their border
-  instead, whether the keyboard or the pointer focused them (components::REQ-003/AC-02,
-  [text-field::REQ-003/AC-02](text-field.md)).
+  the element's text colour. Pointer focus shows no outline. The search box and the [text field and text
+  area](text-field.md) show their focus on their border instead, whether the keyboard or the pointer focused them
+  (components::REQ-003/AC-02, [text-field::REQ-003/AC-02](text-field.md)).
 - components::REQ-001/AC-02: A disabled control shows its muted look, the control at 45% opacity, does not react
   to hover, and cannot be activated by pointer or keyboard.
 - components::REQ-001/AC-03: Select popups, drawers and dialogs use the `--popover` ground and a 1px
@@ -41,8 +41,8 @@ Applies to every interactive component in this spec.
   `theming::REQ-003/AC-03`).
 - components::REQ-001/AC-05: The labels of buttons, select triggers and options, segments, tabs and badges
   stay on one line and are cut with an ellipsis when the space runs out; the text of toasts, tooltips,
-  dialogs and drawers wraps. Disclosure labels follow [collapsible::REQ-001/AC-08](collapsible.md), and a text field's
-  label and message [text-field::REQ-003/AC-05](text-field.md), instead.
+  dialogs and drawers wraps. Disclosure labels follow [collapsible::REQ-001/AC-08](collapsible.md), and the labels and
+  messages of text fields and text areas [text-field::REQ-003/AC-05](text-field.md), instead.
 - components::REQ-001/AC-06: The floating surfaces stand in one order, front to back: a tooltip; the toasts; then
   select popups, drawers and confirm dialogs with their scrims, the one opened last in front. A toast raised while a
   drawer or a confirm dialog is open shows over it, and a press on the toast leaves the drawer or the dialog open.
@@ -395,7 +395,7 @@ Applies to every component. A component writes no text of its own. Each visible 
 ### components::CON-002 The owner confirms every component's look in Storybook (direct acceptance)
 
 Applies to: every component in this spec. A component counts as done only once the owner has confirmed its
-look on its Storybook stories (the invariant in `AGENTS.md`); the screenshots attached to that delivery
+look on its Storybook stories; the screenshots attached to that delivery
 record what was confirmed.
 
 ### components::CON-003 Built from shadcn/ui's Mira style on Base UI (direct acceptance)
@@ -411,6 +411,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Alert | `alert` |
 | Toggle | `toggle` |
 | Text field | `field` and `input` |
+| Text area | `textarea` |
 | Search box | `input-group` |
 | Select | `select` |
 | Segmented control | `toggle-group`, with the behaviour of Base UI's radio group (`RadioGroup`, `Radio`) |
@@ -559,10 +560,10 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
   submitting a value that no radio shows would make the form disagree with the screen. Rejected: a hidden input
   carrying the app's value.
 - **The tabs render their panels.** Each tab is linked to the panel it shows, so a screen reader announces which
-  content a tab controls, and the selected `page` tab joins its panel. The owner's choice. Rejected: a row of tabs
+  content a tab controls, and the selected `page` tab joins its panel. Rejected: a row of tabs
   only, the app switching the content below it, which leaves the tabs unlinked to what they switch.
 - **The selection follows the arrow keys in the tabs**, as in the segmented control: their panels show at once,
-  which is when the WAI-ARIA tabs pattern recommends it. The owner's choice. Rejected: Base UI's default, where the
+  which is when the WAI-ARIA tabs pattern recommends it. Rejected: Base UI's default, where the
   arrow keys move the focus only and Enter or Space selects.
 - **A selected tab the app disables stays selected.** A selection is the user's act or the app's: in the WAI-ARIA
   tabs pattern a tab is selected when the user activates it, and a disabled tab is one that cannot be activated, not

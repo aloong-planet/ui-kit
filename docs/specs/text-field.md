@@ -76,8 +76,6 @@ the app's error message under it, so that the person and a screen reader are tol
 - text-field::REQ-004/AC-04: Text that does not fit scrolls inside the box; long lines wrap at the box's width.
 - text-field::REQ-004/AC-05: Return inserts a line break, also in a form, and does not submit it.
 
-> Pending: the package root does not yet export `TextArea`.
-
 ## Failure modes and boundaries
 
 - **An empty string as `error`**: text-field::REQ-002/AC-01.
@@ -125,8 +123,6 @@ decision carries its reason and the alternative it rejected (this repository kee
   offer the same option (Primer React's `monospace`, 38.48.0; Atlassian's `isMonospaced`, `@atlaskit/textfield`
   11.0.1), so it is not an option for a single app. The owner's choice. Rejected: a `code` variant, since the field
   keeps one look and only its typeface changes; and no option, which would leave an app to restyle the kit's input.
-- **The text area starts from shadcn/ui's `textarea`** in the Mira style on Base UI, as the text field starts from its
-  `field` and `input` ([components::CON-003](components.md)).
 - **The text area is a component of its own.** GOV.UK, Primer and Atlassian each offer a text area apart from their
   text input, as HTML has its own element; the two take different props, such as `rows` and `type`. It shares the text
   field's label, message and look, so a form's fields match. Rejected: a `multiline` option on the text field.
