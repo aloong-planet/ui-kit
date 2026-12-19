@@ -1,0 +1,64 @@
+import { cn } from "cn"
+import { useId, type ReactNode } from "react"
+import { fieldFocusClass } from "../../lib/focus"
+
+// The label, the message and the box that the text field and the text area share (text-field::REQ-002,
+// text-field::REQ-003), so that a form's fields match. Not exported from the package.
+
+// text-field::REQ-003, components::REQ-001/AC-04, components::CON-003, text-field::REQ-003/AC-01,
+// text-field::REQ-003/AC-02. Focus while invalid adds a 1px inset ring of the same colour inside the border, so the
+// border reads 2px (text-field::REQ-003/AC-03); Tailwind emits `aria-invalid:` after `focus:`, so the error border wins
+// over `--ring`. Disabled, the whole field lets the pointer through (text-field::REQ-003/AC-07).
+const rootClass = "min-w-0 has-disabled:pointer-events-none has-disabled:opacity-45"
+const labelClass = "mb-1 block text-sm font-semibold wrap-anywhere text-foreground"
+const messageClass = "mt-1 text-xs wrap-anywhere text-error-foreground"
+
+/** The box of a field, without its height, which the text field and the text area each set */
+export const fieldBoxClass = cn(
+  "block w-full min-w-0 rounded-md border border-input bg-card px-2.75 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring aria-invalid:border-error-foreground aria-invalid:focus:ring-1 aria-invalid:focus:ring-error-foreground aria-invalid:focus:ring-inset",
+  fieldFocusClass,
+)
+
+/** The props the kit sets on the control: the app passes none of them */
+export type FieldControlProps = {
+  id: string
+  "aria-invalid": true | undefined
+  "aria-describedby": string | undefined
+}
+
+type FieldProps = {
+  label: string
+  error?: string
+  className?: string
+  id?: string
+  children: (control: FieldControlProps) => ReactNode
+}
+
+/** A label above the control and the app's message under it, the control rendered by `children` */
+export function Field({ label, error, className, id, children }: FieldProps) {
+  const generatedId = useId()
+  const controlId = id ?? `${generatedId}field`
+  const messageId = `${generatedId}message`
+  // text-field::REQ-002/AC-01: an empty string is no error
+  const invalid = Boolean(error)
+  return (
+    <div className={cn(rootClass, className)}>
+      <label htmlFor={controlId} className={labelClass}>
+        {label}
+      </label>
+      {children({
+        id: controlId,
+        "aria-invalid": invalid || undefined,
+        "aria-describedby": invalid ? messageId : undefined,
+      })}
+      {/* text-field::REQ-002/AC-02: the region is on the page before any message */}
+      <div aria-live={"polite"} aria-atomic>
+        {invalid && (
+          <p id={messageId} className={messageClass}>
+            {error}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}

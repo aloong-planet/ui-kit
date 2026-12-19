@@ -1,19 +1,9 @@
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "cn"
-import { useId } from "react"
-import { fieldFocusClass } from "../../lib/focus"
+import { Field, fieldBoxClass } from "./field"
 
-// text-field::REQ-003, components::REQ-001/AC-04, components::CON-003, text-field::REQ-003/AC-01,
-// text-field::REQ-003/AC-02. Focus while invalid adds a 1px inset ring of the same colour inside the border, so the
-// border reads 2px (text-field::REQ-003/AC-03); Tailwind emits `aria-invalid:` after `focus:`, so the error border wins
-// over `--ring`. Disabled, the whole field lets the pointer through (text-field::REQ-003/AC-07).
-const rootClass = "min-w-0 has-disabled:pointer-events-none has-disabled:opacity-45"
-const labelClass = "mb-1 block text-sm font-semibold wrap-anywhere text-foreground"
-const fieldClass = cn(
-  "block h-7 w-full min-w-0 rounded-md border border-input bg-card px-2.75 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring aria-invalid:border-error-foreground aria-invalid:focus:ring-1 aria-invalid:focus:ring-error-foreground aria-invalid:focus:ring-inset",
-  fieldFocusClass,
-)
-const messageClass = "mt-1 text-xs wrap-anywhere text-error-foreground"
+// text-field::REQ-003/AC-01: the text field's box is 28px tall
+const fieldClass = cn("h-7", fieldBoxClass)
 
 type InputProps = Omit<
   InputPrimitive.Props,
@@ -39,32 +29,12 @@ export type TextFieldProps = InputProps & {
 }
 
 function TextField({ label, error, type = "text", monospace = false, className, id, ...props }: TextFieldProps) {
-  const generatedId = useId()
-  const inputId = id ?? `${generatedId}field`
-  const messageId = `${generatedId}message`
-  const invalid = Boolean(error)
   return (
-    <div className={cn(rootClass, className)}>
-      <label htmlFor={inputId} className={labelClass}>
-        {label}
-      </label>
-      <InputPrimitive
-        {...props}
-        id={inputId}
-        type={type}
-        aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? messageId : undefined}
-        className={cn(fieldClass, monospace && "font-mono")}
-      />
-      {/* text-field::REQ-002/AC-02: the region is on the page before any message */}
-      <div aria-live={"polite"} aria-atomic>
-        {invalid && (
-          <p id={messageId} className={messageClass}>
-            {error}
-          </p>
-        )}
-      </div>
-    </div>
+    <Field label={label} error={error} className={className} id={id}>
+      {(control) => (
+        <InputPrimitive {...props} {...control} type={type} className={cn(fieldClass, monospace && "font-mono")} />
+      )}
+    </Field>
   )
 }
 

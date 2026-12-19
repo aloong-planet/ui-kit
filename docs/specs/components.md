@@ -395,7 +395,7 @@ Applies to every component. A component writes no text of its own. Each visible 
 ### components::CON-002 The owner confirms every component's look in Storybook (direct acceptance)
 
 Applies to: every component in this spec. A component counts as done only once the owner has confirmed its
-look on its Storybook stories (the invariant in `AGENTS.md`); the screenshots attached to that delivery
+look on its Storybook stories; the screenshots attached to that delivery
 record what was confirmed.
 
 ### components::CON-003 Built from shadcn/ui's Mira style on Base UI (direct acceptance)
@@ -411,6 +411,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Alert | `alert` |
 | Toggle | `toggle` |
 | Text field | `field` and `input` |
+| Text area | `textarea` |
 | Search box | `input-group` |
 | Select | `select` |
 | Segmented control | `toggle-group`, with the behaviour of Base UI's radio group (`RadioGroup`, `Radio`) |
