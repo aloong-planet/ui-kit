@@ -20,6 +20,33 @@ const openLinkInNewTab: BrowserCommand<[label: string]> = async (context, label)
   }
 }
 
+// The bounds of the text box named `label`, in the page's own coordinates, where Playwright's pointer moves
+async function textBox(context: Parameters<BrowserCommand>[0], label: string) {
+  const bounds = await (await context.frame()).getByRole('textbox', { name: label, exact: true }).boundingBox()
+  if (bounds === null) throw new Error(`No text box named ${label} is shown`)
+  return bounds
+}
+
+// Drags the resize handle in the bottom right corner of the text box named `label` by (dx, dy), as a person does
+const dragResizeHandle: BrowserCommand<[label: string, dx: number, dy: number]> = async (context, label, dx, dy) => {
+  const { page } = context
+  const bounds = await textBox(context, label)
+  const x = bounds.x + bounds.width - 3
+  const y = bounds.y + bounds.height - 3
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + dx, y + dy, { steps: 10 })
+  await page.mouse.up()
+}
+
+// Turns the pointer's wheel by `dy` over the middle of the text box named `label`
+const wheelOver: BrowserCommand<[label: string, dy: number]> = async (context, label, dy) => {
+  const { page } = context
+  const bounds = await textBox(context, label)
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+  await page.mouse.wheel(0, dy)
+}
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
@@ -44,7 +71,7 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright({ contextOptions: { colorScheme: 'dark' } }),
-            commands: { openLinkInNewTab },
+            commands: { openLinkInNewTab, dragResizeHandle, wheelOver },
             instances: [{ browser: 'chromium' }],
           },
         },

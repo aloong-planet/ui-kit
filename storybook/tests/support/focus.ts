@@ -2,6 +2,7 @@
 // every component's tests
 import { computed } from '../../stories/support/computed'
 import { castShadows } from '../../stories/support/floating'
+import { userEvent } from 'vitest/browser'
 
 const root = document.documentElement
 
@@ -50,4 +51,10 @@ export function keyboardFocus(element: Element): { outline: string[]; glow: { li
  */
 export function shownFocus(colour = computed('color', 'var(--ring)')) {
   return { outline: ['solid', '2px', colour, '-2px'], glow: shownGlow }
+}
+
+/** Moves the focus onto a field the way a person does: by Tab from the keyboard, or by a click from the pointer */
+export const focusFrom = {
+  keyboard: () => userEvent.tab(),
+  pointer: (element: HTMLElement) => userEvent.click(element),
 }

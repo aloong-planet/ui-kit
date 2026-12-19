@@ -1,6 +1,6 @@
 // text-field::REQ-004, with the label, message and look of text-field::REQ-002 and text-field::REQ-003, and
 // components::CON-002 on the TextArea, in a consumer of the kit. Focus, typing, Return, resizing and scrolling are
-// checked in tests/text-area.test.tsx, with Playwright's pointer and keyboard.
+// checked in tests/text-field-text-area.test.tsx, with Playwright's pointer and keyboard.
 import { TextArea, type TextAreaProps } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
@@ -74,7 +74,8 @@ export const Empty: Story = {
 
 export const WithValue: Story = {
   name: 'With value',
-  // The value the story holds, typed over in Storybook; text-field::REQ-004/AC-01 is checked in tests/text-area.test.tsx
+  // The value the story holds, typed over in Storybook; text-field::REQ-004/AC-01 is checked in
+  // tests/text-field-text-area.test.tsx
   render: () => (
     <HeldArea
       className="w-80"
@@ -85,11 +86,9 @@ export const WithValue: Story = {
 }
 
 export const Rows: Story = {
-  // text-field::REQ-004/AC-02: five lines of 12.5px × 1.5, 6px above and below them, and the 1px border
+  // text-field::REQ-004/AC-02, shown with five lines; the heights rows give are checked in
+  // tests/text-field-text-area.test.tsx
   render: () => <TextArea className="w-80" label="Release notes" rows={5} />,
-  play: async ({ canvasElement }) => {
-    await expect(parts(canvasElement).area.getBoundingClientRect().height).toBe(107.75)
-  },
 }
 
 export const WithError: Story = {

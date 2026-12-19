@@ -1,19 +1,25 @@
 // The TextArea under Playwright's pointer and keyboard. The stories are rendered as Storybook renders them, inside the
 // toolbar's ThemeProvider; the other tests render a text area of their own, as an app would.
-// Gap: dragging the browser's own resize handle is not driven, since Playwright cannot reach it; the tests read the
-// resize the box allows and its least height instead (text-field::REQ-004/AC-03). What a screen reader says needs a
-// live VoiceOver trial; these tests check the text area's name, description, invalid state and polite region.
+// Gap: what a screen reader says needs a live VoiceOver trial; these tests check the text area's name, description,
+// invalid state and polite region.
 import { TextArea } from '@aloong-planet/ui'
 import { composeStories } from '@storybook/react-vite'
 import { createRef } from 'react'
 import { within } from 'storybook/test'
 import { afterEach, expect, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { commands, userEvent } from 'vitest/browser'
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    dragResizeHandle(label: string, dx: number, dy: number): Promise<void>
+    wheelOver(label: string, dy: number): Promise<void>
+  }
+}
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-text-area.stories'
 import { computed } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
-import { focusGlow, shownGlow } from './support/focus'
+import { focusFrom, focusGlow, shownGlow } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
 const { Empty, WithError } = composeStories(stories, preview)
@@ -22,11 +28,6 @@ afterEach(unmount)
 
 function area(canvas: HTMLElement, name = 'Summary'): HTMLTextAreaElement {
   return within(canvas).getByRole<HTMLTextAreaElement>('textbox', { name })
-}
-
-const focusFrom = {
-  keyboard: () => userEvent.tab(),
-  pointer: (element: HTMLElement) => userEvent.click(element),
 }
 
 // text-field::REQ-004/AC-01 with text-field::REQ-001/AC-04, text-field::REQ-002/AC-01 and text-field::REQ-002/AC-02, and
@@ -58,6 +59,7 @@ test('the label names the text area and the app\'s message describes it', async 
 test('the textarea\'s own props reach it, and a held value changes only when the app passes another', async () => {
   const ref = createRef<HTMLTextAreaElement>()
   const reported: string[] = []
+  const changes: string[] = []
   const keys: string[] = []
   const view = (value: string) => (
     <TextArea
@@ -68,6 +70,7 @@ test('the textarea\'s own props reach it, and a held value changes only when the
       spellCheck={false}
       maxLength={40}
       value={value}
+      onChange={(event) => changes.push(event.target.value)}
       onValueChange={(next) => reported.push(next)}
       onKeyDown={(event) => keys.push(event.key)}
     />
@@ -81,7 +84,12 @@ test('the textarea\'s own props reach it, and a held value changes only when the
   element.focus()
   element.setSelectionRange(1, 1)
   await userEvent.keyboard('ab')
-  expect({ reported, keys, shown: element.value }).toEqual({ reported: ['xa', 'xb'], keys: ['a', 'b'], shown: 'x' })
+  expect({ reported, changes, keys, shown: element.value }).toEqual({
+    reported: ['xa', 'xb'],
+    changes: ['xa', 'xb'],
+    keys: ['a', 'b'],
+    shown: 'x',
+  })
   rerender(view('xab'))
   expect(element.value).toBe('xab')
 })
@@ -100,8 +108,8 @@ test('Return inserts a line break in a form and does not submit it', async () =>
 })
 
 // text-field::REQ-004/AC-02: lines of 12.5px × 1.5, 6px above and below them, and the 1px border
+// (The default of 3 rows, 70.25px, is read by the Empty story)
 test.each([
-  [undefined, 70.25],
   [1, 32.75],
   [8, 164],
 ] as const)('with rows %s, the box is %spx tall', (rows, height) => {
@@ -109,34 +117,52 @@ test.each([
   expect(element.getBoundingClientRect().height).toBe(height)
 })
 
-// text-field::REQ-004/AC-03: the person can change the height only, never below one line, and text-field::REQ-001/AC-05:
-// in a container 400px wide, the label, the box and the message span the width `className` gives
+// text-field::REQ-001/AC-05 on the text area: in a container 400px wide, the label, the box and the message span the
+// width `className` gives
 test.each([
   [undefined, 400],
   ['w-64', 256],
-] as const)('with className %s, the text area spans %ipx and resizes only in height, down to one line', (className, width) => {
+] as const)('with className %s, the text area spans %ipx', (className, width) => {
   const canvas = mount(
     <div style={{ width: 400 }}>
       <TextArea label="Summary" className={className} error="Enter a summary." />
     </div>,
   )
-  const element = area(canvas)
-  const parts = [within(canvas).getByText('Summary'), element, within(canvas).getByText('Enter a summary.')]
-  const style = getComputedStyle(element)
-  expect({
-    widths: parts.map((part) => part.getBoundingClientRect().width),
-    resize: style.resize,
-    least: style.minHeight,
-  }).toEqual({ widths: [width, width, width], resize: 'vertical', least: '32.75px' })
+  const parts = [within(canvas).getByText('Summary'), area(canvas), within(canvas).getByText('Enter a summary.')]
+  expect(parts.map((part) => part.getBoundingClientRect().width)).toEqual([width, width, width])
 })
 
-// text-field::REQ-004/AC-04: a line longer than the box wraps at its width rather than scrolling sideways
-test('a long line wraps at the box\'s width', () => {
+// text-field::REQ-004/AC-03: dragged by its corner, the box grows taller but no wider, and dragged far up it stops at
+// one line, 32.75px
+test('dragging the corner changes the height only, down to one line', async () => {
+  const element = area(mount(<TextArea className="w-64" label="Summary" />))
+  const size = () => {
+    const { width, height } = element.getBoundingClientRect()
+    return { width, height }
+  }
+  const start = size()
+  await commands.dragResizeHandle('Summary', 40, 60)
+  const taller = size()
+  await commands.dragResizeHandle('Summary', 0, -300)
+  // The box follows the pointer to within a pixel, the browser rounding where the corner was caught
+  const followed = Math.abs(taller.height - start.height - 60) <= 1
+  expect({ start, taller: { width: taller.width, followed }, shortest: size() }).toEqual({
+    start: { width: 256, height: 70.25 },
+    taller: { width: 256, followed: true },
+    shortest: { width: 256, height: 32.75 },
+  })
+})
+
+// text-field::REQ-004/AC-04: a line longer than the box wraps at its width rather than scrolling sideways, and the
+// pointer's wheel scrolls the lines that do not fit into view
+test('a long line wraps at the box\'s width and scrolls inside it', async () => {
   const element = area(mount(<TextArea className="w-48" label="Summary" defaultValue={'word '.repeat(60)} />))
-  expect({
-    sideways: element.scrollWidth > element.clientWidth,
-    downwards: element.scrollHeight > element.clientHeight,
-  }).toEqual({ sideways: false, downwards: true })
+  expect({ sideways: element.scrollWidth > element.clientWidth, scrolled: element.scrollTop }).toEqual({
+    sideways: false,
+    scrolled: 0,
+  })
+  await commands.wheelOver('Summary', 40)
+  await expect.poll(() => element.scrollTop).toBeGreaterThan(0)
 })
 
 // text-field::REQ-003/AC-02, text-field::REQ-003/AC-03 and selection-look::REQ-007 on the text area, from the keyboard

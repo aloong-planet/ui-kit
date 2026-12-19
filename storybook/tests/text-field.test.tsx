@@ -12,7 +12,7 @@ import preview from '../.storybook/preview'
 import * as stories from '../stories/components-text-field.stories'
 import { computed } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
-import { focusGlow, shownGlow } from './support/focus'
+import { focusFrom, focusGlow, shownGlow } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
 const { Empty, WithError } = composeStories(stories, preview)
@@ -21,11 +21,6 @@ afterEach(unmount)
 
 function field(canvas: HTMLElement, name = 'Name'): HTMLInputElement {
   return within(canvas).getByRole<HTMLInputElement>('textbox', { name })
-}
-
-const focusFrom = {
-  keyboard: () => userEvent.tab(),
-  pointer: (element: HTMLElement) => userEvent.click(element),
 }
 
 // text-field::REQ-003/AC-02 and selection-look::REQ-007, from the keyboard and from the pointer; the field casts no
