@@ -14,8 +14,6 @@ the field is for and what is wrong with their choice, whether they read the scre
 `NativeSelect` is the browser's own select, drawn in the kit's look, with a visible label above it and the app's error
 message under it.
 
-> Pending: the package root does not yet export `NativeSelect`.
-
 ## Functional Requirements
 
 ### native-select::REQ-001 The field

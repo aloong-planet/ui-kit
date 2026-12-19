@@ -412,6 +412,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Toggle | `toggle` |
 | Text field | `field` and `input` |
 | Text area | `textarea` |
+| Native select | `native-select` |
 | Switch | `switch` |
 | Checkbox | `checkbox` |
 | Checkbox group | `checkbox` |
@@ -584,10 +585,8 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
   and a footer, at two spacings. An app gets a ready layout for what a card holds. Rejected: one
   container, the app laying out its content.
 - **Default variants** (components::REQ-006, components::REQ-007, components::REQ-012, components::REQ-013).
-  A status colour is chosen on purpose; GitHub Primer's
-  Label likewise defaults to its `default` variant, drawn with no ground and the default text and border colours, and
-  Atlassian's Lozenge to its `default` appearance, which its `neutral` maps to. Base UI's components have no
-  variants of their own, so none conflicts. Rejected: requiring a variant on every use.
+  A status colour is chosen on purpose. Base UI's components have no variants of their own, so none conflicts.
+  Rejected: requiring a variant on every use.
 - **The select popup is at least as wide as its trigger, on the trigger's left edge.** Options keep their full
   labels where there is room, and the popup reads as opening from the trigger. Rejected: a popup exactly as wide as
   the trigger, which cuts every longer option, and one on the trigger's right edge, which suits only a trigger at the

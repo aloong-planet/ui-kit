@@ -367,6 +367,29 @@ import { TextArea } from '@aloong-planet/ui'
 <TextArea label={dict.summary} value={summary} onValueChange={setSummary} rows={5} />
 ```
 
+## Native selects
+
+```tsx
+import { NativeSelect } from '@aloong-planet/ui'
+
+<NativeSelect
+  label={dict.country}
+  groups={[
+    { heading: dict.europe, options: [{ value: 'ie', label: dict.ireland }, { value: 'nl', label: dict.netherlands }] },
+    { heading: dict.asiaPacific, options: [{ value: 'nz', label: dict.newZealand }] },
+  ]}
+  value={country}
+  onValueChange={setCountry}
+  name="country"
+/>
+```
+
+`NativeSelect` is the browser's own `<select>` in the text field's box: a click opens the system's own list, or its
+picker on a touch screen, and typing letters moves to the option they begin. Use it in forms where the system's
+picker serves people better than the kit's `Select`. It takes `label`, `error` and `className` as `TextField` does,
+and `disabled` and `name`. Pass `options`, or `groups` of options under a heading; an option can be `disabled`. It
+always holds a value: pass `value` or `defaultValue`, and `onValueChange` reports the chosen option's value.
+
 ## Date pickers
 
 ```tsx

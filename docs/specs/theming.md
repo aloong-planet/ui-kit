@@ -76,7 +76,7 @@ light and in dark ([selection look](selection-look.md)).
 |---|---|
 | `--background` | The page; the ground of regular buttons, dashed cards and the selected page tab |
 | `--foreground` | Body text |
-| `--card` | Cards, the search box, the text field and the text area; the ground of a checkbox or a radio button; the knob of an off switch; the ground of a slider's thumb |
+| `--card` | Cards, the search box, the text field, the text area and the native select; the ground of a checkbox or a radio button; the knob of an off switch; the ground of a slider's thumb |
 | `--card-foreground` | Text on cards |
 | `--popover` | Floating surfaces: select popups, date picker popups, drawers, dialogs |
 | `--popover-foreground` | Text on select popups, date picker popups, drawers and dialogs |
@@ -92,11 +92,11 @@ light and in dark ([selection look](selection-look.md)).
 | `--destructive-foreground` | Text on a `--destructive` fill |
 | `--border` | Dividers, card borders, the rule and the selected tab's border of page tabs, the ground of the muted badge, skeleton blocks |
 | `--border-strong` | Borders of controls, of select popups, date picker popups, drawers and dialogs, of `neutral` and `dashed` badges and of dashed cards; the deep skeleton block |
-| `--input` | Borders of text fields, text areas, checkboxes and radio buttons; the ground of an off switch's track and of a slider's track |
+| `--input` | Borders of text fields, text areas, native selects, checkboxes and radio buttons; the ground of an off switch's track and of a slider's track |
 | `--ring` | The keyboard focus ring and a focused field's border |
 | `--success` / `--success-foreground` | Success toasts and badges |
 | `--warning` / `--warning-foreground` | Warning badges |
-| `--error` / `--error-foreground` | Error toasts and [in-page alerts](inline-alert.md); `--error-foreground` also colours the border and message of an invalid [text field or text area](text-field.md) or [checkbox group](checkbox.md) (on its unticked boxes) or [radio group](radio-group.md) (on its unchosen answers), and the danger button's label |
+| `--error` / `--error-foreground` | Error toasts and [in-page alerts](inline-alert.md); `--error-foreground` also colours the border and message of an invalid [text field or text area](text-field.md) or [native select](native-select.md) or [checkbox group](checkbox.md) (on its unticked boxes) or [radio group](radio-group.md) (on its unchosen answers), and the danger button's label |
 | `--weekend` / `--weekend-muted` | The date picker's Saturdays and Sundays and their weekday names; `--weekend-muted` its Saturdays and Sundays of the months before and after; the same in every theme |
 | `--note` / `--note-foreground` | Note badges |
 | `--risk` / `--risk-foreground` | The dashed border and the text of a risk badge |
