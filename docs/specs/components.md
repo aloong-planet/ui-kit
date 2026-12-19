@@ -30,8 +30,9 @@ Applies to every interactive component in this spec.
 - components::REQ-001/AC-01: Keyboard focus shows a solid 2px `--ring` outline inside the element, along its edge
   and over its content; on the `primary` and `danger` buttons and the date picker's selected day the outline is in
   the element's text colour. Pointer focus shows no outline. The search box (components::REQ-003/AC-02), the
-  [text field and text area](text-field.md) (text-field::REQ-003/AC-02) and the [combobox](combobox.md)
-  (combobox::REQ-002/AC-01) show their focus on their border instead, from the keyboard or the pointer.
+  [text field and text area](text-field.md) (text-field::REQ-003/AC-02), the [combobox](combobox.md)
+  (combobox::REQ-002/AC-01) and the slots of the [one-time code field](otp-field.md) (otp-field::REQ-002/AC-02) show
+  their focus on their border instead, from the keyboard or the pointer.
 - components::REQ-001/AC-02: A disabled control shows its muted look, the control at 45% opacity, does not react
   to hover, and cannot be activated by pointer or keyboard.
 - components::REQ-001/AC-03: Select popups, drawers and dialogs use the `--popover` ground and a 1px

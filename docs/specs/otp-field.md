@@ -34,8 +34,8 @@ it.
   `defaultValue?: string` sets the initial code only. Passing both fails the type check. Every change reports the new
   code once through `onValueChange?: (value: string) => void`, and when the code reaches `length` characters,
   `onComplete?: (value: string) => void` is called once with it.
-- otp-field::REQ-001/AC-06: The slots offer the code to the system's autofill as a one-time code unless the caller
-  passes another `autoComplete`, so a code the device received can fill every slot at once.
+- otp-field::REQ-001/AC-06: The first slot offers the code to the system's autofill as a one-time code unless the
+  caller passes another `autoComplete`, so a code the device received can fill every slot at once.
 - otp-field::REQ-001/AC-07: `groups?: readonly number[]`, whose sizes add up to `length`, splits the slots into groups
   with a separator between each two; the separator is not announced. Sizes that do not add up to `length` fail at run
   time in development with a console error naming the field's label, and the slots then show as one group.
