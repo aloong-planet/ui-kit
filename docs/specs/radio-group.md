@@ -33,7 +33,7 @@ find an answer chosen for them before they have answered.
   arrow keys move the focus to the next or previous enabled answer, wrapping at the ends, and choose it; Space chooses
   the focused answer.
 - radio-group::REQ-001/AC-06: With `name`, a form the group is in submits the chosen value under that name, and nothing
-  when none is chosen.
+  when none is chosen or the chosen answer is disabled (radio-group::REQ-001/AC-08).
 - radio-group::REQ-001/AC-07: With `error` a non-empty string, the message shows under the answers, the group is marked
   invalid and has the message as its accessible description, and the message is announced as
   [text-field::REQ-002/AC-02](text-field.md) announces a field's message. With no `error`, or an empty string, no
@@ -91,6 +91,9 @@ has the kit's components start, and follows the shared requirements of [componen
 - **Under the pointer, an invalid group's unchosen circle thickens its error border** (radio-group::REQ-002/AC-05), as
   an invalid checkbox group's unticked box does ([checkbox::REQ-003/AC-06](checkbox.md)), so the two read alike in one
   form. Rejected: `--primary`, which hides the error under the pointer; and no change, as shadcn/ui's Mira radio.
+- **A disabled answer is not submitted** (radio-group::REQ-001/AC-06), as the HTML Standard leaves a disabled control
+  out of a form's submission, and as a disabled [checkbox](checkbox.md) or [switch](switch.md) is left out; the app
+  still holds the value. Rejected: submitting the chosen answer of a disabled group, a value the person cannot change.
 
 ## Out of Scope
 

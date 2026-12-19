@@ -10,6 +10,7 @@ import * as stories from '../stories/components-switch.stories'
 import { computed } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
 import { keyboardFocus, shownFocus } from './support/focus'
+import { submitted } from './support/form'
 import { mount, rerender, unmount } from './support/mount'
 
 afterEach(unmount)
@@ -90,19 +91,25 @@ test.each(['the switch', 'the label', ' ', '{Enter}'])('%s requests the opposite
 })
 
 test('a named switch submits "on" while it is on and nothing while it is off', async () => {
-  const submitted: [string, FormDataEntryValue][][] = []
-  const container = mount(<form onSubmit={(event) => { event.preventDefault(); submitted.push([...new FormData(event.currentTarget)]) }}>
-    <Switch label="Notifications" name="alerts" />
-    <button type="submit">Save</button>
-  </form>)
+  const container = mount(<></>)
+  const { entries, form, save } = submitted(container)
+  rerender(form(<Switch label="Notifications" name="alerts" />))
   const { control } = parts(container)
-  const save = within(container).getByRole('button', { name: 'Save' })
-  await userEvent.click(save)
+  await save()
   await userEvent.click(control)
-  await userEvent.click(save)
+  await save()
   await userEvent.click(control)
-  await userEvent.click(save)
-  expect(submitted).toEqual([[], [['alerts', 'on']], []])
+  await save()
+  expect(entries).toEqual([[], [['alerts', 'on']], []])
+})
+
+test('a named switch submits nothing while it is disabled, though on', async () => {
+  const container = mount(<></>)
+  const { entries, form, save } = submitted(container)
+  rerender(form(<Switch label="Notifications" name="alerts" disabled defaultChecked />))
+  expect(parts(container).control).toBeChecked()
+  await save()
+  expect(entries).toEqual([[]])
 })
 
 test.each([false, true])('a disabled switch (on: %s) is muted and neither changes nor reports', async (initial) => {

@@ -11,6 +11,7 @@ import * as stories from '../stories/components-radio-group.stories'
 import { computed } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
 import { keyboardFocus, shownFocus } from './support/focus'
+import { nameOf, submitted } from './support/form'
 import { mount, rerender, unmount } from './support/mount'
 
 afterEach(unmount)
@@ -31,9 +32,6 @@ function parts(container: HTMLElement, name: string) {
   return { circle, text, row }
 }
 
-// The label a radio button is named by
-const nameOf = (radio: Element) => document.getElementById(radio.getAttribute('aria-labelledby') ?? '')?.textContent ?? ''
-
 // The labels of the chosen answers
 const chosen = (container: HTMLElement) =>
   within(container).getAllByRole('radio').filter((radio) => radio.getAttribute('aria-checked') === 'true').map(nameOf)
@@ -43,18 +41,6 @@ const focused = () => {
   const element = document.activeElement
   if (!element) return null
   return element.getAttribute('role') === 'radio' ? nameOf(element) : element.textContent
-}
-
-function submitted(container: HTMLElement) {
-  const entries: [string, FormDataEntryValue][][] = []
-  return {
-    entries,
-    form: (children: React.ReactNode) => <form onSubmit={(event) => { event.preventDefault(); entries.push([...new FormData(event.currentTarget)]) }}>
-      {children}
-      <button type="submit">Save</button>
-    </form>,
-    save: () => userEvent.click(within(container).getByRole('button', { name: 'Save' })),
-  }
 }
 
 test('a group is announced under its label, with one named radio button per option in the order given and none chosen', () => {
@@ -150,6 +136,18 @@ test('a named group submits the chosen answer, and nothing while none is chosen'
   expect(entries).toEqual([[], [['plan', 'c']]])
 })
 
+test.each([
+  ['the chosen answer is disabled', { options: [plans[0], { ...plans[1], disabled: true }, plans[2]] }],
+  ['the group is disabled', { options: plans, disabled: true }],
+])('a named group submits nothing while %s', async (_, props) => {
+  const container = mount(<></>)
+  const { entries, form, save } = submitted(container)
+  rerender(form(<RadioGroup label="Plan" name="plan" defaultValue="b" {...props} />))
+  expect(chosen(container)).toEqual(['Beta'])
+  await save()
+  expect(entries).toEqual([[]])
+})
+
 test.each([undefined, ''])('a group with error %j shows no message and is not invalid', (error) => {
   const container = mount(<RadioGroup label="Plan" options={plans} error={error} />)
   const group = within(container).getByRole('radiogroup', { name: 'Plan' })
@@ -215,6 +213,12 @@ test('a disabled option mutes and disables its answer only', async () => {
   expect(getComputedStyle(group).opacity).toBe('1')
   expect(getComputedStyle(beta.row).opacity).toBe('0.45')
   expect(getComputedStyle(parts(container, 'Gamma').row).opacity).toBe('1')
+  // components::REQ-001/AC-02: no reaction to the pointer, on the circle or on its label
+  const rest = [getComputedStyle(beta.circle).borderTopColor, getComputedStyle(beta.circle).boxShadow]
+  for (const target of [beta.circle, beta.text]) {
+    await userEvent.hover(target, { force: true })
+    expect([getComputedStyle(beta.circle).borderTopColor, getComputedStyle(beta.circle).boxShadow]).toEqual(rest)
+  }
   await userEvent.click(beta.circle, { force: true })
   await userEvent.click(beta.text, { force: true })
   await userEvent.click(parts(container, 'Gamma').circle)
@@ -230,8 +234,8 @@ test('answers stack by default, stand in a row when horizontal, and wrap onto fu
   rerender(<RadioGroup label="Plan" options={plans} orientation="horizontal" />)
   const row = rects(container)
   expect(row.map((rect) => rect.top)).toEqual([row[0].top, row[0].top, row[0].top])
-  for (let i = 1; i < row.length; i++) expect(row[i].left).toBeGreaterThan(row[i - 1].right)
-  // radio-group::REQ-002/AC-04: room for two answers in a row, the third wraps 8px under them
+  // radio-group::REQ-002/AC-04: answers in a row stand 16px apart; with room for two, the third wraps 8px under them
+  expect([row[1].left - row[0].right, row[2].left - row[1].right]).toEqual([16, 16])
   const width = row[1].right - row[0].left
   rerender(<div style={{ width }}><RadioGroup label="Plan" options={plans} orientation="horizontal" /></div>)
   const wrapped = rects(container)

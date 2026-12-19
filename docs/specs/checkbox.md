@@ -31,7 +31,7 @@ under it.
   `checked` is; activating it requests the opposite of `checked` (checkbox::REQ-001/AC-03), and the dash stays while
   the app passes `indeterminate`.
 - checkbox::REQ-001/AC-05: With `name`, a form the box is in submits `value` (`"on"` when no `value` is passed) under
-  that name while the box is ticked, and nothing while it is not.
+  that name while the box is ticked, and nothing while it is not or while it is disabled (checkbox::REQ-001/AC-06).
 - checkbox::REQ-001/AC-06: `disabled?: boolean` shows [components::REQ-001/AC-02](components.md)'s muted look on the
   box and its label, and neither a click on them nor Space changes or reports anything.
 - checkbox::REQ-001/AC-07: `className?: string` places the checkbox in the layout; its label wraps within the width
@@ -48,8 +48,8 @@ under it.
   values the app passes, and `defaultValue?: readonly V[]` sets the initial value only (none ticked without either).
   Passing both fails the type check. Ticking or unticking a box reports the new array once through
   `onValueChange?: (value: V[]) => void`, in the order of `options`.
-- checkbox::REQ-002/AC-04: With `name`, a form the group is in submits the value of each ticked option under that
-  name, and nothing when none is ticked.
+- checkbox::REQ-002/AC-04: With `name`, a form the group is in submits the value of each ticked option that is not
+  disabled (checkbox::REQ-002/AC-06) under that name, and nothing when there is none.
 - checkbox::REQ-002/AC-05: With `error` a non-empty string, the message shows under the boxes as plain text, the group
   is marked invalid and has the message as its accessible description, and the message is announced as
   [text-field::REQ-002/AC-02](text-field.md) announces a field's message. With no `error`, or an empty string, no
