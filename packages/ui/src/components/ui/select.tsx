@@ -5,26 +5,23 @@ import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "rea
 import { useCloseOnOutsideScroll } from "../../hooks/use-close-on-outside-scroll"
 import { useValueNoneOfOptionsWarning } from "../../hooks/use-value-none-of-options-warning"
 import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
-import { chevronClass, popupPlacement, positionerClass, surfaceClass, triggerClass, valueClass } from "../../lib/select-look"
+import {
+  checkClass,
+  checkSlotClass,
+  chevronClass,
+  headingClass,
+  itemClass,
+  itemTextClass,
+  popupClass,
+  popupPlacement,
+  positionerClass,
+  separatorClass,
+  triggerClass,
+  valueClass,
+} from "../../lib/select-look"
 
 // components::REQ-004, components::CON-003. lib/select-look.ts holds the trigger's look and the popup's place and
-// surface, shared with the date picker.
-//
-// The popup (components::REQ-004/AC-02, components::REQ-004/AC-07).
-const popupClass = cn(
-  "max-h-(--available-height) w-max max-w-(--available-width) min-w-(--anchor-width) overflow-y-auto p-1",
-  surfaceClass,
-)
-
-// An option (components::REQ-004/AC-03, components::REQ-004/AC-07)
-const itemClass =
-  "flex h-8 min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-sm font-semibold outline-none select-none data-highlighted:bg-accent data-selected:text-primary-strong"
-const itemTextClass = "min-w-0 flex-1 truncate"
-const checkSlotClass = "inline-flex size-3.5 shrink-0"
-const checkClass = "size-3.5 text-primary"
-const separatorClass = "mx-2 my-1 h-px bg-border"
-// A group's heading (components::REQ-004/AC-10, components::REQ-001/AC-05)
-const headingClass = "h-6 cursor-default truncate px-2.5 text-xs leading-6 font-semibold text-muted-foreground select-none"
+// surface, shared with the date picker, and the popup's options, shared with the combobox.
 
 type Option<V extends string> = { value: V; label: ReactNode }
 

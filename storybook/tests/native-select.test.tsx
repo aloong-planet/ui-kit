@@ -9,7 +9,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import '../.storybook/preview'
 import { countries } from '../stories/components-native-select.stories'
-import { computed } from '../stories/support/computed'
+import { colour, computed } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
 import { focusFrom, focusGlow, shownGlow } from './support/focus'
 import { submitted } from './support/form'
@@ -22,7 +22,6 @@ const country = { label: 'Country', groups: countries } as const
 
 const fieldOf = (container: HTMLElement) => within(container).getByRole<HTMLSelectElement>('combobox', { name: 'Country' })
 const shown = (select: HTMLSelectElement) => select.selectedOptions[0]?.textContent ?? ''
-const colour = (token: string) => computed('color', `var(${token})`)
 
 // The field and what it reported, for a field the test holds (`value`) or leaves to itself
 type Held = { value?: Country; disabled?: boolean; error?: string }

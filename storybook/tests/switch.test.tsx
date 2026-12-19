@@ -7,7 +7,7 @@ import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-switch.stories'
-import { computed } from '../stories/support/computed'
+import { colour, computed } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { submitted } from './support/form'
@@ -164,7 +164,6 @@ test('track, knob, hover, focus and label follow the active theme in light and d
   const container = mount(view('purple', 'light'))
   const off = parts(container)
   const on = parts(container, 'Previews')
-  const colour = (token: string) => computed('color', `var(${token})`)
   for (const theme of ['purple', 'blue', 'amber'] as const) {
     for (const mode of ['light', 'dark'] as const) {
       rerender(view(theme, mode))
