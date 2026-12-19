@@ -149,6 +149,7 @@ test('a long label wraps within the width given and the switch keeps its size', 
 test('track, knob, hover, focus and label follow the active theme in light and dark', async () => {
   const view = (theme: Theme, mode: Mode) => <ThemeProvider theme={theme} mode={mode}>
     <div className="flex flex-col gap-3">
+      <button>Before</button>
       <Switch label="Notifications" />
       <Switch label="Previews" defaultChecked />
     </div>
@@ -168,8 +169,9 @@ test('track, knob, hover, focus and label follow the active theme in light and d
         const style = getComputedStyle(text)
         // switch::REQ-002/AC-01
         expect([track.width, track.height, ball.width, ball.height]).toEqual([28, 16, 12, 12])
-        expect(getComputedStyle(control).borderTopLeftRadius).not.toBe('0px')
-        expect(parseFloat(getComputedStyle(control).borderTopLeftRadius)).toBeGreaterThanOrEqual(8)
+        // fully rounded ends: a radius of at least half the height, which the browser draws as a half circle
+        for (const [element, height] of [[control, track.height], [knob, ball.height]] as const)
+          expect(parseFloat(getComputedStyle(element).borderTopLeftRadius)).toBeGreaterThanOrEqual(height / 2)
         expect(ball.top - track.top).toBe(2)
         // switch::REQ-002/AC-04
         expect([style.fontSize, style.color]).toEqual(['12.5px', colour('--foreground')])
@@ -185,6 +187,15 @@ test('track, knob, hover, focus and label follow the active theme in light and d
       expect(getComputedStyle(on.control).backgroundColor).toBe(colour('--primary'))
       expect(getComputedStyle(on.knob).backgroundColor).toBe(colour('--primary-foreground'))
       expect(on.control.getBoundingClientRect().right - on.knob.getBoundingClientRect().right).toBe(2)
+      // switch::REQ-002/AC-03, components::REQ-001/AC-01, selection-look::REQ-007
+      within(container).getByRole('button', { name: 'Before' }).focus()
+      await userEvent.tab()
+      expect(document.activeElement).toBe(off.control)
+      expect(keyboardFocus(off.control)).toEqual(shownFocus())
+      await userEvent.tab()
+      expect(document.activeElement).toBe(on.control)
+      expect(keyboardFocus(on.control)).toEqual(shownFocus(colour('--primary-foreground')))
+      within(container).getByRole('button', { name: 'Before' }).focus()
       // switch::REQ-002/AC-02, on the switch and on its label; the on track does not change
       const ring = castShadows(computed('box-shadow', 'inset 0 0 0 1px var(--primary)'))
       for (const target of [off.control, off.text]) {
@@ -199,23 +210,18 @@ test('track, knob, hover, focus and label follow the active theme in light and d
   }
 })
 
-test('keyboard focus outlines the track, in the knob colour while on, and pointer focus shows none', async () => {
+// components::REQ-001/AC-01: pointer focus shows no outline
+test('a click on the switch or on its label focuses it without an outline', async () => {
   const container = mount(<>
     <Switch label="Notifications" />
     <Switch label="Previews" defaultChecked />
   </>)
   const off = parts(container)
   const on = parts(container, 'Previews')
-  // components::REQ-001/AC-01, selection-look::REQ-007, switch::REQ-002/AC-03
-  await userEvent.tab()
-  expect(document.activeElement).toBe(off.control)
-  expect(keyboardFocus(off.control)).toEqual(shownFocus())
-  await userEvent.tab()
-  expect(document.activeElement).toBe(on.control)
-  expect(keyboardFocus(on.control)).toEqual(shownFocus(computed('color', 'var(--primary-foreground)')))
   await userEvent.click(off.control)
   expect(document.activeElement).toBe(off.control)
   expect(getComputedStyle(off.control).outlineStyle).toBe('none')
   await userEvent.click(on.text)
+  expect(document.activeElement).toBe(on.control)
   expect(getComputedStyle(on.control).outlineStyle).toBe('none')
 })

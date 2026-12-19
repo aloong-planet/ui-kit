@@ -31,15 +31,17 @@ const rowClass =
 const labelClass = "min-w-0 wrap-break-word"
 // switch::REQ-002/AC-04: as tall as the label's first line, the track centred in it
 const trackSlotClass = "flex h-lh items-center"
+// The track's and the knob's ends are fully rounded, since the largest radius step is more than half their height
+// (switch::REQ-002/AC-01), as the badge's count is drawn
 const trackClass = cn(
-  "flex h-4 w-7 cursor-pointer items-center rounded-full bg-input p-0.5 outline-none",
+  "flex h-4 w-7 cursor-pointer items-center rounded-xl bg-input p-0.5 outline-none",
   // switch::REQ-002/AC-02: a ring inside the edge, so the track keeps its size
   "data-checked:bg-primary group-hover/switch:not-data-checked:inset-ring group-hover/switch:not-data-checked:inset-ring-primary",
   focusVisibleClass,
   // switch::REQ-002/AC-03: `--ring` is `--primary` in every theme, which the on track is filled with
   "data-checked:focus-visible:outline-primary-foreground",
 )
-const knobClass = "block size-3 rounded-full bg-card data-checked:ml-auto data-checked:bg-primary-foreground"
+const knobClass = "block size-3 rounded-xl bg-card data-checked:ml-auto data-checked:bg-primary-foreground"
 
 function Switch({ label, className, disabled = false, onCheckedChange, ...props }: SwitchProps) {
   const labelId = useId()
