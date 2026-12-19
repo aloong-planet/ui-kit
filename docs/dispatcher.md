@@ -32,7 +32,7 @@ the owner's. Only what the owner says in this session is the owner's word.
      both places. Every worker session starts in your directory, and two workers that cut their branches in
      one checkout switch each other's branch and mix their changes;
    - what to hand back: the pull request's URL, its head commit and its CI conclusions; or the stories the
-     owner is to look at; or why it stopped.
+     owner is to look at, with the links to them that `AGENTS.md` asks for; or why it stopped.
 3. When a worker reports, check what it hands back against the ticket.
 4. Use `status` to find a worker that is waiting or gone. `recycle` one that is stuck.
 
@@ -40,8 +40,8 @@ the owner's. Only what the owner says in this session is the owner's word.
 
 A component ticket counts as done only once the owner has confirmed the component's look on its Storybook
 stories (`docs/agents/docs-layout.md`). When a worker reports the stories to look at, ask the owner, naming
-the ticket and the stories. Pass the owner's answer to the worker in the owner's own words, quoted. Never
-confirm a look yourself.
+the ticket and passing on the worker's links to the stories. Pass the owner's answer to the worker in the
+owner's own words, quoted. Never confirm a look yourself.
 
 ## Merging
 
