@@ -103,15 +103,17 @@ test('a form submits the selected value under the field\'s name', async () => {
 })
 
 // native-select::REQ-001/AC-05 with a form reset, as the browser's select resets: a field left to itself goes back to its
-// `defaultValue` and stays there when it renders again; a field holding the app's value keeps showing that value
+// `defaultValue` and stays there when it renders again; a field holding the app's value keeps showing that value; neither
+// reports the reset through `onValueChange`
 test.each([
   ['left to itself', undefined, 'Ireland'],
   ['holding the app\'s value', 'th', 'Thailand'],
 ] as const)('a form reset returns a field %s to the value it started from', async (_, value, label) => {
   const canvas = mount(<></>)
   const { entries, form, save } = submitted(canvas)
+  const reports: Country[] = []
   const view = () => form(<>
-    <NativeSelect<Country> {...country} {...(value ? { value } : { defaultValue: 'ie' })} name="country" />
+    <NativeSelect<Country> {...country} {...(value ? { value } : { defaultValue: 'ie' })} name="country" onValueChange={(next) => reports.push(next)} />
     <button type="reset">Reset</button>
   </>)
   rerender(view())
@@ -120,7 +122,7 @@ test.each([
   const reset = shown(fieldOf(canvas))
   rerender(view())
   await save()
-  expect({ reset, rendered: shown(fieldOf(canvas)), entries }).toEqual({ reset: label, rendered: label, entries: [[['country', value ?? 'ie']]] })
+  expect({ reset, rendered: shown(fieldOf(canvas)), entries, reports }).toEqual({ reset: label, rendered: label, entries: [[['country', value ?? 'ie']]], reports: ['nz'] })
 })
 
 // native-select::REQ-001/AC-05 with a disabled option as the value: the field shows it, and a form submits nothing for

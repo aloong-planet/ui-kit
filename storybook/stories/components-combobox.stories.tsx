@@ -4,7 +4,12 @@ import { Combobox } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
 
-export default { title: 'Components/Combobox', component: Combobox } satisfies Meta<typeof Combobox>
+export default {
+  title: 'Components/Combobox',
+  component: Combobox,
+  // The countries and the people are the stories' data, which the tests take as well, not stories
+  excludeStories: ['countries', 'people'],
+} satisfies Meta<typeof Combobox>
 
 type Story = StoryObj<typeof Combobox>
 

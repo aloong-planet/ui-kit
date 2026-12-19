@@ -17,9 +17,10 @@ beforeAll(async () => {
   browser = await chromium.launch()
 }, 60_000)
 
+// Closing the browser has outlasted vitest's default 10s hook timeout on a developer's machine; it gets the launch's 60s
 afterAll(async () => {
   await browser?.close()
-})
+}, 60_000)
 
 // A script that records the root element as it is when the parser reaches the script
 const recordRoot = `<script>
