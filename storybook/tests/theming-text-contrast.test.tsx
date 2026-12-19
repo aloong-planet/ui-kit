@@ -117,7 +117,7 @@ async function walkTabStops(container: HTMLElement, reached: (element: Element) 
 // theming::QR-001/AC-01 and the failure-mode entry on translucent grounds, measured on each text a story draws, at
 // rest, with each element that responds to the pointer under it, and with keyboard focus on each element Tab reaches. A
 // translucent ground is drawn over what is behind it on the page (`--background`).
-test.each(storyFiles)('every text the $name stories draw meets WCAG AA in every theme, mode and look', { timeout: 600_000 }, async ({ name, module }) => {
+test.each(storyFiles)('every text the $name stories draw meets WCAG AA in every theme, mode and look, but where theming::QR-001/AC-04 exempts it', { timeout: 600_000 }, async ({ name, module }) => {
   const stories = composeStories(module as never, preview) as Record<string, Run>
   const lines: string[] = []
   const playErrors: string[] = []
@@ -185,7 +185,7 @@ function drawn(token: string): RGB {
 const exemptPairs = new Set(['--primary on --background', '--primary on --muted', '--primary on --accent'])
 
 // theming::QR-001/AC-02, theming::QR-001/AC-03 and theming::QR-001/AC-04
-test('the text tokens meet WCAG AA on the grounds an app draws them on, in every theme, mode and look', () => {
+test('the text tokens meet WCAG AA on the grounds an app draws them on, in every theme, mode and look, but where theming::QR-001/AC-04 exempts them', () => {
   const lines: string[] = []
   for (const { theme, dark, look } of rootStates) {
     root.setAttribute('data-theme', theme)
