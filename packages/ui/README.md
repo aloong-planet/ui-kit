@@ -326,7 +326,9 @@ then `formatRange` writes the text shown and `thumbLabels` name the lower and th
 Dragging a thumb, or a press on the track, moves the nearer thumb and reports each value through `onValueChange`, then
 the final value once through `onValueCommit` when the pointer is released. The arrow keys move a thumb one step, Page
 Up and Page Down ten steps, Home and End to the bounds. In a range a thumb stops where it meets the other. With `name`,
-a form submits the value, a range as two values. A value outside the bounds is drawn held within them, with a console
+a form submits the value, a range as two values. A form reset takes the slider back to its `defaultValue`, or keeps
+showing your `value`, without calling `onValueChange` or `onValueCommit`; a reset your `onReset` cancels leaves it as
+it is. A value outside the bounds is drawn held within them, with a console
 warning in development. `disabled` mutes the whole slider; `className` sizes and places it.
 
 ## Comboboxes
