@@ -484,8 +484,9 @@ Applies to: every consumer. A document has at most one Toaster.
 - **A click outside an open select popup**: components::REQ-004/AC-05, components::REQ-004/AC-08.
 - **A `link` button given a size**: components::REQ-002/AC-04.
 - **A select whose options do not fit the window**: components::REQ-004/AC-02.
-- **A form reset**: a select left to itself goes back to its `defaultValue`, and a select holding the app's value keeps
-  showing it; neither reports a change through `onValueChange`. A reset the app cancels leaves the select as it is.
+- **A form reset**: a select left to itself goes back to its `defaultValue`, in what it shows and in what its form
+  holds as soon as the reset has run, as the browser's own inputs do; a select holding the app's value keeps showing
+  it; neither reports a change through `onValueChange`. A reset the app cancels leaves the select as it is.
 - **Keyboard focus leaving a tooltip's trigger while the pointer rests on the trigger or on the tooltip**: the tooltip
   stays open until the pointer has left both (components::REQ-008/AC-01, components::REQ-008/AC-03).
 - **A tooltip's trigger inside a container whose rules select its children**, such as Tailwind's `space-x-*`,
@@ -560,10 +561,13 @@ Applies to: every consumer. A document has at most one Toaster.
   entry points test `process.env.NODE_ENV`, leaving it for the app's bundler to replace, and the kit's build leaves it
   as written, so the check reaches what apps import unchanged and is settled by the app's bundler. Rejected: no
   warning, which leaves the value's mismatch invisible; and a warning in production builds.
-- **A segmented control in a form submits nothing under its name for such a value** (components::REQ-016/AC-06): no
-  radio is checked, and a native radio group and Base UI's radio group both submit nothing when no radio is checked;
-  submitting a value that no radio shows would make the form disagree with the screen. Rejected: a hidden input
-  carrying the app's value.
+- **The select takes part in forms** (components::REQ-004/AC-11), as a native `<select>` does, reset included, and as
+  the kit's segmented control, native select and combobox do. Rejected: a select outside forms, whose value an app carries
+  in a hidden input of its own.
+- **A segmented control or a select in a form submits nothing under its name for such a value**
+  (components::REQ-016/AC-06): nothing shows as selected, and a native radio group with no radio checked and a native
+  `<select>` with no option selected both submit nothing; submitting a value that nothing on the screen shows would
+  make the form disagree with the screen. Rejected: submitting the app's value.
 - **The tabs render their panels.** Each tab is linked to the panel it shows, so a screen reader announces which
   content a tab controls, and the selected `page` tab joins its panel. Rejected: a row of tabs
   only, the app switching the content below it, which leaves the tabs unlinked to what they switch.
@@ -598,11 +602,10 @@ Applies to: every consumer. A document has at most one Toaster.
 - **The confirm dialog ignores clicks on the scrim.** A confirm dialog is closed by a choice, so a stray
   click beside it cannot dismiss the question. Rejected: cancelling on a scrim click.
 - **Starting from the Mira style.** It is shadcn/ui's style for dense interfaces and the closest to the kit's
-  scale (its default button is 28px tall with 12px text, against the kit's `default` controls, 28px tall with
-  12.5px text). Rejected: Nova (32px, 14px text) and Vega (36px, 14px text), both further from it.
+  scale (its default button is 28px tall with 12px text). Rejected: Nova (32px, 14px text) and Vega (36px, 14px text), both further from it.
 - **The tooltip opens with no delay, and a click on its trigger closes it.** It shows as soon as
   the pointer reaches its trigger, as shadcn/ui's tooltip does; once the trigger is clicked, the click's own result
-  takes over from the hint, which is Base UI's default (`closeOnClick`), kept by shadcn/ui's tooltip. Rejected: Base
+  takes over from the hint, as in shadcn/ui's tooltip. Rejected: Base
   UI's 600ms delay, and a tooltip that stays open on a click.
 - **The pointer can move onto an open tooltip without it closing** (components::REQ-008/AC-03). WCAG 2.1 SC 1.4.13
   (AA) asks that content shown on hover can be reached by the pointer without disappearing; while open, a tooltip
@@ -610,7 +613,7 @@ Applies to: every consumer. A document has at most one Toaster.
   disappears when the pointer moves onto it.
 - **The tooltip has no arrow, and neither the tooltip nor a toast moves as it appears or leaves.** The kit's floating
   surfaces share one form, and the select popup has neither; shadcn/ui's motion classes come from `tw-animate-css`,
-  which the kit does not depend on. Base UI ships the arrow as a separate, optional part (`Tooltip.Arrow`). Rejected:
+  which the kit does not depend on. Rejected:
   shadcn/ui's arrow and its fade and zoom, and an option for an arrow, for which no general need has been shown.
 - **One warning line, passed apart from the tooltip's text.** The caller never styles a line itself, and a tooltip
   stays a short description rather than a layout of its own. Rejected: several lines, any of them markable as a
@@ -648,7 +651,7 @@ Applies to: every consumer. A document has at most one Toaster.
   through `onOpenChange(false)`: Esc, a scrim click and the close button for the drawer, Esc and cancel for the
   confirm dialog. The confirming action is reported through `onConfirm`, called once, before the dialog reports
   closing. A drawer or a confirm dialog is opened by the app's own logic — an action on a row, a menu item, a
-  shortcut — and one controlled pair, as in Base UI's dialogs and the kit's Select, covers every one of them; focus
+  shortcut — and one controlled pair covers every one of them; focus
   returns to whatever had it when it opened, as the WAI-ARIA dialog pattern asks. Rejected: a trigger part beside
   the controlled props, which gives two ways of opening the same thing.
 - **When the element that opened a drawer or a confirm dialog is gone, the kit moves focus only where it knows the
@@ -678,9 +681,7 @@ Applies to: every consumer. A document has at most one Toaster.
 - **The floating surfaces stand in a fixed order** (components::REQ-001/AC-06): tooltips in front, then toasts, then
   select popups, drawers and confirm dialogs, among which the one opened last is in front. A toast reports what the
   user has just done, often from inside a drawer or a dialog, and the Toaster mounts before them; a tooltip is
-  short-lived and anchored to what the pointer or focus is on, so it stays readable over a toast. MUI's and Chakra UI's
-  z-index scales order them the same way (MUI: drawer 1200, modal 1300, snackbar 1400, tooltip 1500; Chakra UI:
-  overlay 1300, modal 1400, popover 1500, toast 1700, tooltip 1800). Rejected: one level for every surface, under which
+  short-lived and anchored to what the pointer or focus is on, so it stays readable over a toast. Rejected: one level for every surface, under which
   a toast raised from an open drawer or dialog is drawn under it; and raising only the toasts, which puts a toast over
   a tooltip.
 - **One floating shadow, `--shadow-pop`, for every floating surface.** Rejected: a shadow per kind of

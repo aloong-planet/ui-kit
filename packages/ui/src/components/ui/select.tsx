@@ -1,8 +1,9 @@
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 import { Check, ChevronDown } from "lucide-react"
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useCloseOnOutsideScroll } from "../../hooks/use-close-on-outside-scroll"
+import { useFormReset } from "../../hooks/use-form-reset"
 import { useValueNoneOfOptionsWarning } from "../../hooks/use-value-none-of-options-warning"
 import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
 import {
@@ -81,22 +82,10 @@ export function SelectControl<V extends string>({
   })
   const current = value ?? selected
   useValueNoneOfOptionsWarning("Select", current, values)
-  // components, Failure modes and boundaries, "A form reset": Base UI's select does not listen for a reset of its form,
-  // so a select left to itself goes back to its `defaultValue` here, reporting nothing; one holding the app's value
-  // keeps it. The reset reaches this listener on the form before React hands it to the app's `onReset`, so whether the
-  // app cancelled it is read once the event has passed through every listener
+  // components, Failure modes and boundaries, "A form reset": a select left to itself goes back to its `defaultValue`,
+  // reporting nothing; one holding the app's value keeps it
   const triggerRef = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    const form = triggerRef.current?.closest("form")
-    if (value !== undefined || !form) return
-    const reset = (event: Event) => {
-      setTimeout(() => {
-        if (!event.defaultPrevented) setSelected(defaultValue)
-      })
-    }
-    form.addEventListener("reset", reset)
-    return () => { form.removeEventListener("reset", reset) }
-  })
+  useFormReset(() => triggerRef.current?.closest("form"), value === undefined, () => { setSelected(defaultValue) })
   const [open, setOpen] = useState(false)
   const popupRef = useRef<HTMLDivElement>(null)
   // A scroll outside the open popup closes it; a scroll of its own list does not

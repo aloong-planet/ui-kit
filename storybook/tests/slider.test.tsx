@@ -179,8 +179,8 @@ test.each([
 })
 
 // slider::REQ-001/AC-08 with a form reset (slider, Failure modes and boundaries): a slider left to itself goes back to
-// its `defaultValue`, by the reset button or the form's `reset()`, and stays there when it renders again; a slider
-// holding the app's value keeps showing it; neither reports the reset
+// its `defaultValue`, by the reset button or the form's `reset()`, at once, as the browser's own inputs do, and stays
+// there when it renders again; a slider holding the app's value keeps showing it; neither reports the reset
 const resetBy = {
   button: (container: HTMLElement) => userEvent.click(within(container).getByRole('button', { name: 'Reset' })),
   script: (container: HTMLElement) => { container.querySelector('form')?.reset() },
@@ -212,8 +212,9 @@ test.each([
   await resetBy[by](container)
   // The label's line: the label and the app's text
   const line = () => within(container).getByText('Level').parentElement?.textContent
-  // The slider takes the reset once the event has passed the app's listeners
-  await expect.poll(() => ({ values: valuesOf(container), line: line() })).toEqual({ values, line: `Level${text}` })
+  // What the slider shows and what its form holds as soon as the reset has run, as the browser's own inputs do
+  const sent = () => [...new FormData(container.querySelector('form') ?? undefined)]
+  expect({ values: valuesOf(container), line: line(), sent: sent() }).toEqual({ values, line: `Level${text}`, sent: expected })
   rerender(view(held))
   await save()
   expect({ rendered: valuesOf(container), entries, unreported: reports.length === moved.length && moved.length > 0 })

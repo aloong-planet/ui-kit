@@ -257,18 +257,23 @@ test.for(everyRowWay)('%s given as %s a value none of its options selects the on
   })
 })
 
-// components::REQ-016/AC-06 on a segmented control in a form; given one of its options, the form's data holds that
-// option
-test.for([
-  ['nope', []],
-  ['b', ['b']],
-] as const)('a segmented control in a form given the value %s holds %j under its name', ([value, entries]) => {
-  const canvas = mount(
-    <form>
-      <SegmentedControl aria-label="Fruit" name="fruit" options={fruits} value={value} />
-    </form>,
-  )
-  const form = canvas.querySelector('form')
-  if (!form) throw new Error('no form')
-  expect(new FormData(form).getAll('fruit')).toEqual(entries)
+// components::REQ-016/AC-06 on a select and a segmented control in a form; given one of its options, the form's data
+// holds that option
+const named = {
+  Select: (props: Given) => <Select aria-label="Fruit" name="fruit" options={fruits} {...props} />,
+  SegmentedControl: (props: Given) => <SegmentedControl aria-label="Fruit" name="fruit" options={fruits} {...props} />,
+}
+test.for((['Select', 'SegmentedControl'] as const).flatMap((name) => ways.flatMap((way) => [
+  [name, way, 'nope', []],
+  [name, way, 'b', ['b']],
+] as const)))('a %s in a form given as %s the value %s holds %j under its name', ([name, way, value, entries]) => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+  try {
+    const canvas = mount(<form>{named[name](given(way, value))}</form>)
+    const form = canvas.querySelector('form')
+    if (!form) throw new Error('no form')
+    expect(new FormData(form).getAll('fruit')).toEqual(entries)
+  } finally {
+    warn.mockRestore()
+  }
 })

@@ -101,7 +101,7 @@ has the kit's components start, and follows the shared requirements of [componen
   autocomplete; an app that accepts any text uses a [text field](text-field.md). Rejected: free text in the combobox.
 - **One item or several.** shadcn/ui's combobox and Base UI's offer both, the several shown as removable chips.
   Rejected: one item only.
-- **A visible label, unlike the select.** The combobox is a field in a form, as the [text field](text-field.md) is,
+- **A visible label, unlike the select.** The combobox is a field one types in, as the [text field](text-field.md) is,
   where the label above it says what to type. Rejected: a name by `aria-label` alone, as the select's.
 - **The texts are the app's**: the empty-list text, and each chip's remove button name, which Base UI asks for and does
   not provide (components::CON-001).
