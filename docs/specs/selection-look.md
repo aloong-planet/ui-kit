@@ -92,9 +92,9 @@ The selected day of [date-picker::REQ-006/AC-06](date-picker.md) casts a `--prim
 ### selection-look::REQ-007 Keyboard focus in the glass look (direct acceptance)
 
 Applies to: every element that shows keyboard focus by [components::REQ-001/AC-01](components.md), and the search box,
-the text field, the text area and the combobox's field while focused. In the `glass` look the element also casts a
-glow: a 1px `--primary` ring at 22% against its edge and an `18px` blur spread `2px` of `--primary` at 30% (40% in
-dark).
+the text field, the text area, the combobox's field and the native select while focused. In the `glass` look the
+element also casts a glow: a 1px `--primary` ring at 22% against its edge and an `18px` blur spread `2px` of
+`--primary` at 30% (40% in dark).
 
 ### selection-look::REQ-008 Tonal buttons
 
