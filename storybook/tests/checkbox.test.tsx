@@ -10,7 +10,7 @@ import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as groupStories from '../stories/components-checkbox-group.stories'
 import * as stories from '../stories/components-checkbox.stories'
-import { computed } from '../stories/support/computed'
+import { colour, computed } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { nameOf, submitted } from './support/form'
@@ -363,7 +363,6 @@ test('box, check, dash, hover, focus, labels, group spacing and the error follow
   const required = within(container).getByRole('group', { name: 'Required' })
   const invalidOff = parts(container, 'Yes')
   const invalidOn = parts(container, 'No')
-  const colour = (token: string) => computed('color', `var(${token})`)
   const border = (element: Element) => getComputedStyle(element).borderTopColor
   for (const theme of ['purple', 'blue', 'amber'] as const) {
     for (const mode of ['light', 'dark'] as const) {

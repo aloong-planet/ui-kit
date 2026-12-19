@@ -16,6 +16,7 @@ export {
 } from './components/ui/card'
 export { Checkbox, CheckboxGroup, type CheckboxGroupProps, type CheckboxProps } from './components/ui/checkbox'
 export { Collapsible, type CollapsibleProps } from './components/ui/collapsible'
+export { Combobox, type ComboboxProps } from './components/ui/combobox'
 export { ConfirmDialog, type ConfirmDialogProps } from './components/ui/confirm-dialog'
 export { DatePicker, type DatePickerProps } from './components/ui/date-picker'
 export { Drawer, type DrawerProps } from './components/ui/drawer'

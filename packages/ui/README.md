@@ -329,6 +329,50 @@ Up and Page Down ten steps, Home and End to the bounds. In a range a thumb stops
 a form submits the value, a range as two values. A value outside the bounds is drawn held within them, with a console
 warning in development. `disabled` mutes the whole slider; `className` sizes and places it.
 
+## Comboboxes
+
+```tsx
+import { Combobox } from '@aloong-planet/ui'
+
+<Combobox
+  label={dict.country}
+  emptyText={dict.noCountryMatches}
+  name="country"
+  groups={[
+    { heading: dict.europe, options: [{ value: 'fi', label: dict.finland }, { value: 'is', label: dict.iceland }] },
+    { heading: dict.asiaPacific, options: [{ value: 'nz', label: dict.newZealand }] },
+  ]}
+  value={country}
+  onValueChange={setCountry}
+  error={countryError}
+/>
+
+<Combobox
+  multiple
+  label={dict.notify}
+  emptyText={dict.noOneMatches}
+  removeLabel={(name) => dict.remove(name)}
+  options={people}
+  defaultValue={['ana']}
+/>
+```
+
+Use a combobox when the person chooses from a list too long to scan and finds the item by typing part of its name. Only
+items on the list can be chosen; for free text use a text field. `label` is required: it stands above the field and
+names it, so it takes no `aria-label`. `emptyText` is required and shows in the popup when nothing matches what was
+typed. Typing filters the items by their labels, ignoring case and accents, and keeps each group's heading while one of
+its items shows; Down Arrow, a click on the field or on its chevron opens the full list. The arrow keys move a highlight
+with the focus staying in the field, Enter or a click chooses, and Esc closes the popup leaving the choice as it was.
+
+One item is chosen at a time: `value` is the chosen item's value or `null`, and choosing reports it through
+`onValueChange`. Leaving the field shows the chosen item's label again, so text that names no item is dropped; deleting
+all the text and leaving chooses nothing and reports `null`. With `multiple`, the value is an array and each chosen item
+shows as a chip in the field; choosing a chosen item again removes it, as does its chip's remove button, which
+`removeLabel` names from the item's label, or Backspace in an empty field for the last chip. A value none of the items
+holds is kept as you passed it and shows nothing. With `name`, a form submits each chosen value under that name, and
+nothing when none is chosen. `error` shows your message under the field and marks it invalid; `disabled` mutes the whole
+combobox; `className` sizes and places it.
+
 ## Text fields
 
 ```tsx
@@ -392,7 +436,8 @@ adding up to `length`. `characters` is `"digits"` by default, or `"letters-and-d
 Typing fills a slot and moves on, Backspace steps back, and pasting fills the slots from the focused one. Every change
 reports the code through `onValueChange`, and `onComplete` is called when the code reaches `length` characters. The
 first slot offers itself to the system's autofill as a one-time code, unless you pass another `autoComplete`. With
-`name`, a form submits the code; it does not submit while the field holds part of a code. `error` shows your message
+`name`, a form submits the code. Whether or not it has a `name`, the field stops the form it is in from submitting while
+it holds part of a code: the browser's own validation stops it and puts the focus back in the slots. `error` shows your message
 under the slots and marks every slot invalid; `disabled` mutes the whole field.
 
 ## Date pickers

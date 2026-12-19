@@ -9,7 +9,7 @@ import { within } from 'storybook/test'
 import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import '../.storybook/preview'
-import { computed } from '../stories/support/computed'
+import { colour, computed } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
 import { focusFrom, focusGlow, shownGlow } from './support/focus'
 import { submitted } from './support/form'
@@ -28,7 +28,6 @@ const rowOf = (container: HTMLElement) => {
 const slotsOf = (container: HTMLElement) => [...rowOf(container).querySelectorAll('input')]
 const shown = (container: HTMLElement) => slotsOf(container).map((slot) => slot.value)
 const focusedSlot = (container: HTMLElement) => slotsOf(container).indexOf(document.activeElement as HTMLInputElement)
-const colour = (token: string) => computed('color', `var(${token})`)
 
 // The browser's paste event on the focused slot, carrying `text` as the clipboard's plain text
 function paste(text: string) {
@@ -212,6 +211,22 @@ test('a form submits the code under the field\'s name, an empty value for no cod
   await userEvent.keyboard('1920')
   await save()
   expect({ partial, entries }).toEqual({ partial: { entries: 1, focused: true }, entries: [[['code', '']], [['code', '481920']]] })
+})
+
+// The boundary of a form submitted with part of a code, for a field without `name`: it still stops the submission, and
+// a whole code lets the form submit, sending nothing for the field
+test('a field without a name stops its form while the code is partial and lets it submit once the code is whole', async () => {
+  const canvas = mount(<></>)
+  const { entries, form, save } = submitted(canvas)
+  rerender(form(<OtpField {...code} />))
+  await userEvent.click(slotsOf(canvas)[0])
+  await userEvent.keyboard('48')
+  await save()
+  const partial = { entries: entries.length, focused: focusedSlot(canvas) >= 0 }
+  await userEvent.click(slotsOf(canvas)[2])
+  await userEvent.keyboard('1920')
+  await save()
+  expect({ partial, entries }).toEqual({ partial: { entries: 0, focused: true }, entries: [[]] })
 })
 
 // otp-field::REQ-001/AC-09 and text-field::REQ-002/AC-02: the message in a polite region there before it, every slot

@@ -26,3 +26,7 @@ export const focusOnFillClass = "focus-visible:outline-current"
 /** The glow of a field while it has the focus, from the keyboard or the pointer; its border shows the focus itself */
 export const fieldFocusClass =
   "focus:[--tw-ring-offset-shadow:var(--shadow-focus)] focus:[box-shadow:var(--tw-inset-shadow,0_0_transparent),var(--tw-inset-ring-shadow,0_0_transparent),var(--shadow-focus),var(--tw-ring-shadow,0_0_transparent),var(--tw-shadow,0_0_transparent)]"
+
+/** The glow of a field's box while the input inside it has the focus, as `fieldFocusClass` draws it on a field */
+export const fieldFocusWithinClass =
+  "focus-within:[--tw-ring-offset-shadow:var(--shadow-focus)] focus-within:[box-shadow:var(--tw-inset-shadow,0_0_transparent),var(--tw-inset-ring-shadow,0_0_transparent),var(--shadow-focus),var(--tw-ring-shadow,0_0_transparent),var(--tw-shadow,0_0_transparent)]"

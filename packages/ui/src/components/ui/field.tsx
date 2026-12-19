@@ -38,11 +38,13 @@ type FieldProps = {
   error?: string
   className?: string
   id?: string
+  // The label's id, for a control that also names itself by `aria-labelledby`
+  labelId?: string
   children: (control: FieldControlProps) => ReactNode
 }
 
 /** A label above the control and the app's message under it, the control rendered by `children` */
-export function Field({ label, error, className, id, children }: FieldProps) {
+export function Field({ label, error, className, id, labelId, children }: FieldProps) {
   const generatedId = useId()
   const controlId = id ?? `${generatedId}field`
   const messageId = `${generatedId}message`
@@ -50,7 +52,7 @@ export function Field({ label, error, className, id, children }: FieldProps) {
   const invalid = Boolean(error)
   return (
     <div className={cn(rootClass, className)}>
-      <label htmlFor={controlId} className={labelClass}>
+      <label id={labelId} htmlFor={controlId} className={labelClass}>
         {label}
       </label>
       {children({
