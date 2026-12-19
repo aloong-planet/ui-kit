@@ -39,6 +39,9 @@ pnpm --filter @aloong-planet/ui-storybook exec playwright install chromium
 | `pnpm test` | Runs both packages' tests with Vitest, in Node and in headless Chromium; every story runs as a test |
 | `pnpm --filter @aloong-planet/ui-storybook build-storybook` | Builds a static Storybook into `storybook/storybook-static` |
 
+When Storybook stops with an error under `pnpm dev`, it leaves its debug log in `storybook/.logs/debug-storybook.log`,
+which Git ignores.
+
 Keep each README inventory in a single top-level Markdown paragraph. In the component spec, the check reads
 members from the first column of each top-level inventory table. Keep each size or variant table under its component heading.
 
