@@ -260,6 +260,36 @@ value none of the options has is kept as you passed it. With `name`, a form subm
 `disabled` mutes a box, a whole group, or one option; `className` places it, and long labels and messages wrap within
 the width it is given.
 
+## Radio groups
+
+```tsx
+import { RadioGroup } from '@aloong-planet/ui'
+
+<RadioGroup
+  label={dict.plan}
+  name="plan"
+  options={[
+    { value: 'starter', label: dict.starter },
+    { value: 'team', label: dict.team },
+  ]}
+  value={plan}
+  onValueChange={setPlan}
+  error={planError}
+/>
+```
+
+Use a radio group for a question with a few answers, of which the person chooses exactly one. `label` is required: it
+stands above the answers and names the group, so it takes no `aria-label`. No answer is chosen until the person chooses
+one, unless you pass `value` or `defaultValue`; `value` is `null` while none is chosen, and once an answer is chosen
+nothing in the group returns it to none. A click on an answer or its label, an arrow key, or Space on the focused answer
+chooses it and reports its value through `onValueChange`; choosing the chosen answer again reports nothing. Tab enters
+the group on the chosen answer, or on the first enabled one. A value none of the options has is kept as you passed it,
+with no answer shown as chosen. With `name`, a form submits the chosen value under that name.
+
+Answers stack; `orientation="horizontal"` puts them in a row that wraps. `error` shows your message under the answers,
+marks the group invalid and draws every unchosen answer with the error border. `disabled` mutes the whole group, or one
+option; `className` places it, and long labels and messages wrap within the width it is given.
+
 ## Text fields
 
 ```tsx

@@ -13,8 +13,6 @@ find an answer chosen for them before they have answered.
 
 `RadioGroup` is a labelled list of answers, one of which can be chosen, with the app's error message under it.
 
-> Pending: the package root does not yet export `RadioGroup`.
-
 ## Functional Requirements
 
 ### radio-group::REQ-001 The group and its answers
@@ -61,7 +59,9 @@ find an answer chosen for them before they have answered.
   label, 6px above the answers; stacked answers stand 8px apart, and answers in a row 16px apart, rows 8px apart; the
   message is drawn as that criterion draws a field's message, 6px below the answers.
 - radio-group::REQ-002/AC-05: While the group is marked invalid, every answer that is not chosen has an
-  `--error-foreground` border.
+  `--error-foreground` border. Under the pointer, on the circle or on its label, that border is 2px of
+  `--error-foreground` drawn inside the circle, so the circle keeps its size, in place of radio-group::REQ-002/AC-01's
+  `--primary`.
 
 ## Failure modes and boundaries
 
@@ -70,7 +70,8 @@ find an answer chosen for them before they have answered.
   (radio-group::REQ-001/AC-05), and a form submits nothing under the group's name.
 - **Every answer disabled, or a group with no options**: the group label and any message show, and Tab passes the group
   by.
-- **The chosen answer disabled by the app**: it stays chosen and shows the muted look; the arrow keys skip it.
+- **The chosen answer disabled by the app**: it stays chosen and shows the muted look; Tab reaches the first enabled
+  answer as when none is chosen (radio-group::REQ-001/AC-05), and the arrow keys skip it.
 
 ## Implementation Decisions
 
@@ -87,6 +88,9 @@ has the kit's components start, and follows the shared requirements of [componen
 - **Answers are stacked unless the caller asks for a row**, as GOV.UK offers inline radios beside the stacked ones.
 - **A chosen answer is filled with `--primary`**, as a ticked checkbox is ([checkbox](checkbox.md), Implementation
   Decisions).
+- **Under the pointer, an invalid group's unchosen circle thickens its error border** (radio-group::REQ-002/AC-05), as
+  an invalid checkbox group's unticked box does ([checkbox::REQ-003/AC-06](checkbox.md)), so the two read alike in one
+  form. Rejected: `--primary`, which hides the error under the pointer; and no change, as shadcn/ui's Mira radio.
 
 ## Out of Scope
 
