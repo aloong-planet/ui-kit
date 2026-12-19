@@ -1,6 +1,6 @@
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 import { cn } from "cn"
-import { useEffect, useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { focusVisibleWithinClass } from "../../lib/focus"
 import { fieldLabelClass } from "./field"
 
@@ -122,16 +122,22 @@ function Slider<V extends number | Pair>(props: SliderProps<V>) {
   const shown = held(given, min, bounded ? max : min)
   const range = typeof shown !== "number"
   // The highest value a person can reach: the last whole step from `min` not above `max` (slider, Failure modes and
-  // boundaries), where Base UI's End and a press at the end give `max` itself
-  const reachable = min + Math.floor((top - min) / step + 1e-9) * step
+  // boundaries), where Base UI's End and a press at the end give `max` itself. Rounded to 12 places, as Base UI rounds
+  // its own values, so that a fractional step gives 0.9 rather than 0.8999999999999999.
+  const reachable = Number((min + Math.floor((top - min) / step + 1e-9) * step).toFixed(12))
   const capped = (number: number) => Math.min(number, reachable)
   const report = (next: number | readonly number[]) =>
     (range ? pairOf(next).map(capped) : capped(next as number)) as Reported<V>
-  // slider, Failure modes and boundaries: from two thumbs at one value, a drag moves the thumb on the side the pointer
-  // moves towards. Base UI's "swap" lets the pressed thumb trade places with the other as it passes; it is used only
-  // while a press starts on thumbs at one value, so that a thumb otherwise stops where it meets the other
-  // (slider::REQ-001/AC-06).
-  const [pressedTogether, setPressedTogether] = useState(false)
+  // Whether a move has been reported since the last commit: a key that moves nothing reports through neither callback
+  // (slider::REQ-001/AC-05), where Base UI commits the value it would have set
+  const changed = useRef(false)
+  // slider, Failure modes and boundaries: from two thumbs at one value, a press or a drag moves the thumb on the side
+  // the pointer moves towards. Base UI's "swap" lets the pressed thumb trade places with the other as it passes, and it
+  // reads the behaviour when the press starts, before any handler of the press runs; so the swap is on while the
+  // thumbs are drawn at one value, and off from the first move until the press ends, so that the moved thumb stops
+  // where it meets the other again (slider::REQ-001/AC-06). The keys never swap the thumbs.
+  const [parted, setParted] = useState(false)
+  const together = range && shown[0] === shown[1] && !parted
   const text = range ? (formatRange?.(shown) ?? "") : formatValue(shown)
   const thumbs = range ? [0, 1] : [0]
   return (
@@ -143,7 +149,7 @@ function Slider<V extends number | Pair>(props: SliderProps<V>) {
       // slider::REQ-001/AC-05: ten steps, so that the large step is a whole number of steps
       largeStep={step * 10}
       // slider::REQ-001/AC-06
-      thumbCollisionBehavior={pressedTogether ? "swap" : "none"}
+      thumbCollisionBehavior={together ? "swap" : "none"}
       thumbAlignment={"edge"}
       name={name}
       disabled={disabled}
@@ -151,16 +157,16 @@ function Slider<V extends number | Pair>(props: SliderProps<V>) {
       onValueChange={(next) => {
         const reported = report(next)
         if (!bounded || sameValue(reported, shown)) return
+        changed.current = true
+        setParted(true)
         if (props.value === undefined) setUncontrolled(reported)
         onValueChange?.(reported)
       }}
-      onPointerDown={() => {
-        if (!range || shown[0] !== shown[1]) return
-        setPressedTogether(true)
-        document.addEventListener("pointerup", () => setPressedTogether(false), { once: true })
-      }}
       onValueCommitted={(next) => {
-        if (bounded) onValueCommit?.(report(next))
+        setParted(false)
+        if (!changed.current) return
+        changed.current = false
+        onValueCommit?.(report(next))
       }}
       className={cn(rootClass, disabled && mutedClass, className)}
     >

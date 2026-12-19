@@ -51,6 +51,22 @@ export const RangeAtOneValue: Story = {
   },
 }
 
+// slider::REQ-002/AC-04: the look of keyboard focus, for the owner to confirm. Focus moved by a script shows the
+// keyboard's outline when no pointer has been used on the page.
+export const KeyboardFocus: Story = {
+  render: () => <Slider label="Volume" formatValue={percent} defaultValue={40} />,
+  play: ({ canvas }) => {
+    canvas.getByRole('slider', { name: 'Volume' }).focus()
+  },
+}
+
+export const RangeKeyboardFocus: Story = {
+  render: () => <Slider label="Price" formatValue={dollars} formatRange={span} thumbLabels={priceThumbs} min={0} max={1000} step={10} defaultValue={[120, 480]} />,
+  play: ({ canvas }) => {
+    canvas.getByRole('slider', { name: 'Highest price' }).focus()
+  },
+}
+
 export const Disabled: Story = {
   render: () => <Slider label="Volume" formatValue={percent} defaultValue={40} disabled />,
   play: async ({ canvas }) => {

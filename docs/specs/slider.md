@@ -25,13 +25,15 @@ app's words.
   marking a range: `value` shows the value the app passes, and `defaultValue` sets the initial value only. One of the
   two is required, and passing both fails the type check.
 - slider::REQ-001/AC-03: `min?: number` (0 by default), `max?: number` (100 by default) and `step?: number` (1 by
-  default) bound the value; every value the slider reports is `min` plus a whole number of steps, within the bounds.
+  default) bound the value; every value the slider reports is `min` plus a whole number of steps, within the bounds,
+  with no more decimal places than `min` and `step` have.
 - slider::REQ-001/AC-04: Dragging a thumb, or a press on the track, which moves the nearer thumb to that point,
   reports each new value through `onValueChange?: (value) => void` while it moves, and the final value once, when the
   pointer is released, through `onValueCommit?: (value) => void`. The value reported has the shape of the value
   passed.
 - slider::REQ-001/AC-05: With a thumb focused, the arrow keys move it one step (Right and Up increase it), Page Up and
-  Page Down ten steps, and Home and End to `min` and `max`; each key press reports through both callbacks once.
+  Page Down ten steps, and Home and End to `min` and `max`; each key press that moves the thumb reports through both
+  callbacks once, and one that moves it nowhere reports through neither.
 - slider::REQ-001/AC-06: In a range, a thumb stops where it meets the other: the first value never exceeds the second,
   and movement past the other thumb is ignored.
 - slider::REQ-001/AC-07: `formatValue: (value: number) => string` is required. With one thumb, its result for the
@@ -70,8 +72,9 @@ app's words.
   nothing. The first move the person makes reports a value that meets slider::REQ-001/AC-03 and slider::REQ-001/AC-06.
 - **A step that does not divide the span** (`max - min` not a whole number of steps): the highest value reachable is
   the last step below `max`, and End moves there.
-- **Two thumbs at the same value**: a press on them, or a drag starting there, moves the thumb on the side the pointer
-  moves towards.
+- **Two thumbs at the same value**: a press on the track moves the thumb on the side of the press to it, and a press on
+  the thumbs, or a drag starting there, moves the thumb on the side the pointer first moves towards; from then on that
+  thumb stops where it meets the other (slider::REQ-001/AC-06).
 
 ## Implementation Decisions
 

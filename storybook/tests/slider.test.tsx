@@ -3,12 +3,19 @@
 import { Slider, ThemeProvider, type Mode, type Theme } from '@aloong-planet/ui'
 import { within } from 'storybook/test'
 import { afterEach, expect, test, vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { commands, userEvent } from 'vitest/browser'
 import '../.storybook/preview'
 import { computed } from '../stories/support/computed'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { submitted } from './support/form'
 import { mount, rerender, unmount } from './support/mount'
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    dragThumb(label: string, offsets: number[], release: boolean): Promise<void>
+    releasePointer(): Promise<void>
+  }
+}
 
 afterEach(() => {
   unmount()
@@ -281,16 +288,20 @@ test('a press on a thumb focuses it without an outline', async () => {
   expect(getComputedStyle(thumbOf(input)).outlineStyle).toBe('none')
 })
 
-// slider::REQ-002/AC-03: 2px while dragged
-test('a thumb\'s border is 2px while it is dragged', async () => {
+// slider::REQ-002/AC-03: 2px while dragged, read with the pointer held 60px past the track's end, off the thumb, which
+// stops at max, so that the border under the pointer plays no part
+test('a thumb\'s border is 2px while it is dragged, with the pointer off it', async () => {
   const container = await show(<Slider label="Volume" formatValue={percent} defaultValue={40} />)
   const thumb = thumbOf(inputs(container)[0])
-  const widths: string[] = []
-  const watch = new MutationObserver(() => widths.push(getComputedStyle(thumb).borderTopWidth))
-  watch.observe(thumb, { attributes: true, attributeFilter: ['data-dragging'] })
-  await drag(inputs(container)[0], pointAt(container, 0.8))
-  watch.disconnect()
-  expect(widths[0]).toBe('2px')
+  const from = thumb.getBoundingClientRect()
+  const past = controlOf(container).getBoundingClientRect().right + 60 - (from.left + from.width / 2)
+  try {
+    await commands.dragThumb('Volume', [past], false)
+    expect([valuesOf(container), thumb.matches(':hover'), getComputedStyle(thumb).borderTopWidth]).toEqual([[100], false, '2px'])
+  } finally {
+    await commands.releasePointer()
+  }
+  expect(getComputedStyle(thumb).borderTopWidth).toBe('1px')
 })
 
 // The boundary "A value outside the bounds, a range whose first value exceeds its second, or min not below max"
@@ -327,12 +338,28 @@ test('the first move from a value held within the bounds reports a value within 
 })
 
 // The boundary "A step that does not divide the span"
-test('with a step that does not divide the span, End reaches the last step below max', async () => {
+test('with a step that does not divide the span, End reaches the last step below max, and from there no key reports', async () => {
   const reports: number[] = []
-  const container = await show(<Slider label="Volume" formatValue={percent} defaultValue={0} max={10} step={3} onValueChange={(value) => reports.push(value)} />)
+  const commits: number[] = []
+  const container = await show(<Slider label="Volume" formatValue={percent} defaultValue={0} max={10} step={3} onValueChange={(value) => reports.push(value)} onValueCommit={(value) => commits.push(value)} />)
   inputs(container)[0].focus()
   await userEvent.keyboard('{End}')
-  expect([reports, valuesOf(container)]).toEqual([[9], [9]])
+  await userEvent.keyboard('{End}{ArrowRight}')
+  expect([reports, commits, valuesOf(container)]).toEqual([[9], [9], [9]])
+})
+
+// slider::REQ-001/AC-03 with a fractional step: every value is a whole number of steps, written as the step writes it
+test('with a fractional step, the keys reach the last step as the step writes it, and the value submitted agrees', async () => {
+  const reports: number[] = []
+  const container = mount(<></>)
+  const { entries, form, save } = submitted(container)
+  rerender(form(<Slider label="Volume" name="volume" formatValue={(value) => `level ${value}`} defaultValue={0} max={0.9} step={0.3} onValueChange={(value) => reports.push(value)} />))
+  await within(container).findAllByRole('slider')
+  inputs(container)[0].focus()
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{Home}{End}')
+  expect([reports, within(container).getByText(/^level/).textContent]).toEqual([[0.3, 0.6, 0.9, 0, 0.9], 'level 0.9'])
+  await save()
+  expect(entries).toEqual([[['volume', '0.9']]])
 })
 
 // The boundary "Two thumbs at the same value"
@@ -349,4 +376,25 @@ test.each([
     steps: 8,
   })
   expect(valuesOf(container)).toEqual(expected)
+})
+
+test.each([
+  ['towards min', 0.2, [20, 50]],
+  ['towards max', 0.8, [50, 80]],
+] as const)('from two thumbs at one value, a press on the track %s moves the thumb on that side there', async (_, at, expected) => {
+  const changes: [number, number][] = []
+  const container = await show(<Slider label="Price" formatValue={dollars} formatRange={span} thumbLabels={priceThumbs} defaultValue={[50, 50]} onValueChange={(value) => changes.push(value)} />)
+  const point = pointAt(container, at)
+  const rect = trackOf(container).getBoundingClientRect()
+  await userEvent.click(trackOf(container), { position: { x: point.x - rect.left, y: rect.height / 2 } })
+  expect([valuesOf(container), changes]).toEqual([expected, [expected]])
+})
+
+// slider::REQ-001/AC-06: the thumbs trade places only as a drag leaves one value; the moved thumb then stops at the other
+test('from two thumbs at one value, a drag out and back stops the moved thumb at the other', async () => {
+  const commits: [number, number][] = []
+  const container = await show(<Slider label="Price" formatValue={dollars} formatRange={span} thumbLabels={priceThumbs} defaultValue={[50, 50]} onValueCommit={(value) => commits.push(value)} />)
+  const from = pointAt(container, 0.5).x
+  await commands.dragThumb('Highest price', [pointAt(container, 0.8).x - from, pointAt(container, 0.2).x - from], true)
+  expect([valuesOf(container), commits]).toEqual([[50, 50], [[50, 50]]])
 })
