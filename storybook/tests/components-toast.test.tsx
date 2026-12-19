@@ -87,26 +87,26 @@ test('a toast raised before the Toaster mounts appears when it mounts and leaves
   expect(gone).toBeLessThan(3500)
 })
 
-// components::REQ-011/AC-07, measured as gone well before the toast's timer would take it. The toast dragged down is
-// the top one of three, so that the drag stays inside the window; each drag moves the pointer in steps, as a hand does,
-// since Base UI takes the first move of a drag as its start.
+// components::REQ-011/AC-07. A toast raised earlier stays while the toasts swiped leave, which their timer cannot do:
+// Base UI pauses and resumes every toast's timer together, so the timer takes the toasts oldest first. The toast
+// dragged down is the second of four, so that the drag stays inside the window; each drag moves the pointer in steps,
+// as a hand does, since Base UI takes the first move of a drag as its start.
 test('a toast can be swiped away down or to the right', async () => {
   mount(<Success />)
   toast.success('Saved the first file')
   toast.success('Saved the second file')
   toast.success('Saved the third file')
-  const [first, , third] = await toasts(3)
-  const start = performance.now()
-  await userEvent.dragAndDrop(first, third, { steps: 10 })
-  await vi.waitFor(() => expect(shown().map((element) => element.textContent)).toEqual(['Saved the second file', 'Saved the third file']))
-  const [second] = shown()
-  const box = second.getBoundingClientRect()
-  await userEvent.dragAndDrop(second, document.documentElement, {
+  toast.success('Saved the fourth file')
+  const [, second, third, fourth] = await toasts(4)
+  const texts = () => shown().map((element) => element.textContent)
+  await userEvent.dragAndDrop(second, fourth, { steps: 10 })
+  await vi.waitFor(() => expect(texts()).toEqual(['Saved the first file', 'Saved the third file', 'Saved the fourth file']))
+  const box = third.getBoundingClientRect()
+  await userEvent.dragAndDrop(third, document.documentElement, {
     targetPosition: { x: box.right + 80, y: box.top + box.height / 2 },
     steps: 10,
   })
-  await vi.waitFor(() => expect(shown().map((element) => element.textContent)).toEqual(['Saved the third file']))
-  expect(performance.now() - start).toBeLessThan(2000)
+  await vi.waitFor(() => expect(texts()).toEqual(['Saved the first file', 'Saved the fourth file']))
 })
 
 // components::REQ-011/AC-10 and components::REQ-001/AC-01 on a toast; the order Tab takes through the toasts is Base
