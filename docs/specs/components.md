@@ -31,8 +31,9 @@ Applies to every interactive component in this spec.
   and over its content; on the `primary` and `danger` buttons and the date picker's selected day the outline is in
   the element's text colour. Pointer focus shows no outline. The search box (components::REQ-003/AC-02), the
   [text field and text area](text-field.md) (text-field::REQ-003/AC-02), the [combobox](combobox.md)
-  (combobox::REQ-002/AC-01) and the slots of the [one-time code field](otp-field.md) (otp-field::REQ-002/AC-02) show
-  their focus on their border instead, from the keyboard or the pointer.
+  (combobox::REQ-002/AC-01), the slots of the [one-time code field](otp-field.md) (otp-field::REQ-002/AC-02) and the
+  [native select](native-select.md) (native-select::REQ-002/AC-01) show their focus on their border instead, from the
+  keyboard or the pointer.
 - components::REQ-001/AC-02: A disabled control shows its muted look, the control at 45% opacity, does not react
   to hover, and cannot be activated by pointer or keyboard.
 - components::REQ-001/AC-03: Select popups, drawers and dialogs use the `--popover` ground and a 1px
@@ -412,6 +413,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Text field | `field` and `input` |
 | Text area | `textarea` |
 | OTP field | `input-otp` |
+| Native select | `native-select` |
 | Switch | `switch` |
 | Checkbox | `checkbox` |
 | Checkbox group | `checkbox` |
@@ -583,10 +585,8 @@ Applies to: every consumer. A document has at most one Toaster.
   and a footer, at two spacings. An app gets a ready layout for what a card holds. Rejected: one
   container, the app laying out its content.
 - **Default variants** (components::REQ-006, components::REQ-007, components::REQ-012, components::REQ-013).
-  A status colour is chosen on purpose; GitHub Primer's
-  Label likewise defaults to its `default` variant, drawn with no ground and the default text and border colours, and
-  Atlassian's Lozenge to its `default` appearance, which its `neutral` maps to. Base UI's components have no
-  variants of their own, so none conflicts. Rejected: requiring a variant on every use.
+  A status colour is chosen on purpose. Base UI's components have no variants of their own, so none conflicts.
+  Rejected: requiring a variant on every use.
 - **The select popup is at least as wide as its trigger, on the trigger's left edge.** Options keep their full
   labels where there is room, and the popup reads as opening from the trigger. Rejected: a popup exactly as wide as
   the trigger, which cuts every longer option, and one on the trigger's right edge, which suits only a trigger at the

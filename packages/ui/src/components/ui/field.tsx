@@ -9,8 +9,10 @@ import { fieldFocusClass } from "../../lib/focus"
 // text-field::REQ-003, components::REQ-001/AC-04, components::CON-003, text-field::REQ-003/AC-01,
 // text-field::REQ-003/AC-02. Focus while invalid adds a 1px inset ring of the same colour inside the border, so the
 // border reads 2px (text-field::REQ-003/AC-03); Tailwind emits `aria-invalid:` after `focus:`, so the error border wins
-// over `--ring`. Disabled, the whole field lets the pointer through (text-field::REQ-003/AC-07).
-const rootClass = "min-w-0 has-disabled:pointer-events-none has-disabled:opacity-45"
+// over `--ring`. Disabled, the whole field lets the pointer through (text-field::REQ-003/AC-07). A disabled option or
+// option group inside a select is not the control disabled, and leaves the field as it is (native-select::REQ-001/AC-07).
+const rootClass =
+  "min-w-0 has-[:disabled:not(option,optgroup)]:pointer-events-none has-[:disabled:not(option,optgroup)]:opacity-45"
 
 /** A field's label, without its distance from the control, which each control that shows one sets */
 export const fieldLabelClass = "block text-sm font-semibold wrap-anywhere text-foreground"

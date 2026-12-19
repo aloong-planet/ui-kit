@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 
-type Component = "Select" | "SegmentedControl" | "Tabs"
+type Component = "Select" | "NativeSelect" | "SegmentedControl" | "Tabs"
 
 // components::REQ-016/AC-04. A render with the same value and options, which an app passes as new arrays, warns no
 // more, nor does Strict Mode running the effect a second time.
@@ -14,6 +14,7 @@ function useWarning(component: Component, value: string | undefined, values: rea
     if (key === undefined) return
     const consequence = {
       Select: "options, so no option shows as selected",
+      NativeSelect: "options, so no option shows as selected",
       SegmentedControl: "options, so no segment shows as selected",
       Tabs: "tabs, so no tab shows as selected and no panel shows",
     }[component]

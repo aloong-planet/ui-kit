@@ -10,3 +10,12 @@ export function computed(property: 'color' | 'box-shadow', value: string): strin
 
 // A colour token as an element on the page reads it
 export const colour = (token: string): string => computed('color', `var(${token})`)
+
+// A radius token as an element on the page reads it, in pixels
+export function radius(token: string): string {
+  const probe = document.body.appendChild(document.createElement('div'))
+  probe.style.borderRadius = `var(${token})`
+  const read = getComputedStyle(probe).borderTopLeftRadius
+  probe.remove()
+  return read
+}
