@@ -80,8 +80,8 @@ light and in dark ([selection look](selection-look.md)).
 | `--card-foreground` | Text on cards |
 | `--popover` | Floating surfaces: select popups, combobox popups, date picker popups, drawers, dialogs |
 | `--popover-foreground` | Text on select popups, combobox popups, date picker popups, drawers and dialogs |
-| `--primary` | The brand colour: selected text, the primary button's tone, the date picker's current day |
-| `--primary-foreground` | Text and icons on a `--primary` fill |
+| `--primary` | The brand colour: selected text, the primary button's tone, the date picker's current day; the fill of a ticked checkbox and of an on switch's track, the ring and dot of a chosen radio button, and a slider's filled track and the border of its thumbs |
+| `--primary-foreground` | Text and icons on a `--primary` fill; the knob of an on switch |
 | `--primary-strong` | The deeper brand text: the selected option's label, the label or title of a chosen item, the primary button's label |
 | `--muted` | Quiet grounds |
 | `--muted-foreground` | Secondary text, placeholders, icons at rest |

@@ -154,9 +154,10 @@ Applies to: every tonal button ([components::REQ-002](components.md)), at rest a
 - **Page tabs and the select's options in the two looks**: a selected `page` tab joins its panel
   ([components::REQ-013](components.md)) and a selected option shows its label and check
   ([components::REQ-004/AC-03](components.md)) in both looks. Buttons, the collapsible's button, toasts, the search
-  box, the text field and the text area have no chosen state; the looks change how they show focus
-  (selection-look::REQ-007) and the tonal buttons' grounds (selection-look::REQ-008).
+  box, the text field, the text area, the combobox's field and the native select have no chosen state; the looks
+  change how they show focus (selection-look::REQ-007), the tonal buttons' grounds (selection-look::REQ-008), and the
+  ground of a combobox's chips ([combobox::REQ-002/AC-02](combobox.md)).
 - **A recessed track behind a group of cards**: see the decision above.
 - **Checkboxes, radio buttons, switches, sliders and one-time code slots** ([checkbox](checkbox.md),
   [radio group](radio-group.md), [switch](switch.md), [slider](slider.md), [one-time code field](otp-field.md)): drawn
-  alike in both looks, which change only their keyboard focus (selection-look::REQ-007).
+  alike in both looks, which change only how they show focus (selection-look::REQ-007).
