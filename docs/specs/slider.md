@@ -14,8 +14,6 @@ screen reader.
 `Slider` is a labelled track with one thumb for a value, or two thumbs for a range, and shows the current value in the
 app's words.
 
-> Pending: the package root does not yet export `Slider`.
-
 ## Functional Requirements
 
 ### slider::REQ-001 Value and range
@@ -54,7 +52,7 @@ app's words.
 - slider::REQ-002/AC-01: The label is drawn as [text-field::REQ-003/AC-04](text-field.md) draws a field's label; the
   value shown is `text-sm` in `--muted-foreground` on the same line, at its end, and the track stands 8px below that
   line.
-- slider::REQ-002/AC-02: The track is 4px tall with fully rounded ends, in `--muted`; the part between `min` and the
+- slider::REQ-002/AC-02: The track is 4px tall with fully rounded ends, in `--input`; the part between `min` and the
   thumb, or between the two thumbs, is `--primary`.
 - slider::REQ-002/AC-03: A thumb is a 14px circle with a `--card` ground and a 1px `--primary` border, centred on the
   track at its value; at `min` and `max` it stands inside the track's ends. Under the pointer and while dragged, its
