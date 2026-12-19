@@ -8,6 +8,9 @@
 // Excluded: the badge's `AppColours` story, which draws an app's own colours (theming.md, Out of Scope); and
 // components-storybook, which shows no kit component. Exempt: text in `--primary` on the grounds
 // theming::QR-001/AC-04 names, in purple light; on any other ground it is measured as every other text is.
+// Gap: a measured text carries only the colours drawn, not the tokens they came from, so a ground drawn in the same
+// colour as one of those three is exempt with them, though theming::QR-001/AC-04 holds it to the bar: in purple
+// light's glass look `--trigger` is `--background`. The token-pairs test reads tokens, but has no `--trigger` pair.
 // Last, keyboard focus is walked from the start of the story with Playwright's Tab key, and the texts inside each
 // element it reaches are measured again in each state, which reaches an unchosen item a group gives the focus to when
 // its value is none of its options.

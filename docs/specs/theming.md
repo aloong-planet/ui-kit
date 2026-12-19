@@ -16,7 +16,7 @@ components taken from shadcn/ui read them unchanged. The theme, the effective li
 written onto the document root — inside React by a ThemeProvider, and before React starts by a synchronous
 apply function. The app decides which theme, mode and look are in force, and stores that choice itself. An app
 that needs colours of its own defines them on the same contract, in the app. The kit's text stays readable on the
-grounds it is drawn on, to WCAG's AA contrast for text (theming::QR-001).
+grounds it is drawn on, to the contrast for text that theming::QR-001 sets.
 
 ## Terms
 
