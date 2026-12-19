@@ -25,5 +25,12 @@ that spec's file.
 | [Collapsible](collapsible.md) | A labelled button that opens and closes its own details |
 | [Toggle](toggle.md) | A standalone button with a stable name and a pressed state |
 | [In-page alert](inline-alert.md) | Persistent messages in the page that can be announced without interrupting reading |
-| [Text field](text-field.md) | A labelled single-line field that shows the app's error message under it |
+| [Text field](text-field.md) | Labelled single-line and multi-line text fields that show the app's error message under them |
+| [Checkbox](checkbox.md) | A labelled box to turn one option on or off, and a labelled group of boxes with an error message |
+| [Radio group](radio-group.md) | A labelled list of answers to choose exactly one from, none chosen until the person answers |
+| [Switch](switch.md) | A labelled on/off switch for a setting that takes effect at once |
+| [Slider](slider.md) | Set a number or a range between bounds by dragging, with the value shown in the app's words |
+| [Combobox](combobox.md) | Type to filter a long list and choose one item or several from it |
+| [One-time code field](otp-field.md) | Type, paste or autofill a short verification code into a row of slots |
+| [Native select](native-select.md) | The browser's own select in the kit's look, with a label and an error message, for touch and long lists |
 | [Date picker](date-picker.md) | A button that opens a month of days, to page or jump to any year and month and choose a day |

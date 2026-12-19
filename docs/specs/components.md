@@ -348,9 +348,8 @@ Applies to the select popup and the tooltip.
 
 - components::REQ-014/AC-01: When anything outside an open select popup or tooltip scrolls, it closes; a
   scroll inside the popup does not close it. A scroll that comes within 150ms of a window resize belongs to the
-  resize, since the browser fires one when a resize shortens a scrolled area, and leaves an open select popup open
-  (components::REQ-014/AC-02). The scroll the browser makes to bring a tooltip's trigger into view as it takes
-  keyboard focus, at once or smoothly, belongs to the focus and leaves the tooltip open.
+  resize and leaves an open select popup open (components::REQ-014/AC-02). The scroll the browser makes to bring a
+  tooltip's trigger into view as it takes keyboard focus, at once or smoothly, belongs to the focus and leaves the tooltip open.
 - components::REQ-014/AC-02: When the window is resized, an open tooltip closes and an open select popup
   moves to stay beside its trigger.
 
@@ -362,6 +361,10 @@ Applies to the select popup and the tooltip.
   story follows the switch.
 - components::REQ-015/AC-03: Storybook uses the kit exactly as a consumer does ([package](package.md)
   `package::REQ-002`).
+- components::REQ-015/AC-04: A form example builds one form from the kit's form controls, refuses values through their
+  `error`, and shows the values it submits.
+
+> Pending: Storybook has no form example yet.
 
 ### components::REQ-016 A selected value none of the options
 
@@ -491,9 +494,6 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
 
 ## Implementation Decisions
 
-Each decision carries its reason and the alternative it rejected (this repository keeps decisions in its
-specs; see `AGENTS.md`).
-
 - **One standard form per kind of component, with variants only where the purpose differs.** A second way of
   drawing the same thing for the same purpose gives apps a choice that means nothing and lets their looks
   drift apart. Rejected: several forms of a component for the same purpose.
@@ -575,7 +575,7 @@ specs; see `AGENTS.md`).
   component of its own, with states this spec does not define for badges. Rejected: a badge that can render as a
   link.
 - **The card keeps shadcn/ui's parts and sizes**: a header with a title, a description and an action, the content
-  and a footer, at two spacings. An app gets a ready layout for what a card holds. The owner's choice. Rejected: one
+  and a footer, at two spacings. An app gets a ready layout for what a card holds. Rejected: one
   container, the app laying out its content.
 - **Default variants** (components::REQ-006, components::REQ-007, components::REQ-012, components::REQ-013).
   A status colour is chosen on purpose; GitHub Primer's

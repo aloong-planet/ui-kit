@@ -4,15 +4,15 @@
 
 ## Problem Statement
 
-An app asks people to type a short value on one line — a name, an identifier, a path — and to correct it when the
-app cannot accept it. People need to see what the field is for, and to learn what is wrong with the value, whether
+An app asks people to type a short value on one line — a name, an identifier, a path — or a longer text over several
+lines — a description, a message — and to correct it when the app cannot accept it. People need to see what the field is for, and to learn what is wrong with the value, whether
 they read the screen or hear it from a screen reader. The search box is named without a visible label and has no way
 to show what is wrong with what was typed.
 
 ## Solution
 
-`TextField` is a single-line text field with a visible label above it, and it shows the app's error message under
-the field, so that the person and a screen reader are told what is wrong with the value.
+`TextField` is a single-line text field, and `TextArea` a multi-line one. Each has a visible label above it and shows
+the app's error message under it, so that the person and a screen reader are told what is wrong with the value.
 
 ## Functional Requirements
 
@@ -63,13 +63,28 @@ the field, so that the person and a screen reader are told what is wrong with th
 - text-field::REQ-003/AC-07: A disabled field shows [components::REQ-001/AC-02](components.md)'s muted look on the
   whole field, its label and message included, and a click on its label does not focus it.
 
+### text-field::REQ-004 The text area
+
+- text-field::REQ-004/AC-01: `@aloong-planet/ui` exports `TextArea` and `TextAreaProps`. It takes the label, the
+  message, the props, the controlled value, the `ref`, `className`, `monospace` and `disabled` of
+  text-field::REQ-001 to REQ-003 as the text field does, with every prop a `<textarea>` takes in place of those of a
+  single-line input, and no `type`; passing `type` fails the type check.
+- text-field::REQ-004/AC-02: `rows?: number`, 3 by default, makes the box as tall as that many lines of its text, with
+  6px between its top and bottom edges and its text, in place of the 28px height of text-field::REQ-003/AC-01.
+- text-field::REQ-004/AC-03: The person can drag the box's lower trailing corner to make it taller or shorter, never
+  shorter than one line; its width follows the layout only.
+- text-field::REQ-004/AC-04: Text that does not fit scrolls inside the box; long lines wrap at the box's width.
+- text-field::REQ-004/AC-05: Return inserts a line break, also in a form, and does not submit it.
+
+> Pending: the package root does not yet export `TextArea`.
+
 ## Failure modes and boundaries
 
 - **An empty string as `error`**: text-field::REQ-002/AC-01.
 - **The person submits the same wrong value twice**, and the app passes the same message again:
   text-field::REQ-002/AC-02.
 - **A message or a label longer than the field is wide**, such as a path: text-field::REQ-003/AC-05.
-- **Return in a field inside a form**: the browser submits the form, as for any input; an app that acts on Return
+- **Return in a text field inside a form**: the browser submits the form, as for any input; an app that acts on Return
   itself, outside a form or instead of submitting, handles it through `onKeyDown` (text-field::REQ-001/AC-02).
 
 ## Implementation Decisions
@@ -110,6 +125,14 @@ decision carries its reason and the alternative it rejected (this repository kee
   offer the same option (Primer React's `monospace`, 38.48.0; Atlassian's `isMonospaced`, `@atlaskit/textfield`
   11.0.1), so it is not an option for a single app. The owner's choice. Rejected: a `code` variant, since the field
   keeps one look and only its typeface changes; and no option, which would leave an app to restyle the kit's input.
+- **The text area starts from shadcn/ui's `textarea`** in the Mira style on Base UI, as the text field starts from its
+  `field` and `input` ([components::CON-003](components.md)).
+- **The text area is a component of its own.** GOV.UK, Primer and Atlassian each offer a text area apart from their
+  text input, as HTML has its own element; the two take different props, such as `rows` and `type`. It shares the text
+  field's label, message and look, so a form's fields match. Rejected: a `multiline` option on the text field.
+- **The text area's height is set in lines, and the person can make it taller.** GOV.UK sizes a text area by its
+  `rows` to the length of answer expected; a person writing more can enlarge it. Rejected: a box that grows with its
+  text, and a fixed box.
 - **An empty string means no error.** Base UI's own field validation treats an empty message as a valid value.
   Rejected: an empty string marking the field invalid without a message, which gives a screen reader nothing to read.
 
@@ -119,5 +142,5 @@ decision carries its reason and the alternative it rejected (this repository kee
   shows the message the app passes.
 - **A button that reveals a password**: no consumer needs it yet, and it can be added later without breaking a caller.
 - **A hint or description line, a character counter, a clear button, leading or trailing adornments, a required
-  marker, sizes and multi-line text**: no consumer needs them yet, and each can be added later without breaking a
-  caller.
+  marker, and sizes**: no consumer needs them yet, and each can be added later without breaking a caller. GOV.UK
+  advises a character count only where there is a reason to limit the length.
