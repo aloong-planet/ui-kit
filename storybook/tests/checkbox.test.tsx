@@ -8,6 +8,7 @@ import { within } from 'storybook/test'
 import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
+import * as groupStories from '../stories/components-checkbox-group.stories'
 import * as stories from '../stories/components-checkbox.stories'
 import { computed } from '../stories/support/computed'
 import { keyboardFocus, shownFocus } from './support/focus'
@@ -15,7 +16,8 @@ import { mount, rerender, unmount } from './support/mount'
 
 afterEach(unmount)
 
-const { LongLabel, GroupLongText } = composeStories(stories, preview)
+const { LongLabel } = composeStories(stories, preview)
+const { LongText } = composeStories(groupStories, preview)
 
 function parts(container: HTMLElement, name = 'Terms') {
   const box = within(container).getByRole('checkbox', { name })
@@ -312,7 +314,7 @@ test('a disabled option mutes and disables its box only', async () => {
 
 // The boundary "a label or a message longer than the width given", in a group
 test('a group label, an option label and a message longer than the width wrap within it', () => {
-  const container = mount(<GroupLongText />)
+  const container = mount(<LongText />)
   const group = within(container).getByRole('group', { name: 'Folders to include in the nightly backup' })
   const right = group.getBoundingClientRect().right
   expect(group.getBoundingClientRect().width).toBe(160)
