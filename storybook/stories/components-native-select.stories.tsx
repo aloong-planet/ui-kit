@@ -32,6 +32,8 @@ const meta = {
   title: 'Components/Native select',
   component: NativeSelect,
   args: { label: 'Country', groups: countries, defaultValue: 'ie', className: 'w-60' },
+  // The countries are the stories' data, which the tests take as well, not a story
+  excludeStories: ['countries'],
 } satisfies Meta<typeof NativeSelect>
 
 export default meta
@@ -63,4 +65,19 @@ export const Disabled: Story = {
 
 export const LongLabel: Story = {
   args: { defaultValue: 'vc', className: 'w-50' },
+}
+
+// The native-select boundary "A value none of the options holds" (components::REQ-016/AC-02): the field shows no option's
+// label, beside a field with a selected option. The groups are typed only as `string`, as options built from data
+// fetched at run time are, which lets such a value through the type check.
+export const ValueNoneOfOptions: Story = {
+  render: () => {
+    const groups: readonly { heading: string; options: readonly { value: string; label: string }[] }[] = countries
+    return (
+      <div className="flex items-center gap-3">
+        <NativeSelect className="w-60" label="Country" groups={groups} defaultValue="zz" />
+        <NativeSelect className="w-60" label="Country, with a selected option" groups={groups} defaultValue="ie" />
+      </div>
+    )
+  },
 }

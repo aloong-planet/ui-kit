@@ -9,7 +9,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import '../.storybook/preview'
 import { countries } from '../stories/components-native-select.stories'
-import { colour, computed } from '../stories/support/computed'
+import { colour, computed, radius } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
 import { focusFrom, focusGlow, shownGlow } from './support/focus'
 import { submitted } from './support/form'
@@ -102,6 +102,47 @@ test('a form submits the selected value under the field\'s name', async () => {
   expect(entries).toEqual([[['country', 'ie']], [['country', 'nz']]])
 })
 
+// native-select::REQ-001/AC-05 with a form reset, as the browser's select resets: a field left to itself goes back to its
+// `defaultValue` and stays there when it renders again; a field holding the app's value keeps showing that value
+test.each([
+  ['left to itself', undefined, 'Ireland'],
+  ['holding the app\'s value', 'th', 'Thailand'],
+] as const)('a form reset returns a field %s to the value it started from', async (_, value, label) => {
+  const canvas = mount(<></>)
+  const { entries, form, save } = submitted(canvas)
+  const view = () => form(<>
+    <NativeSelect<Country> {...country} {...(value ? { value } : { defaultValue: 'ie' })} name="country" />
+    <button type="reset">Reset</button>
+  </>)
+  rerender(view())
+  await userEvent.selectOptions(fieldOf(canvas), 'nz')
+  await userEvent.click(within(canvas).getByRole('button', { name: 'Reset' }))
+  const reset = shown(fieldOf(canvas))
+  rerender(view())
+  await save()
+  expect({ reset, rendered: shown(fieldOf(canvas)), entries }).toEqual({ reset: label, rendered: label, entries: [[['country', value ?? 'ie']]] })
+})
+
+// native-select::REQ-001/AC-05 with a disabled option as the value: the field shows it, and a form submits nothing for
+// it, as the browser's select does
+test('a disabled option as the value shows, and a form submits nothing for it', async () => {
+  const canvas = mount(<></>)
+  const { entries, form, save } = submitted(canvas)
+  const options = [{ value: 'fi', label: 'Finland' }, { value: 'is', label: 'Iceland', disabled: true }]
+  rerender(form(<NativeSelect label="Country" options={options} defaultValue="is" name="country" />))
+  await save()
+  expect({ shown: shown(fieldOf(canvas)), entries }).toEqual({ shown: 'Iceland', entries: [[]] })
+})
+
+// native-select::REQ-001/AC-04: a click on the chevron lands on the field, which the chevron lets the pointer through to
+test('a click on the chevron lands on the field', () => {
+  const canvas = mount(<NativeSelect {...country} defaultValue="ie" />)
+  const chevron = canvas.querySelector('svg')
+  if (!chevron) throw new Error('no chevron')
+  const box = chevron.getBoundingClientRect()
+  expect(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)).toBe(fieldOf(canvas))
+})
+
 // native-select::REQ-001/AC-06 and text-field::REQ-002/AC-02: the message in a polite region there before it, the field
 // marked invalid and described by it; an empty string shows nothing
 test('a message appears in a polite region that is there before it, and marks and describes the field', () => {
@@ -152,15 +193,6 @@ test.each([
   expect(parts.map((part) => (part as HTMLElement).getBoundingClientRect().width)).toEqual([width, width, width, width])
 })
 
-// The radius of `rounded-md` as the page computes it: `--radius` by 0.8 (theming::REQ-008)
-function roundedMd(): string {
-  const probe = document.body.appendChild(document.createElement('div'))
-  probe.style.borderRadius = 'calc(var(--radius) * 0.8)'
-  const radius = getComputedStyle(probe).borderTopLeftRadius
-  probe.remove()
-  return radius
-}
-
 // native-select::REQ-002/AC-01 in each theme, in light and dark: the text field's box, the selected option's label in
 // the text field's weight, the chevron 14px in --muted-foreground 9px from the trailing edge, the label stopping 28px
 // from that edge and cut with an ellipsis
@@ -186,7 +218,7 @@ test('the field is drawn as a text field\'s box with the chevron at its end, in 
         chevron: [icon.width, icon.height, getComputedStyle(chevron).color, box.right - icon.right, Math.round(icon.top + icon.height / 2 - (box.top + box.height / 2))],
       }).toEqual({
         theme, mode,
-        box: [200, 28, roundedMd(), colour('--card'), '1px', 'solid', colour('--input')],
+        box: [200, 28, radius('--radius-md'), colour('--card'), '1px', 'solid', colour('--input')],
         text: ['12.5px', '400', colour('--foreground'), 'none', 'ellipsis', 'nowrap'],
         textEnd: 28,
         chevron: [14, 14, colour('--muted-foreground'), 9, 0],

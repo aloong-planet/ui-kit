@@ -9,7 +9,7 @@ import { afterEach, expect, test } from 'vitest'
 import { page as browserPage, userEvent } from 'vitest/browser'
 import '../.storybook/preview'
 import { countries, people } from '../stories/components-combobox.stories'
-import { colour, computed } from '../stories/support/computed'
+import { colour, computed, radius } from '../stories/support/computed'
 import { castShadows, inFront } from '../stories/support/floating'
 import { optionLabel, popup } from '../stories/support/select'
 import { focusFrom, focusGlow, shownGlow } from './support/focus'
@@ -505,14 +505,7 @@ test('several items held by the app show as its chips, and a choice or a removal
   await userEvent.click(within(container).getByRole('button', { name: remove('Ana Silva') }))
   expect({ reports, chips: chips(container) }).toEqual({ reports: [['ana', 'ben'], ['ben']], chips: ['Ana Silva', 'Ben Okafor'] })
 })
-// The corner radius a token gives, read from a probe drawn with it
-function radiusOf(token: string) {
-  const probe = document.body.appendChild(document.createElement('div'))
-  probe.style.borderRadius = `var(${token})`
-  const radius = getComputedStyle(probe).borderTopLeftRadius
-  probe.remove()
-  return radius
-}
+
 // What the box, its label and its message draw, read the same way off a text field and off a combobox
 function fieldLook(box: HTMLElement, label: HTMLElement, message: HTMLElement | null, input: HTMLInputElement) {
   const style = getComputedStyle(box)
@@ -602,7 +595,7 @@ test('chips are 20px, text-xs on --choice with small corners, 4px apart, their r
     apart: b.left - a.right,
     cross: [cross.width, cross.height, a.right - cross.right, getComputedStyle(buttons[0]).color],
   }).toEqual({
-    chip: [20, '11px', colour('--foreground'), colour('--choice'), radiusOf('--radius-sm')],
+    chip: [20, '11px', colour('--foreground'), colour('--choice'), radius('--radius-sm')],
     lead: 6,
     apart: 4,
     cross: [12, 12, 2, colour('--muted-foreground')],

@@ -432,7 +432,9 @@ import { NativeSelect } from '@aloong-planet/ui'
 picker on a touch screen, and typing letters moves to the option they begin. Use it in forms where the system's
 picker serves people better than the kit's `Select`. It takes `label`, `error` and `className` as `TextField` does,
 and `disabled` and `name`. Pass `options`, or `groups` of options under a heading; an option can be `disabled`. It
-always holds a value: pass `value` or `defaultValue`, and `onValueChange` reports the chosen option's value.
+always holds a value: pass `value` or `defaultValue`, and `onValueChange` reports the chosen option's value. With
+`name`, a form submits the value, or nothing while it is a disabled option's. A form reset takes the field back to its
+`defaultValue`, or keeps showing your `value`, without calling `onValueChange`.
 
 ## Date pickers
 

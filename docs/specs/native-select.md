@@ -52,6 +52,10 @@ message under it.
 - **A value none of the options holds**: [components::REQ-016/AC-01, AC-02 and AC-04](components.md) apply to the
   native select as to the select: the value is kept, the field shows no option's label, and development logs a warning;
   a form submits nothing under the field's name.
+- **A disabled option as the value**: the field shows it, and a form submits nothing under the field's name, as the
+  browser's select does.
+- **A form reset**: a field left to itself goes back to its `defaultValue`, and a field holding the app's value shows that
+  value; neither reports a change through `onValueChange`.
 - **The open list in dark**: the system draws it, and may draw it light, since the kit declares no `color-scheme`
   ([theming](theming.md), Out of Scope).
 - **An option longer than the field is wide**: the field cuts it (native-select::REQ-002/AC-01); the system's list shows
