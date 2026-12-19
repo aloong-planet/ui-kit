@@ -228,6 +228,38 @@ checkbox. `label` is required: it stands before the switch and is its name in bo
 off, or on with `defaultChecked`. With `name`, a form submits `"on"` under that name while the switch is on and nothing
 while it is off. `disabled` mutes it, and `className` places it; a long label wraps within the width it is given.
 
+## Checkboxes
+
+```tsx
+import { Checkbox, CheckboxGroup } from '@aloong-planet/ui'
+
+<Checkbox label={dict.acceptTerms} name="terms" />
+<CheckboxGroup
+  label={dict.emailMeAbout}
+  name="topics"
+  options={[
+    { value: 'releases', label: dict.releases },
+    { value: 'tips', label: dict.tips },
+  ]}
+  value={topics}
+  onValueChange={setTopics}
+  error={topicsError}
+/>
+```
+
+Use a checkbox for an option a form submits, or for a choice the person confirms. `label` is required: the box stands
+before it and is named by it, so neither component takes an `aria-label`. A click on the box or its label, or Space,
+requests the opposite state through `onCheckedChange`; Enter does nothing. `indeterminate` shows a dash, announced as
+partly checked, for a box that stands for a set some of whose items are ticked; your app keeps it until it clears it.
+With `name`, a form submits `value`, or `"on"`, while the box is ticked.
+
+`CheckboxGroup` stacks one box per option under its label and is announced as a group. Its value is the array of the
+ticked options' values, reported through `onValueChange` in the order of `options`, however the boxes were ticked; a
+value none of the options has is kept as you passed it. With `name`, a form submits each ticked value under that name.
+`error` shows your message under the boxes, marks the group invalid and draws every unticked box with the error border.
+`disabled` mutes a box, a whole group, or one option; `className` places it, and long labels and messages wrap within
+the width it is given.
+
 ## Text fields
 
 ```tsx

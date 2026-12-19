@@ -413,6 +413,8 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Text field | `field` and `input` |
 | Text area | `textarea` |
 | Switch | `switch` |
+| Checkbox | `checkbox` |
+| Checkbox group | `checkbox` |
 | Search box | `input-group` |
 | Select | `select` |
 | Segmented control | `toggle-group`, with the behaviour of Base UI's radio group (`RadioGroup`, `Radio`) |
@@ -671,9 +673,8 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
   renders it. Rejected: Base UI's default, under which the drawer behind the question stays undimmed when the app
   renders the dialog inside the drawer, and is dimmed when the app renders it outside.
 - **Neither the drawer nor the confirm dialog moves as it opens or closes**: both appear and disappear at once. The
-  kit's floating surfaces share one form, and the select popup does not move; shadcn/ui's motion classes come from
-  `tw-animate-css`, which the kit does not depend on. Rejected: shadcn/ui's slide and fade of the panel, and the fade
-  and zoom of the dialog.
+  kit's floating surfaces share one form, and the select popup does not move.
+  Rejected: shadcn/ui's slide and fade of the panel, and the fade and zoom of the dialog.
 - **The floating surfaces stand in a fixed order** (components::REQ-001/AC-06): tooltips in front, then toasts, then
   select popups, drawers and confirm dialogs, among which the one opened last is in front. A toast reports what the
   user has just done, often from inside a drawer or a dialog, and the Toaster mounts before them; a tooltip is
