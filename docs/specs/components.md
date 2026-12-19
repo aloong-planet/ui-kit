@@ -413,6 +413,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Text field | `field` and `input` |
 | Text area | `textarea` |
 | Switch | `switch` |
+| Checkbox | `checkbox` |
 | Search box | `input-group` |
 | Select | `select` |
 | Segmented control | `toggle-group`, with the behaviour of Base UI's radio group (`RadioGroup`, `Radio`) |
@@ -656,9 +657,8 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
   page. Rejected: Base UI's fallback, the element that had focus before some earlier dialog or popup opened, which can
   lie behind the open drawer or have nothing to do with the dialog; and a prop naming where focus returns, which can be
   added later without breaking a caller once an app needs it.
-- **The confirm dialog is at most 520px wide**, `min(520px, 88vw)`: the width of Ant Design's Modal, chosen by the
-  owner as a confirm dialog's width from an established design system. Rejected:
-  a 720px box, a width made for reading documents; and shadcn/ui's 384px.
+- **The confirm dialog is at most 520px wide**, `min(520px, 88vw)`: the width of Ant Design's Modal. Rejected: a
+  720px box, a width made for reading documents; and shadcn/ui's 384px.
 - **The caller marks the confirming action destructive, rather than choosing its button.** The caller says what the
   action is and the kit picks the `danger` or the `primary` button. Rejected: a prop naming the button's variant,
   which would admit looks this spec does not give a confirming action.

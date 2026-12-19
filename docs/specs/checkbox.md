@@ -14,8 +14,6 @@ screen reader.
 `Checkbox` is one box beside its label. `CheckboxGroup` is a labelled list of boxes that shows the app's error message
 under it.
 
-> Pending: the package root does not yet export `Checkbox` or `CheckboxGroup`.
-
 ## Functional Requirements
 
 ### checkbox::REQ-001 A single checkbox
