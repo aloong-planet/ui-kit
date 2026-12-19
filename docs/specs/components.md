@@ -415,6 +415,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Switch | `switch` |
 | Checkbox | `checkbox` |
 | Checkbox group | `checkbox` |
+| Radio group | `radio-group` |
 | Search box | `input-group` |
 | Select | `select` |
 | Segmented control | `toggle-group`, with the behaviour of Base UI's radio group (`RadioGroup`, `Radio`) |
@@ -605,9 +606,9 @@ Applies to: every consumer. A document has at most one Toaster, since every Toas
   takes over from the hint, which is Base UI's default (`closeOnClick`), kept by shadcn/ui's tooltip. Rejected: Base
   UI's 600ms delay, and a tooltip that stays open on a click.
 - **The pointer can move onto an open tooltip without it closing** (components::REQ-008/AC-03). WCAG 2.1 SC 1.4.13
-  (AA) asks that content shown on hover can be reached by the pointer without disappearing, and it is Base UI's
-  default (`disableHoverablePopup` false, Base UI 1.9.0); while open, a tooltip therefore takes the pointer over the
-  area it covers. Rejected: a tooltip the pointer passes through, which disappears when the pointer moves onto it.
+  (AA) asks that content shown on hover can be reached by the pointer without disappearing; while open, a tooltip
+  therefore takes the pointer over the area it covers. Rejected: a tooltip the pointer passes through, which
+  disappears when the pointer moves onto it.
 - **The tooltip has no arrow, and neither the tooltip nor a toast moves as it appears or leaves.** The kit's floating
   surfaces share one form, and the select popup has neither; shadcn/ui's motion classes come from `tw-animate-css`,
   which the kit does not depend on. Base UI ships the arrow as a separate, optional part (`Tooltip.Arrow`). Rejected:

@@ -13,6 +13,7 @@ import * as stories from '../stories/components-checkbox.stories'
 import { computed } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
 import { keyboardFocus, shownFocus } from './support/focus'
+import { nameOf, submitted } from './support/form'
 import { mount, rerender, unmount } from './support/mount'
 
 afterEach(unmount)
@@ -33,26 +34,11 @@ function iconHeight(box: Element): number {
   return path.getBBox().height
 }
 
-function submitted(container: HTMLElement) {
-  const entries: [string, FormDataEntryValue][][] = []
-  return {
-    entries,
-    form: (children: React.ReactNode) => <form onSubmit={(event) => { event.preventDefault(); entries.push([...new FormData(event.currentTarget)]) }}>
-      {children}
-      <button type="submit">Save</button>
-    </form>,
-    save: () => userEvent.click(within(container).getByRole('button', { name: 'Save' })),
-  }
-}
-
 const topics = [
   { value: 'a', label: 'Alpha' },
   { value: 'b', label: 'Beta' },
   { value: 'c', label: 'Gamma' },
 ]
-
-// The label a box is named by
-const nameOf = (box: Element) => document.getElementById(box.getAttribute('aria-labelledby') ?? '')?.textContent ?? ''
 
 // The labels of the ticked boxes, in the order they stand
 const ticked = (container: HTMLElement) =>
@@ -156,6 +142,15 @@ test.each([[undefined, 'on'], ['yes', 'yes']])('a named box with value %s submit
   expect(entries).toEqual([[], [['terms', sent]], []])
 })
 
+test('a named box submits nothing while it is disabled, though ticked', async () => {
+  const container = mount(<></>)
+  const { entries, form, save } = submitted(container)
+  rerender(form(<Checkbox label="Terms" name="terms" disabled defaultChecked />))
+  expect(parts(container).box).toHaveAttribute('aria-checked', 'true')
+  await save()
+  expect(entries).toEqual([[]])
+})
+
 test.each([false, true])('a disabled box (ticked: %s) is muted and neither changes nor reports', async (initial) => {
   const requests: boolean[] = []
   const container = mount(<>
@@ -244,6 +239,18 @@ test('a named group submits the value of each ticked option, and nothing when no
   await userEvent.click(parts(container, 'Alpha').box)
   await save()
   expect(entries).toEqual([[], [['topics', 'a'], ['topics', 'c']]])
+})
+
+test.each([
+  ['a ticked option is disabled', { options: [topics[0], { ...topics[1], disabled: true }, topics[2]] }, [['topics', 'a']]],
+  ['the group is disabled', { options: topics, disabled: true }, []],
+])('a named group leaves out what is disabled: %s', async (_, props, sent) => {
+  const container = mount(<></>)
+  const { entries, form, save } = submitted(container)
+  rerender(form(<CheckboxGroup label="Topics" name="topics" defaultValue={['a', 'b']} {...props} />))
+  expect(ticked(container)).toEqual(['Alpha', 'Beta'])
+  await save()
+  expect(entries).toEqual([sent])
 })
 
 test.each([undefined, ''])('a group with error %j shows no message and is not invalid', (error) => {

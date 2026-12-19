@@ -20,6 +20,7 @@ export { ConfirmDialog, type ConfirmDialogProps } from './components/ui/confirm-
 export { DatePicker, type DatePickerProps } from './components/ui/date-picker'
 export { Drawer, type DrawerProps } from './components/ui/drawer'
 export { Pagination, type PaginationPageSizes, type PaginationProps, type PaginationTexts } from './components/ui/pagination'
+export { RadioGroup, type RadioGroupProps } from './components/ui/radio-group'
 export { SearchBox, type SearchBoxProps } from './components/ui/search-box'
 export { SegmentedControl, type SegmentedControlProps } from './components/ui/segmented-control'
 export { Select, type SelectProps } from './components/ui/select'

@@ -27,7 +27,7 @@ reader, and the setting's name must stay the same whichever way it is set.
   the opposite state once through `onCheckedChange?: (checked: boolean) => void`; neither key submits a form the switch
   is in.
 - switch::REQ-001/AC-04: With `name`, a form the switch is in submits `"on"` under that name while it is on, and nothing
-  while it is off.
+  while it is off or disabled (switch::REQ-001/AC-05).
 - switch::REQ-001/AC-05: `disabled?: boolean` shows [components::REQ-001/AC-02](components.md)'s muted look on the switch
   and its label, and nothing changes or is reported.
 - switch::REQ-001/AC-06: `className?: string` places the switch in the layout; its label wraps within the width it is
