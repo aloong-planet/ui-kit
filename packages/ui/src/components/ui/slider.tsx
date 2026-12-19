@@ -1,6 +1,7 @@
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 import { cn } from "cn"
 import { useEffect, useId, useRef, useState } from "react"
+import { useFormReset } from "../../hooks/use-form-reset"
 import { focusVisibleWithinClass } from "../../lib/focus"
 import { fieldLabelClass } from "./field"
 
@@ -115,21 +116,11 @@ function Slider<V extends number | Pair>(props: SliderProps<V>) {
   const labelId = useId()
   const [uncontrolled, setUncontrolled] = useState<number | Pair>(() => props.defaultValue as number | Pair)
   const given = props.value === undefined ? uncontrolled : props.value
-  // slider, Failure modes and boundaries, "A form reset": Base UI's slider does not listen for a reset of its form, so a
-  // slider left to itself goes back to its `defaultValue` here, reporting nothing; one holding the app's value keeps it.
-  // The reset reaches this listener on the form before React hands it to the app's `onReset`, so whether the app
-  // cancelled it is read once the event has passed through every listener
+  // slider, Failure modes and boundaries, "A form reset": a slider left to itself goes back to its `defaultValue`,
+  // reporting nothing; one holding the app's value keeps it
   const root = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const form = root.current?.querySelector("input")?.form
-    if (props.value !== undefined || !form) return
-    const reset = (event: Event) => {
-      setTimeout(() => {
-        if (!event.defaultPrevented) setUncontrolled(props.defaultValue as number | Pair)
-      })
-    }
-    form.addEventListener("reset", reset)
-    return () => { form.removeEventListener("reset", reset) }
+  useFormReset(() => root.current?.querySelector("input")?.form, props.value === undefined, () => {
+    setUncontrolled(props.defaultValue as number | Pair)
   })
   useHeldValueWarning(label, given, min, max)
   // `min` not below `max` holds every thumb at `min`, which no move leaves; Base UI is given a span it can draw

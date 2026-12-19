@@ -3,6 +3,7 @@ import { cn } from "cn"
 import { Check, ChevronDown } from "lucide-react"
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useCloseOnOutsideScroll } from "../../hooks/use-close-on-outside-scroll"
+import { useFormReset } from "../../hooks/use-form-reset"
 import { useValueNoneOfOptionsWarning } from "../../hooks/use-value-none-of-options-warning"
 import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
 import {
@@ -29,6 +30,8 @@ type BaseProps<V extends string> = {
   // Sets the trigger's width and place in the layout
   className?: string
   disabled?: boolean
+  // components::REQ-004/AC-11
+  name?: string
   onValueChange?: (value: V) => void
 }
 
@@ -50,6 +53,7 @@ export function SelectControl<V extends string>({
   trigger,
   className,
   disabled,
+  name,
   onValueChange,
   options,
   groups,
@@ -76,7 +80,12 @@ export function SelectControl<V extends string>({
   useLayoutEffect(() => {
     optionsTakenIn.current = optionsKey
   })
-  useValueNoneOfOptionsWarning("Select", value ?? selected, values)
+  const current = value ?? selected
+  useValueNoneOfOptionsWarning("Select", current, values)
+  // components, Failure modes and boundaries, "A form reset": a select left to itself goes back to its `defaultValue`,
+  // reporting nothing; one holding the app's value keeps it
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  useFormReset(() => triggerRef.current?.closest("form"), value === undefined, () => { setSelected(defaultValue) })
   const [open, setOpen] = useState(false)
   const popupRef = useRef<HTMLDivElement>(null)
   // A scroll outside the open popup closes it; a scroll of its own list does not
@@ -85,7 +94,9 @@ export function SelectControl<V extends string>({
   return (
     <SelectPrimitive.Root<V>
       items={all}
-      value={value ?? selected}
+      value={current}
+      // components::REQ-016/AC-06: a value none of the options holds is submitted under no name
+      name={values.some((each) => each === current) ? name : undefined}
       onValueChange={(next, details) => {
         if (next === null || optionsTakenIn.current !== optionsKey) {
           details.cancel()
@@ -100,7 +111,7 @@ export function SelectControl<V extends string>({
       modal={false}
       disabled={disabled}
     >
-      <SelectPrimitive.Trigger aria-label={ariaLabel} aria-labelledby={ariaLabelledBy}
+      <SelectPrimitive.Trigger ref={triggerRef} aria-label={ariaLabel} aria-labelledby={ariaLabelledBy}
         aria-description={trigger?.description} title={trigger?.description} className={cn(trigger?.className ?? triggerClass, className)}>
         {trigger ? trigger.icon : <>
           <SelectPrimitive.Value className={valueClass}>

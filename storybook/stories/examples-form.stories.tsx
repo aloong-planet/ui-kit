@@ -116,7 +116,6 @@ function SubmittedValues({ entries, refusals }: { entries?: Entries; refusals: R
 
 function WorkspaceForm({ onCancel }: { onCancel: () => void }) {
   const [entries, setEntries] = useState<Entries>()
-  const [region, setRegion] = useState<(typeof regions)[number]['value']>('eu-central')
   const regionLabel = useId()
   const refusals = entries ? refuse(entries) : {}
   return (
@@ -138,11 +137,10 @@ function WorkspaceForm({ onCancel }: { onCancel: () => void }) {
             <div className="grid grid-cols-2 gap-4.5">
               <TextField label="Workspace name" name="name" defaultValue="acme design!" error={refusals.name} />
               <div>
-                {/* The select has no visible label of its own (components::REQ-004/AC-09): the app sets one above it,
-                    names the trigger with it, and sends the value in a hidden input, since the select submits nothing */}
+                {/* The select has no visible label of its own (components::CON-001): the app sets one above it
+                    and names the trigger with it */}
                 <span id={regionLabel} className="mb-1 block text-sm font-semibold text-foreground">Region</span>
-                <Select aria-labelledby={regionLabel} className="w-full" options={regions} value={region} onValueChange={setRegion} />
-                <input type="hidden" name="region" value={region} />
+                <Select aria-labelledby={regionLabel} className="w-full" name="region" options={regions} defaultValue="eu-central" />
               </div>
             </div>
             <TextArea

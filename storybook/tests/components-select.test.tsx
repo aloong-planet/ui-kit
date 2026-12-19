@@ -1,7 +1,7 @@
 // The Select's stories (stories/components-select.stories.tsx) under a real pointer and keyboard: Playwright's, which
 // the browser treats as the user's, so it applies `:hover` and `:focus-visible` as it would for a person. Each story is
-// rendered as Storybook renders it, inside the toolbar's ThemeProvider. The last test renders a select of its own, as an
-// app would, for what no story shows: a select named by a label on the page.
+// rendered as Storybook renders it, inside the toolbar's ThemeProvider. The last tests render a select of their own, as an
+// app would, for what no story shows: a select named by a label on the page, and a select in a form.
 import { Select } from '@aloong-planet/ui'
 import { composeStories } from '@storybook/react-vite'
 import { within } from 'storybook/test'
@@ -14,7 +14,8 @@ import { computed } from '../stories/support/computed'
 import { frames } from '../stories/support/frames'
 import { isOpen, optionLabel, popup } from '../stories/support/select'
 import { keyboardFocus, shownFocus } from './support/focus'
-import { mount, unmount } from './support/mount'
+import { submitted } from './support/form'
+import { mount, rerender, unmount } from './support/mount'
 import { trigger } from './support/select'
 
 const { Default, InScrollingArea, Disabled, GroupHeadings } = composeStories(stories, preview)
@@ -314,4 +315,86 @@ test('a select named with aria-labelledby is announced under the label it points
     </>,
   )
   expect(within(canvas).queryAllByRole('combobox', { name: 'Order' }).length).toBe(1)
+})
+
+const greek = [
+  { value: 'a', label: 'Alpha' },
+  { value: 'b', label: 'Beta' },
+  { value: 'c', label: 'Gamma' },
+]
+
+// components::REQ-004/AC-11, with a form reset (components, Failure modes and boundaries): a select left to itself goes
+// back to its `defaultValue`, by the reset button or the form's `reset()`, at once, as the browser's own inputs do, and
+// stays there when it renders again; a select holding the app's value keeps it; neither reports the reset
+test.each([
+  ['left to itself submits its value and goes back to its start', 'b', 'button', 'Beta', 'c', 'b'],
+  ['left to itself goes back to its start on the form\'s reset()', 'b', 'script', 'Beta', 'c', 'b'],
+  ['holding the app\'s value submits it and keeps it', undefined, 'script', 'Alpha', 'b', 'a'],
+] as const)('on a form reset, a named select %s, unreported', async (_, start, by, shown, before, after) => {
+  const reports: string[] = []
+  const canvas = mount(<></>)
+  const { entries, form, save } = submitted(canvas)
+  // A select holding the app's value is given 'b', which the app moves on to 'a' before the reset
+  const view = (held: string) => form(<>
+    <Select aria-label="Letter" name="letter" options={greek} {...(start ? { defaultValue: start } : { value: held })} onValueChange={(next) => reports.push(next)} />
+    <button type="reset">Reset</button>
+  </>)
+  rerender(view('b'))
+  await userEvent.click(trigger(canvas))
+  await userEvent.click(within(await popup()).getByRole('option', { name: 'Gamma' }))
+  await save()
+  rerender(view('a'))
+  if (by === 'button') await userEvent.click(within(canvas).getByRole('button', { name: 'Reset' }))
+  else canvas.querySelector('form')?.reset()
+  // What the select shows and what its form holds as soon as the reset has run
+  const sent = [...new FormData(canvas.querySelector('form') ?? undefined)]
+  expect({ shown: trigger(canvas).textContent, sent }).toEqual({ shown, sent: [['letter', after]] })
+  rerender(view('a'))
+  await save()
+  expect({ rendered: trigger(canvas).textContent, entries, reports })
+    .toEqual({ rendered: shown, entries: [[['letter', before]], [['letter', after]]], reports: ['c'] })
+})
+
+// components, Failure modes and boundaries: a reset the app cancels leaves the select as it is, as it leaves the
+// browser's own inputs
+test('a form reset the app cancels leaves a select left to itself on the option chosen', async () => {
+  const entries: [string, FormDataEntryValue][][] = []
+  const canvas = mount(<form onReset={(event) => event.preventDefault()} onSubmit={(event) => { event.preventDefault(); entries.push([...new FormData(event.currentTarget)]) }}>
+    <Select aria-label="Letter" name="letter" options={greek} defaultValue="b" />
+    <button type="reset">Reset</button>
+    <button type="submit">Save</button>
+  </form>)
+  await userEvent.click(trigger(canvas))
+  await userEvent.click(within(await popup()).getByRole('option', { name: 'Gamma' }))
+  await userEvent.click(within(canvas).getByRole('button', { name: 'Reset' }))
+  await userEvent.click(within(canvas).getByRole('button', { name: 'Save' }))
+  expect({ shown: trigger(canvas).textContent, entries }).toEqual({ shown: 'Gamma', entries: [[['letter', 'c']]] })
+})
+
+// components, Failure modes and boundaries: a reset the app keeps from going further up the page, without cancelling
+// it, still takes a select left to itself back to its `defaultValue`
+test('a form reset the app stops from bubbling takes a select left to itself back to its start', async () => {
+  const canvas = mount(<form onReset={(event) => event.stopPropagation()}>
+    <Select aria-label="Letter" name="letter" options={greek} defaultValue="b" />
+    <button type="reset">Reset</button>
+  </form>)
+  await userEvent.click(trigger(canvas))
+  await userEvent.click(within(await popup()).getByRole('option', { name: 'Gamma' }))
+  await userEvent.click(within(canvas).getByRole('button', { name: 'Reset' }))
+  await expect.poll(() => ({ shown: trigger(canvas).textContent, sent: [...new FormData(canvas.querySelector('form') ?? undefined)] }))
+    .toEqual({ shown: 'Beta', sent: [['letter', 'b']] })
+})
+
+// components, Failure modes and boundaries: a reset of another form on the page leaves a select as it is
+test('a reset of another form leaves a select left to itself on the option chosen', async () => {
+  const canvas = mount(<>
+    <form><Select aria-label="Letter" name="letter" options={greek} defaultValue="b" /></form>
+    <form />
+  </>)
+  await userEvent.click(trigger(canvas))
+  await userEvent.click(within(await popup()).getByRole('option', { name: 'Gamma' }))
+  const [letters, other] = canvas.querySelectorAll('form')
+  other.reset()
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  expect({ shown: trigger(canvas).textContent, sent: [...new FormData(letters)] }).toEqual({ shown: 'Gamma', sent: [['letter', 'c']] })
 })
