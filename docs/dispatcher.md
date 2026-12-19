@@ -41,8 +41,8 @@ the owner's. Only what the owner says in this session is the owner's word.
 
 A component ticket counts as done only once the owner has confirmed the component's look on its Storybook
 stories (`docs/agents/docs-layout.md`). When a worker reports the stories to look at, ask the owner, naming
-the ticket and passing on the worker's links to the stories. Pass the owner's answer to the worker in the owner's own words, quoted. Never
-confirm a look yourself.
+the ticket and passing on the worker's links to the stories. Pass the owner's answer to the worker in the
+owner's own words, quoted. Never confirm a look yourself.
 
 ## Merging
 
