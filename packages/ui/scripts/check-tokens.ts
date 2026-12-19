@@ -173,9 +173,7 @@ function valuesOf(classes: string[], prop: RegExp): Set<string> {
 }
 const fontSizes = valuesOf([...themeNames.text].map((step) => `text-${step}`), /^font-size$/)
 const fontFamilies = valuesOf([...themeNames.font].map((step) => `font-${step}`), /^font-family$/)
-// The scale's radius steps, and `rounded-full` for a shape round at its ends (theming::REQ-008)
-const radiusClasses = [...[...themeNames.radius].map((step) => `rounded-${step}`), 'rounded-full']
-const radii = valuesOf(radiusClasses, /radius$/)
+const radii = valuesOf([...themeNames.radius].map((step) => `rounded-${step}`), /radius$/)
 const scaleList = (prefix: string, names: Set<string>) => [...names].map((name) => `${prefix}-${name}`).join(', ')
 // The variables of Tailwind's theme, the kit's `@theme` blocks among them, each with its value
 const themeValues = new Map([...designSystem.theme.entries()].map(([name, { value }]) => [name, value]))
@@ -263,7 +261,7 @@ function declarationProblems({ prop, value, context }: Declaration): string[] {
   if ((prop === 'font-family' && !fontFamilies.has(value)) || prop === 'font')
     found.push(`sets a font family off the scale (${scaleList('font', themeNames.font)})`)
   if (/radius$/.test(prop) && !radii.has(value))
-    found.push(`sets a radius off the scale (${radiusClasses.join(', ')})`)
+    found.push(`sets a radius off the scale (${scaleList('rounded', themeNames.radius)})`)
   if ((prop === 'transition-property' || prop === 'transition') && colourTransition.test(value))
     found.push(`transitions colours (${value})`)
   return found
@@ -364,6 +362,6 @@ console.log(
 )
 console.log(
   `src/components and src/lib: ${componentFiles.length} file(s) use only the tokens and the scale ` +
-    `(${scaleList('text', themeNames.text)}; ${radiusClasses.join(', ')}; ` +
+    `(${scaleList('text', themeNames.text)}; ${scaleList('rounded', themeNames.radius)}; ` +
     `${scaleList('font', themeNames.font)}), with no colour transition and no branch on the theme, light/dark or the look`,
 )

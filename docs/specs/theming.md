@@ -172,14 +172,13 @@ own. The ThemeProvider writes the root element through the same function. It loa
 | `rounded-md` | 0.8 × `--radius` (7px) |
 | `rounded-lg` | `--radius` (8.75px) |
 | `rounded-xl` | 1.4 × `--radius` (12.25px) |
-| `rounded-full` | Tailwind's own: round ends, whatever the element's size |
 
 The type steps have a line height of 1.5, `--radius` is 8.75px, and the radius steps are derived from it by
 shadcn/ui's multipliers. The page's body text is in the sans-serif stack at 13px.
 
 Each step takes the name of Tailwind's utility of that size, so a consumer that imports the stylesheet gets these
 values for its own `text-xs` … `text-lg`, `rounded-sm` … `rounded-xl`, `font-sans` and `font-mono` as well.
-Tailwind's other steps (`text-xl` and up; `rounded`, `rounded-xs`, `rounded-2xl` to `rounded-4xl`) keep Tailwind's values and
+Tailwind's other steps (`text-xl` and up; `rounded`, `rounded-xs`, `rounded-2xl` and up) keep Tailwind's values and
 are not part of the scale.
 
 - theming::REQ-008/AC-01: Kit components set their font family, font sizes and radii only from this scale.
