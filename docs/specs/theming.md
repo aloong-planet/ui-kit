@@ -16,7 +16,7 @@ components taken from shadcn/ui read them unchanged. The theme, the effective li
 written onto the document root — inside React by a ThemeProvider, and before React starts by a synchronous
 apply function. The app decides which theme, mode and look are in force, and stores that choice itself. An app
 that needs colours of its own defines them on the same contract, in the app. The kit's text stays readable on the
-grounds it is drawn on, to WCAG's AA contrast for text, but for one exemption in purple light.
+grounds it is drawn on, to WCAG's AA contrast for text (theming::QR-001).
 
 ## Terms
 
@@ -332,7 +332,7 @@ specs; see `AGENTS.md`).
   `--muted-foreground` has one value per theme and light/dark, which clears the grounds that give it the least
   contrast, the `glass` chosen ground and the muted badge's `--border`. Purple light's `--primary` is the exemption
   (theming::QR-001/AC-04): a fill as much as a text colour, it is the lighter purple the theme is drawn in, and
-  `--ring` takes its value; `--accent-foreground` keeps the deeper purple that clears the bar on `--accent`.
+  `--ring` takes its value; `--accent-foreground` is the deeper purple that clears the bar on `--accent`.
   Rejected: lightening the grounds, which weakens the hover wash and the chosen grounds every component draws state
   with; a lighter `--muted-foreground` for the common surfaces with other text tokens for the badge and the chosen
   card, which leaves an app's muted text on `--border` under the bar; a purple light `--primary` deep enough to clear
