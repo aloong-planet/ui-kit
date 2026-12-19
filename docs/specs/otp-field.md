@@ -73,8 +73,9 @@ it.
 
 ## Implementation Decisions
 
-The component starts from shadcn/ui's `input-otp`, built here on Base UI's one-time code field (`OTPField`) instead (see below) in the Mira style on Base UI, as [components::CON-003](components.md)
-has the kit's components start, and follows the shared requirements of [components](components.md).
+The component starts from shadcn/ui's `input-otp` in the Mira style, on the base the first decision below names, as
+[components::CON-003](components.md) has the kit's components start, and follows the shared requirements of
+[components](components.md).
 
 - **Built on Base UI's one-time code field.** Base UI 1.9.0 ships it, with paste, completion, character rules and the
   one-time-code autofill hint, and every kit component stands on Base UI (components::CON-003). Rejected: the

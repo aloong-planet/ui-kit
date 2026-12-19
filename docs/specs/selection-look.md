@@ -160,4 +160,4 @@ Applies to: every tonal button ([components::REQ-002](components.md)), at rest a
 - **A recessed track behind a group of cards**: see the decision above.
 - **Checkboxes, radio buttons, switches, sliders and one-time code slots** ([checkbox](checkbox.md),
   [radio group](radio-group.md), [switch](switch.md), [slider](slider.md), [one-time code field](otp-field.md)): drawn
-  alike in both looks, which change only their keyboard focus (selection-look::REQ-007).
+  alike in both looks, which change only how they show focus (selection-look::REQ-007).
