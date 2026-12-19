@@ -1,6 +1,7 @@
-// components::REQ-016/AC-04, the charts spec's failure modes and the slider's held value (slider, Failure modes and
-// boundaries) for an app's production build. The kit is bundled from support/value-warning-entry.ts. The same app built
-// in development mode, which holds the warnings, shows that the search reads the code the warnings would be in.
+// components::REQ-016/AC-04, the charts spec's failure modes, the slider's held value (slider, Failure modes and
+// boundaries) and the one-time code field's group sizes (otp-field::REQ-001/AC-07) for an app's production build. The
+// kit is bundled from support/value-warning-entry.ts. The same app built in development mode, which holds the warnings,
+// shows that the search reads the code the warnings would be in.
 import { expect, test } from 'vitest'
 import { bundleApp } from './support/bundle-app'
 
@@ -13,6 +14,7 @@ const warnings = [
   'which counts as 0',
   'so it is neither drawn nor counted',
   'so it is drawn held within them',
+  'so the slots show as one group',
 ]
 
 test("an app's production build holds none of the warnings' text, which its development build holds", async () => {

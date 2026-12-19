@@ -21,6 +21,7 @@ export { ConfirmDialog, type ConfirmDialogProps } from './components/ui/confirm-
 export { DatePicker, type DatePickerProps } from './components/ui/date-picker'
 export { Drawer, type DrawerProps } from './components/ui/drawer'
 export { NativeSelect, type NativeSelectProps } from './components/ui/native-select'
+export { OtpField, type OtpFieldProps } from './components/ui/otp-field'
 export { Pagination, type PaginationPageSizes, type PaginationProps, type PaginationTexts } from './components/ui/pagination'
 export { RadioGroup, type RadioGroupProps } from './components/ui/radio-group'
 export { SearchBox, type SearchBoxProps } from './components/ui/search-box'

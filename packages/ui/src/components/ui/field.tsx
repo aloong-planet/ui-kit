@@ -19,11 +19,14 @@ export const fieldLabelClass = "block text-sm font-semibold wrap-anywhere text-f
 const labelClass = cn("mb-1", fieldLabelClass)
 const messageClass = "mt-1"
 
-/** The box of a field, without its height, which the text field and the text area each set */
-export const fieldBoxClass = cn(
-  "block w-full min-w-0 rounded-md border border-input bg-card px-2.75 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring aria-invalid:border-error-foreground aria-invalid:focus:ring-1 aria-invalid:focus:ring-error-foreground aria-invalid:focus:ring-inset",
+/** A field's ground, border, text, focus and invalid state, which the one-time code field's slots share */
+export const fieldSurfaceClass = cn(
+  "rounded-md border border-input bg-card text-sm text-foreground outline-none focus:border-ring aria-invalid:border-error-foreground aria-invalid:focus:ring-1 aria-invalid:focus:ring-error-foreground aria-invalid:focus:ring-inset",
   fieldFocusClass,
 )
+
+/** The box of a field, without its height, which the text field and the text area each set */
+export const fieldBoxClass = cn("block w-full min-w-0 px-2.75 placeholder:text-muted-foreground", fieldSurfaceClass)
 
 /** The props the kit sets on the control: the app passes none of them */
 export type FieldControlProps = {
