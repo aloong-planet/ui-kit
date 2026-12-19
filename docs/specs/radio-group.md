@@ -86,13 +86,13 @@ has the kit's components start, and follows the shared requirements of [componen
 - **The label and the message come with the component**, as in the [text field](text-field.md). Rejected: shadcn/ui's
   separate label and field parts.
 - **Answers are stacked unless the caller asks for a row**, as GOV.UK offers inline radios beside the stacked ones.
-- **A chosen answer is a `--primary` dot inside a `--primary` ring**, on the circle's own ground. Rejected: filling
-  the chosen circle with `--primary` as a ticked checkbox is ([checkbox](checkbox.md), Implementation Decisions).
-- **Under the pointer, an invalid group's unchosen circle thickens its error border** (radio-group::REQ-002/AC-05), as
-  an invalid checkbox group's unticked box does ([checkbox::REQ-003/AC-06](checkbox.md)), so the two read alike in one
-  form. Rejected: `--primary`, which hides the error under the pointer; and no change, as shadcn/ui's Mira radio.
-- **A disabled answer is not submitted** (radio-group::REQ-001/AC-06), as the HTML Standard leaves a disabled control
-  out of a form's submission, and as a disabled [checkbox](checkbox.md) or [switch](switch.md) is left out; the app
+- **A chosen answer is not filled** (radio-group::REQ-002/AC-01). Rejected: filling the chosen circle with `--primary`
+  as a ticked checkbox is ([checkbox](checkbox.md), Implementation Decisions).
+- **An invalid group's unchosen circle under the pointer** (radio-group::REQ-002/AC-05) follows an invalid checkbox
+  group's unticked box ([checkbox::REQ-003/AC-06](checkbox.md)), so the two read alike in one form. Rejected:
+  `--primary`, which hides the error under the pointer; and no change, as shadcn/ui's Mira radio.
+- **A disabled answer's value** (radio-group::REQ-001/AC-06) is left out of a form's submission, as the HTML Standard
+  leaves out a disabled control and as a disabled [checkbox](checkbox.md) or [switch](switch.md) is left out; the app
   still holds the value. Rejected: submitting the chosen answer of a disabled group, a value the person cannot change.
 
 ## Out of Scope
