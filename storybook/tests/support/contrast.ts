@@ -143,7 +143,8 @@ function inDisabledControl(element: Element): boolean {
   return false
 }
 
-const hex = (colour: RGB) => '#' + colour.map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('')
+/** `colour` as a lowercase hex code, as `TextContrast` gives a text's colour and ground */
+export const hex = (colour: RGB) => '#' + colour.map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('')
 
 /**
  * Every text drawn in `scope` and its descendants, with its contrast. A text counts as drawn when its element is shown
