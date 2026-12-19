@@ -8,7 +8,7 @@ import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-radio-group.stories'
-import { computed } from '../stories/support/computed'
+import { colour, computed } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { nameOf, submitted } from './support/form'
@@ -358,7 +358,6 @@ test('circle, dot, hover, focus, labels, spacing and the error follow the active
   const required = within(container).getByRole('radiogroup', { name: 'Required' })
   const invalidOff = parts(container, 'Yes')
   const invalidOn = parts(container, 'No')
-  const colour = (token: string) => computed('color', `var(${token})`)
   const border = (element: Element) => getComputedStyle(element).borderTopColor
   const shadows = (element: Element) => {
     const value = getComputedStyle(element).boxShadow
