@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "storybook dev --port ${STORYBOOK_PORT:-6006} --no-open --ci",
+    "dev": "mkdir -p .logs && storybook dev --port ${STORYBOOK_PORT:-6006} --no-open --ci --logfile .logs/debug-storybook.log",
     "build-storybook": "storybook build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

@@ -3,3 +3,7 @@ node_modules/
 dist/
 storybook-static/
 .vitest/
+# Storybook's debug log: `pnpm dev` writes it under storybook/.logs/, the Storybook CLI run directly into its working
+# directory
+/storybook/.logs/
+debug-storybook.log
