@@ -179,33 +179,62 @@ test.each([
 })
 
 // slider::REQ-001/AC-08 with a form reset (slider, Failure modes and boundaries): a slider left to itself goes back to
-// its `defaultValue` and stays there when it renders again; a slider holding the app's value keeps showing it; neither
-// reports the reset
+// its `defaultValue`, by the reset button or the form's `reset()`, and stays there when it renders again; a slider
+// holding the app's value keeps showing it; neither reports the reset
+const resetBy = {
+  button: (container: HTMLElement) => userEvent.click(within(container).getByRole('button', { name: 'Reset' })),
+  script: (container: HTMLElement) => { container.querySelector('form')?.reset() },
+}
 test.each([
-  ['one thumb left to itself', { name: 'volume', formatValue: percent, defaultValue: 40 }, [40], '40%', [['volume', '40']]],
-  ['a range left to itself', { name: 'price', formatValue: dollars, formatRange: span, thumbLabels: priceThumbs, defaultValue: [20, 80] }, [20, 80], '$20 to $80', [['price', '20'], ['price', '80']]],
-  ['one thumb holding the app\'s value', { name: 'volume', formatValue: percent, value: 40 }, [40], '40%', [['volume', '40']]],
-] as const)('a form reset returns a slider with %s to the value it started from, unreported', async (_, props, values, text, expected) => {
+  ['one thumb left to itself goes back to its start', { name: 'volume', formatValue: percent, defaultValue: 40 }, 'button', [40], '40%', [['volume', '40']]],
+  ['a range left to itself goes back to its start', { name: 'price', formatValue: dollars, formatRange: span, thumbLabels: priceThumbs, defaultValue: [20, 80] }, 'script', [20, 80], '$20 to $80', [['price', '20'], ['price', '80']]],
+  ['one thumb holding the app\'s value keeps it', { name: 'volume', formatValue: percent, value: 40 }, 'button', [42], '42%', [['volume', '42']]],
+] as const)('on a form reset, a slider with %s, unreported', async (_, props, by, values, text, expected) => {
   const reports: unknown[] = []
   const container = mount(<></>)
   const { entries, form, save } = submitted(container)
-  const view = () => form(<>
-    <Slider {...(props as React.ComponentProps<typeof Slider>)} label="Level" onValueChange={(next) => reports.push(['change', next])} onValueCommit={(next) => reports.push(['commit', next])} />
+  // The app's value, which the app moves on to 42 for a slider holding it
+  const view = (held?: number) => form(<>
+    <Slider {...({ ...props, ...(held === undefined ? {} : { value: held }) } as React.ComponentProps<typeof Slider>)} label="Level" onValueChange={(next) => reports.push(['change', next])} onValueCommit={(next) => reports.push(['commit', next])} />
     <button type="reset">Reset</button>
   </>)
   rerender(view())
   await within(container).findAllByRole('slider')
-  inputs(container)[0].focus()
-  await userEvent.keyboard('{ArrowRight}{ArrowRight}')
+  // Each thumb moves two steps inwards: the first up, the second down
+  const moves = ['{ArrowRight}{ArrowRight}', '{ArrowLeft}{ArrowLeft}']
+  for (const [index, input] of inputs(container).entries()) {
+    input.focus()
+    await userEvent.keyboard(moves[index])
+  }
+  const held = 'value' in props ? 42 : undefined
+  rerender(view(held))
   const moved = [...reports]
-  await userEvent.click(within(container).getByRole('button', { name: 'Reset' }))
+  await resetBy[by](container)
   // The label's line: the label and the app's text
   const line = () => within(container).getByText('Level').parentElement?.textContent
-  const reset = { values: valuesOf(container), line: line() }
-  rerender(view())
+  // The slider takes the reset once the event has passed the app's listeners
+  await expect.poll(() => ({ values: valuesOf(container), line: line() })).toEqual({ values, line: `Level${text}` })
+  rerender(view(held))
   await save()
-  expect({ reset, rendered: valuesOf(container), entries, unreported: reports.length === moved.length && moved.length > 0 })
-    .toEqual({ reset: { values, line: `Level${text}` }, rendered: values, entries: [expected], unreported: true })
+  expect({ rendered: valuesOf(container), entries, unreported: reports.length === moved.length && moved.length > 0 })
+    .toEqual({ rendered: values, entries: [expected], unreported: true })
+})
+
+// slider, Failure modes and boundaries: a reset the app cancels leaves the slider where the person moved it, as it
+// leaves the browser's own inputs
+test('a form reset the app cancels leaves a slider left to itself where it was moved', async () => {
+  const entries: [string, FormDataEntryValue][][] = []
+  const container = mount(<form onReset={(event) => event.preventDefault()} onSubmit={(event) => { event.preventDefault(); entries.push([...new FormData(event.currentTarget)]) }}>
+    <Slider label="Level" name="volume" formatValue={percent} defaultValue={40} />
+    <button type="reset">Reset</button>
+    <button type="submit">Save</button>
+  </form>)
+  await within(container).findAllByRole('slider')
+  inputs(container)[0].focus()
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}')
+  await userEvent.click(within(container).getByRole('button', { name: 'Reset' }))
+  await userEvent.click(within(container).getByRole('button', { name: 'Save' }))
+  expect({ values: valuesOf(container), entries }).toEqual({ values: [42], entries: [[['volume', '42']]] })
 })
 
 test('a disabled slider is muted whole, Tab passes it, and neither the keys nor the pointer move it', async () => {

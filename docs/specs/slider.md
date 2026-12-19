@@ -77,7 +77,7 @@ app's words.
   thumb stops where it meets the other (slider::REQ-001/AC-06).
 - **A form reset**: a slider left to itself goes back to its `defaultValue`, both thumbs of a range included, and shows
   and submits it (slider::REQ-001/AC-08); a slider holding the app's value keeps showing that value; neither reports
-  the reset through `onValueChange` or `onValueCommit`.
+  the reset through `onValueChange` or `onValueCommit`. A reset the app cancels leaves the slider as it is.
 
 ## Implementation Decisions
 
