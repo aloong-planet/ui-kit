@@ -52,8 +52,10 @@ const rowClass = "group/radio flex w-fit max-w-full cursor-pointer items-start g
 const labelClass = "min-w-0 wrap-break-word"
 // radio-group::REQ-002/AC-03: as tall as the label's first line, the circle centred in it
 const circleSlotClass = "flex h-lh items-center"
+// The circle and the dot are fully rounded, since the largest radius step is more than half their size, as the
+// switch's knob is
 const circleClass = cn(
-  "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full border border-input bg-card outline-none",
+  "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-input bg-card outline-none",
   // radio-group::REQ-002/AC-01
   "data-checked:border-primary data-checked:bg-primary",
   focusVisibleClass,
@@ -66,7 +68,7 @@ const hoverClass = "group-hover/radio:border-primary"
 // the circle or on its label, a 1px inset ring of the same colour thickens inside the circle, as the checkbox's
 const invalidClass =
   "not-data-checked:border-error-foreground not-data-checked:group-hover/radio:ring-1 not-data-checked:group-hover/radio:ring-inset not-data-checked:group-hover/radio:ring-error-foreground"
-const dotClass = "size-1.5 rounded-full bg-primary-foreground"
+const dotClass = "size-1.5 rounded-xl bg-primary-foreground"
 
 type RadioItemProps = {
   label: string
