@@ -79,8 +79,8 @@ in the field, and shows the app's error message under it.
 ## Failure modes and boundaries
 
 - **A value none of the items holds** (items built from data that changed): the value is kept as the app passed it,
-  the field shows no label for it and no chip, and with `multiple` a change reports it back unchanged with the chosen
-  items after it.
+  the field shows no label for it and no chip, a form submits nothing for it, and with `multiple` a change reports it
+  back unchanged with the chosen items after it.
 - **Items that change while the popup is open** (the app loads more): the popup shows the new items filtered by the
   text typed, and the highlight keeps its place in the list, on the item now shown there, or leaves the list when fewer
   items show than that place.

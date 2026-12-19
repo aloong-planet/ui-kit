@@ -7,3 +7,6 @@ export function computed(property: 'color' | 'box-shadow', value: string): strin
   probe.remove()
   return result
 }
+
+// A colour token as an element on the page reads it
+export const colour = (token: string): string => computed('color', `var(${token})`)

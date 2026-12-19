@@ -5,7 +5,7 @@ import { within } from 'storybook/test'
 import { afterEach, expect, test, vi } from 'vitest'
 import { commands, userEvent } from 'vitest/browser'
 import '../.storybook/preview'
-import { computed } from '../stories/support/computed'
+import { colour } from '../stories/support/computed'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { submitted } from './support/form'
 import { mount, rerender, unmount } from './support/mount'
@@ -228,7 +228,6 @@ test('the label, the value, the track and the thumbs follow the active theme in 
     </div>
   </ThemeProvider>
   const container = await show(view('purple', 'light'))
-  const colour = (token: string) => computed('color', `var(${token})`)
   const [volume, low, high] = inputs(container)
   for (const theme of ['purple', 'blue', 'amber'] as const) {
     for (const mode of ['light', 'dark'] as const) {

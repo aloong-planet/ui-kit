@@ -2,14 +2,15 @@
 // of components::REQ-001 and the glass glow of selection-look::REQ-007, on the Combobox rendered from the kit's entry.
 // Gap: what a screen reader actually says needs a live VoiceOver trial; these tests check the semantics it announces
 // from (the field's name and description, the highlighted item named by aria-activedescendant, the polite region).
-import { Button, Combobox, Select, TextField, ThemeProvider, type ComboboxProps, type Mode, type Theme } from '@aloong-planet/ui'
+import { Button, Combobox, Drawer, Select, TextField, ThemeProvider, type ComboboxProps, type Mode, type Theme } from '@aloong-planet/ui'
+import { useState, type ReactNode } from 'react'
 import { within } from 'storybook/test'
 import { afterEach, expect, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page as browserPage, userEvent } from 'vitest/browser'
 import '../.storybook/preview'
 import { countries, people } from '../stories/components-combobox.stories'
-import { computed } from '../stories/support/computed'
-import { castShadows } from '../stories/support/floating'
+import { colour, computed } from '../stories/support/computed'
+import { castShadows, inFront } from '../stories/support/floating'
 import { optionLabel, popup } from '../stories/support/select'
 import { focusFrom, focusGlow, shownGlow } from './support/focus'
 import { submitted } from './support/form'
@@ -53,7 +54,7 @@ function single(props: Partial<ComboboxProps<string>> & { reports?: (string | nu
   return <Combobox label="Country" emptyText="No country matches." groups={countries}
     onValueChange={(value: string | null) => reports?.push(value)} {...(rest as object)} />
 }
-function several(props: { reports?: string[][]; defaultValue?: string[]; value?: string[]; options?: { value: string; label: string }[] } = {}) {
+function several(props: { reports?: string[][]; defaultValue?: string[]; value?: string[]; name?: string; options?: { value: string; label: string }[] } = {}) {
   const { reports, ...rest } = props
   return <Combobox multiple label="Notify" emptyText="No one matches." removeLabel={remove} options={people}
     onValueChange={(value: string[]) => reports?.push(value)} {...(rest as object)} />
@@ -409,21 +410,101 @@ test('a click outside the open popup closes it and acts on what it lands on', as
   expect(clicks).toBe(1)
 })
 
-// combobox::REQ-002/AC-05, components::REQ-014
-test('a scroll outside the open popup closes it, and a resize keeps it open beside the field', async () => {
-  const container = mount(<div style={{ height: 3000 }}>{single()}</div>)
-  const field = fieldOf(container)
-  await userEvent.click(field)
-  await shown()
-  window.dispatchEvent(new Event('resize'))
-  await new Promise((resolve) => setTimeout(resolve, 200))
-  expect(isOpen()).toBe(true)
-  expect(Math.round(popupOf().getBoundingClientRect().top - boxOf(field).getBoundingClientRect().bottom)).toBe(6)
-  document.dispatchEvent(new Event('scroll'))
-  await waitClosed()
+// combobox::REQ-002/AC-05, components::REQ-014: a resize that moves the field moves the open popup with it, and a scroll
+// outside it closes it
+test('a resize moves the open popup with its field and keeps it open, and a scroll outside closes it', async () => {
+  const viewport = { width: window.innerWidth, height: window.innerHeight }
+  try {
+    const container = mount(<div style={{ height: 3000, paddingLeft: '30%' }}>{single({ className: 'w-60' })}</div>)
+    const field = fieldOf(container)
+    await userEvent.click(field)
+    await shown()
+    const before = boxOf(field).getBoundingClientRect()
+    await browserPage.viewport(viewport.width - 200, viewport.height)
+    const after = boxOf(field).getBoundingClientRect()
+    expect(after.left).not.toBe(before.left)
+    await expect.poll(() => {
+      const popup = popupOf().getBoundingClientRect()
+      return { open: isOpen(), left: Math.abs(Math.round(popup.left - after.left)), top: Math.round(popup.top - after.bottom) }
+    }).toEqual({ open: true, left: 0, top: 6 })
+    // Past the time after a resize in which a scroll counts as the resize's (hooks/use-close-on-outside-scroll.ts)
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    document.dispatchEvent(new Event('scroll'))
+    await waitClosed()
+  } finally {
+    await browserPage.viewport(viewport.width, viewport.height)
+  }
 })
 
-const colour = (token: string) => computed('color', `var(${token})`)
+// An app's drawer, open, with a combobox inside it
+function InDrawer({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(true)
+  return <Drawer open={open} onOpenChange={setOpen} title="Settings" closeLabel="Close">{children}</Drawer>
+}
+
+// combobox::REQ-002/AC-05 with components::REQ-001/AC-06: the popup in front of an open drawer, taking a click
+test('the popup opened inside an open drawer shows over it and takes a click on an item', async () => {
+  const reports: (string | null)[] = []
+  mount(<InDrawer>{single({ reports })}</InDrawer>)
+  await userEvent.click(page().getByRole('combobox', { name: 'Country' }))
+  await shown()
+  const box = popupOf().getBoundingClientRect()
+  expect(inFront(popupOf(), box.left + box.width / 2, box.top + box.height / 2)).toBe(true)
+  await userEvent.click(page().getByRole('option', { name: 'Iceland' }))
+  expect(reports).toEqual(['is'])
+})
+
+// combobox::REQ-001/AC-04: Esc closes the popup and leaves the choice as it was; a second Esc, with the popup closed,
+// leaves it too and goes on to the drawer around the field, which closes
+test.each(['Country', 'Notify'] as const)('Esc twice in the %s field keeps the choice, closing its popup and then the drawer around it', async (name) => {
+  const reports: unknown[] = []
+  mount(<InDrawer>{name === 'Country' ? single({ defaultValue: 'ie', reports: reports as (string | null)[] }) : several({ defaultValue: ['ana'], reports: reports as string[][] })}</InDrawer>)
+  await userEvent.click(page().getByRole('combobox', { name }))
+  await shown()
+  await userEvent.keyboard('{Escape}')
+  await waitClosed()
+  expect({ drawer: page().queryByRole('dialog') !== null, reports }).toEqual({ drawer: true, reports: [] })
+  await userEvent.keyboard('{Escape}')
+  await expect.poll(() => page().queryByRole('dialog')).toBeNull()
+  expect(reports).toEqual([])
+})
+
+// combobox, the boundary "A value none of the items holds": the focus passing through the field reports nothing
+test('with a value none of the items holds, moving the focus through the field reports nothing', async () => {
+  const reports: (string | null)[] = []
+  const container = mount(<><button>Before</button>{single({ value: 'zz', reports })}<button>After</button></>)
+  within(container).getByRole('button', { name: 'Before' }).focus()
+  await userEvent.tab()
+  expect(document.activeElement).toBe(fieldOf(container))
+  await userEvent.tab()
+  expect({ reports, text: fieldOf(container).value }).toEqual({ reports: [], text: '' })
+})
+
+// combobox, the boundary "A value none of the items holds", with combobox::REQ-001/AC-11: a form submits what the field
+// shows, so nothing for such a value, with one item or several
+test('a form submits nothing for a value none of the items holds, with one item or several', async () => {
+  const container = mount(<></>)
+  const { entries, form, save } = submitted(container)
+  rerender(form(<>{single({ name: 'country', value: 'zz' })}{several({ name: 'notify', value: ['gone', 'ana'] })}</>))
+  await save()
+  expect(entries).toEqual([[['notify', 'ana']]])
+})
+
+// combobox::REQ-001/AC-08 and AC-09 with the app's value: the chips are the app's, and a choice is reported for the app
+// to take
+test('several items held by the app show as its chips, and a choice or a removal is reported for the app to take', async () => {
+  const reports: string[][] = []
+  const view = (value: string[]) => several({ value, reports })
+  const container = mount(view(['ana']))
+  expect(chips(container)).toEqual(['Ana Silva'])
+  await userEvent.click(fieldOf(container, 'Notify'))
+  await userEvent.click(page().getByRole('option', { name: 'Ben Okafor' }))
+  expect({ reports, chips: chips(container) }).toEqual({ reports: [['ana', 'ben']], chips: ['Ana Silva'] })
+  rerender(view(['ana', 'ben']))
+  expect(chips(container)).toEqual(['Ana Silva', 'Ben Okafor'])
+  await userEvent.click(within(container).getByRole('button', { name: remove('Ana Silva') }))
+  expect({ reports, chips: chips(container) }).toEqual({ reports: [['ana', 'ben'], ['ben']], chips: ['Ana Silva', 'Ben Okafor'] })
+})
 // The corner radius a token gives, read from a probe drawn with it
 function radiusOf(token: string) {
   const probe = document.body.appendChild(document.createElement('div'))

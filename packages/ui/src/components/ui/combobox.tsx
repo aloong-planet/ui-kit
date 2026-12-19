@@ -144,14 +144,19 @@ function Combobox<V extends string>(props: ComboboxProps<V>) {
   // combobox::REQ-001/AC-07: leaving the field shows the choice again and keeps no typed text, and leaving it after
   // deleting all its text chooses nothing. Base UI keeps the typed text, and chooses nothing as soon as the text is
   // deleted, so that is put off until the focus leaves.
+  // A value none of the items holds shows no text, which is not the person deleting it (combobox Failure modes and
+  // boundaries).
   const leave = (event: FocusEvent<HTMLInputElement>) => {
-    if (!multiple && event.currentTarget.value === "" && current !== null) report(null)
+    if (!multiple && event.currentTarget.value === "" && current !== null && labels.has(current as V)) report(null)
     setTyped(null)
   }
-  // combobox Failure modes and boundaries: Enter on text that matches nothing leaves the popup showing the empty text,
-  // where Base UI closes it
-  const keepEmptyOpen = (event: KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler: () => void }) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler: () => void }) => {
+    // combobox Failure modes and boundaries: Enter on text that matches nothing leaves the popup showing the empty text,
+    // where Base UI closes it
     if (event.key === "Enter" && open && popupRef.current?.hasAttribute("data-empty")) event.preventBaseUIHandler()
+    // combobox::REQ-001/AC-04: Esc with the popup closed leaves the choice as it was and goes on to what holds the field
+    // (a drawer, a dialog), where Base UI clears the choice and stops the Esc there
+    if (event.key === "Escape" && !open) event.preventBaseUIHandler()
   }
 
   const chevron = (
@@ -195,8 +200,9 @@ function Combobox<V extends string>(props: ComboboxProps<V>) {
             // Choosing an item shows its label, once the app has taken it as the value
             setTyped(!multiple && details.reason === "item-press" ? null : next)
           }}
-          // combobox::REQ-001/AC-11: nothing is submitted while no item is chosen
-          name={multiple || current !== null ? name : undefined}
+          // combobox::REQ-001/AC-11: nothing is submitted while no item is chosen, nor for a value none of the items
+          // holds, which the field does not show (combobox Failure modes and boundaries)
+          name={multiple || (current !== null && labels.has(current as V)) ? name : undefined}
           disabled={disabled}
         >
           {multiple ? (
@@ -216,7 +222,7 @@ function Combobox<V extends string>(props: ComboboxProps<V>) {
                 aria-labelledby={labelId}
                 placeholder={placeholder}
                 onBlur={leave}
-                onKeyDown={keepEmptyOpen}
+                onKeyDown={onKeyDown}
                 className={cn(
                   chipsInputClass,
                   chosen.some((value) => labels.has(value)) ? chipsInputAfterChipsClass : chipsInputAloneClass,
@@ -226,7 +232,7 @@ function Combobox<V extends string>(props: ComboboxProps<V>) {
             </ComboboxPrimitive.Chips>
           ) : (
             <div ref={boxRef} className={cn(boxClass, singleBoxClass)}>
-              <ComboboxPrimitive.Input {...control} aria-labelledby={labelId} placeholder={placeholder} onBlur={leave} onKeyDown={keepEmptyOpen} className={inputClass} />
+              <ComboboxPrimitive.Input {...control} aria-labelledby={labelId} placeholder={placeholder} onBlur={leave} onKeyDown={onKeyDown} className={inputClass} />
               {chevron}
             </div>
           )}
