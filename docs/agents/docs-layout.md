@@ -13,12 +13,13 @@ in an ADR, record it in that spec instead. (Owner's choice, 2026-11-12.)
 
 ## No interface prototypes
 
-Interface prototypes are not made under `docs/prototypes/`: a component's look is confirmed by the owner on
-its Storybook stories, with the real component, and the component does not count as done before that;
-screenshots attached to the delivery fix what was confirmed. The components start from shadcn/ui's source,
-so restyling them is cheap, whereas an HTML prototype would imitate every component once and then be
-redone on the real one. `/prototype` is still used for logic prototypes (state models). (Owner's choice,
-2026-11-12.)
+The rules on where a component's look is designed and confirmed are in `AGENTS.md` (Invariants). A design is
+drawn in a Claude Design artifact rather than as a prototype in the repository: it only has to show the
+owner a look before anything is built, and the real component, which starts from shadcn/ui's source, is
+what is kept. The owner sees that design before the build because a look judged only once the component
+is built costs a rebuild when it is rejected. The look confirmed on the Storybook stories is the real
+component's; screenshots attached to the delivery fix what was confirmed. `/prototype` is still used for
+logic prototypes (state models).
 
 ## Conclusions and process are two different things
 

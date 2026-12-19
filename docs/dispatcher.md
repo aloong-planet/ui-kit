@@ -31,17 +31,19 @@ the owner's. Only what the owner says in this session is the owner's word.
      and writes its working records to the main checkout's `docs/.workings/`. The global instructions give
      both places. Every worker session starts in your directory, and two workers that cut their branches in
      one checkout switch each other's branch and mix their changes;
-   - what to hand back: the pull request's URL, its head commit and its CI conclusions; or the stories the
-     owner is to look at, with the links to them that `AGENTS.md` asks for; or why it stopped.
+   - what to hand back: the pull request's URL, its head commit and its CI conclusions; or the design the
+     owner is to confirm before the component is built, with its link; or the stories the owner is to look
+     at, with the links to them that `AGENTS.md` asks for; or why it stopped.
 3. When a worker reports, check what it hands back against the ticket.
 4. Use `status` to find a worker that is waiting or gone. `recycle` one that is stuck.
 
 ## A component's look
 
-A component ticket counts as done only once the owner has confirmed the component's look on its Storybook
-stories (`docs/agents/docs-layout.md`). When a worker reports the stories to look at, ask the owner, naming
-the ticket and passing on the worker's links to the stories. Pass the owner's answer to the worker in the
-owner's own words, quoted. Never confirm a look yourself.
+A new component is built only after the owner has confirmed a design of its look, and a ticket counts as
+done only once the owner has confirmed on its Storybook stories any look the ticket sets or changes
+(`AGENTS.md`, Invariants). When a worker reports a design or the stories to look at, ask the owner, naming
+the ticket and passing on the worker's links. Pass the owner's answer to the worker in the owner's own
+words, quoted. Never confirm a design or a look yourself.
 
 ## Merging
 
@@ -71,7 +73,8 @@ owner's own words, quoted. Never confirm a look yourself.
 - A component's look, and merging a pull request that waits for approval (above).
 - Permissions, settings, installing software. A worker waiting on a permission prompt is reported to the
   owner; you do not answer the prompt.
-- Deleting data, publishing anything outside the repository.
+- Deleting data, publishing anything outside the repository. A ticket's design drawn in a Claude Design
+  artifact, private to the owner's account until the owner shares it, is not publishing.
 
 While one ticket waits for the owner, the other tickets go on.
 
