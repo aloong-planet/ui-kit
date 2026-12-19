@@ -6,7 +6,8 @@
 // the user's, and the texts inside it are measured again in each state. The last test reads the token pairs an app
 // draws text with.
 // Excluded: the badge's `AppColours` story, which draws an app's own colours (theming.md, Out of Scope); and
-// components-storybook, which shows no kit component.
+// components-storybook, which shows no kit component. Exempt: text in `--primary` on the grounds
+// theming::QR-001/AC-04 names, in purple light; on any other ground it is measured as every other text is.
 // Last, keyboard focus is walked from the start of the story with Playwright's Tab key, and the texts inside each
 // element it reaches are measured again in each state, which reaches an unchosen item a group gives the focus to when
 // its value is none of its options.
@@ -19,7 +20,7 @@ import { beforeAll, expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import { computed } from '../stories/support/computed'
-import { contrast, over, paint, textContrasts, type RGB, type TextContrast } from './support/contrast'
+import { contrast, hex, over, paint, textContrasts, type RGB, type TextContrast } from './support/contrast'
 
 const root = document.documentElement
 const themes = ['purple', 'blue', 'amber'] as const
@@ -50,6 +51,16 @@ function settle() {
   }
 }
 
+// theming::QR-001/AC-04: the grounds on which purple light's `--primary`, as text, is exempt
+const primaryExemptGrounds = ['--background', '--muted', '--accent']
+
+// Whether `text` is exempt by theming::QR-001/AC-04 in the theme and light/dark now on the root: drawn in `--primary`,
+// unfaded, on one of the grounds that requirement names, in purple light
+function exempt(text: TextContrast, theme: string, dark: boolean): boolean {
+  if (theme !== 'purple' || dark) return false
+  return text.colour === hex(drawn('--primary')) && primaryExemptGrounds.some((ground) => text.ground === hex(drawn(ground)))
+}
+
 // The texts under the bar in `scope`, in each theme, light/dark and look, as lines naming where each was found
 function underTheBar(scope: Element, where: string): string[] {
   const lines: string[] = []
@@ -59,7 +70,8 @@ function underTheBar(scope: Element, where: string): string[] {
     root.setAttribute('data-look', look)
     settle()
     const state = `${theme} ${dark ? 'dark' : 'light'} ${look}`
-    const failing = (text: TextContrast) => !text.disabled && (text.ratio === null || text.ratio < text.required)
+    const failing = (text: TextContrast) =>
+      !text.disabled && (text.ratio === null || text.ratio < text.required) && !exempt(text, theme, dark)
     for (const text of textContrasts(scope).filter(failing)) {
       const ratio = text.ratio === null ? 'ground not one colour' : `${text.ratio.toFixed(2)} < ${text.required}`
       lines.push(`${where}, ${state}: "${text.text.slice(0, 30)}" ${ratio} (${text.colour} on ${text.ground})`)
@@ -169,7 +181,10 @@ function drawn(token: string): RGB {
   return over(paint(computed('color', `var(${token})`)), [red, green, blue])
 }
 
-// theming::QR-001/AC-02 and theming::QR-001/AC-03
+// theming::QR-001/AC-04: the pairs exempt in purple light
+const exemptPairs = new Set(['--primary on --background', '--primary on --muted', '--primary on --accent'])
+
+// theming::QR-001/AC-02, theming::QR-001/AC-03 and theming::QR-001/AC-04
 test('the text tokens meet WCAG AA on the grounds an app draws them on, in every theme, mode and look', () => {
   const lines: string[] = []
   for (const { theme, dark, look } of rootStates) {
@@ -178,7 +193,8 @@ test('the text tokens meet WCAG AA on the grounds an app draws them on, in every
     root.setAttribute('data-look', look)
     for (const [text, ground] of tokenPairs) {
       const ratio = contrast(drawn(text), drawn(ground))
-      if (ratio < 4.5) lines.push(`${theme} ${dark ? 'dark' : 'light'} ${look}: ${text} on ${ground} ${ratio.toFixed(2)}`)
+      const isExempt = theme === 'purple' && !dark && exemptPairs.has(`${text} on ${ground}`)
+      if (ratio < 4.5 && !isExempt) lines.push(`${theme} ${dark ? 'dark' : 'light'} ${look}: ${text} on ${ground} ${ratio.toFixed(2)}`)
     }
   }
   expect({ pairs: tokenPairs.length, underTheBar: lines }).toEqual({ pairs: 27, underTheBar: [] })

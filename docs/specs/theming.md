@@ -16,7 +16,7 @@ components taken from shadcn/ui read them unchanged. The theme, the effective li
 written onto the document root — inside React by a ThemeProvider, and before React starts by a synchronous
 apply function. The app decides which theme, mode and look are in force, and stores that choice itself. An app
 that needs colours of its own defines them on the same contract, in the app. The kit's text stays readable on the
-grounds it is drawn on, to WCAG's AA contrast for text.
+grounds it is drawn on, to WCAG's AA contrast for text, but for one exemption in purple light.
 
 ## Terms
 
@@ -233,6 +233,9 @@ in light and dark, and in each look. The bar is WCAG 2.x level AA for text (SC 1
   `warning`, `error`, `note` and `tooltip`; `--tooltip-warning` meets it on `--tooltip`.
 - theming::QR-001/AC-03: `--muted-foreground`, and `--primary` and `--primary-strong` as text, meet the bar on
   `--background`, `--card`, `--popover`, `--muted` and `--accent`.
+- theming::QR-001/AC-04: In purple light, text in `--primary` is exempt from theming::QR-001/AC-01 and
+  theming::QR-001/AC-03 on `--background`, `--muted` and `--accent`, in each look; on every other ground it is held
+  to them.
 
 ## Constraints
 
@@ -327,13 +330,15 @@ specs; see `AGENTS.md`).
   falls under theming::QR-001's bar on a ground it is drawn on moves, in its theme and light/dark, to the nearest step
   along its own hue toward the theme's text (or, in dark, toward white) that clears the bar on every such ground;
   `--muted-foreground` has one value per theme and light/dark, which clears the grounds that give it the least
-  contrast, the `glass` chosen ground and the muted badge's `--border`. Purple light's `--primary`, a text colour and
-  a fill, clears the bar as text on `--accent` and darkens as a fill with it, and `--accent-foreground` and `--ring`
-  take its value. Rejected: lightening the grounds, which weakens the hover wash and the chosen grounds every
-  component draws state with; a lighter `--muted-foreground` for the common surfaces with other text tokens for the
-  badge and the chosen card, which leaves an app's muted text on `--border` under the bar; and drawing text on the
-  wash in `--primary-strong` while `--primary` keeps its value, which leaves `--primary` as text, its role in
-  theming::REQ-004, under the bar on `--background`.
+  contrast, the `glass` chosen ground and the muted badge's `--border`. Purple light's `--primary` is the exemption
+  (theming::QR-001/AC-04): a fill as much as a text colour, it is the lighter purple the theme is drawn in, and
+  `--ring` takes its value; `--accent-foreground` keeps the deeper purple that clears the bar on `--accent`.
+  Rejected: lightening the grounds, which weakens the hover wash and the chosen grounds every component draws state
+  with; a lighter `--muted-foreground` for the common surfaces with other text tokens for the badge and the chosen
+  card, which leaves an app's muted text on `--border` under the bar; a purple light `--primary` deep enough to clear
+  the bar as text, which draws every `--primary` fill heavier than the theme's purple; and the kit's purple text
+  drawn in a deeper token while `--primary` is lighter, which draws text and fills in two purples where the other
+  themes draw one.
 
 ## Out of Scope
 
