@@ -96,7 +96,7 @@ light and in dark ([selection look](selection-look.md)).
 | `--ring` | The keyboard focus ring and a focused field's border |
 | `--success` / `--success-foreground` | Success toasts and badges |
 | `--warning` / `--warning-foreground` | Warning badges |
-| `--error` / `--error-foreground` | Error toasts and [in-page alerts](inline-alert.md); `--error-foreground` also colours the border and message of an invalid [text field or text area](text-field.md) or [checkbox group](checkbox.md) (on its unticked boxes) or [radio group](radio-group.md) (on its unchosen answers), and the danger button's label |
+| `--error` / `--error-foreground` | Error toasts and [in-page alerts](inline-alert.md); `--error-foreground` also colours the border and message of an invalid [text field or text area](text-field.md), [combobox](combobox.md) or [checkbox group](checkbox.md) (on its unticked boxes) or [radio group](radio-group.md) (on its unchosen answers), and the danger button's label |
 | `--weekend` / `--weekend-muted` | The date picker's Saturdays and Sundays and their weekday names; `--weekend-muted` its Saturdays and Sundays of the months before and after; the same in every theme |
 | `--note` / `--note-foreground` | Note badges |
 | `--risk` / `--risk-foreground` | The dashed border and the text of a risk badge |

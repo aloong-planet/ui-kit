@@ -18,8 +18,8 @@ The kit supplies themed controls, navigation, feedback, content containers and c
 - **Variant**: a form of a component the caller chooses for a different purpose (a danger button, a pill
   tab). Another way of drawing the same thing for the same purpose is not a variant.
 - **Wash**: the pale `--accent` ground ([theming](theming.md) `theming::REQ-004`).
-- **Floating surface**: a select popup, a date picker's popup ([date picker](date-picker.md)), a tooltip, a toast, a
-  drawer or a dialog.
+- **Floating surface**: a select popup, a combobox's popup ([combobox](combobox.md)), a date picker's popup ([date
+  picker](date-picker.md)), a tooltip, a toast, a drawer or a dialog.
 
 ## Functional Requirements
 
@@ -29,9 +29,9 @@ Applies to every interactive component in this spec.
 
 - components::REQ-001/AC-01: Keyboard focus shows a solid 2px `--ring` outline inside the element, along its edge
   and over its content; on the `primary` and `danger` buttons and the date picker's selected day the outline is in
-  the element's text colour. Pointer focus shows no outline. The search box and the [text field and text
-  area](text-field.md) show their focus on their border instead, whether the keyboard or the pointer focused them
-  (components::REQ-003/AC-02, [text-field::REQ-003/AC-02](text-field.md)).
+  the element's text colour. Pointer focus shows no outline. The search box (components::REQ-003/AC-02), the
+  [text field and text area](text-field.md) (text-field::REQ-003/AC-02) and the [combobox](combobox.md)
+  (combobox::REQ-002/AC-01) show their focus on their border instead, from the keyboard or the pointer.
 - components::REQ-001/AC-02: A disabled control shows its muted look, the control at 45% opacity, does not react
   to hover, and cannot be activated by pointer or keyboard.
 - components::REQ-001/AC-03: Select popups, drawers and dialogs use the `--popover` ground and a 1px
@@ -303,9 +303,7 @@ Each toast is drawn in front of the older ones above it, so its shadow falls on 
 
 ### components::REQ-012 Skeleton
 
-A placeholder block in `--border` (`deep`, when the caller asks for it: `--border-strong`), with `rounded-sm` corners
-and the size the caller's classes give it, that pulses between 55% and full opacity over 1.6s, eased in and out,
-repeating.
+A placeholder block, drawn as components::REQ-012/AC-03 and components::REQ-012/AC-04 say.
 
 - components::REQ-012/AC-01: When the system asks for reduced motion, the block does not pulse.
 - components::REQ-012/AC-02: The block is hidden from screen readers and does not react to the pointer.
