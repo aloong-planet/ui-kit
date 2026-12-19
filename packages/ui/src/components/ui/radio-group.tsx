@@ -79,9 +79,10 @@ type RadioItemProps = {
   // An answer of a disabled group, which the group mutes as a whole (radio-group::REQ-001/AC-08)
   mutedByGroup: boolean
   invalid: boolean
+  onFocus: () => void
 }
 
-function RadioItem({ label, value, disabled, tabStop, mutedByGroup, invalid }: RadioItemProps) {
+function RadioItem({ label, value, disabled, tabStop, mutedByGroup, invalid, onFocus }: RadioItemProps) {
   const labelId = useId()
   return (
     <label className={cn(rowClass, disabled && !mutedByGroup && mutedClass)}>
@@ -90,6 +91,7 @@ function RadioItem({ label, value, disabled, tabStop, mutedByGroup, invalid }: R
           value={value}
           disabled={disabled}
           tabIndex={tabStop ? 0 : -1}
+          onFocus={onFocus}
           aria-labelledby={labelId}
           className={cn(circleClass, invalid ? invalidClass : hoverClass)}
         >
@@ -120,14 +122,18 @@ function RadioGroup<V extends string>({
   const messageId = `${id}message`
   // radio-group::REQ-001/AC-03: `null` is a value the app holds, no answer chosen
   const [uncontrolled, setUncontrolled] = useState<V | null>(defaultValue ?? null)
+  // The answer holding the focus while the focus is in the group, else null
+  const [focused, setFocused] = useState<V | null>(null)
   const current = value === undefined ? uncontrolled : value
   // radio-group::REQ-001/AC-07: an empty string is no error
   const invalid = Boolean(error)
   const enabled = (option: RadioGroupProps<V>["options"][number]) => !disabled && !option.disabled
-  // radio-group::REQ-001/AC-05 and its boundaries: the chosen answer while it is enabled, else the first enabled answer,
-  // else none, so that Tab passes a group with no answer it can choose
+  // radio-group::REQ-001/AC-05 and its boundaries: while the focus is in the group, the focused answer, so that Tab and
+  // Shift+Tab leave in one step even when the app has not taken the answer the focus moved to; else the chosen answer
+  // while it is enabled, else the first enabled answer, else none, so that Tab passes a group with no answer it can choose
+  const focusedIndex = options.findIndex((option) => option.value === focused)
   const chosenIndex = options.findIndex((option) => option.value === current && enabled(option))
-  const tabStop = chosenIndex === -1 ? options.findIndex(enabled) : chosenIndex
+  const tabStop = focusedIndex !== -1 ? focusedIndex : chosenIndex !== -1 ? chosenIndex : options.findIndex(enabled)
   return (
     <RadioGroupPrimitive<V | null>
       value={current}
@@ -142,6 +148,8 @@ function RadioGroup<V extends string>({
       aria-labelledby={labelId}
       aria-describedby={invalid ? messageId : undefined}
       aria-invalid={invalid || undefined}
+      // A move within the group focuses the next answer right after, which sets it again
+      onBlur={() => setFocused(null)}
       className={cn(groupClass, disabled && mutedClass, className)}
     >
       <span id={labelId} className={groupLabelClass}>
@@ -157,6 +165,7 @@ function RadioGroup<V extends string>({
             tabStop={index === tabStop}
             mutedByGroup={disabled}
             invalid={invalid}
+            onFocus={() => setFocused(option.value)}
           />
         ))}
       </div>

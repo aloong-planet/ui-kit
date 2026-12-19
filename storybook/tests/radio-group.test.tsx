@@ -126,6 +126,32 @@ test('Tab enters on the chosen or first enabled answer and leaves in one step; t
   expect(focused()).toBe('Beta')
 })
 
+// Each arrow key moves the focus to an answer on the far side of the held one from the way out, so a tab stop left on the
+// held answer would catch the step
+test.each([
+  ['Shift+Tab', '{ArrowDown}', 'Gamma', true, 'Before'],
+  ['Tab', '{ArrowUp}', 'Alpha', false, 'After'],
+])('in a group the app holds at its answer, %s leaves in one step from the answer an arrow key moved to', async (_, key, moved, shift, outside) => {
+  const reports: string[] = []
+  const container = mount(<>
+    <button>Before</button>
+    <RadioGroup label="Plan" options={plans} value="b" onValueChange={(value) => reports.push(value)} />
+    <button>After</button>
+  </>)
+  within(container).getByRole('button', { name: 'Before' }).focus()
+  await userEvent.tab()
+  expect(focused()).toBe('Beta')
+  await userEvent.keyboard(key)
+  expect(focused()).toBe(moved)
+  expect(reports).toEqual([moved === 'Gamma' ? 'c' : 'a'])
+  expect(chosen(container)).toEqual(['Beta'])
+  await userEvent.tab({ shift })
+  expect(focused()).toBe(outside)
+  within(container).getByRole('button', { name: shift ? 'Before' : 'After' }).focus()
+  await userEvent.tab({ shift: !shift })
+  expect(focused()).toBe('Beta')
+})
+
 test('a named group submits the chosen answer, and nothing while none is chosen', async () => {
   const container = mount(<></>)
   const { entries, form, save } = submitted(container)
