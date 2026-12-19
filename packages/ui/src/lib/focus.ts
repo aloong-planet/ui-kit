@@ -11,6 +11,13 @@ export const focusVisibleClass =
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring focus-visible:[--tw-ring-offset-shadow:var(--shadow-focus)] focus-visible:[box-shadow:var(--tw-inset-shadow,0_0_transparent),var(--tw-inset-ring-shadow,0_0_transparent),var(--shadow-focus),var(--tw-ring-shadow,0_0_transparent),var(--tw-shadow,0_0_transparent)]"
 
 /**
+ * The outline and the glow on an element while a control inside it has keyboard focus: a slider's thumb, whose
+ * `<input>` takes the focus unseen
+ */
+export const focusVisibleWithinClass =
+  "has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-solid has-focus-visible:outline-ring has-focus-visible:[--tw-ring-offset-shadow:var(--shadow-focus)] has-focus-visible:[box-shadow:var(--tw-inset-shadow,0_0_transparent),var(--tw-inset-ring-shadow,0_0_transparent),var(--shadow-focus),var(--tw-ring-shadow,0_0_transparent),var(--tw-shadow,0_0_transparent)]"
+
+/**
  * The outline in the text's colour: on a `--primary` fill, where `--ring`, which is `--primary` in every theme, would
  * not show, and on a tonal button, so that the `danger` button's outline is in its own red (selection-look::REQ-008)
  */

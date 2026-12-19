@@ -292,6 +292,43 @@ Answers stack; `orientation="horizontal"` puts them in a row that wraps. `error`
 marks the group invalid and draws every unchosen answer with the error border. `disabled` mutes the whole group, or one
 option; `className` places it, and long labels and messages wrap within the width it is given.
 
+## Sliders
+
+```tsx
+import { Slider } from '@aloong-planet/ui'
+
+<Slider
+  label={dict.volume}
+  value={volume}
+  onValueChange={setVolume}
+  formatValue={(v) => `${v}%`}
+/>
+
+<Slider
+  label={dict.price}
+  min={0}
+  max={1000}
+  step={10}
+  defaultValue={[120, 480]}
+  onValueCommit={setPrice}
+  formatValue={(v) => `$${v}`}
+  formatRange={([lo, hi]) => `$${lo} – $${hi}`}
+  thumbLabels={[dict.minPrice, dict.maxPrice]}
+/>
+```
+
+Use a slider to set a number within known bounds, or a range between two numbers, where the position matters more
+than typing an exact figure. `label` is required and stands above the track; the value, written by your
+`formatValue`, stands at the end of its line. A number gives one thumb; a pair `[number, number]` gives two thumbs, and
+then `formatRange` writes the text shown and `thumbLabels` name the lower and the upper thumb for screen readers.
+`min`, `max` and `step` default to 0, 100 and 1.
+
+Dragging a thumb, or a press on the track, moves the nearer thumb and reports each value through `onValueChange`, then
+the final value once through `onValueCommit` when the pointer is released. The arrow keys move a thumb one step, Page
+Up and Page Down ten steps, Home and End to the bounds. In a range a thumb stops where it meets the other. With `name`,
+a form submits the value, a range as two values. A value outside the bounds is drawn held within them, with a console
+warning in development. `disabled` mutes the whole slider; `className` sizes and places it.
+
 ## Comboboxes
 
 ```tsx

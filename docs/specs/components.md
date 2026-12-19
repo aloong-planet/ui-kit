@@ -416,10 +416,11 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Checkbox | `checkbox` |
 | Checkbox group | `checkbox` |
 | Radio group | `radio-group` |
+| Slider | `slider` |
 | Search box | `input-group` |
 | Select | `select` |
 | Combobox | `combobox` |
-| Segmented control | `toggle-group`, with the behaviour of Base UI's radio group (`RadioGroup`, `Radio`) |
+| Segmented control | `toggle-group`, with the behaviour of Base UI's radio group |
 | Card | `card` |
 | Badge | `badge` |
 | Tooltip | `tooltip` |
