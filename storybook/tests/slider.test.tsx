@@ -178,6 +178,36 @@ test.each([
   expect(entries).toEqual([expected])
 })
 
+// slider::REQ-001/AC-08 with a form reset (slider, Failure modes and boundaries): a slider left to itself goes back to
+// its `defaultValue` and stays there when it renders again; a slider holding the app's value keeps showing it; neither
+// reports the reset
+test.each([
+  ['one thumb left to itself', { name: 'volume', formatValue: percent, defaultValue: 40 }, [40], '40%', [['volume', '40']]],
+  ['a range left to itself', { name: 'price', formatValue: dollars, formatRange: span, thumbLabels: priceThumbs, defaultValue: [20, 80] }, [20, 80], '$20 to $80', [['price', '20'], ['price', '80']]],
+  ['one thumb holding the app\'s value', { name: 'volume', formatValue: percent, value: 40 }, [40], '40%', [['volume', '40']]],
+] as const)('a form reset returns a slider with %s to the value it started from, unreported', async (_, props, values, text, expected) => {
+  const reports: unknown[] = []
+  const container = mount(<></>)
+  const { entries, form, save } = submitted(container)
+  const view = () => form(<>
+    <Slider {...(props as React.ComponentProps<typeof Slider>)} label="Level" onValueChange={(next) => reports.push(['change', next])} onValueCommit={(next) => reports.push(['commit', next])} />
+    <button type="reset">Reset</button>
+  </>)
+  rerender(view())
+  await within(container).findAllByRole('slider')
+  inputs(container)[0].focus()
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}')
+  const moved = [...reports]
+  await userEvent.click(within(container).getByRole('button', { name: 'Reset' }))
+  // The label's line: the label and the app's text
+  const line = () => within(container).getByText('Level').parentElement?.textContent
+  const reset = { values: valuesOf(container), line: line() }
+  rerender(view())
+  await save()
+  expect({ reset, rendered: valuesOf(container), entries, unreported: reports.length === moved.length && moved.length > 0 })
+    .toEqual({ reset: { values, line: `Level${text}` }, rendered: values, entries: [expected], unreported: true })
+})
+
 test('a disabled slider is muted whole, Tab passes it, and neither the keys nor the pointer move it', async () => {
   const reports: number[] = []
   const container = await show(<>

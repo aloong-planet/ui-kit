@@ -115,6 +115,16 @@ function Slider<V extends number | Pair>(props: SliderProps<V>) {
   const labelId = useId()
   const [uncontrolled, setUncontrolled] = useState<number | Pair>(() => props.defaultValue as number | Pair)
   const given = props.value === undefined ? uncontrolled : props.value
+  // slider, Failure modes and boundaries, "A form reset": Base UI's slider does not listen for a reset of its form, so a
+  // slider left to itself goes back to its `defaultValue` here, reporting nothing; one holding the app's value keeps it
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const form = root.current?.querySelector("input")?.form
+    if (props.value !== undefined || !form) return
+    const reset = () => { setUncontrolled(props.defaultValue as number | Pair) }
+    form.addEventListener("reset", reset)
+    return () => { form.removeEventListener("reset", reset) }
+  })
   useHeldValueWarning(label, given, min, max)
   // `min` not below `max` holds every thumb at `min`, which no move leaves; Base UI is given a span it can draw
   const bounded = min < max
@@ -142,6 +152,7 @@ function Slider<V extends number | Pair>(props: SliderProps<V>) {
   const thumbs = range ? [0, 1] : [0]
   return (
     <SliderPrimitive.Root
+      ref={root}
       value={range ? [...shown] : shown}
       min={min}
       max={top}
