@@ -8,9 +8,10 @@ Cross-skill project facts are declared in `capabilities.toml` at the repository 
   only one app needs stays in that app (see `docs/specs/theming.md`, Implementation Decisions).
 - No `docs/CONTEXT.md` and no `docs/adr/`: terms and architectural decisions go into the specs under
   `docs/specs/` (see `docs/agents/docs-layout.md`).
-- No interface prototypes under `docs/prototypes/`: a component's look is confirmed by the owner on its
-  Storybook stories before the component counts as done; `/prototype` is for logic prototypes only (see
-  `docs/agents/docs-layout.md`).
+- No interface prototypes under `docs/prototypes/`: a new UI component's look is first drawn in a Claude Design
+  artifact, outside the repository, and the owner confirms that design before the component is built; the built
+  component's look is then confirmed by the owner on its Storybook stories before it counts as done; `/prototype` is
+  for logic prototypes only (see `docs/agents/docs-layout.md`).
 - Before asking the owner to confirm a new UI component's look, the session that built it has Storybook running
   from the checkout of the component's branch (started with `pnpm dev` when none runs from there, with
   `STORYBOOK_PORT` set to a free port when 6006 is in use) and gives the owner links to the component's stories at
