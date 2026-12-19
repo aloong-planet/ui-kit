@@ -14,8 +14,6 @@ Only items on the list can be chosen.
 `Combobox` is a labelled field that filters a popup list as people type; it takes one item, or several shown as chips
 in the field, and shows the app's error message under it.
 
-> Pending: the package root does not yet export `Combobox`.
-
 ## Functional Requirements
 
 ### combobox::REQ-001 Filtering and choosing
@@ -66,7 +64,7 @@ in the field, and shows the app's error message under it.
   text stopping 28px from that edge. The label and the message are drawn as text-field::REQ-003/AC-04 draws them.
 - combobox::REQ-002/AC-02: With `multiple`, chips stand in the field 4px apart, wrapping onto further rows as they fill
   it, and the field grows by one 22px row for each further row. A chip is 20px tall, `text-xs` in `--foreground` on a
-  `--muted` ground with `rounded-sm` corners, 6px between its leading side and its label, and its remove button is a
+  `--choice` ground with `rounded-sm` corners, 6px between its leading side and its label, and its remove button is a
   12px cross in `--muted-foreground`, `--foreground` under the pointer, 2px from its trailing side.
 - combobox::REQ-002/AC-03: The popup is a floating surface drawn and placed as the select's popup:
   [components::REQ-001/AC-03](components.md) for its ground, border and shadow, components::REQ-004 for its corners,
@@ -84,7 +82,8 @@ in the field, and shows the app's error message under it.
   the field shows no label for it and no chip, and with `multiple` a change reports it back unchanged with the chosen
   items after it.
 - **Items that change while the popup is open** (the app loads more): the popup shows the new items filtered by the
-  text typed, and the highlight moves to the first item shown when the highlighted one is gone.
+  text typed, and the highlight keeps its place in the list, on the item now shown there, or leaves the list when fewer
+  items show than that place.
 - **Text typed that matches nothing, then Enter**: nothing is chosen, nothing is reported, and the popup keeps showing
   `emptyText`.
 - **More items than the popup holds**: the popup scrolls, as the select's does (components::REQ-004/AC-02).

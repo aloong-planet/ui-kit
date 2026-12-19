@@ -38,3 +38,21 @@ export const positionerClass = "z-50"
 // A floating surface (components::REQ-001/AC-03, components::REQ-014/AC-02). Base UI renders it in a portal at the end
 // of the page, out of any ancestor of the trigger that clips.
 export const surfaceClass = "rounded-lg border border-border-strong bg-popover text-popover-foreground shadow-pop outline-none"
+
+// The select's popup and its options, which the combobox's popup shares (combobox::REQ-002/AC-03).
+//
+// The popup (components::REQ-004/AC-02, components::REQ-004/AC-07).
+export const popupClass = cn(
+  "max-h-(--available-height) w-max max-w-(--available-width) min-w-(--anchor-width) overflow-y-auto p-1",
+  surfaceClass,
+)
+
+// An option (components::REQ-004/AC-03, components::REQ-004/AC-07)
+export const itemClass =
+  "flex h-8 min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-sm font-semibold outline-none select-none data-highlighted:bg-accent data-selected:text-primary-strong"
+export const itemTextClass = "min-w-0 flex-1 truncate"
+export const checkSlotClass = "inline-flex size-3.5 shrink-0"
+export const checkClass = "size-3.5 text-primary"
+export const separatorClass = "mx-2 my-1 h-px bg-border"
+// A group's heading (components::REQ-004/AC-10, components::REQ-001/AC-05)
+export const headingClass = "h-6 cursor-default truncate px-2.5 text-xs leading-6 font-semibold text-muted-foreground select-none"

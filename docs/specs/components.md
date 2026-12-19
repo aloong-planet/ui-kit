@@ -418,6 +418,7 @@ Mira style on the Base UI base, and is restyled from there to this spec and the 
 | Radio group | `radio-group` |
 | Search box | `input-group` |
 | Select | `select` |
+| Combobox | `combobox` |
 | Segmented control | `toggle-group`, with the behaviour of Base UI's radio group (`RadioGroup`, `Radio`) |
 | Card | `card` |
 | Badge | `badge` |
@@ -442,7 +443,7 @@ light/dark or on the look.
 
 ### components::CON-005 One Toaster per document (direct acceptance)
 
-Applies to: every consumer. A document has at most one Toaster, since every Toaster shows every toast raised.
+Applies to: every consumer. A document has at most one Toaster.
 
 ## Failure modes and boundaries
 
