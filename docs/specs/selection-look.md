@@ -91,9 +91,9 @@ The selected day of [date-picker::REQ-006/AC-06](date-picker.md) casts a `--prim
 
 ### selection-look::REQ-007 Keyboard focus in the glass look (direct acceptance)
 
-Applies to: every element that shows keyboard focus by [components::REQ-001/AC-01](components.md), and the search box
-and the text field while focused. In the `glass` look the element also casts a glow: a 1px `--primary` ring at 22%
-against its edge and an `18px` blur spread `2px` of `--primary` at 30% (40% in dark).
+Applies to: every element that shows keyboard focus by [components::REQ-001/AC-01](components.md), and the search box,
+the text field and the text area while focused. In the `glass` look the element also casts a glow: a 1px `--primary`
+ring at 22% against its edge and an `18px` blur spread `2px` of `--primary` at 30% (40% in dark).
 
 ### selection-look::REQ-008 Tonal buttons
 
@@ -153,8 +153,8 @@ Applies to: every tonal button ([components::REQ-002](components.md)), at rest a
 - **Page tabs and the select's options in the two looks**: a selected `page` tab joins its panel
   ([components::REQ-013](components.md)) and a selected option shows its label and check
   ([components::REQ-004/AC-03](components.md)) in both looks. Buttons, the collapsible's button, toasts, the search
-  box and the text field have no chosen state; the looks change how they show focus (selection-look::REQ-007) and
-  the tonal buttons' grounds (selection-look::REQ-008).
+  box, the text field and the text area have no chosen state; the looks change how they show focus
+  (selection-look::REQ-007) and the tonal buttons' grounds (selection-look::REQ-008).
 - **A recessed track behind a group of cards**: see the decision above.
 - **Checkboxes, radio buttons, switches, sliders and one-time code slots** ([checkbox](checkbox.md),
   [radio group](radio-group.md), [switch](switch.md), [slider](slider.md), [one-time code field](otp-field.md)): drawn
