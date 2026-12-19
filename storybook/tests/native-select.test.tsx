@@ -182,6 +182,28 @@ test('a disabled field shows muted whole, cannot be focused, and takes no choice
     .toEqual({ opacity: '0.45', disabled: true, focused: false, changes: [], shown: 'Ireland' })
 })
 
+// native-select::REQ-001/AC-07 and components::REQ-001/AC-02: only the field's own `disabled` mutes it; a disabled option,
+// and the value none of the options holds, leave it at full opacity and a click on it focuses it
+test.each([
+  ['a disabled option', 'fi'],
+  ['a value none of the options holds', 'zz'],
+] as const)('a field with %s is not muted and takes the pointer', async (_, held) => {
+  const options: readonly { value: string; label: string; disabled?: boolean }[] = [
+    { value: 'fi', label: 'Finland' },
+    { value: 'is', label: 'Iceland', disabled: true },
+  ]
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+  try {
+    const canvas = mount(<NativeSelect label="Country" options={options} defaultValue={held} />)
+    const root = canvas.firstElementChild as HTMLElement
+    await userEvent.click(fieldOf(canvas))
+    expect({ opacity: getComputedStyle(root).opacity, pointer: getComputedStyle(root).pointerEvents, focused: document.activeElement === fieldOf(canvas) })
+      .toEqual({ opacity: '1', pointer: 'auto', focused: true })
+  } finally {
+    warn.mockRestore()
+  }
+})
+
 // native-select::REQ-001/AC-08: the label, the field and the message span the width the class gives, else the container's
 test.each([
   ['w-60', 240],
