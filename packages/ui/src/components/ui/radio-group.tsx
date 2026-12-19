@@ -29,7 +29,7 @@ export type RadioGroupProps<V extends string = string> = {
 
 // radio-group::REQ-001, radio-group::REQ-002, components::CON-003: shadcn/ui's `radio-group` in the Mira style on Base
 // UI, restyled to the spec: a 16px circle with a `--card` ground in light and dark (Mira tints it with `--input` in
-// dark), a 6px dot (Mira's is 8px), and nothing animated (components::REQ-001/AC-04). Mira's focus ring, its invalid
+// dark), chosen as a `--primary` dot inside a `--primary` ring, and nothing animated (components::REQ-001/AC-04). Mira's focus ring, its invalid
 // ring and its hit area larger than the circle give way to the kit's focus outline (components::REQ-001/AC-01), the
 // group's error border (radio-group::REQ-002/AC-05) and a `<label>` around the circle and its label, which a click
 // anywhere on chooses. The label and the message come with the group, as the text field's do. Base UI draws a
@@ -57,10 +57,9 @@ const circleSlotClass = "flex h-lh items-center"
 const circleClass = cn(
   "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-input bg-card outline-none",
   // radio-group::REQ-002/AC-01
-  "data-checked:border-primary data-checked:bg-primary",
+  "data-checked:border-primary",
+  // radio-group::REQ-002/AC-02
   focusVisibleClass,
-  // radio-group::REQ-002/AC-02: `--ring` is `--primary` in every theme, which a chosen circle is filled with
-  "data-checked:focus-visible:outline-primary-foreground",
 )
 // radio-group::REQ-002/AC-01, under the pointer on the circle or on its label
 const hoverClass = "group-hover/radio:border-primary"
@@ -68,7 +67,8 @@ const hoverClass = "group-hover/radio:border-primary"
 // the circle or on its label, a 1px inset ring of the same colour thickens inside the circle, as the checkbox's
 const invalidClass =
   "not-data-checked:border-error-foreground not-data-checked:group-hover/radio:ring-1 not-data-checked:group-hover/radio:ring-inset not-data-checked:group-hover/radio:ring-error-foreground"
-const dotClass = "size-1.5 rounded-xl bg-primary-foreground"
+// radio-group::REQ-002/AC-01
+const dotClass = "size-2 rounded-xl bg-primary"
 
 type RadioItemProps = {
   label: string

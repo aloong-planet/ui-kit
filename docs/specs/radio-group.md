@@ -49,10 +49,10 @@ find an answer chosen for them before they have answered.
 ### radio-group::REQ-002 Look
 
 - radio-group::REQ-002/AC-01: A radio button is a 16px circle with a `--card` ground and a 1px `--input` border; under
-  the pointer, on the circle or on its label, its border is `--primary`. Chosen, it has a `--primary` ground and
-  border and a 6px `--primary-foreground` dot at its centre.
+  the pointer, on the circle or on its label, its border is `--primary`. Chosen, it keeps the `--card` ground, its
+  border is `--primary`, and an 8px `--primary` dot stands at its centre.
 - radio-group::REQ-002/AC-02: Keyboard focus shows [components::REQ-001/AC-01](components.md)'s outline on the circle,
-  following its round edge, in `--primary-foreground` while the answer is chosen.
+  following its round edge, whether the answer is chosen or not.
 - radio-group::REQ-002/AC-03: An answer's label is `text-sm` in `--foreground`, 8px after its circle, which stands
   centred on the label's first line.
 - radio-group::REQ-002/AC-04: The group label is drawn as [text-field::REQ-003/AC-04](text-field.md) draws a field's
@@ -86,8 +86,8 @@ has the kit's components start, and follows the shared requirements of [componen
 - **The label and the message come with the component**, as in the [text field](text-field.md). Rejected: shadcn/ui's
   separate label and field parts.
 - **Answers are stacked unless the caller asks for a row**, as GOV.UK offers inline radios beside the stacked ones.
-- **A chosen answer is filled with `--primary`**, as a ticked checkbox is ([checkbox](checkbox.md), Implementation
-  Decisions).
+- **A chosen answer is a `--primary` dot inside a `--primary` ring**, on the circle's own ground. Rejected: filling
+  the chosen circle with `--primary` as a ticked checkbox is ([checkbox](checkbox.md), Implementation Decisions).
 - **Under the pointer, an invalid group's unchosen circle thickens its error border** (radio-group::REQ-002/AC-05), as
   an invalid checkbox group's unticked box does ([checkbox::REQ-003/AC-06](checkbox.md)), so the two read alike in one
   form. Rejected: `--primary`, which hides the error under the pointer; and no change, as shadcn/ui's Mira radio.

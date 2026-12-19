@@ -359,14 +359,14 @@ test('circle, dot, hover, focus, labels, spacing and the error follow the active
       // radio-group::REQ-002/AC-01
       expect([getComputedStyle(off.circle).backgroundColor, border(off.circle)]).toEqual([colour('--card'), colour('--input')])
       expect(off.circle.firstElementChild).toBeNull()
-      expect([getComputedStyle(on.circle).backgroundColor, border(on.circle)]).toEqual([colour('--primary'), colour('--primary')])
+      expect([getComputedStyle(on.circle).backgroundColor, border(on.circle)]).toEqual([colour('--card'), colour('--primary')])
       const dot = on.circle.firstElementChild
       if (!dot) throw new Error('the chosen circle draws no dot')
       const circleRect = on.circle.getBoundingClientRect()
       const dotRect = dot.getBoundingClientRect()
       expect([dotRect.width, dotRect.height, getComputedStyle(dot).backgroundColor, parseFloat(getComputedStyle(dot).borderTopLeftRadius) >= 3])
-        .toEqual([6, 6, colour('--primary-foreground'), true])
-      expect([dotRect.left + 3, dotRect.top + 3]).toEqual([circleRect.left + 8, circleRect.top + 8])
+        .toEqual([8, 8, colour('--primary'), true])
+      expect([dotRect.left + 4, dotRect.top + 4]).toEqual([circleRect.left + 8, circleRect.top + 8])
       // radio-group::REQ-002/AC-02, components::REQ-001/AC-01, selection-look::REQ-007: on an unchosen circle (the first
       // answer of a group with none chosen), then on a chosen one
       await userEvent.tab()
@@ -374,7 +374,7 @@ test('circle, dot, hover, focus, labels, spacing and the error follow the active
       expect(keyboardFocus(fresh.circle)).toEqual(shownFocus())
       await userEvent.tab()
       expect(document.activeElement).toBe(on.circle)
-      expect(keyboardFocus(on.circle)).toEqual(shownFocus(colour('--primary-foreground')))
+      expect(keyboardFocus(on.circle)).toEqual(shownFocus())
       within(container).getByRole('button', { name: 'Before' }).focus()
       // radio-group::REQ-002/AC-01: under the pointer, on the circle or on its label
       for (const target of [off.circle, off.text]) {
