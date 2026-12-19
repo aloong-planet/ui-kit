@@ -411,6 +411,35 @@ import { TextArea } from '@aloong-planet/ui'
 <TextArea label={dict.summary} value={summary} onValueChange={setSummary} rows={5} />
 ```
 
+## One-time code fields
+
+```tsx
+import { OtpField } from '@aloong-planet/ui'
+
+<OtpField
+  label={dict.verificationCode}
+  slotLabel={(position, length) => dict.digitOf(position, length)}
+  length={6}
+  groups={[3, 3]}
+  value={code}
+  onValueChange={setCode}
+  onComplete={verify}
+  error={refused ? dict.codeExpired : undefined}
+/>
+```
+
+Use a one-time code field for a short code a person receives by message or from an authenticator app. `label` is
+required: it stands above the slots and names the first one; `slotLabel` names every other slot for screen readers,
+`position` counting from 1. `length` gives the number of slots, and `groups` splits them with a separator, its sizes
+adding up to `length`. `characters` is `"digits"` by default, or `"letters-and-digits"`.
+
+Typing fills a slot and moves on, Backspace steps back, and pasting fills the slots from the focused one. Every change
+reports the code through `onValueChange`, and `onComplete` is called when the code reaches `length` characters. The
+first slot offers itself to the system's autofill as a one-time code, unless you pass another `autoComplete`. With
+`name`, a form submits the code. Whether or not it has a `name`, the field stops the form it is in from submitting while
+it holds part of a code: the browser's own validation stops it and puts the focus back in the slots. `error` shows your message
+under the slots and marks every slot invalid; `disabled` mutes the whole field.
+
 ## Date pickers
 
 ```tsx

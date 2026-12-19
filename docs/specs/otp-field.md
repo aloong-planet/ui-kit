@@ -13,8 +13,6 @@ received, and learn what is wrong when the app refuses it, whether they read the
 `OtpField` is a labelled row of single-character slots for a code of fixed length, with the app's error message under
 it.
 
-> Pending: the package root does not yet export `OtpField`.
-
 ## Functional Requirements
 
 ### otp-field::REQ-001 Entering a code
@@ -36,8 +34,8 @@ it.
   `defaultValue?: string` sets the initial code only. Passing both fails the type check. Every change reports the new
   code once through `onValueChange?: (value: string) => void`, and when the code reaches `length` characters,
   `onComplete?: (value: string) => void` is called once with it.
-- otp-field::REQ-001/AC-06: The slots offer the code to the system's autofill as a one-time code unless the caller
-  passes another `autoComplete`, so a code the device received can fill every slot at once.
+- otp-field::REQ-001/AC-06: The first slot offers the code to the system's autofill as a one-time code unless the
+  caller passes another `autoComplete`, so a code the device received can fill every slot at once.
 - otp-field::REQ-001/AC-07: `groups?: readonly number[]`, whose sizes add up to `length`, splits the slots into groups
   with a separator between each two; the separator is not announced. Sizes that do not add up to `length` fail at run
   time in development with a console error naming the field's label, and the slots then show as one group.
@@ -68,6 +66,10 @@ it.
   the new code.
 - **The app clears the field after refusing a code** (it passes `""`): the slots empty, and the focus stays where it
   was.
+- **Group sizes that are not whole numbers above 0** (`[0, 6]`, `[2.5, 3.5]`): they count as sizes that do not add up to
+  `length` (otp-field::REQ-001/AC-07).
+- **A form submitted while the field holds part of a code**: the form is not submitted; the browser's own validation
+  stops it and the focus goes back to the slots. A field holding no code submits an empty value under `name`.
 
 ## Implementation Decisions
 
