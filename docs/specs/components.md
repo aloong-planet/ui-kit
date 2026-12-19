@@ -122,6 +122,7 @@ and a 14px check.
   `--muted-foreground`, its text in line with the options' labels. The pointer over a heading shows no wash, the
   highlight passes over it, and a click on it selects nothing and leaves the popup open. Screen readers announce it
   as the name of its group. A heading too long for the popup follows components::REQ-001/AC-05.
+- components::REQ-004/AC-11: With `name`, a form the select is in submits its value under that name.
 
 ### components::REQ-005 Segmented control
 
@@ -382,7 +383,8 @@ options or tabs holds.
 - components::REQ-016/AC-05: Moving the focus to the first segment or tab with Tab selects nothing and reports no
   change, nor does the focus coming in from outside the control by a press of the pointer released off the segment
   or tab, or by the app's script; the arrow keys and a click select as usual.
-- components::REQ-016/AC-06: A segmented control in a form, given such a value, submits nothing under its name.
+- components::REQ-016/AC-06: A segmented control or a select in a form, given such a value, submits nothing under its
+  name.
 
 ## Constraints
 
@@ -482,6 +484,8 @@ Applies to: every consumer. A document has at most one Toaster.
 - **A click outside an open select popup**: components::REQ-004/AC-05, components::REQ-004/AC-08.
 - **A `link` button given a size**: components::REQ-002/AC-04.
 - **A select whose options do not fit the window**: components::REQ-004/AC-02.
+- **A form reset**: a select left to itself goes back to its `defaultValue`, and a select holding the app's value keeps
+  showing it; neither reports a change through `onValueChange`. A reset the app cancels leaves the select as it is.
 - **Keyboard focus leaving a tooltip's trigger while the pointer rests on the trigger or on the tooltip**: the tooltip
   stays open until the pointer has left both (components::REQ-008/AC-01, components::REQ-008/AC-03).
 - **A tooltip's trigger inside a container whose rules select its children**, such as Tailwind's `space-x-*`,
@@ -522,20 +526,18 @@ Applies to: every consumer. A document has at most one Toaster.
   the current value of a setting, and tabs always show the panel of one tab. Rejected: a placeholder for a select with
   nothing selected, and tabs that fall back to their first tab when given no value, which hides a value the app
   forgot to pass.
-- **A value none of the options stays as the app passed it** (components::REQ-016/AC-01): the kit neither replaces it
-  with one of the options nor reports a change for it. Native `<select>`, MUI, Radix and Base UI all leave the app's
+- **A value none of the options stays as the app passed it** (components::REQ-016/AC-01). Native `<select>`, MUI, Radix and Base UI all leave the app's
   value alone; coercing would either make the screen disagree with the app's state or write a value the user never
   chose. Rejected: falling back to the first option; and Base UI's select, which, once its popup has been open, sets
   its value back to the one it was first given, or to none, when the options change without the selected one, and
   reports that as a change.
-- **Nothing shows as selected for such a value** (components::REQ-016/AC-02): no option, segment or tab is marked
-  selected, no tab's panel shows, and the select's trigger shows no text. A native `<select>` whose value matches no
+- **Nothing shows as selected for such a value** (components::REQ-016/AC-02). A native `<select>` whose value matches no
   option shows blank (`selectedIndex` -1), MUI's Select shows an empty display, and Radix's shows nothing, its
   placeholder showing only for no value; a raw value is an identifier the app never passed as display text, and a
   component writes no text of its own
   (components::CON-001). Rejected: showing the value as the trigger's text, as Base UI does by default.
 - **With nothing selected, the segmented control and the tab row stay reachable from the keyboard**
-  (components::REQ-016/AC-03): Tab reaches their first segment or tab, and the arrow keys move as usual. The WAI-ARIA
+  (components::REQ-016/AC-03). The WAI-ARIA
   APG radio group has Tab go to the first radio when none is checked, and the tabs pattern's roving tabindex must
   leave one tab in the tab sequence; Base UI 1.9.0 does both. Rejected: leaving no segment or tab in the tab sequence
   while nothing is selected, which leaves a keyboard user no way to choose.
@@ -551,8 +553,7 @@ Applies to: every consumer. A document has at most one Toaster.
   from the keyboard, a script or a press of the pointer's primary button; and holding back only the focus Tab brings,
   which would have the kit listen to the keyboard outside the row and would choose a tab on a press the user moved off
   before releasing, which is no click.
-- **A development warning for such a value** (components::REQ-016/AC-04): in development each of the three logs one
-  console warning naming the component and the value; a production build logs nothing. MUI warns in development both
+- **A development warning for such a value** (components::REQ-016/AC-04). MUI warns in development both
   for an out-of-range Select value and for a Tabs value that matches no tab, and Base UI 1.9.0 warns for neither. A
   console message is neither visible nor announced, so components::CON-001 does not apply to it. Development and
   production are told apart as the kit's own dependencies tell them apart: Base UI's development-only code and React's
