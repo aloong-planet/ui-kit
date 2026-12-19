@@ -30,7 +30,7 @@ pnpm --filter @aloong-planet/ui-storybook exec playwright install chromium
 
 | Command | What it does |
 |---|---|
-| `pnpm dev` | Builds the package, then rebuilds it on every change and serves Storybook at <http://localhost:6006> |
+| `pnpm dev` | Builds the package, then rebuilds it on every change and serves Storybook at <http://localhost:6006>, or at the port `STORYBOOK_PORT` names |
 | `pnpm build` | Builds the package into `packages/ui/dist` |
 | `pnpm typecheck` | Type-checks both packages. The stories type-check against the built package, so run `pnpm build` first |
 | `pnpm lint` | Runs ESLint over the repository and fails on any warning |
