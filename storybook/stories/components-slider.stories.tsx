@@ -1,5 +1,6 @@
 // slider::REQ-001, slider::REQ-002 and components::CON-002 on the Slider, in a consumer of the kit. Pointer, keyboard,
-// form submission and the look in each theme are checked in tests/slider.test.tsx.
+// form submission and the look in each theme are checked in tests/slider.test.tsx. Base UI shows the thumbs once it has
+// measured them, after the first render, so the plays wait for them.
 import { Slider } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
@@ -16,7 +17,7 @@ const priceThumbs: [string, string] = ['Lowest price', 'Highest price']
 export const Default: Story = {
   render: () => <Slider label="Volume" formatValue={percent} defaultValue={40} />,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('slider', { name: 'Volume' })).toHaveAttribute('aria-valuetext', '40%')
+    await expect(await canvas.findByRole('slider', { name: 'Volume' })).toHaveAttribute('aria-valuetext', '40%')
     await expect(canvas.getByText('40%')).toBeVisible()
   },
 }
@@ -39,8 +40,8 @@ export const Range: Story = {
   render: () => <Slider label="Price" formatValue={dollars} formatRange={span} thumbLabels={priceThumbs} min={0} max={1000} step={10} defaultValue={[120, 480]} />,
   play: async ({ canvas }) => {
     await expect(canvas.getByText('$120 to $480')).toBeVisible()
-    await expect(canvas.getByRole('slider', { name: 'Lowest price' })).toHaveAttribute('aria-valuetext', '$120')
-    await expect(canvas.getByRole('slider', { name: 'Highest price' })).toHaveAttribute('aria-valuetext', '$480')
+    await expect(await canvas.findByRole('slider', { name: 'Lowest price' })).toHaveAttribute('aria-valuetext', '$120')
+    await expect(await canvas.findByRole('slider', { name: 'Highest price' })).toHaveAttribute('aria-valuetext', '$480')
   },
 }
 
@@ -55,22 +56,24 @@ export const RangeAtOneValue: Story = {
 // keyboard's outline when no pointer has been used on the page.
 export const KeyboardFocus: Story = {
   render: () => <Slider label="Volume" formatValue={percent} defaultValue={40} />,
-  play: ({ canvas }) => {
-    canvas.getByRole('slider', { name: 'Volume' }).focus()
+  play: async ({ canvas }) => {
+    const thumb = await canvas.findByRole('slider', { name: 'Volume' })
+    thumb.focus()
   },
 }
 
 export const RangeKeyboardFocus: Story = {
   render: () => <Slider label="Price" formatValue={dollars} formatRange={span} thumbLabels={priceThumbs} min={0} max={1000} step={10} defaultValue={[120, 480]} />,
-  play: ({ canvas }) => {
-    canvas.getByRole('slider', { name: 'Highest price' }).focus()
+  play: async ({ canvas }) => {
+    const thumb = await canvas.findByRole('slider', { name: 'Highest price' })
+    thumb.focus()
   },
 }
 
 export const Disabled: Story = {
   render: () => <Slider label="Volume" formatValue={percent} defaultValue={40} disabled />,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('slider', { name: 'Volume' })).toBeDisabled()
+    await expect(await canvas.findByRole('slider', { name: 'Volume' })).toBeDisabled()
   },
 }
 
