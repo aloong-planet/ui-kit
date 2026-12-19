@@ -26,35 +26,37 @@ export type SwitchProps = {
 // (components::REQ-001/AC-01) and a `<label>` around the label and the switch, which a click anywhere on toggles.
 // Base UI draws a `<span role="switch">` that takes Space and Enter, beside a hidden checkbox that submits "on" under
 // `name` while the switch is on (switch::REQ-001/AC-03, switch::REQ-001/AC-04).
+const rowClass =
+  "group/switch flex w-fit max-w-full cursor-pointer items-start gap-2 text-sm text-foreground select-none"
+const labelClass = "min-w-0 wrap-break-word"
+// switch::REQ-002/AC-04: as tall as the label's first line, the track centred in it
+const trackSlotClass = "flex h-lh items-center"
+const trackClass = cn(
+  "flex h-4 w-7 cursor-pointer items-center rounded-full bg-input p-0.5 outline-none",
+  // switch::REQ-002/AC-02: a ring inside the edge, so the track keeps its size
+  "data-checked:bg-primary group-hover/switch:not-data-checked:inset-ring group-hover/switch:not-data-checked:inset-ring-primary",
+  focusVisibleClass,
+  // switch::REQ-002/AC-03: `--ring` is `--primary` in every theme, which the on track is filled with
+  "data-checked:focus-visible:outline-primary-foreground",
+)
+const knobClass = "block size-3 rounded-full bg-card data-checked:ml-auto data-checked:bg-primary-foreground"
+
 function Switch({ label, className, disabled = false, onCheckedChange, ...props }: SwitchProps) {
   const labelId = useId()
   return (
-    <label
-      className={cn(
-        "group/switch flex w-fit max-w-full cursor-pointer items-start gap-2 text-sm text-foreground select-none",
-        disabled && "pointer-events-none opacity-45",
-        className,
-      )}
-    >
-      <span id={labelId} className="min-w-0 wrap-break-word">
+    <label className={cn(rowClass, disabled && "pointer-events-none opacity-45", className)}>
+      <span id={labelId} className={labelClass}>
         {label}
       </span>
-      {/* switch::REQ-002/AC-04: as tall as the label's first line, the track centred in it */}
-      <span className="flex h-lh items-center">
+      <span className={trackSlotClass}>
         <SwitchPrimitive.Root
           {...props}
           aria-labelledby={labelId}
           disabled={disabled}
           onCheckedChange={(checked) => onCheckedChange?.(checked)}
-          className={cn(
-            "flex h-4 w-7 cursor-pointer items-center rounded-full bg-input p-0.5 outline-none",
-            "data-checked:bg-primary group-hover/switch:not-data-checked:inset-ring group-hover/switch:not-data-checked:inset-ring-primary",
-            focusVisibleClass,
-            // switch::REQ-002/AC-03: `--ring` is `--primary` in every theme, which the on track is filled with
-            "data-checked:focus-visible:outline-primary-foreground",
-          )}
+          className={trackClass}
         >
-          <SwitchPrimitive.Thumb className="block size-3 rounded-full bg-card data-checked:ml-auto data-checked:bg-primary-foreground" />
+          <SwitchPrimitive.Thumb className={knobClass} />
         </SwitchPrimitive.Root>
       </span>
     </label>
