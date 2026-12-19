@@ -24,6 +24,7 @@ export { SegmentedControl, type SegmentedControlProps } from './components/ui/se
 export { Select, type SelectProps } from './components/ui/select'
 export { Sidebar, type SidebarProps } from './components/ui/sidebar'
 export { Skeleton, type SkeletonProps } from './components/ui/skeleton'
+export { Switch, type SwitchProps } from './components/ui/switch'
 export { Table, type TableCellAction, type TableColumn, type TableColumnDefinition, type TableColumnGroup, type TablePaging, type TableProps, type TableQuery, type TableRemote } from './components/ui/table'
 export { Tabs, type TabsProps } from './components/ui/tabs'
 export { TextArea, type TextAreaProps } from './components/ui/text-area'

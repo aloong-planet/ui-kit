@@ -213,6 +213,21 @@ import { Toggle } from '@aloong-planet/ui'
 
 Keep the text label the same in both states. `onPressedChange` reports the state the user requested. When you pass `pressed`, your app decides whether to apply that request. To let the button manage its own state, omit `pressed`. It starts off by default. Set `defaultPressed` to `true` to start it pressed.
 
+## Switches
+
+```tsx
+import { Switch } from '@aloong-planet/ui'
+
+<Switch label={dict.emailNotifications} checked={notify} onCheckedChange={setNotify} />
+```
+
+Use a switch for a setting that takes effect as soon as it changes; for an option a form submits later, use a
+checkbox. `label` is required: it stands before the switch and is its name in both states, so the switch takes no
+`aria-label`. A click on the switch or its label, Space or Enter requests the opposite state through
+`onCheckedChange`; when you pass `checked`, your app decides whether to apply it. Without `checked`, the switch starts
+off, or on with `defaultChecked`. With `name`, a form submits `"on"` under that name while the switch is on and nothing
+while it is off. `disabled` mutes it, and `className` places it; a long label wraps within the width it is given.
+
 ## Text fields
 
 ```tsx
