@@ -76,7 +76,7 @@ light and in dark ([selection look](selection-look.md)).
 |---|---|
 | `--background` | The page; the ground of regular buttons, dashed cards and the selected page tab |
 | `--foreground` | Body text |
-| `--card` | Cards, the search box, the text field and the text area; the ground of a checkbox or a radio button; the knob of an off switch; the ground of a slider's thumb |
+| `--card` | Cards, the search box, the text field, the text area and the slots of a one-time code field; the ground of a checkbox or a radio button; the knob of an off switch; the ground of a slider's thumb |
 | `--card-foreground` | Text on cards |
 | `--popover` | Floating surfaces: select popups, date picker popups, drawers, dialogs |
 | `--popover-foreground` | Text on select popups, date picker popups, drawers and dialogs |
@@ -91,8 +91,8 @@ light and in dark ([selection look](selection-look.md)).
 | `--destructive` | The danger colour: the danger button's tone |
 | `--destructive-foreground` | Text on a `--destructive` fill |
 | `--border` | Dividers, card borders, the rule and the selected tab's border of page tabs, the ground of the muted badge, skeleton blocks |
-| `--border-strong` | Borders of controls, of select popups, date picker popups, drawers and dialogs, of `neutral` and `dashed` badges and of dashed cards; the deep skeleton block |
-| `--input` | Borders of text fields, text areas, checkboxes and radio buttons; the ground of an off switch's track and of a slider's track |
+| `--border-strong` | Borders of controls, of select popups, date picker popups, drawers and dialogs, of `neutral` and `dashed` badges and of dashed cards; the deep skeleton block; the separator between a one-time code field's groups |
+| `--input` | Borders of text fields, text areas, a one-time code field's slots, checkboxes and radio buttons; the ground of an off switch's track and of a slider's track |
 | `--ring` | The keyboard focus ring and a focused field's border |
 | `--success` / `--success-foreground` | Success toasts and badges |
 | `--warning` / `--warning-foreground` | Warning badges |

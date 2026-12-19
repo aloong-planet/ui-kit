@@ -13,8 +13,6 @@ received, and learn what is wrong when the app refuses it, whether they read the
 `OtpField` is a labelled row of single-character slots for a code of fixed length, with the app's error message under
 it.
 
-> Pending: the package root does not yet export `OtpField`.
-
 ## Functional Requirements
 
 ### otp-field::REQ-001 Entering a code
@@ -68,6 +66,10 @@ it.
   the new code.
 - **The app clears the field after refusing a code** (it passes `""`): the slots empty, and the focus stays where it
   was.
+- **Group sizes that are not whole numbers above 0** (`[0, 6]`, `[2.5, 3.5]`): they count as sizes that do not add up to
+  `length` (otp-field::REQ-001/AC-07).
+- **A form submitted while the field holds part of a code**: the form is not submitted; the browser's own validation
+  stops it and the focus goes back to the slots. A field holding no code submits an empty value under `name`.
 
 ## Implementation Decisions
 
