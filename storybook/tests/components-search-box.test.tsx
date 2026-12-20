@@ -1,6 +1,7 @@
 // The SearchBox's stories (stories/components-search-box.stories.tsx) under a real pointer and keyboard: Playwright's,
-// which the browser treats as the user's, so it applies `:focus` as it would for a person and lets a click reach the
-// controls the browser draws inside a field. Each story is rendered as Storybook renders it, inside the toolbar's
+// which the browser treats as the user's, so a click reaches the controls the browser draws inside a field, which a
+// play function's events do not. The focus checks stand beside that one; focus given in a play function would make the
+// browser apply `:focus` as well. Each story is rendered as Storybook renders it, inside the toolbar's
 // ThemeProvider. The last test renders a search box of its own, as an app would, for what no story shows: a search box
 // named by a label on the page.
 import { SearchBox } from '@aloong-planet/ui'

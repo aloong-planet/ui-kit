@@ -11,12 +11,13 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-// Each step's utility, written out in full so that Tailwind finds and compiles it
+// Each step's utility, written out in full so that Tailwind finds and compiles it. Each use names a few examples, not
+// every component on the step, so that it stays true as components are added
 const typeSteps = [
-  { utility: 'text-xs', use: 'Badges, counts, small segments, small buttons' },
-  { utility: 'text-sm', use: 'Buttons, search box, select, tabs, toasts' },
+  { utility: 'text-xs', use: 'Small text, such as badges, counts and field messages' },
+  { utility: 'text-sm', use: 'Most controls, such as buttons, fields, selects and tabs' },
   { utility: 'text-base', use: 'Body text' },
-  { utility: 'text-lg', use: 'Drawer and dialog titles' },
+  { utility: 'text-lg', use: 'Titles, such as a drawer\'s or a dialog\'s, and large buttons' },
 ]
 const radiusSteps = ['rounded-sm', 'rounded-md', 'rounded-lg', 'rounded-xl']
 
