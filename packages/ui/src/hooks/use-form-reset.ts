@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { flushSync } from "react-dom"
 
-// A form reset for a control whose value Base UI keeps in React state, for a control left to itself (`enabled`):
-// Base UI does not listen for the reset of a form, so `reset` puts the control back to its `defaultValue`.
+// A form reset for a control whose value the kit keeps in React state, for a control left to itself (`enabled`):
+// neither Base UI nor React listens for the reset of a form, so `reset` puts the control back to its `defaultValue`.
 //
-// The browser resets the form's inputs, Base UI's hidden ones among them, once the reset event has passed every
+// The browser resets the form's inputs and selects, Base UI's hidden inputs among them, once the reset event has passed every
 // listener and only if no listener cancelled it; each input goes back to its `value` attribute, which React keeps equal
 // to the value it last rendered. So `reset` is committed before then and after the app's `onReset` has run, which React
 // calls from its root container: from a listener on the form's root node, which the event reaches after the container.

@@ -229,6 +229,30 @@ test('a field without a name stops its form while the code is partial and lets i
   expect({ partial, entries }).toEqual({ partial: { entries: 0, focused: true }, entries: [[]] })
 })
 
+// otp-field::REQ-001/AC-08 with a form reset (otp-field, Failure modes and boundaries): a field left to itself goes back
+// to its `defaultValue`, or to no code, in its slots and in what its form holds, at once, as the browser's own inputs
+// do, and stays there when it renders again; a field holding the app's value keeps it; neither reports the reset
+test.each([
+  ['left to itself, with no code to start from', {}, ''],
+  ['left to itself, with a code to start from', { defaultValue: '111111' }, '111111'],
+  ['holding the app\'s value', { value: '222222' }, '222222'],
+] as const)('a form reset returns a field %s to the code it started from, unreported', async (_, start, code) => {
+  const canvas = mount(<></>)
+  const { entries, form, save } = submitted(canvas)
+  const { changes, completions, view } = recorded({ ...start, name: 'code' })
+  const render = () => form(<>{view()}<button type="reset">Reset</button></>)
+  rerender(render())
+  await userEvent.click(slotsOf(canvas)[0])
+  await userEvent.keyboard('4819')
+  const reported = { changes: changes.length, completions: completions.length }
+  await userEvent.click(within(canvas).getByRole('button', { name: 'Reset' }))
+  const reset = { slots: shown(canvas).join(''), sent: [...new FormData(canvas.querySelector('form') ?? undefined)] }
+  rerender(render())
+  await save()
+  expect({ reset, rendered: shown(canvas).join(''), entries, reported: { changes: changes.length, completions: completions.length } })
+    .toEqual({ reset: { slots: code, sent: [['code', code]] }, rendered: code, entries: [[['code', code]]], reported })
+})
+
 // otp-field::REQ-001/AC-09 and text-field::REQ-002/AC-02: the message in a polite region there before it, every slot
 // invalid and described by it; an empty string is no message
 test('a message appears under the slots, marks every slot invalid and describes it, and an empty string shows none', () => {

@@ -3,6 +3,7 @@ import { cn } from "cn"
 import { Check, ChevronDown, X } from "lucide-react"
 import { Fragment, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react"
 import { useCloseOnOutsideScroll } from "../../hooks/use-close-on-outside-scroll"
+import { useFormReset } from "../../hooks/use-form-reset"
 import { fieldFocusWithinClass } from "../../lib/focus"
 import {
   checkClass,
@@ -140,6 +141,13 @@ function Combobox<V extends string>(props: ComboboxProps<V>) {
   // item chosen, the chosen item's label (combobox::REQ-001/AC-06)
   const [typed, setTyped] = useState<string | null>(null)
   const text = typed ?? (multiple || current === null ? "" : labelOf(current as V))
+
+  // combobox, Failure modes and boundaries, "A form reset": a field left to itself goes back to its `defaultValue`,
+  // unreported; held or not, it drops the text typed in it, as a text input does
+  useFormReset(() => boxRef.current?.closest("form"), true, () => {
+    if (props.value === undefined) setOwn(props.defaultValue !== undefined ? props.defaultValue : multiple ? [] : null)
+    setTyped(null)
+  })
 
   // combobox::REQ-001/AC-07: leaving the field shows the choice again and keeps no typed text, and leaving it after
   // deleting all its text chooses nothing. Base UI keeps the typed text, and chooses nothing as soon as the text is

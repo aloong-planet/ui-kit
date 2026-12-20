@@ -70,6 +70,10 @@ it.
   `length` (otp-field::REQ-001/AC-07).
 - **A form submitted while the field holds part of a code**: the form is not submitted; the browser's own validation
   stops it and the focus goes back to the slots. A field holding no code submits an empty value under `name`.
+- **A form reset**: a field left to itself goes back to its `defaultValue`, or to no code without one, in its slots and
+  in what its form holds as soon as the reset has run, as the browser's own inputs do; a field holding the app's value
+  keeps showing it; neither reports the reset through `onValueChange` or `onComplete`. A reset the app cancels leaves
+  the field as it is.
 
 ## Implementation Decisions
 

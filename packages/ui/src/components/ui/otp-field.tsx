@@ -1,6 +1,7 @@
 import { OTPField as OtpFieldPrimitive } from "@base-ui/react/otp-field"
 import { cn } from "cn"
-import { Fragment, useEffect } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
+import { useFormReset } from "../../hooks/use-form-reset"
 import { groupsAddUp } from "../../lib/otp-groups"
 import { Field, fieldSurfaceClass } from "./field"
 
@@ -80,6 +81,11 @@ function OtpField({
   disabled = false,
 }: OtpFieldProps) {
   useGroupsError(label, length, groups)
+  // The code as the field holds it: the app's while it passes `value`, else its own, which a form reset takes back to
+  // `defaultValue`, unreported (otp-field, Failure modes and boundaries, "A form reset")
+  const [own, setOwn] = useState(defaultValue ?? "")
+  const row = useRef<HTMLDivElement>(null)
+  useFormReset(() => row.current?.closest("form"), value === undefined, () => { setOwn(defaultValue ?? "") })
   const sizes = groups && groupsAddUp(length, groups) ? groups : [length]
   const starts = sizes.map((_, group) => sizes.slice(0, group).reduce((sum, size) => sum + size, 0))
   return (
@@ -89,9 +95,12 @@ function OtpField({
           id={control.id}
           length={length}
           validationType={characters === "digits" ? "numeric" : "alphanumeric"}
-          value={value}
-          defaultValue={defaultValue}
-          onValueChange={(next) => onValueChange?.(next)}
+          ref={row}
+          value={value ?? own}
+          onValueChange={(next) => {
+            if (value === undefined) setOwn(next)
+            onValueChange?.(next)
+          }}
           onValueComplete={(next) => onComplete?.(next)}
           autoComplete={autoComplete}
           name={name}

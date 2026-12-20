@@ -125,6 +125,22 @@ test.each([
   expect({ reset, rendered: shown(fieldOf(canvas)), entries, reports }).toEqual({ reset: label, rendered: label, entries: [[['country', value ?? 'ie']]], reports: ['nz'] })
 })
 
+// native-select, Failure modes and boundaries, "A form reset": a reset the app cancels leaves the field as it is, as it
+// leaves the browser's own inputs
+test('a form reset the app cancels leaves a field left to itself on the option chosen', async () => {
+  const entries: [string, FormDataEntryValue][][] = []
+  const canvas = mount(<form onReset={(event) => event.preventDefault()} onSubmit={(event) => { event.preventDefault(); entries.push([...new FormData(event.currentTarget)]) }}>
+    <NativeSelect<Country> {...country} defaultValue="ie" name="country" />
+    <button type="reset">Reset</button>
+    <button type="submit">Save</button>
+  </form>)
+  await userEvent.selectOptions(fieldOf(canvas), 'nz')
+  await userEvent.click(within(canvas).getByRole('button', { name: 'Reset' }))
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  await userEvent.click(within(canvas).getByRole('button', { name: 'Save' }))
+  expect({ shown: shown(fieldOf(canvas)), entries }).toEqual({ shown: 'New Zealand', entries: [[['country', 'nz']]] })
+})
+
 // native-select::REQ-001/AC-05 with a disabled option as the value: the field shows it, and a form submits nothing for
 // it, as the browser's select does
 test('a disabled option as the value shows, and a form submits nothing for it', async () => {
