@@ -253,6 +253,22 @@ test.each([
     .toEqual({ reset: { slots: code, sent: [['code', code]] }, rendered: code, entries: [[['code', code]]], reported })
 })
 
+// otp-field, Failure modes and boundaries, "A form reset": a reset the app cancels leaves the field as it is, as it
+// leaves the browser's own inputs
+test('a form reset the app cancels leaves a field left to itself on the code typed', async () => {
+  const canvas = mount(<form onReset={(event) => event.preventDefault()}>
+    <OtpField {...code} name="code" defaultValue="111111" />
+    <button type="reset">Reset</button>
+  </form>)
+  await userEvent.click(slotsOf(canvas)[0])
+  await userEvent.keyboard('4819')
+  const typed = shown(canvas).join('')
+  await userEvent.click(within(canvas).getByRole('button', { name: 'Reset' }))
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  const sent = [...new FormData(canvas.querySelector('form') ?? undefined)]
+  expect({ typed, slots: shown(canvas).join(''), sent }).toEqual({ typed: '481911', slots: '481911', sent: [['code', '481911']] })
+})
+
 // otp-field::REQ-001/AC-09 and text-field::REQ-002/AC-02: the message in a polite region there before it, every slot
 // invalid and described by it; an empty string is no message
 test('a message appears under the slots, marks every slot invalid and describes it, and an empty string shows none', () => {
