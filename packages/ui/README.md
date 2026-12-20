@@ -372,7 +372,9 @@ all the text and leaving chooses nothing and reports `null`. With `multiple`, th
 shows as a chip in the field; choosing a chosen item again removes it, as does its chip's remove button, which
 `removeLabel` names from the item's label, or Backspace in an empty field for the last chip. A value none of the items
 holds is kept as you passed it and shows nothing. With `name`, a form submits each chosen value under that name, and
-nothing when none is chosen. `error` shows your message under the field and marks it invalid; `disabled` mutes the whole
+nothing when none is chosen. A form reset takes a combobox left to itself back to its `defaultValue`, or to nothing
+chosen, or keeps showing your `value`, drops text typed and not chosen, and does not call `onValueChange`; a reset your
+`onReset` cancels leaves it as it is. `error` shows your message under the field and marks it invalid; `disabled` mutes the whole
 combobox; `className` sizes and places it.
 
 ## Text fields
@@ -439,7 +441,9 @@ Typing fills a slot and moves on, Backspace steps back, and pasting fills the sl
 reports the code through `onValueChange`, and `onComplete` is called when the code reaches `length` characters. The
 first slot offers itself to the system's autofill as a one-time code, unless you pass another `autoComplete`. With
 `name`, a form submits the code. Whether or not it has a `name`, the field stops the form it is in from submitting while
-it holds part of a code: the browser's own validation stops it and puts the focus back in the slots. `error` shows your message
+it holds part of a code: the browser's own validation stops it and puts the focus back in the slots. A form reset takes
+the field back to its `defaultValue`, or to no code, or keeps showing your `value`, without calling `onValueChange` or
+`onComplete`; a reset your `onReset` cancels leaves it as it is. `error` shows your message
 under the slots and marks every slot invalid; `disabled` mutes the whole field.
 
 ## Native selects
@@ -465,7 +469,8 @@ picker serves people better than the kit's `Select`. It takes `label`, `error` a
 and `disabled` and `name`. Pass `options`, or `groups` of options under a heading; an option can be `disabled`. It
 always holds a value: pass `value` or `defaultValue`, and `onValueChange` reports the chosen option's value. With
 `name`, a form submits the value, or nothing while it is a disabled option's. A form reset takes the field back to its
-`defaultValue`, or keeps showing your `value`, without calling `onValueChange`.
+`defaultValue`, or keeps showing your `value`, without calling `onValueChange`; a reset your `onReset` cancels leaves
+it as it is.
 
 ## Date pickers
 
