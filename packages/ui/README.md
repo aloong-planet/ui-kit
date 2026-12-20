@@ -387,13 +387,19 @@ import { TextField } from '@aloong-planet/ui'
   label={dict.name}
   value={name}
   onValueChange={setName}
-  onKeyDown={(event) => { if (event.key === 'Enter') start() }}
+  onKeyDown={(event) => {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing || event.keyCode === 229) return
+    start()
+  }}
   error={name ? undefined : dict.enterName}
   autoComplete="off"
   spellCheck={false}
   monospace
 />
 ```
+
+The `onKeyDown` guard skips the Return that commits text typed with an input method (Chinese, Japanese, Korean), which
+some browsers mark only with `keyCode` 229.
 
 `label` is required: it is shown above the field and is the field's name, so the field takes no `aria-label`. Every
 other prop of a text input reaches the input, `ref` included, so your app can call `focus()` and `select()` on it.

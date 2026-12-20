@@ -1,7 +1,7 @@
 // components::REQ-003, the shared states of components::REQ-001 and components::CON-002 on the SearchBox, in a consumer
-// of the kit. Its focus and the absence of a clear button under a real pointer are checked in
-// tests/components-search-box.test.tsx, since a play function's events do not make the browser apply `:focus` the way
-// a person's do, nor reach the controls the browser draws inside a field.
+// of the kit. The absence of a clear button under a real pointer is checked in tests/components-search-box.test.tsx,
+// since a play function's events do not reach the controls the browser draws inside a field; the focus checks stand
+// beside it there. Focus given in a play function does make the browser apply `:focus`.
 import { SearchBox } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
