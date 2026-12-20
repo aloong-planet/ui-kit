@@ -289,6 +289,88 @@ test.each([
   expect(form.entries).toEqual([entries])
 })
 
+// combobox::REQ-001/AC-11 with a form reset (combobox, Failure modes and boundaries): a field left to itself goes back to
+// its `defaultValue`, or to nothing chosen without one, in what it shows and in what its form holds, at once, as the browser's own inputs do, and stays
+// there when it renders again; the reset is not reported
+test.for([
+  {
+    kind: 'with one item', field: 'Country', pick: 'Ireland', shown: 'Finland',
+    view: (reports: unknown[]) => single({ name: 'country', defaultValue: 'fi', reports: reports as (string | null)[] }),
+    shownOf: (container: HTMLElement): unknown => fieldOf(container).value,
+    before: [['country', 'ie']], after: [['country', 'fi']], reported: 'ie',
+  },
+  {
+    kind: 'with several', field: 'Notify', pick: 'Ben Okafor', shown: ['Ana Silva'],
+    view: (reports: unknown[]) => several({ name: 'notify', defaultValue: ['ana'], reports: reports as string[][] }),
+    shownOf: (container: HTMLElement): unknown => chips(container),
+    before: [['notify', 'ana'], ['notify', 'ben']], after: [['notify', 'ana']], reported: ['ana', 'ben'],
+  },
+  {
+    kind: 'with one item and no start', field: 'Country', pick: 'Ireland', shown: '',
+    view: (reports: unknown[]) => single({ name: 'country', reports: reports as (string | null)[] }),
+    shownOf: (container: HTMLElement): unknown => fieldOf(container).value,
+    before: [['country', 'ie']], after: [], reported: 'ie',
+  },
+  {
+    kind: 'with several and no start', field: 'Notify', pick: 'Ben Okafor', shown: [],
+    view: (reports: unknown[]) => several({ name: 'notify', reports: reports as string[][] }),
+    shownOf: (container: HTMLElement): unknown => chips(container),
+    before: [['notify', 'ben']], after: [], reported: ['ben'],
+  },
+])('a form reset takes a field $kind left to itself back to where it started, at once and unreported', async (row) => {
+  const reports: unknown[] = []
+  const container = mount(<></>)
+  const { entries, form, save } = submitted(container)
+  const view = () => form(<>{row.view(reports)}<button type="reset">Reset</button></>)
+  rerender(view())
+  await userEvent.click(fieldOf(container, row.field))
+  await userEvent.click(page().getByRole('option', { name: row.pick }))
+  await waitClosed()
+  await save()
+  await userEvent.click(within(container).getByRole('button', { name: 'Reset' }))
+  const reset = {
+    field: within(container).queryByRole('combobox', { name: row.field }) !== null,
+    shown: row.shownOf(container),
+    sent: [...new FormData(container.querySelector('form') ?? undefined)],
+  }
+  rerender(view())
+  await save()
+  expect({ reset, rendered: row.shownOf(container), entries, reports })
+    .toEqual({ reset: { field: true, shown: row.shown, sent: row.after }, rendered: row.shown, entries: [row.before, row.after], reports: [row.reported] })
+})
+
+// combobox, Failure modes and boundaries, "A form reset": a reset the app cancels leaves the field as it is, as it
+// leaves the browser's own inputs
+test('a form reset the app cancels leaves a field left to itself on the item chosen', async () => {
+  const container = mount(<form onReset={(event) => event.preventDefault()}>
+    {single({ name: 'country', defaultValue: 'fi' })}
+    <button type="reset">Reset</button>
+  </form>)
+  await userEvent.click(fieldOf(container))
+  await userEvent.click(page().getByRole('option', { name: 'Ireland' }))
+  await waitClosed()
+  await userEvent.click(within(container).getByRole('button', { name: 'Reset' }))
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  const sent = [...new FormData(container.querySelector('form') ?? undefined)]
+  expect({ text: fieldOf(container).value, sent }).toEqual({ text: 'Ireland', sent: [['country', 'ie']] })
+})
+
+// combobox, Failure modes and boundaries, "A form reset": a field holding the app's value keeps it, and drops the text
+// typed in it, as a text input drops typed text
+test('a form reset leaves a field holding the app\'s value on it and drops the text typed in it, unreported', async () => {
+  const reports: (string | null)[] = []
+  const container = mount(<></>)
+  const { form } = submitted(container)
+  rerender(form(single({ name: 'country', value: 'fi', reports })))
+  await userEvent.click(fieldOf(container))
+  fieldOf(container).select()
+  await userEvent.keyboard('Ire')
+  const typed = fieldOf(container).value
+  container.querySelector('form')?.reset()
+  const sent = [...new FormData(container.querySelector('form') ?? undefined)]
+  expect({ typed, text: fieldOf(container).value, sent, reports }).toEqual({ typed: 'Ire', text: 'Finland', sent: [['country', 'fi']], reports: [] })
+})
+
 // combobox::REQ-001/AC-12
 test('an error shows under the field, marks it invalid, describes it, and is announced when it appears', () => {
   const container = mount(single())

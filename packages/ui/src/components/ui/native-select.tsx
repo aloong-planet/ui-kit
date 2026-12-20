@@ -1,6 +1,7 @@
 import { cn } from "cn"
 import { ChevronDown } from "lucide-react"
 import { useEffect, useRef, useState, type ChangeEvent } from "react"
+import { useFormReset } from "../../hooks/use-form-reset"
 import { useValueNoneOfOptionsWarning } from "../../hooks/use-value-none-of-options-warning"
 import type { SelectedValueProps } from "../../lib/props"
 import { Field, fieldBoxClass } from "./field"
@@ -73,19 +74,15 @@ function NativeSelect<V extends string>({
   // native-select::REQ-001/AC-05 with a form reset: the browser's reset selects each select's default-selected option,
   // which React marks on no option of a select it controls. The option of the value the field starts from is marked
   // after every render: the app's value, or the `defaultValue` of a field left to itself, whose own value goes back to
-  // it on the reset
+  // it on the reset, unless the app cancels the reset (native-select, Failure modes and boundaries)
   const select = useRef<HTMLSelectElement>(null)
   const start = value ?? defaultValue
   useEffect(() => {
     const field = select.current
     if (!field) return
     for (const each of field.options) each.defaultSelected = each.value === start
-    const form = field.form
-    if (value !== undefined || !form) return
-    const reset = () => { setSelected(defaultValue) }
-    form.addEventListener("reset", reset)
-    return () => { form.removeEventListener("reset", reset) }
   })
+  useFormReset(() => select.current?.form, value === undefined, () => { setSelected(defaultValue) })
 
   const change = (event: ChangeEvent<HTMLSelectElement>) => {
     const next = event.currentTarget.value as V

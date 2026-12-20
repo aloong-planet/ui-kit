@@ -91,6 +91,10 @@ in the field, and shows the app's error message under it.
   people can tell apart.
 - **A click outside the open popup**: it closes, and the click acts on what it lands on, as components::REQ-004/AC-08
   says of the select.
+- **A form reset**: a field left to itself goes back to its `defaultValue`, or to nothing chosen without one, in what it
+  shows and in what its form holds as soon as the reset has run, as the browser's own inputs do; a field holding the
+  app's value keeps showing it; either drops text typed and not chosen; neither reports the reset through
+  `onValueChange`. A reset the app cancels leaves the field as it is.
 
 ## Implementation Decisions
 

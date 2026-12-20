@@ -55,7 +55,7 @@ message under it.
 - **A disabled option as the value**: the field shows it, and a form submits nothing under the field's name, as the
   browser's select does.
 - **A form reset**: a field left to itself goes back to its `defaultValue`, and a field holding the app's value shows that
-  value; neither reports a change through `onValueChange`.
+  value; neither reports a change through `onValueChange`. A reset the app cancels leaves the field as it is.
 - **The open list in dark**: the system draws it, and may draw it light, since the kit declares no `color-scheme`
   ([theming](theming.md), Out of Scope).
 - **An option longer than the field is wide**: the field cuts it (native-select::REQ-002/AC-01); the system's list shows
