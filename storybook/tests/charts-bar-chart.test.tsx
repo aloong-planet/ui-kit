@@ -224,7 +224,7 @@ test('each amount on the value axis has its line at the height a bar of that amo
   const line = getComputedStyle(gridLines()[1])
   const label = getComputedStyle(valueLabels()[1])
   expect([line.stroke, line.strokeWidth, label.fill, label.fontSize]).toEqual([
-    computed('color', 'var(--border)'),
+    computed('color', 'var(--line)'),
     '1px',
     computed('color', 'var(--muted-foreground)'),
     '11px',
@@ -346,10 +346,10 @@ test('the pointer anywhere in a place shows what its bar holds, above the bar', 
     ground: computed('color', 'var(--tooltip)'),
     text: computed('color', 'var(--tooltip-foreground)'),
     size: '12.5px',
-    corners: '8.75px',
+    corners: '14px',
     padding: '6px 10px',
     widest: '440px',
-    shadow: [computed('box-shadow', 'var(--shadow-pop)')],
+    shadow: castShadows(computed('box-shadow', 'var(--shadow-tooltip)')),
     layer: '70',
   })
 
@@ -396,11 +396,13 @@ test('the tooltip follows its datum when the data changes under a resting pointe
   const first: Room = { key: 'new', floor: 0, values: { x: 400 } }
   rerender(chart({ data: [first, ...rooms.map((room) => (room.key === 'b' ? { ...room, values: { x: 200 } } : room))] }))
   expect([...tooltip().children].map((line) => line.textContent)).toEqual(['Room b, floor 2', 'Lights 200°'])
-  // Five places of 40px, and half the height of the new tallest bar
-  expect(inArea(only('[data-active-bar]'))).toEqual({ left: 83, bottom: 0, width: 34, height: 50 })
   const ground = area().getBoundingClientRect()
+  // The third of five places, and half the height of the new tallest bar. The value axis takes more than its 32px where
+  // the font draws the new tallest amount wider, and the places share what is left.
+  const place = ground.width / 5
+  expect(inArea(only('[data-active-bar]'))).toEqual({ left: round(place * 2.075), bottom: 0, width: round(place * 0.85), height: 50 })
   const box = tooltip().getBoundingClientRect()
-  expect(Math.abs((box.left + box.right) / 2 - (ground.left + 100))).toBeLessThanOrEqual(0.5)
+  expect(Math.abs((box.left + box.right) / 2 - (ground.left + place * 2.5))).toBeLessThanOrEqual(0.5)
   expect(Math.abs(ground.bottom - 50 - 6 - box.bottom)).toBeLessThanOrEqual(0.5)
 
   rerender(chart({ data: rooms.filter(({ key }) => key !== 'b') }))
@@ -580,7 +582,8 @@ test('a chart with no data keeps its height and its legend and takes no focus', 
 
 test('the pointer and the keyboard reach bars thinner than a pixel', async () => {
   const data = Array.from({ length: 800 }, (_, i): Room => ({ key: String(i), floor: i, values: { x: i + 1 } }))
-  mount(chart({ data }))
+  // With no unit, so that the widest amount fits the value axis's 32px in any font
+  mount(chart({ data, formatValue: String }))
   // Four places to a pixel: the pointer is at the left edge of its pixel
   await point(100, 50)
   expect(title()).toEqual(['Room 400, floor 400'])

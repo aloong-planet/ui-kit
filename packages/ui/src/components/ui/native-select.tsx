@@ -11,12 +11,13 @@ import { Field, fieldBoxClass } from "./field"
 // message the text field shows. The list the select opens is the system's own and takes no style
 // (native-select::REQ-002/AC-03).
 
-// native-select::REQ-002/AC-01: the text field's box, 28px tall, the label cut with an ellipsis 28px from the trailing
-// edge (27px of padding inside the 1px border), the system's arrow removed for the kit's chevron
-const selectClass = cn(fieldBoxClass, "h-7 cursor-pointer appearance-none truncate pe-6.75 disabled:cursor-default")
-// The chevron, 14px in `--muted-foreground`, 9px from the box's trailing edge; a press on it reaches the select
+// native-select::REQ-002/AC-01: the text field's box, in the glass look with the ground of the select, 28px tall, the
+// label cut with an ellipsis 28px from the trailing edge (27px of padding inside the 1px border), the system's arrow
+// removed for the kit's chevron
+const selectClass = cn(fieldBoxClass, "h-7 cursor-pointer appearance-none truncate pe-6.75 native-trigger sheen disabled:cursor-default")
+// The chevron, 14px in `--faint-foreground`, 9px from the box's trailing edge; a press on it reaches the select
 const wrapperClass = "relative"
-const chevronClass = "pointer-events-none absolute end-2.25 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+const chevronClass = "pointer-events-none absolute end-2.25 top-1/2 size-3.5 -translate-y-1/2 text-faint-foreground"
 
 type Option<V extends string> = { value: V; label: string; disabled?: boolean }
 

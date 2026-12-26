@@ -1,8 +1,8 @@
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "cn"
 import { Search } from "lucide-react"
+import { stateTransitionClass } from "../../lib/motion"
 import type { AccessibleNameProps } from "../../lib/props"
-import { fieldFocusClass } from "../../lib/focus"
 
 // components::REQ-003, components::REQ-001/AC-04, components::CON-003: from Mira's input-group, its inline-start addon
 // and its input. Its focus: components::REQ-001/AC-01, components::REQ-003/AC-02. The icon lies over the field's
@@ -10,10 +10,10 @@ import { fieldFocusClass } from "../../lib/focus"
 // rather than a search-type field, so the browser draws no clear button in it. Disabled, the whole box, icon included,
 // lets the pointer through (components::REQ-001/AC-02).
 const rootClass = "relative has-disabled:pointer-events-none has-disabled:opacity-45"
-const iconClass = "pointer-events-none absolute inset-y-0 left-2.25 my-auto size-3.25 text-muted-foreground"
+const iconClass = "pointer-events-none absolute inset-y-0 left-2.25 my-auto size-3.5 text-faint-foreground"
 const fieldClass = cn(
-  "h-7 w-full min-w-0 rounded-md border border-input bg-card ps-6.75 pe-2.75 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring",
-  fieldFocusClass,
+  "h-7 w-full min-w-0 rounded-sm border border-field-border bg-field ps-7 pe-2.5 text-sm text-foreground shadow-field outline-none placeholder:text-muted-foreground not-focus:hover:border-field-hover-border not-focus:hover:bg-field-hover focus:border-ring focus:bg-card focus:shadow-field-focus",
+  stateTransitionClass,
 )
 
 type BaseProps = Omit<

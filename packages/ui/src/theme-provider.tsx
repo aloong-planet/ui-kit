@@ -5,7 +5,7 @@ import { applyTheme, darkSchemeQuery, knownMode, type Look, type Mode, type Them
 export interface ThemeProviderProps {
   theme: Theme
   mode: Mode
-  /** `lifted` when not given */
+  /** `glass` when not given */
   look?: Look
   children?: ReactNode
 }

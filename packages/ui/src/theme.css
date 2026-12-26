@@ -1,20 +1,22 @@
 /* The kit's theme stylesheet (package::REQ-001, package::REQ-002): the general tokens (theming::REQ-004), their
-   Tailwind theme mapping, the type and radius scale (theming::REQ-008), the scrollbars (theming::REQ-010), and the
-   skeleton's pulse (components::REQ-012).
+   Tailwind theme mapping, the type and radius scale (theming::REQ-008), the materials the looks are made of
+   (selection-look::REQ-009), the page (theming::REQ-004/AC-03), the scrollbars (theming::REQ-010), and the skeleton's
+   pulse (components::REQ-012).
 
    The tokens follow the document root contract (theming::REQ-003).
-   - `:root` and `:root.dark` each declare every token, also where the two values are equal, so what a token is in
-     dark is read in the dark block rather than worked out from what it inherits.
-   - A `data-theme` block holds only the tokens that change with the theme, in light and in dark alike; the others
-     come from the two blocks above. Its dark block outranks both of them (three selector parts against two), so the
-     outcome does not depend on the order of the blocks.
-   - The look tokens (theming::REQ-004, the selection look) are declared in `:root` and `:root.dark` and in the two
-     `data-look` blocks at the end. Each takes its value from the general tokens on the same root, so the theme blocks
-     declare none. The glass dark block outranks `:root.dark` (three selector parts against two).
+   - `:root` and `:root.dark` are purple in the glass look and each declare every token, also where the two values are
+     equal, so what a token is in dark is read in the dark block rather than worked out from what it inherits.
+   - A `data-theme` block holds only the tokens whose value changes with the theme, in light and in dark alike.
+   - The `data-look="lifted"` blocks declare every look token (theming::REQ-004) and the general tokens that differ
+     from glass. Look tokens take their values from the other tokens on the same root, so no theme block declares one.
+   - A block for a theme in the lifted look holds the tokens that both its theme and the look set to a value of their
+     own.
+   The blocks stand in this order because some of them have the same specificity: a look's block after the themes', the
+   lifted light blocks before the lifted dark ones.
+   A variable whose name starts with `--_` is this file's own: a step the tokens are worked out from, or what a
+   material below is made of. No component and no app reads one.
    The colours text is drawn in are set for theming::QR-001, which `storybook/tests/theming-text-contrast.test.tsx`
-   measures. A token that is only a ground does not move for it. Purple light's `--primary`, as text, falls under the
-   bar on the grounds theming::QR-001/AC-04 exempts; its `--accent-foreground` keeps the deeper purple that clears the
-   bar on `--accent`.
+   measures.
    App tokens: theming::REQ-009. `pnpm check:tokens` takes the tokens from the token table of theming::REQ-004, and
    checks that every token is declared in every block where it belongs and has its entry in the Tailwind mapping
    below. */
@@ -24,168 +26,243 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f7f8f9;
-  --foreground: #37352f;
+  --background: #f2f2f7;
+  --foreground: #1b1726;
   --card: #ffffff;
-  --card-foreground: #37352f;
+  --card-foreground: var(--foreground);
   --popover: #ffffff;
-  --popover-foreground: #37352f;
-  --primary: #8a63b8;
+  --popover-foreground: var(--foreground);
+  --primary: #7c56be;
   --primary-foreground: #ffffff;
-  --primary-strong: #7446a5;
-  --muted: #f7f8f9;
-  --muted-foreground: #676562;
-  --accent: #f1eafa;
-  --accent-foreground: #8059ad;
-  --accent-strong: #e1d6f1;
-  --destructive: #b91c1c;
+  --primary-strong: #684891;
+  --muted: #f1f1f4;
+  --muted-foreground: #5e5b69;
+  --faint-foreground: #827f8e;
+  --accent: #f5f1fa;
+  --accent-foreground: #684891;
+  --accent-strong: #e5def3;
+  --destructive: #be2a21;
   --destructive-foreground: #ffffff;
-  --border: #e8eaed;
-  --border-strong: #d9dce0;
-  --input: #d9dce0;
-  --ring: #8a63b8;
-  --success: #dcfce7;
-  --success-foreground: #166534;
-  --warning: #fdecdc;
-  --warning-foreground: #aa532f;
-  --error: #fee2e2;
-  --error-foreground: #991b1b;
-  --weekend: #991b1b;
-  --weekend-muted: #8a5e5d;
+  --border: color-mix(in srgb, var(--foreground) 10%, var(--card));
+  --border-strong: color-mix(in srgb, var(--foreground) 17%, var(--card));
+  --border-dashed: color-mix(in srgb, var(--_shade) 26%, transparent);
+  --input: var(--border-strong);
+  --ring: var(--primary);
+  --line: color-mix(in srgb, var(--_shade) 13%, transparent);
+  --mark: #8a63b8;
+  --mark-foreground: #ffffff;
+  --neutral: #ededf1;
+  --neutral-foreground: #4b4f5e;
+  --success: rgba(30, 142, 85, 0.13);
+  --success-foreground: #136339;
+  --success-mark: #1e8e55;
+  --warning: rgba(204, 92, 12, 0.13);
+  --warning-foreground: #8f3f06;
+  --error: rgba(217, 69, 61, 0.13);
+  --error-foreground: #a02821;
+  --error-mark: #d9453d;
+  --error-border: #be2a21;
+  --weekend: #a8322d;
+  --weekend-muted: #794c4a;
   --note: #fff6b8;
   --note-foreground: #5c5100;
   --risk: #d79a5b;
-  --risk-foreground: #976338;
-  /* The tooltip (theming::REQ-004) reads `--foreground` and `--background`, which the theme in force sets on this same
-     root */
-  --tooltip: var(--foreground);
-  --tooltip-foreground: var(--background);
+  --risk-foreground: #87562d;
+  --tooltip: rgba(43, 39, 53, 0.82);
+  --tooltip-foreground: #f6f4fa;
   --tooltip-warning: #f0bd8c;
-  --overlay: rgba(0, 0, 0, 0.35);
-  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.14);
+  --overlay: rgba(24, 22, 34, 0.26);
+  --shadow-pop: var(--_rim), 0 2px 6px color-mix(in srgb, var(--_shade) 8%, transparent), 0 18px 44px color-mix(in srgb, var(--_shade) 15%, transparent);
   --scrollbar-thumb: rgba(0, 0, 0, 0.25);
   --scrollbar-thumb-hover: rgba(0, 0, 0, 0.4);
-  /* A chart's series (theming::REQ-004): data, so the theme blocks leave them alone; some are deeper in light */
   --chart-1: #08c18d;
   --chart-2: #ccac15;
   --chart-3: #0083e0;
   --chart-4: #e16c10;
   --chart-5: #c59bf3;
-  /* The lifted look (selection look): a choice recessed into the surface, the chosen one raised as a card */
-  --choice: color-mix(in srgb, var(--foreground) 6%, var(--card));
-  --choice-border: transparent;
-  --choice-hover: color-mix(in srgb, var(--card) 55%, var(--choice));
-  --chosen: var(--card);
-  --chosen-border: transparent;
-  --shadow-chosen: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -6px rgba(0, 0, 0, 0.18);
-  --trigger: var(--choice);
-  --trigger-border: transparent;
-  --trigger-hover: var(--choice-hover);
-  --trigger-hover-border: transparent;
-  --trigger-open: var(--card);
-  --trigger-open-border: transparent;
-  --shadow-trigger-open: 0 1px 2px rgba(0, 0, 0, 0.08), 0 3px 8px -2px rgba(0, 0, 0, 0.14);
-  --shadow-selected-day: 0 2px 6px -1px color-mix(in srgb, var(--primary) 50%, transparent);
-  /* No glow: a transparent shadow, so that it can stand in a list of shadows */
-  --shadow-focus: 0 0 #0000;
-  /* The tonal buttons (selection look): a tint of the tone over the card, raised by a shadow, deeper under the
-     pointer */
-  --tonal-primary: color-mix(in srgb, var(--primary) 14%, var(--card));
-  --tonal-primary-border: color-mix(in srgb, var(--primary) 45%, var(--card));
-  --tonal-primary-hover: color-mix(in srgb, var(--primary) 22%, var(--card));
-  --tonal-primary-hover-border: color-mix(in srgb, var(--primary) 55%, var(--card));
-  --shadow-tonal-primary: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 10px -4px rgba(0, 0, 0, 0.18);
-  --shadow-tonal-primary-hover: 0 2px 4px rgba(0, 0, 0, 0.08), 0 7px 16px -5px rgba(0, 0, 0, 0.24);
-  --tonal-danger: color-mix(in srgb, var(--destructive) 14%, var(--card));
-  --tonal-danger-border: color-mix(in srgb, var(--destructive) 45%, var(--card));
-  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 22%, var(--card));
-  --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 55%, var(--card));
-  --shadow-tonal-danger: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 10px -4px rgba(0, 0, 0, 0.18);
-  --shadow-tonal-danger-hover: 0 2px 4px rgba(0, 0, 0, 0.08), 0 7px 16px -5px rgba(0, 0, 0, 0.24);
-  /* The base of the radius steps below, the same in every theme and in light and dark */
-  --radius: 8.75px;
-}
-
-:root[data-theme="blue"] {
-  --background: #f6f5f3;
-  --foreground: #2c2a28;
-  --card: #fffcf9;
-  --card-foreground: #2c2a28;
-  --popover: #fffcf9;
-  --popover-foreground: #2c2a28;
-  --primary: #4a6fa5;
-  --primary-foreground: #fffcf9;
-  --primary-strong: #3a5a88;
-  --muted: #f6f5f3;
-  --muted-foreground: #67635f;
-  --accent: #eef2f7;
-  --accent-foreground: #4a6fa5;
-  --accent-strong: #d0d7e3;
-  --border: #e8e4de;
-  --border-strong: #d4cfc7;
-  --input: #d4cfc7;
-  --ring: #4a6fa5;
-}
-
-:root[data-theme="amber"] {
-  --background: #f7f3ec;
-  --foreground: #3a342c;
-  --card: #fffcf7;
-  --card-foreground: #3a342c;
-  --popover: #fffcf7;
-  --popover-foreground: #3a342c;
-  --primary: #6b5220;
-  --primary-foreground: #fffcf7;
-  --primary-strong: #534018;
-  --muted: #f7f3ec;
-  --muted-foreground: #686057;
-  --accent: #f3ead4;
-  --accent-foreground: #6b5220;
-  --accent-strong: #d9d0bf;
-  --border: #e8e0d4;
-  --border-strong: #d6ccbc;
-  --input: #d6ccbc;
-  --ring: #6b5220;
+  /* The look tokens (theming::REQ-004) */
+  --shadow-card: 0 0 #0000;
+  --control: var(--_clear);
+  --control-border: var(--_edge);
+  --control-hover: var(--_tinted-hover);
+  --control-hover-border: var(--_tint-edge-strong);
+  --control-active: var(--_tinted);
+  --shadow-control: inset 0 1px 0 var(--_shine), 0 1px 2px color-mix(in srgb, var(--_shade) 9%, transparent);
+  --tonal-primary: color-mix(in srgb, var(--_tint) 24%, var(--_clear));
+  --tonal-primary-border: color-mix(in srgb, var(--_tint) 45%, transparent);
+  --tonal-primary-hover: color-mix(in srgb, var(--_tint) 32%, var(--_clear));
+  --tonal-primary-hover-border: color-mix(in srgb, var(--_tint) 55%, transparent);
+  --tonal-primary-foreground: var(--_deep);
+  --shadow-tonal-primary: 0 4px 12px -3px color-mix(in srgb, var(--mark) 60%, transparent);
+  --shadow-tonal-primary-hover: 0 5px 14px -3px color-mix(in srgb, var(--mark) 78%, transparent);
+  --tonal-danger: color-mix(in srgb, var(--destructive) 20%, var(--_clear));
+  --tonal-danger-border: color-mix(in srgb, var(--destructive) 45%, transparent);
+  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 27%, var(--_clear));
+  --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 55%, transparent);
+  --tonal-danger-foreground: #991b1b;
+  --shadow-tonal-danger: 0 4px 12px -3px color-mix(in srgb, var(--destructive) 57%, transparent);
+  --shadow-tonal-danger-hover: 0 5px 14px -3px color-mix(in srgb, var(--destructive) 74%, transparent);
+  --ghost-hover: color-mix(in srgb, var(--_tint) 9%, transparent);
+  --item-hover: color-mix(in srgb, var(--_tint) 12%, transparent);
+  --choice: var(--_clear);
+  --choice-border: var(--_edge);
+  --choice-hover: var(--_tinted-hover);
+  --choice-hover-border: var(--_tint-edge);
+  --shadow-choice: inset 0 1px 0 var(--_shine);
+  --chosen: var(--_tinted);
+  --chosen-border: var(--_tint-edge);
+  --shadow-chosen: inset 0 1px 0 var(--_tinted-shine), 0 10px 24px -10px color-mix(in srgb, var(--mark) 60%, transparent);
+  --segment-chosen: var(--_tinted);
+  --segment-hover: var(--ghost-hover);
+  --tab-hover: var(--ghost-hover);
+  --trigger: var(--_clear);
+  --trigger-border: var(--_edge);
+  --trigger-hover: var(--_tinted-hover);
+  --trigger-hover-border: var(--_tint-edge-strong);
+  --trigger-open: var(--_tinted-hover);
+  --trigger-open-border: var(--_tint-edge-strong);
+  --shadow-trigger: var(--shadow-control);
+  --shadow-trigger-open: inset 0 1px 0 var(--_shine);
+  --field: var(--_clear);
+  --field-border: var(--_edge);
+  --field-hover: color-mix(in srgb, var(--_tint) 6%, rgba(255, 255, 255, 0.75));
+  --field-hover-border: var(--_tint-edge-strong);
+  --field-invalid-hover: color-mix(in srgb, var(--error-border) 5%, rgba(255, 255, 255, 0.75));
+  --shadow-field: var(--_sunk);
+  --shadow-field-focus: var(--shadow-focus);
+  --shadow-field-invalid: 0 0 0 1px color-mix(in srgb, var(--error-border) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--error-border) 24%, transparent);
+  --mark-empty: rgba(255, 255, 255, 0.7);
+  --mark-empty-border: color-mix(in srgb, var(--_shade) 34%, transparent);
+  --shadow-mark: 0 3px 8px -2px color-mix(in srgb, var(--mark) 60%, transparent);
+  --track: color-mix(in srgb, var(--_shade) 22%, transparent);
+  --track-hover: color-mix(in srgb, var(--_shade) 31%, transparent);
+  --shadow-track: inset 0 1px 2px color-mix(in srgb, var(--_shade) 16%, transparent);
+  --knob: #ffffff;
+  --knob-border: color-mix(in srgb, var(--_shade) 14%, transparent);
+  --shadow-knob: 0 1px 4px color-mix(in srgb, var(--_shade) 24%, transparent);
+  --shadow-knob-hover: 0 1px 4px color-mix(in srgb, var(--_shade) 24%, transparent), 0 0 0 5px color-mix(in srgb, var(--_tint) 16%, transparent);
+  --chip: rgba(255, 255, 255, 0.8);
+  --shadow-chip: 0 0 0 0.5px color-mix(in srgb, var(--_shade) 24%, transparent), inset 0 1px 0 var(--_shine), 0 1px 2px color-mix(in srgb, var(--_shade) 8%, transparent);
+  --option-selected: var(--_tinted);
+  --option-selected-border: var(--_tint-edge);
+  --option-selected-foreground: var(--primary-strong);
+  --option-selected-hover: color-mix(in srgb, var(--_tint) 22%, var(--_clear));
+  --shadow-option-selected: var(--shadow-sidebar-current);
+  --selected-day-border: color-mix(in srgb, var(--_tint) 60%, transparent);
+  --selected-day-foreground: var(--_deep);
+  --shadow-selected-day: inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -3px 5px -2px rgba(255, 255, 255, 0.4), 0 2px 6px -1px color-mix(in srgb, var(--mark) 60%, transparent);
+  --sidebar-current: var(--_tinted);
+  --sidebar-current-border: var(--_tint-edge);
+  --sidebar-current-foreground: var(--primary-strong);
+  --shadow-sidebar-current: inset 0 1px 0 var(--_tinted-shine), 0 3px 10px -5px color-mix(in srgb, var(--mark) 50%, transparent);
+  --badge: color-mix(in srgb, var(--_tint) 15%, transparent);
+  --badge-outline: var(--_tint-edge);
+  --notice: color-mix(in srgb, var(--error-border) 10%, transparent);
+  --table-head: var(--card);
+  --table-divider: transparent;
+  --row-hover: color-mix(in srgb, var(--_tint) 7%, var(--card));
+  --sorted: color-mix(in srgb, var(--_tint) 9%, var(--card));
+  --shadow-tooltip: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 26px color-mix(in srgb, var(--_shade) 15%, transparent);
+  --shadow-focus: 0 0 0 1px color-mix(in srgb, var(--mark) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--mark) 30%, transparent);
+  /* The theme's tint, the shade its lines and shadows are drawn in, and its deepest text; how much of the tint a chosen
+     thing and the chosen day take */
+  --_tint: #8b67c9;
+  --_shade: #3c384c;
+  --_deep: #432a68;
+  --_chosen-share: 16%;
+  --_day-top: 28%;
+  --_day-foot: 58%;
+  /* Glass: clear glass and its edges, tinted glass and its edges, the light along a top edge, sunk glass, and the rim
+     of a floating pane */
+  --_clear: rgba(255, 255, 255, 0.55);
+  --_clear-on-card: color-mix(in srgb, var(--_shade) 5%, transparent);
+  --_edge: color-mix(in srgb, var(--_shade) 14%, transparent);
+  --_shine: rgba(255, 255, 255, 0.9);
+  --_tinted-hover: color-mix(in srgb, var(--_tint) 10%, var(--_clear));
+  --_tinted: color-mix(in srgb, var(--_tint) var(--_chosen-share), var(--_clear));
+  --_tint-edge: color-mix(in srgb, var(--_tint) 32%, transparent);
+  --_tint-edge-strong: color-mix(in srgb, var(--_tint) 45%, transparent);
+  --_tinted-shine: rgba(255, 255, 255, 0.7);
+  --_sunk: inset 0 1px 2px color-mix(in srgb, var(--_shade) 8%, transparent);
+  --_rim: 0 0 0 0.5px color-mix(in srgb, var(--_shade) 13%, transparent), inset 1px 1px 0 rgba(255, 255, 255, 0.95), inset -1px -1px 0 rgba(255, 255, 255, 0.55);
+  /* What the materials below are made of */
+  --_backdrop: radial-gradient(520px 420px at 0 0, color-mix(in srgb, var(--_tint) 16%, transparent), transparent 72%), radial-gradient(420px 460px at 0 100%, color-mix(in srgb, var(--_tint) 10%, transparent), transparent 72%);
+  --_sheen: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 75%);
+  --_frost: blur(28px) saturate(180%);
+  --_pane-popover: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--_tint) 3%, var(--popover)) 90%, transparent), color-mix(in srgb, color-mix(in srgb, var(--_tint) 9%, var(--popover)) 88%, transparent));
+  --_pane-panel: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--_tint) 2%, var(--card)) 92%, transparent), color-mix(in srgb, color-mix(in srgb, var(--_tint) 7%, var(--card)) 88%, transparent));
+  --_pane-muted-foreground: color-mix(in srgb, #000000 9%, var(--muted-foreground));
+  --_pane-rim: inset 1px 1px 0 rgba(255, 255, 255, 0.95), inset -1px -1px 0 rgba(255, 255, 255, 0.55);
+  --_panel-gap: 8px;
+  --_panel-radius: var(--radius-3xl);
+  --_side: linear-gradient(color-mix(in srgb, var(--card) 82%, transparent), color-mix(in srgb, var(--card) 60%, transparent));
+  --_side-edge: transparent;
+  --_side-radius: var(--radius-3xl);
+  --_shadow-side: var(--_rim), 0 1px 2px color-mix(in srgb, var(--_shade) 8%, transparent), 0 10px 28px color-mix(in srgb, var(--_shade) 9%, transparent);
+  --_selected-day: linear-gradient(color-mix(in srgb, var(--_tint) var(--_day-top), var(--_clear)), color-mix(in srgb, var(--_tint) var(--_day-foot), var(--_clear)));
+  --_tab-tray: transparent;
+  --_tab-tray-inset: 0px;
+  --_tab-height: 30px;
+  --_control-on-card: var(--_clear-on-card);
+  --_choice-on-card: var(--_clear-on-card);
+  --_trigger-on-card: var(--_clear-on-card);
+  --_field-on-card: var(--_clear-on-card);
+  --_field-border-on-card: var(--_edge);
+  --_field-hover-on-card: color-mix(in srgb, var(--_tint) 8%, transparent);
+  --_field-invalid-hover-on-card: var(--field-invalid-hover);
+  --_shadow-field-on-card: var(--_sunk);
+  /* The base shadcn/ui's own components read; the kit's radius steps are below */
+  --radius: 12px;
 }
 
 :root.dark {
-  --background: #18191b;
-  --foreground: #e6e6e5;
-  --card: #1f2124;
-  --card-foreground: #e6e6e5;
-  --popover: #1f2124;
-  --popover-foreground: #e6e6e5;
-  --primary: #b49ae0;
-  --primary-foreground: #1f2124;
-  --primary-strong: #d3bef8;
-  --muted: #18191b;
-  --muted-foreground: #a5a4a1;
-  --accent: #2c2733;
-  --accent-foreground: #b49ae0;
-  --accent-strong: #413b4e;
-  --destructive: #b91c1c;
+  --background: #17171b;
+  --foreground: #f3f2f7;
+  --card: #222228;
+  --card-foreground: var(--foreground);
+  --popover: #2a2a31;
+  --popover-foreground: var(--foreground);
+  --primary: #c6a8ee;
+  --primary-foreground: #1b1922;
+  --primary-strong: #d9c6f7;
+  --muted: #2b2b32;
+  --muted-foreground: #afacba;
+  --faint-foreground: #8b8897;
+  --accent: #373147;
+  --accent-foreground: #c6a8ee;
+  --accent-strong: #4d4167;
+  --destructive: #be2a21;
   --destructive-foreground: #ffffff;
-  --border: #2a2c30;
-  --border-strong: #34373c;
-  --input: #34373c;
-  --ring: #b49ae0;
-  --success: #12301d;
-  --success-foreground: #86efac;
-  --warning: #3c2417;
-  --warning-foreground: #f0a884;
-  --error: #2a1416;
-  --error-foreground: #fca5a5;
-  --weekend: #fca5a5;
-  --weekend-muted: #b18b8b;
+  --border: color-mix(in srgb, var(--foreground) 11%, var(--card));
+  --border-strong: color-mix(in srgb, var(--foreground) 19%, var(--card));
+  --border-dashed: color-mix(in srgb, #ffffff 24%, transparent);
+  --input: var(--border-strong);
+  --ring: var(--primary);
+  --line: rgba(255, 255, 255, 0.11);
+  --mark: #b49ae0;
+  --mark-foreground: #1f2124;
+  --neutral: rgba(255, 255, 255, 0.09);
+  --neutral-foreground: #c3c5d0;
+  --success: rgba(42, 154, 98, 0.24);
+  --success-foreground: #8fe0b4;
+  --success-mark: #46c17c;
+  --warning: rgba(217, 112, 31, 0.24);
+  --warning-foreground: #ffbf8f;
+  --error: rgba(224, 87, 79, 0.22);
+  --error-foreground: #ffb6b0;
+  --error-mark: #ff8a81;
+  --error-border: #ff8a81;
+  --weekend: #ffa8a1;
+  --weekend-muted: #dab0ac;
   --note: #3a3316;
   --note-foreground: #f0dd8a;
   --risk: #8a5f34;
   --risk-foreground: #f0bd8c;
-  --tooltip: var(--foreground);
-  --tooltip-foreground: var(--background);
-  --tooltip-warning: #8f4a10;
-  --overlay: rgba(0, 0, 0, 0.35);
-  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --tooltip: rgba(235, 232, 242, 0.88);
+  --tooltip-foreground: #211f27;
+  --tooltip-warning: #88450e;
+  --overlay: rgba(0, 0, 0, 0.5);
+  --shadow-pop: var(--_rim), 0 2px 6px rgba(0, 0, 0, 0.35), 0 18px 44px rgba(0, 0, 0, 0.5);
   --scrollbar-thumb: rgba(255, 255, 255, 0.22);
   --scrollbar-thumb-hover: rgba(255, 255, 255, 0.36);
   --chart-1: #0bc18d;
@@ -193,138 +270,619 @@
   --chart-3: #0083e0;
   --chart-4: #e16c10;
   --chart-5: #cba1fa;
-  --choice: color-mix(in srgb, #000000 30%, var(--card));
+  /* The look tokens (theming::REQ-004) */
+  --shadow-card: 0 0 #0000;
+  --control: var(--_clear);
+  --control-border: var(--_edge);
+  --control-hover: var(--_tinted-hover);
+  --control-hover-border: var(--_tint-edge-strong);
+  --control-active: var(--_tinted);
+  --shadow-control: inset 0 1px 0 var(--_shine), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --tonal-primary: color-mix(in srgb, var(--_tint) 40%, transparent);
+  --tonal-primary-border: color-mix(in srgb, var(--_tint) 55%, transparent);
+  --tonal-primary-hover: color-mix(in srgb, var(--_tint) 50%, transparent);
+  --tonal-primary-hover-border: color-mix(in srgb, var(--_tint) 65%, transparent);
+  --tonal-primary-foreground: var(--_deep);
+  --shadow-tonal-primary: 0 4px 12px -3px color-mix(in srgb, var(--mark) 80%, transparent);
+  --shadow-tonal-primary-hover: 0 5px 14px -3px color-mix(in srgb, var(--mark) 91%, transparent);
+  --tonal-danger: color-mix(in srgb, var(--destructive) 30%, transparent);
+  --tonal-danger-border: color-mix(in srgb, var(--destructive) 60%, transparent);
+  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 38%, transparent);
+  --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 72%, transparent);
+  --tonal-danger-foreground: #ffa49d;
+  --shadow-tonal-danger: 0 4px 12px -3px color-mix(in srgb, var(--destructive) 80%, transparent);
+  --shadow-tonal-danger-hover: 0 5px 14px -3px color-mix(in srgb, var(--destructive) 91%, transparent);
+  --ghost-hover: color-mix(in srgb, var(--_tint) 17%, transparent);
+  --item-hover: color-mix(in srgb, var(--_tint) 20%, transparent);
+  --choice: var(--_clear);
+  --choice-border: var(--_edge);
+  --choice-hover: var(--_tinted-hover);
+  --choice-hover-border: var(--_tint-edge);
+  --shadow-choice: inset 0 1px 0 var(--_shine);
+  --chosen: var(--_tinted);
+  --chosen-border: var(--_tint-edge);
+  --shadow-chosen: inset 0 1px 0 var(--_tinted-shine), 0 10px 24px -10px color-mix(in srgb, var(--mark) 80%, transparent);
+  --segment-chosen: var(--_tinted);
+  --segment-hover: var(--ghost-hover);
+  --tab-hover: var(--ghost-hover);
+  --trigger: var(--_clear);
+  --trigger-border: var(--_edge);
+  --trigger-hover: var(--_tinted-hover);
+  --trigger-hover-border: var(--_tint-edge-strong);
+  --trigger-open: var(--_tinted-hover);
+  --trigger-open-border: var(--_tint-edge-strong);
+  --shadow-trigger: var(--shadow-control);
+  --shadow-trigger-open: inset 0 1px 0 var(--_shine);
+  --field: rgba(0, 0, 0, 0.24);
+  --field-border: var(--_edge);
+  --field-hover: color-mix(in srgb, var(--_tint) 12%, var(--field));
+  --field-hover-border: var(--_tint-edge-strong);
+  --field-invalid-hover: color-mix(in srgb, var(--error-border) 9%, rgba(0, 0, 0, 0.2));
+  --shadow-field: var(--_sunk);
+  --shadow-field-focus: var(--shadow-focus);
+  --shadow-field-invalid: 0 0 0 1px color-mix(in srgb, var(--error-border) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--error-border) 24%, transparent);
+  --mark-empty: rgba(255, 255, 255, 0.05);
+  --mark-empty-border: rgba(255, 255, 255, 0.32);
+  --shadow-mark: 0 3px 8px -2px color-mix(in srgb, var(--mark) 60%, transparent);
+  --track: rgba(255, 255, 255, 0.2);
+  --track-hover: rgba(255, 255, 255, 0.28);
+  --shadow-track: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  --knob: #ffffff;
+  --knob-border: transparent;
+  --shadow-knob: 0 1px 4px rgba(0, 0, 0, 0.5);
+  --shadow-knob-hover: 0 1px 4px rgba(0, 0, 0, 0.5), 0 0 0 5px color-mix(in srgb, var(--_tint) 28%, transparent);
+  --chip: rgba(255, 255, 255, 0.13);
+  --shadow-chip: 0 0 0 0.5px rgba(255, 255, 255, 0.2), inset 0 1px 0 var(--_shine), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --option-selected: color-mix(in srgb, var(--_tint) 22%, transparent);
+  --option-selected-border: var(--_tint-edge);
+  --option-selected-foreground: color-mix(in srgb, #ffffff 35%, var(--primary-strong));
+  --option-selected-hover: color-mix(in srgb, var(--_tint) 30%, transparent);
+  --shadow-option-selected: var(--shadow-sidebar-current);
+  --selected-day-border: color-mix(in srgb, var(--_tint) 90%, transparent);
+  --selected-day-foreground: #ffffff;
+  --shadow-selected-day: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -3px 5px -2px rgba(255, 255, 255, 0.18), 0 2px 6px -1px color-mix(in srgb, var(--_tint) 60%, transparent);
+  --sidebar-current: var(--_tinted);
+  --sidebar-current-border: var(--_tint-edge);
+  --sidebar-current-foreground: var(--primary-strong);
+  --shadow-sidebar-current: inset 0 1px 0 var(--_tinted-shine), 0 3px 10px -5px color-mix(in srgb, var(--mark) 50%, transparent);
+  --badge: color-mix(in srgb, var(--_tint) 26%, transparent);
+  --badge-outline: var(--_tint-edge);
+  --notice: color-mix(in srgb, var(--error-border) 15%, transparent);
+  --table-head: var(--card);
+  --table-divider: transparent;
+  --row-hover: color-mix(in srgb, var(--_tint) 12%, var(--card));
+  --sorted: color-mix(in srgb, var(--_tint) 14%, var(--card));
+  --shadow-tooltip: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 26px rgba(0, 0, 0, 0.5);
+  --shadow-focus: 0 0 0 1px color-mix(in srgb, var(--mark) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--mark) 40%, transparent);
+  /* The theme's tint, the shade its lines and shadows are drawn in, and its deepest text; how much of the tint a chosen
+     thing and the chosen day take */
+  --_tint: #a07de1;
+  --_shade: #000000;
+  --_deep: #f7f2fe;
+  --_chosen-share: 28%;
+  --_day-top: 64%;
+  --_day-foot: 46%;
+  /* Glass: clear glass and its edges, tinted glass and its edges, the light along a top edge, sunk glass, and the rim
+     of a floating pane */
+  --_clear: rgba(255, 255, 255, 0.065);
+  --_clear-on-card: rgba(255, 255, 255, 0.055);
+  --_edge: rgba(255, 255, 255, 0.1);
+  --_shine: rgba(255, 255, 255, 0.07);
+  --_tinted-hover: color-mix(in srgb, var(--_tint) 18%, transparent);
+  --_tinted: color-mix(in srgb, var(--_tint) var(--_chosen-share), transparent);
+  --_tint-edge: color-mix(in srgb, var(--_tint) 50%, transparent);
+  --_tint-edge-strong: color-mix(in srgb, var(--_tint) 55%, transparent);
+  --_tinted-shine: rgba(255, 255, 255, 0.13);
+  --_sunk: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  --_rim: 0 0 0 0.5px rgba(0, 0, 0, 0.5), inset 1px 1px 0 rgba(255, 255, 255, 0.17), inset -1px -1px 0 rgba(255, 255, 255, 0.07);
+  /* What the materials below are made of */
+  --_backdrop: radial-gradient(520px 420px at 0 0, color-mix(in srgb, var(--_tint) 16%, transparent), transparent 72%), radial-gradient(420px 460px at 0 100%, color-mix(in srgb, var(--_tint) 10%, transparent), transparent 72%);
+  --_sheen: linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  --_frost: blur(28px) saturate(180%);
+  --_pane-popover: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--_tint) 10%, var(--popover)) 90%, transparent), color-mix(in srgb, color-mix(in srgb, var(--_tint) 5%, var(--popover)) 90%, transparent));
+  --_pane-panel: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--_tint) 6%, var(--popover)) 90%, transparent), color-mix(in srgb, color-mix(in srgb, var(--_tint) 3%, var(--card)) 90%, transparent));
+  --_pane-muted-foreground: color-mix(in srgb, #ffffff 20%, var(--muted-foreground));
+  --_pane-rim: inset 1px 1px 0 rgba(255, 255, 255, 0.17), inset -1px -1px 0 rgba(255, 255, 255, 0.07);
+  --_panel-gap: 8px;
+  --_panel-radius: var(--radius-3xl);
+  --_side: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+  --_side-edge: transparent;
+  --_side-radius: var(--radius-3xl);
+  --_shadow-side: var(--_rim), 0 10px 28px rgba(0, 0, 0, 0.3);
+  --_selected-day: linear-gradient(color-mix(in srgb, var(--_tint) var(--_day-top), transparent), color-mix(in srgb, var(--_tint) var(--_day-foot), transparent));
+  --_tab-tray: transparent;
+  --_tab-tray-inset: 0px;
+  --_tab-height: 30px;
+  --_control-on-card: var(--_clear-on-card);
+  --_choice-on-card: var(--_clear-on-card);
+  --_trigger-on-card: var(--_clear-on-card);
+  --_field-on-card: rgba(0, 0, 0, 0.2);
+  --_field-border-on-card: var(--_edge);
+  --_field-hover-on-card: color-mix(in srgb, var(--_tint) 12%, rgba(0, 0, 0, 0.2));
+  --_field-invalid-hover-on-card: var(--field-invalid-hover);
+  --_shadow-field-on-card: var(--_sunk);
+}
+
+:root[data-theme="blue"] {
+  --background: #f5f3f0;
+  --foreground: #2a2826;
+  --card: #fffdfb;
+  --popover: #fffdfb;
+  --primary: #4a6fa5;
+  --primary-strong: #365785;
+  --muted: #f3f1ed;
+  --muted-foreground: #625e5a;
+  --faint-foreground: #918c86;
+  --accent: #eff1f5;
+  --accent-foreground: #365785;
+  --accent-strong: #d8e0ec;
+  --mark: #4a6fa5;
+  --neutral: #efece8;
+  --neutral-foreground: #55524d;
+  --_tint: #4c78b8;
+  --_shade: #3f3930;
+  --_deep: #274164;
+  --_chosen-share: 16%;
+  --_day-top: 28%;
+  --_day-foot: 58%;
+}
+
+:root.dark[data-theme="blue"] {
+  --background: #16191d;
+  --foreground: #e9e7e3;
+  --card: #20242a;
+  --popover: #282d34;
+  --primary: #a3c0e0;
+  --primary-strong: #c3d6ee;
+  --muted: #292e35;
+  --muted-foreground: #aeaba6;
+  --faint-foreground: #7d7b78;
+  --accent: #2d3846;
+  --accent-foreground: #adc7e6;
+  --accent-strong: #3b4c62;
+  --mark: #7a9dc4;
+  --neutral: rgba(255, 255, 255, 0.09);
+  --neutral-foreground: #c6c4c0;
+  --_tint: #6f9bd0;
+  --_shade: #000000;
+  --_deep: #dbe9fa;
+  --_chosen-share: 24%;
+  --_day-top: 52%;
+  --_day-foot: 38%;
+}
+
+:root[data-theme="amber"] {
+  --background: #f7f1e8;
+  --foreground: #362f26;
+  --card: #fffcf7;
+  --popover: #fffcf7;
+  --primary: #6b5220;
+  --primary-strong: #604a1c;
+  --muted: #f5efe5;
+  --muted-foreground: #665d51;
+  --faint-foreground: #968c7e;
+  --accent: #f5efe5;
+  --accent-foreground: #604a1c;
+  --accent-strong: #e7ddcb;
+  --mark: #6b5220;
+  --neutral: #f0e9dd;
+  --neutral-foreground: #5a5144;
+  --_tint: #94712e;
+  --_shade: #47391f;
+  --_deep: #4a3812;
+  --_chosen-share: 16%;
+  --_day-top: 28%;
+  --_day-foot: 58%;
+}
+
+:root.dark[data-theme="amber"] {
+  --background: #1a1713;
+  --foreground: #ede6da;
+  --card: #26221c;
+  --popover: #2f2a23;
+  --primary: #dcc186;
+  --primary-strong: #ecd8a8;
+  --muted: #2f2a23;
+  --muted-foreground: #b8af9f;
+  --faint-foreground: #837b6e;
+  --accent: #423827;
+  --accent-foreground: #e2c991;
+  --accent-strong: #5d4e31;
+  --mark: #c4a46a;
+  --neutral: rgba(255, 255, 255, 0.09);
+  --neutral-foreground: #cfc6b8;
+  --_tint: #c9a25a;
+  --_shade: #000000;
+  --_deep: #f9efd8;
+  --_chosen-share: 24%;
+  --_day-top: 46%;
+  --_day-foot: 34%;
+}
+
+/* The lifted look: white sheets on a grey ground; what is not chosen is recessed, what is chosen or
+   open rises */
+:root[data-look="lifted"] {
+  --background: #f5f5f5;
+  --foreground: #18181b;
+  --primary: #8a63b8;
+  --primary-strong: #7446a5;
+  --muted: #f6f6f6;
+  --muted-foreground: #60606a;
+  --faint-foreground: #8a8a94;
+  --accent: #f1ecf6;
+  --accent-foreground: #7446a5;
+  --accent-strong: #e5ddef;
+  --destructive: #b91c1c;
+  --border-dashed: color-mix(in srgb, var(--foreground) 26%, transparent);
+  --line: color-mix(in srgb, var(--foreground) 9%, transparent);
+  --neutral: color-mix(in srgb, var(--foreground) 7%, var(--card));
+  --neutral-foreground: var(--muted-foreground);
+  --success: #e1f5e8;
+  --success-foreground: #1d613b;
+  --success-mark: #22a263;
+  --warning: #fcefd9;
+  --warning-foreground: #7d4c1c;
+  --error: #fdeae8;
+  --error-foreground: #9f2b27;
+  --error-mark: #dc4a45;
+  --error-border: #b91c1c;
+  --weekend: #a8322d;
+  --weekend-muted: #96625f;
+  --tooltip: #27272a;
+  --tooltip-foreground: #fafafa;
+  --overlay: rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.06), 0 -6px 12px rgba(0, 0, 0, 0.03), 0 14px 28px rgba(0, 0, 0, 0.08);
+  /* The look tokens (theming::REQ-004) */
+  --shadow-card: var(--_sheet), 0 4px 10px -5px rgba(0, 0, 0, 0.07);
+  --control: var(--_flat);
+  --control-border: transparent;
+  --control-hover: color-mix(in srgb, var(--mark) 15%, var(--card));
+  --control-hover-border: color-mix(in srgb, var(--mark) 45%, var(--card));
+  --control-active: color-mix(in srgb, var(--mark) 22%, var(--card));
+  --shadow-control: 0 0 #0000;
+  --tonal-primary: color-mix(in srgb, var(--mark) 14%, var(--card));
+  --tonal-primary-border: color-mix(in srgb, var(--mark) 45%, var(--card));
+  --tonal-primary-hover: color-mix(in srgb, var(--mark) 22%, var(--card));
+  --tonal-primary-hover-border: color-mix(in srgb, var(--mark) 55%, var(--card));
+  --tonal-primary-foreground: var(--primary-strong);
+  --shadow-tonal-primary: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 10px -4px rgba(0, 0, 0, 0.18);
+  --shadow-tonal-primary-hover: 0 2px 4px rgba(0, 0, 0, 0.08), 0 7px 16px -5px rgba(0, 0, 0, 0.24);
+  --tonal-danger: color-mix(in srgb, var(--destructive) 14%, var(--card));
+  --tonal-danger-border: color-mix(in srgb, var(--destructive) 45%, var(--card));
+  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 22%, var(--card));
+  --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 55%, var(--card));
+  --tonal-danger-foreground: #991b1b;
+  --shadow-tonal-danger: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 10px -4px rgba(0, 0, 0, 0.18);
+  --shadow-tonal-danger-hover: 0 2px 4px rgba(0, 0, 0, 0.08), 0 7px 16px -5px rgba(0, 0, 0, 0.24);
+  --ghost-hover: color-mix(in srgb, var(--mark) 12%, transparent);
+  --item-hover: color-mix(in srgb, var(--mark) 12%, transparent);
+  --choice: var(--_recess);
   --choice-border: transparent;
-  --choice-hover: color-mix(in srgb, var(--card) 45%, var(--choice));
-  --chosen: var(--card);
-  --chosen-border: rgba(255, 255, 255, 0.07);
-  --shadow-chosen: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 18px -6px rgba(0, 0, 0, 0.7);
-  --trigger: var(--choice);
+  --choice-hover: var(--_recess-hover);
+  --choice-hover-border: transparent;
+  --shadow-choice: 0 0 #0000;
+  --chosen: var(--_chosen);
+  --chosen-border: transparent;
+  --shadow-chosen: 0 0 0 1px color-mix(in srgb, var(--foreground) 7%, transparent), 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -6px rgba(0, 0, 0, 0.18);
+  --segment-chosen: var(--_raised);
+  --segment-hover: rgba(255, 255, 255, 0.5);
+  --tab-hover: transparent;
+  --trigger: var(--_recess);
   --trigger-border: transparent;
-  --trigger-hover: var(--choice-hover);
+  --trigger-hover: var(--_recess-hover);
   --trigger-hover-border: transparent;
-  --trigger-open: var(--card);
-  --trigger-open-border: rgba(255, 255, 255, 0.07);
-  --shadow-trigger-open: 0 1px 2px rgba(0, 0, 0, 0.5), 0 3px 8px -2px rgba(0, 0, 0, 0.6);
-  --shadow-selected-day: 0 2px 6px -1px color-mix(in srgb, var(--primary) 60%, transparent);
+  --trigger-open: var(--_raised);
+  --trigger-open-border: transparent;
+  --shadow-trigger: 0 0 #0000;
+  --shadow-trigger-open: var(--shadow-chosen);
+  --field: var(--card);
+  --field-border: transparent;
+  --field-hover: color-mix(in srgb, var(--foreground) 2%, var(--card));
+  --field-hover-border: transparent;
+  --field-invalid-hover: var(--field-hover);
+  --shadow-field: var(--_sheet);
+  --shadow-field-focus: 0 0 0 1px var(--primary);
+  --shadow-field-invalid: 0 0 0 1px var(--error-border);
+  --mark-empty: var(--card);
+  --mark-empty-border: color-mix(in srgb, var(--foreground) 24%, transparent);
+  --shadow-mark: 0 0 #0000;
+  --track: color-mix(in srgb, var(--foreground) 15%, transparent);
+  --track-hover: color-mix(in srgb, var(--foreground) 24%, transparent);
+  --shadow-track: 0 0 #0000;
+  --knob: #ffffff;
+  --knob-border: var(--mark);
+  --shadow-knob: 0 1px 2px rgba(0, 0, 0, 0.12);
+  --shadow-knob-hover: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 5px color-mix(in srgb, var(--mark) 16%, transparent);
+  --chip: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --shadow-chip: 0 0 #0000;
+  --option-selected: transparent;
+  --option-selected-border: transparent;
+  --option-selected-foreground: var(--primary-strong);
+  --option-selected-hover: var(--item-hover);
+  --shadow-option-selected: 0 0 #0000;
+  --selected-day-border: color-mix(in srgb, var(--_tint) 60%, transparent);
+  --selected-day-foreground: var(--_deep);
+  --shadow-selected-day: 0 2px 6px -1px color-mix(in srgb, var(--mark) 60%, transparent);
+  --sidebar-current: color-mix(in srgb, var(--mark) 24%, var(--background));
+  --sidebar-current-border: transparent;
+  --sidebar-current-foreground: var(--foreground);
+  --shadow-sidebar-current: 0 0 #0000;
+  --badge: color-mix(in srgb, var(--mark) 15%, var(--card));
+  --badge-outline: var(--mark);
+  --notice: var(--error);
+  --table-head: color-mix(in srgb, var(--foreground) 3.5%, var(--card));
+  --table-divider: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --row-hover: color-mix(in srgb, var(--mark) 7%, var(--card));
+  --sorted: color-mix(in srgb, var(--mark) 12%, var(--card));
+  --shadow-tooltip: var(--shadow-pop);
   --shadow-focus: 0 0 #0000;
-  --tonal-primary: color-mix(in srgb, var(--primary) 20%, var(--card));
-  --tonal-primary-border: color-mix(in srgb, var(--primary) 45%, var(--card));
-  --tonal-primary-hover: color-mix(in srgb, var(--primary) 30%, var(--card));
-  --tonal-primary-hover-border: color-mix(in srgb, var(--primary) 55%, var(--card));
+  /* A flat control, what is raised, and a chosen thing, which in dark stands a step lower than what is raised; the
+     recess, and the edge and drop of a white sheet */
+  --_flat: #ebebec;
+  --_raised: var(--card);
+  --_chosen: var(--card);
+  --_recess: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --_recess-hover: color-mix(in srgb, var(--foreground) 3%, transparent);
+  --_sheet: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.04);
+  /* What the materials below are made of */
+  --_backdrop: none;
+  --_sheen: none;
+  --_frost: none;
+  --_pane-popover: linear-gradient(var(--popover), var(--popover));
+  --_pane-panel: linear-gradient(var(--popover), var(--popover));
+  --_pane-muted-foreground: var(--muted-foreground);
+  --_pane-rim: 0 0 #0000;
+  --_panel-gap: 0px;
+  --_panel-radius: 0px;
+  --_side: none;
+  --_side-edge: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --_side-radius: 0px;
+  --_shadow-side: 0 0 #0000;
+  --_selected-day: linear-gradient(color-mix(in srgb, var(--_tint) var(--_day-top), var(--popover)), color-mix(in srgb, var(--_tint) var(--_day-foot), var(--popover)));
+  --_tab-tray: var(--_recess);
+  --_tab-tray-inset: 3px 3px 2px;
+  --_tab-height: 26px;
+  --_control-on-card: var(--_flat);
+  --_choice-on-card: var(--_recess);
+  --_trigger-on-card: var(--_recess);
+  --_field-on-card: color-mix(in srgb, var(--foreground) 3.5%, var(--card));
+  --_field-border-on-card: color-mix(in srgb, var(--foreground) 9%, transparent);
+  --_field-hover-on-card: color-mix(in srgb, var(--foreground) 6%, var(--card));
+  --_field-invalid-hover-on-card: var(--_field-hover-on-card);
+  --_shadow-field-on-card: inset 0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+:root[data-look="lifted"][data-theme="blue"] {
+  --background: #f6f5f3;
+  --foreground: #2a2826;
+  --primary: #4a6fa5;
+  --primary-strong: #365785;
+  --muted: #f6f4f2;
+  --muted-foreground: #625e5a;
+  --faint-foreground: #918c86;
+  --accent: #f1f2f4;
+  --accent-foreground: #365785;
+  --accent-strong: #d7dee8;
+  --_flat: #ebe9e6;
+  --_raised: var(--card);
+  --_chosen: var(--card);
+}
+
+:root[data-look="lifted"][data-theme="amber"] {
+  --background: #f7f3ec;
+  --foreground: #362f26;
+  --primary: #6b5220;
+  --primary-strong: #604a1c;
+  --muted: #f7f4ef;
+  --muted-foreground: #665d51;
+  --faint-foreground: #968c7e;
+  --accent: #ede8dd;
+  --accent-foreground: #604a1c;
+  --accent-strong: #ded7c8;
+  --_flat: #ede7dd;
+  --_raised: var(--card);
+  --_chosen: var(--card);
+}
+
+:root.dark[data-look="lifted"] {
+  --background: #18181b;
+  --foreground: #f4f4f5;
+  --primary: #a98cdc;
+  --primary-strong: #d3bef8;
+  --muted: #2f2f33;
+  --muted-foreground: #a9a9b3;
+  --faint-foreground: #7c7c86;
+  --accent: #34303e;
+  --accent-foreground: #d3bef8;
+  --accent-strong: #453f54;
+  --destructive: #b91c1c;
+  --border-dashed: color-mix(in srgb, #ffffff 24%, transparent);
+  --line: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --neutral: color-mix(in srgb, var(--foreground) 9%, var(--card));
+  --neutral-foreground: var(--muted-foreground);
+  --success: #1b3626;
+  --success-foreground: #9adfb1;
+  --success-mark: #46c17c;
+  --warning: #3f2d18;
+  --warning-foreground: #efc48a;
+  --error: #46242a;
+  --error-foreground: #ffb3ae;
+  --error-mark: #f0716a;
+  --error-border: #f0716a;
+  --weekend: #ff9f98;
+  --weekend-muted: #b59290;
+  --tooltip: #ececee;
+  --tooltip-foreground: #18181b;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow-pop: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 14px 36px rgba(0, 0, 0, 0.6);
+  /* The look tokens (theming::REQ-004) */
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 10px -5px rgba(0, 0, 0, 0.35);
+  --control: var(--_flat);
+  --control-border: transparent;
+  --control-hover: color-mix(in srgb, var(--mark) 18%, var(--card));
+  --control-hover-border: color-mix(in srgb, var(--mark) 45%, var(--card));
+  --control-active: color-mix(in srgb, var(--mark) 26%, var(--card));
+  --shadow-control: 0 0 #0000;
+  --tonal-primary: color-mix(in srgb, var(--mark) 20%, var(--card));
+  --tonal-primary-border: color-mix(in srgb, var(--mark) 45%, var(--card));
+  --tonal-primary-hover: color-mix(in srgb, var(--mark) 30%, var(--card));
+  --tonal-primary-hover-border: color-mix(in srgb, var(--mark) 55%, var(--card));
+  --tonal-primary-foreground: var(--primary-strong);
   --shadow-tonal-primary: 0 1px 2px rgba(0, 0, 0, 0.5), 0 5px 12px -5px rgba(0, 0, 0, 0.7);
   --shadow-tonal-primary-hover: 0 2px 4px rgba(0, 0, 0, 0.55), 0 8px 18px -6px rgba(0, 0, 0, 0.8);
   --tonal-danger: color-mix(in srgb, var(--destructive) 20%, var(--card));
   --tonal-danger-border: color-mix(in srgb, var(--destructive) 45%, var(--card));
   --tonal-danger-hover: color-mix(in srgb, var(--destructive) 30%, var(--card));
   --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 55%, var(--card));
+  --tonal-danger-foreground: #fca5a5;
   --shadow-tonal-danger: 0 1px 2px rgba(0, 0, 0, 0.5), 0 5px 12px -5px rgba(0, 0, 0, 0.7);
   --shadow-tonal-danger-hover: 0 2px 4px rgba(0, 0, 0, 0.55), 0 8px 18px -6px rgba(0, 0, 0, 0.8);
+  --ghost-hover: color-mix(in srgb, var(--mark) 18%, transparent);
+  --item-hover: color-mix(in srgb, var(--mark) 18%, transparent);
+  --choice: var(--_recess);
+  --choice-border: transparent;
+  --choice-hover: var(--_recess-hover);
+  --choice-hover-border: transparent;
+  --shadow-choice: 0 0 #0000;
+  --chosen: var(--_chosen);
+  --chosen-border: transparent;
+  --shadow-chosen: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 18px -6px rgba(0, 0, 0, 0.7);
+  --segment-chosen: var(--_raised);
+  --segment-hover: rgba(255, 255, 255, 0.045);
+  --tab-hover: transparent;
+  --trigger: var(--_recess);
+  --trigger-border: transparent;
+  --trigger-hover: var(--_recess-hover);
+  --trigger-hover-border: transparent;
+  --trigger-open: var(--_raised);
+  --trigger-open-border: transparent;
+  --shadow-trigger: 0 0 #0000;
+  --shadow-trigger-open: var(--shadow-chosen);
+  --field: var(--card);
+  --field-border: transparent;
+  --field-hover: color-mix(in srgb, #ffffff 3%, var(--card));
+  --field-hover-border: transparent;
+  --field-invalid-hover: var(--field-hover);
+  --shadow-field: var(--_sheet);
+  --shadow-field-focus: 0 0 0 1px var(--primary);
+  --shadow-field-invalid: 0 0 0 1px var(--error-border);
+  --mark-empty: transparent;
+  --mark-empty-border: rgba(255, 255, 255, 0.3);
+  --shadow-mark: 0 0 #0000;
+  --track: rgba(255, 255, 255, 0.2);
+  --track-hover: rgba(255, 255, 255, 0.28);
+  --shadow-track: 0 0 #0000;
+  --knob: #ffffff;
+  --knob-border: var(--mark);
+  --shadow-knob: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-knob-hover: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 5px color-mix(in srgb, var(--mark) 26%, transparent);
+  --chip: rgba(255, 255, 255, 0.13);
+  --shadow-chip: 0 0 #0000;
+  --option-selected: transparent;
+  --option-selected-border: transparent;
+  --option-selected-foreground: var(--primary-strong);
+  --option-selected-hover: var(--item-hover);
+  --shadow-option-selected: 0 0 #0000;
+  --selected-day-border: color-mix(in srgb, var(--_tint) 90%, transparent);
+  --selected-day-foreground: #ffffff;
+  --shadow-selected-day: 0 2px 6px -1px color-mix(in srgb, var(--_tint) 60%, transparent);
+  --sidebar-current: color-mix(in srgb, var(--mark) 28%, var(--background));
+  --sidebar-current-border: transparent;
+  --sidebar-current-foreground: var(--foreground);
+  --shadow-sidebar-current: 0 0 #0000;
+  --badge: color-mix(in srgb, var(--mark) 16%, var(--card));
+  --badge-outline: var(--mark);
+  --notice: var(--error);
+  --table-head: color-mix(in srgb, var(--foreground) 3.5%, var(--card));
+  --table-divider: rgba(255, 255, 255, 0.1);
+  --row-hover: color-mix(in srgb, var(--mark) 12%, var(--card));
+  --sorted: color-mix(in srgb, var(--mark) 12%, var(--card));
+  --shadow-tooltip: var(--shadow-pop);
+  --shadow-focus: 0 0 #0000;
+  /* A flat control, what is raised, and a chosen thing, which in dark stands a step lower than what is raised; the
+     recess, and the edge and drop of a white sheet */
+  --_flat: #2e2e33;
+  --_raised: #3d3d44;
+  --_chosen: #35353b;
+  --_recess: rgba(0, 0, 0, 0.28);
+  --_recess-hover: rgba(0, 0, 0, 0.14);
+  --_sheet: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.4);
+  /* What the materials below are made of */
+  --_backdrop: none;
+  --_sheen: none;
+  --_frost: none;
+  --_pane-popover: linear-gradient(var(--popover), var(--popover));
+  --_pane-panel: linear-gradient(var(--popover), var(--popover));
+  --_pane-muted-foreground: var(--muted-foreground);
+  --_pane-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --_panel-gap: 0px;
+  --_panel-radius: 0px;
+  --_side: none;
+  --_side-edge: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --_side-radius: 0px;
+  --_shadow-side: 0 0 #0000;
+  --_selected-day: linear-gradient(color-mix(in srgb, var(--_tint) var(--_day-top), var(--popover)), color-mix(in srgb, var(--_tint) var(--_day-foot), var(--popover)));
+  --_tab-tray: var(--_recess);
+  --_tab-tray-inset: 3px 3px 2px;
+  --_tab-height: 26px;
+  --_control-on-card: var(--_flat);
+  --_choice-on-card: var(--_recess);
+  --_trigger-on-card: var(--_recess);
+  --_field-on-card: rgba(0, 0, 0, 0.2);
+  --_field-border-on-card: rgba(255, 255, 255, 0.09);
+  --_field-hover-on-card: rgba(0, 0, 0, 0.3);
+  --_field-invalid-hover-on-card: var(--_field-hover-on-card);
+  --_shadow-field-on-card: inset 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-:root.dark[data-theme="blue"] {
-  --background: #16181c;
-  --foreground: #e6e4e0;
-  --card: #1c1f24;
-  --card-foreground: #e6e4e0;
-  --popover: #1c1f24;
-  --popover-foreground: #e6e4e0;
+:root.dark[data-look="lifted"][data-theme="blue"] {
+  --background: #17191d;
+  --foreground: #e9e7e3;
   --primary: #7a9dc4;
-  --primary-foreground: #1c1f24;
-  --primary-strong: #aac2dd;
-  --muted: #16181c;
-  --muted-foreground: #a3a09a;
-  --accent: #1e2a38;
-  --accent-foreground: #7a9dc4;
-  --accent-strong: #34404e;
-  --border: #2a2e34;
-  --border-strong: #3a4048;
-  --input: #3a4048;
-  --ring: #7a9dc4;
+  --primary-strong: #adc7e6;
+  --muted: #2d3137;
+  --muted-foreground: #b3b0ab;
+  --faint-foreground: #7d7b78;
+  --accent: #2b333c;
+  --accent-foreground: #adc7e6;
+  --accent-strong: #36414f;
+  --_flat: #2c3138;
+  --_raised: #3b4149;
+  --_chosen: #333940;
 }
 
-:root.dark[data-theme="amber"] {
-  --background: #1a1714;
-  --foreground: #ebe4d8;
-  --card: #221e1a;
-  --card-foreground: #ebe4d8;
-  --popover: #221e1a;
-  --popover-foreground: #ebe4d8;
+:root.dark[data-look="lifted"][data-theme="amber"] {
+  --background: #1b1813;
+  --foreground: #ede6da;
   --primary: #c4a46a;
-  --primary-foreground: #221e1a;
-  --primary-strong: #ddc48e;
-  --muted: #1a1714;
-  --muted-foreground: #aba494;
-  --accent: #2e2820;
-  --accent-foreground: #c4a46a;
+  --primary-strong: #e2c991;
+  --muted: #332f2a;
+  --muted-foreground: #bbb2a3;
+  --faint-foreground: #837b6e;
+  --accent: #42392a;
+  --accent-foreground: #e2c991;
   --accent-strong: #4c412f;
-  --border: #332e28;
-  --border-strong: #453e36;
-  --input: #453e36;
-  --ring: #c4a46a;
+  --_flat: #332f28;
+  --_raised: #443f37;
+  --_chosen: #3b362e;
 }
 
-/* The glass look (selection look): a choice translucent over what is behind it, the chosen one tinted with the brand
-   colour; triggers framed, tinted under the pointer and while open; keyboard focus with a glow */
-:root[data-look="glass"] {
-  --choice: color-mix(in srgb, var(--card) 60%, transparent);
-  --choice-border: rgba(255, 255, 255, 0.85);
-  --choice-hover: color-mix(in srgb, var(--card) 85%, transparent);
-  --chosen: color-mix(in srgb, var(--primary) 14%, transparent);
-  --chosen-border: color-mix(in srgb, var(--primary) 30%, transparent);
-  --shadow-chosen: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 24px -10px color-mix(in srgb, var(--primary) 60%, transparent);
-  --trigger: var(--background);
-  --trigger-border: var(--border-strong);
-  --trigger-hover: color-mix(in srgb, var(--primary) 8%, transparent);
-  --trigger-hover-border: color-mix(in srgb, var(--primary) 45%, transparent);
-  --trigger-open: color-mix(in srgb, var(--primary) 8%, transparent);
-  --trigger-open-border: color-mix(in srgb, var(--primary) 45%, transparent);
-  --shadow-trigger-open: 0 0 #0000;
-  --shadow-selected-day: 0 4px 12px -3px color-mix(in srgb, var(--primary) 65%, transparent);
-  --shadow-focus: 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--primary) 30%, transparent);
-  /* The tonal buttons: a translucent tint of the tone with a shadow of its colour, as the selected day casts */
-  --tonal-primary: color-mix(in srgb, var(--primary) 20%, transparent);
-  --tonal-primary-border: color-mix(in srgb, var(--primary) 45%, transparent);
-  --tonal-primary-hover: color-mix(in srgb, var(--primary) 26%, transparent);
-  --tonal-primary-hover-border: color-mix(in srgb, var(--primary) 55%, transparent);
-  --shadow-tonal-primary: 0 4px 12px -3px color-mix(in srgb, var(--primary) 50%, transparent);
-  --shadow-tonal-primary-hover: 0 5px 14px -3px color-mix(in srgb, var(--primary) 65%, transparent);
-  --tonal-danger: color-mix(in srgb, var(--destructive) 20%, transparent);
-  --tonal-danger-border: color-mix(in srgb, var(--destructive) 45%, transparent);
-  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 26%, transparent);
-  --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 55%, transparent);
-  --shadow-tonal-danger: 0 4px 12px -3px color-mix(in srgb, var(--destructive) 50%, transparent);
-  --shadow-tonal-danger-hover: 0 5px 14px -3px color-mix(in srgb, var(--destructive) 65%, transparent);
-}
-
-:root.dark[data-look="glass"] {
-  --choice: color-mix(in srgb, var(--card) 35%, transparent);
-  --choice-border: rgba(255, 255, 255, 0.07);
-  --choice-hover: color-mix(in srgb, var(--card) 55%, transparent);
-  --chosen: color-mix(in srgb, var(--primary) 24%, transparent);
-  --chosen-border: color-mix(in srgb, var(--primary) 50%, transparent);
-  --shadow-chosen: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 24px -10px color-mix(in srgb, var(--primary) 80%, transparent);
-  --trigger: var(--background);
-  --trigger-border: var(--border-strong);
-  --trigger-hover: color-mix(in srgb, var(--primary) 16%, transparent);
-  --trigger-hover-border: color-mix(in srgb, var(--primary) 45%, transparent);
-  --trigger-open: color-mix(in srgb, var(--primary) 16%, transparent);
-  --trigger-open-border: color-mix(in srgb, var(--primary) 45%, transparent);
-  --shadow-trigger-open: 0 0 #0000;
-  --shadow-selected-day: 0 4px 12px -3px color-mix(in srgb, var(--primary) 80%, transparent);
-  --shadow-focus: 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--primary) 40%, transparent);
-  --tonal-primary: color-mix(in srgb, var(--primary) 30%, transparent);
-  --tonal-primary-border: color-mix(in srgb, var(--primary) 50%, transparent);
-  --tonal-primary-hover: color-mix(in srgb, var(--primary) 38%, transparent);
-  --tonal-primary-hover-border: color-mix(in srgb, var(--primary) 60%, transparent);
-  --shadow-tonal-primary: 0 4px 12px -3px color-mix(in srgb, var(--primary) 70%, transparent);
-  --shadow-tonal-primary-hover: 0 5px 14px -3px color-mix(in srgb, var(--primary) 80%, transparent);
-  --tonal-danger: color-mix(in srgb, var(--destructive) 30%, transparent);
-  --tonal-danger-border: color-mix(in srgb, var(--destructive) 50%, transparent);
-  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 38%, transparent);
-  --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 60%, transparent);
-  --shadow-tonal-danger: 0 4px 12px -3px color-mix(in srgb, var(--destructive) 70%, transparent);
-  --shadow-tonal-danger-hover: 0 5px 14px -3px color-mix(in srgb, var(--destructive) 80%, transparent);
+/* Someone who asks the system for less transparency gets the floating panes solid (selection-look::REQ-009/AC-08) */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --tooltip: #2b2735;
+    --_frost: none;
+    --_pane-popover: linear-gradient(var(--popover), var(--popover));
+    --_pane-panel: linear-gradient(var(--card), var(--card));
+    --_side: linear-gradient(var(--card), var(--card));
+  }
+  :root.dark {
+    --tooltip: #ebe8f2;
+    --_frost: none;
+    --_pane-popover: linear-gradient(var(--popover), var(--popover));
+    --_pane-panel: linear-gradient(var(--card), var(--card));
+    --_side: linear-gradient(var(--card), var(--card));
+  }
 }
 
 /* Each token in Tailwind's theme, for utilities such as `bg-primary`, `text-muted-foreground`, `border-border-strong`
@@ -342,6 +900,7 @@
   --color-primary-strong: var(--primary-strong);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-faint-foreground: var(--faint-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-strong: var(--accent-strong);
@@ -349,14 +908,23 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-border-dashed: var(--border-dashed);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-line: var(--line);
+  --color-mark: var(--mark);
+  --color-mark-foreground: var(--mark-foreground);
+  --color-neutral: var(--neutral);
+  --color-neutral-foreground: var(--neutral-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-mark: var(--success-mark);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-error: var(--error);
   --color-error-foreground: var(--error-foreground);
+  --color-error-mark: var(--error-mark);
+  --color-error-border: var(--error-border);
   --color-weekend: var(--weekend);
   --color-weekend-muted: var(--weekend-muted);
   --color-note: var(--note);
@@ -367,6 +935,7 @@
   --color-tooltip-foreground: var(--tooltip-foreground);
   --color-tooltip-warning: var(--tooltip-warning);
   --color-overlay: var(--overlay);
+  --shadow-pop: var(--shadow-pop);
   --color-scrollbar-thumb: var(--scrollbar-thumb);
   --color-scrollbar-thumb-hover: var(--scrollbar-thumb-hover);
   --color-chart-1: var(--chart-1);
@@ -374,41 +943,96 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --shadow-pop: var(--shadow-pop);
-  --color-choice: var(--choice);
-  --color-choice-border: var(--choice-border);
-  --color-choice-hover: var(--choice-hover);
-  --color-chosen: var(--chosen);
-  --color-chosen-border: var(--chosen-border);
-  --shadow-chosen: var(--shadow-chosen);
-  --color-trigger: var(--trigger);
-  --color-trigger-border: var(--trigger-border);
-  --color-trigger-hover: var(--trigger-hover);
-  --color-trigger-hover-border: var(--trigger-hover-border);
-  --color-trigger-open: var(--trigger-open);
-  --color-trigger-open-border: var(--trigger-open-border);
-  --shadow-trigger-open: var(--shadow-trigger-open);
-  --shadow-selected-day: var(--shadow-selected-day);
-  --shadow-focus: var(--shadow-focus);
+  --shadow-card: var(--shadow-card);
+  --color-control: var(--control);
+  --color-control-border: var(--control-border);
+  --color-control-hover: var(--control-hover);
+  --color-control-hover-border: var(--control-hover-border);
+  --color-control-active: var(--control-active);
+  --shadow-control: var(--shadow-control);
   --color-tonal-primary: var(--tonal-primary);
   --color-tonal-primary-border: var(--tonal-primary-border);
   --color-tonal-primary-hover: var(--tonal-primary-hover);
   --color-tonal-primary-hover-border: var(--tonal-primary-hover-border);
+  --color-tonal-primary-foreground: var(--tonal-primary-foreground);
   --shadow-tonal-primary: var(--shadow-tonal-primary);
   --shadow-tonal-primary-hover: var(--shadow-tonal-primary-hover);
   --color-tonal-danger: var(--tonal-danger);
   --color-tonal-danger-border: var(--tonal-danger-border);
   --color-tonal-danger-hover: var(--tonal-danger-hover);
   --color-tonal-danger-hover-border: var(--tonal-danger-hover-border);
+  --color-tonal-danger-foreground: var(--tonal-danger-foreground);
   --shadow-tonal-danger: var(--shadow-tonal-danger);
   --shadow-tonal-danger-hover: var(--shadow-tonal-danger-hover);
+  --color-ghost-hover: var(--ghost-hover);
+  --color-item-hover: var(--item-hover);
+  --color-choice: var(--choice);
+  --color-choice-border: var(--choice-border);
+  --color-choice-hover: var(--choice-hover);
+  --color-choice-hover-border: var(--choice-hover-border);
+  --shadow-choice: var(--shadow-choice);
+  --color-chosen: var(--chosen);
+  --color-chosen-border: var(--chosen-border);
+  --shadow-chosen: var(--shadow-chosen);
+  --color-segment-chosen: var(--segment-chosen);
+  --color-segment-hover: var(--segment-hover);
+  --color-tab-hover: var(--tab-hover);
+  --color-trigger: var(--trigger);
+  --color-trigger-border: var(--trigger-border);
+  --color-trigger-hover: var(--trigger-hover);
+  --color-trigger-hover-border: var(--trigger-hover-border);
+  --color-trigger-open: var(--trigger-open);
+  --color-trigger-open-border: var(--trigger-open-border);
+  --shadow-trigger: var(--shadow-trigger);
+  --shadow-trigger-open: var(--shadow-trigger-open);
+  --color-field: var(--field);
+  --color-field-border: var(--field-border);
+  --color-field-hover: var(--field-hover);
+  --color-field-hover-border: var(--field-hover-border);
+  --color-field-invalid-hover: var(--field-invalid-hover);
+  --shadow-field: var(--shadow-field);
+  --shadow-field-focus: var(--shadow-field-focus);
+  --shadow-field-invalid: var(--shadow-field-invalid);
+  --color-mark-empty: var(--mark-empty);
+  --color-mark-empty-border: var(--mark-empty-border);
+  --shadow-mark: var(--shadow-mark);
+  --color-track: var(--track);
+  --color-track-hover: var(--track-hover);
+  --shadow-track: var(--shadow-track);
+  --color-knob: var(--knob);
+  --color-knob-border: var(--knob-border);
+  --shadow-knob: var(--shadow-knob);
+  --shadow-knob-hover: var(--shadow-knob-hover);
+  --color-chip: var(--chip);
+  --shadow-chip: var(--shadow-chip);
+  --color-option-selected: var(--option-selected);
+  --color-option-selected-border: var(--option-selected-border);
+  --color-option-selected-foreground: var(--option-selected-foreground);
+  --color-option-selected-hover: var(--option-selected-hover);
+  --shadow-option-selected: var(--shadow-option-selected);
+  --color-selected-day-border: var(--selected-day-border);
+  --color-selected-day-foreground: var(--selected-day-foreground);
+  --shadow-selected-day: var(--shadow-selected-day);
+  --color-sidebar-current: var(--sidebar-current);
+  --color-sidebar-current-border: var(--sidebar-current-border);
+  --color-sidebar-current-foreground: var(--sidebar-current-foreground);
+  --shadow-sidebar-current: var(--shadow-sidebar-current);
+  --color-badge: var(--badge);
+  --color-badge-outline: var(--badge-outline);
+  --color-notice: var(--notice);
+  --color-table-head: var(--table-head);
+  --color-table-divider: var(--table-divider);
+  --color-row-hover: var(--row-hover);
+  --color-sorted: var(--sorted);
+  --shadow-tooltip: var(--shadow-tooltip);
+  --shadow-focus: var(--shadow-focus);
 }
 
-/* The type and radius scale (theming::REQ-008), enforced on the components' source by `pnpm check:tokens`. The type
-   steps keep Tailwind's own step names with the kit's values, as shadcn/ui does for the radius steps, so the components
-   keep shadcn/ui's class names and `cn` merges them without being configured. */
+/* The type and radius scale (theming::REQ-008), enforced on the components' source by `pnpm check:tokens`. The steps
+   keep Tailwind's own step names with the kit's values, as shadcn/ui does for the radius steps, so the components keep
+   shadcn/ui's class names and `cn` merges them without being configured. */
 @theme {
-  --font-sans: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono: ui-monospace, Menlo, monospace;
   --text-xs: 11px;
   --text-xs--line-height: 1.5;
@@ -416,16 +1040,22 @@
   --text-sm--line-height: 1.5;
   --text-base: 13px;
   --text-base--line-height: 1.5;
+  --text-md: 14px;
+  --text-md--line-height: 1.5;
   --text-lg: 15px;
   --text-lg--line-height: 1.5;
+  --radius-xs: 5px;
+  --radius-sm: 9px;
+  --radius-md: 11px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-3xl: 18px;
 }
 
-/* The radius steps, from `--radius` by shadcn/ui's multipliers; `inline` makes a utility read `--radius` itself */
-@theme inline {
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+/* The easing of every transition the components draw (components::REQ-001/AC-04) */
+@theme {
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
 }
 
 /* The skeleton's pulse (components::REQ-012/AC-03). It has a name of its own, so an app's `animate-pulse` keeps
@@ -444,14 +1074,128 @@
   }
 }
 
+/* The materials (selection-look::REQ-009): what a look draws that is not one colour or one shadow. A component asks
+   for a material by its class and does not know the look. */
+
+/* Light on the upper half of a control. It lies over the ground the control has, whatever state sets that; a state
+   whose ground has no light over it adds `bg-none`. The light and the tint of a dark ground bring it closer to the
+   secondary text on it, which is a step lighter there, as on a pane (theming::QR-001). */
+@utility sheen {
+  background-image: var(--_sheen);
+  background-origin: border-box;
+  :root.dark:not([data-look="lifted"]) & {
+    --muted-foreground: var(--_pane-muted-foreground);
+  }
+}
+
+/* What lies behind a floating pane, blurred */
+@utility frost {
+  backdrop-filter: var(--_frost);
+}
+
+/* The ground of a list, a calendar or a toast */
+@utility pane-popover {
+  background: var(--_pane-popover) border-box;
+  backdrop-filter: var(--_frost);
+  --muted-foreground: var(--_pane-muted-foreground);
+}
+
+/* The ground of a drawer or a dialog. It lies behind the pane's content rather than on the pane: a pane with a
+   `backdrop-filter` of its own would hold the `position: fixed` elements an app puts in it. */
+@utility pane-panel {
+  --muted-foreground: var(--_pane-muted-foreground);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--_pane-panel) border-box;
+    box-shadow: var(--_pane-rim);
+    backdrop-filter: var(--_frost);
+  }
+}
+
+/* Where a drawer stands along the window's right edge, and its corners */
+@utility pane-edge {
+  top: var(--_panel-gap);
+  right: var(--_panel-gap);
+  bottom: var(--_panel-gap);
+  border-radius: var(--_panel-radius);
+}
+
+/* The side area of a page: a pane of its own in glass, the page's ground with an edge in lifted */
+@utility pane-side {
+  border-inline-end: 1px solid var(--_side-edge);
+  border-radius: var(--_side-radius);
+  background: var(--_side) border-box;
+  box-shadow: var(--_shadow-side);
+}
+
+/* On a card and on a floating pane, what stands on it takes the grounds made for it: clear glass on white would not
+   show, and in lifted a field is sunk into its card */
+@utility on-card {
+  --control: var(--_control-on-card);
+  --choice: var(--_choice-on-card);
+  --trigger: var(--_trigger-on-card);
+  --field: var(--_field-on-card);
+  --field-border: var(--_field-border-on-card);
+  --field-hover: var(--_field-hover-on-card);
+  --field-invalid-hover: var(--_field-invalid-hover-on-card);
+  --shadow-field: var(--_shadow-field-on-card);
+}
+
+/* The browser's own select opens a list, so in glass it is drawn as the kit's select; in lifted it is a field */
+@utility native-trigger {
+  :root:not([data-look="lifted"]) & {
+    --field: var(--trigger);
+    --field-border: var(--trigger-border);
+    --field-hover: var(--trigger-hover);
+    --field-hover-border: var(--trigger-hover-border);
+    --shadow-field: var(--shadow-trigger);
+    --shadow-field-focus: var(--shadow-trigger-open), var(--shadow-focus);
+    &:focus {
+      background-color: var(--trigger-open);
+    }
+  }
+}
+
+/* The date picker's selected day */
+@utility bg-selected-day {
+  background: var(--_selected-day) border-box;
+}
+
+/* Page tabs: the tray they stand in, and their height */
+@utility tab-tray {
+  background-color: var(--_tab-tray);
+  padding: var(--_tab-tray-inset);
+}
+@utility tab-height {
+  height: var(--_tab-height);
+  line-height: calc(var(--_tab-height) - 2px);
+}
+
 @layer base {
-  /* The page, its body text and the body text size (theming::REQ-004, theming::REQ-008) */
+  /* The page, its light, its body text and the body text size (theming::REQ-004, theming::REQ-008). The light stays
+     where it is while the page scrolls. */
   body {
     background-color: var(--background);
+    background-image: var(--_backdrop);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     color: var(--foreground);
     font-family: var(--font-sans);
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
+  }
+
+  /* theming::REQ-003/AC-03: `applyTheme` sets the attribute while it writes the root, so that nothing the components
+     transition under the pointer fades from one theme to the next */
+  [data-theme-switching],
+  [data-theme-switching] *,
+  [data-theme-switching] ::before,
+  [data-theme-switching] ::after {
+    transition: none !important;
   }
 
   /* The scrollbar (theming::REQ-010). Chromium-based browsers and Safari draw a scrollbar styled by the rules below as

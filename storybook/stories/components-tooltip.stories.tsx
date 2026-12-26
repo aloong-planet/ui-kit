@@ -82,7 +82,7 @@ export const Open: Story = {
       ground: computed('color', 'var(--tooltip)'),
       text: computed('color', 'var(--tooltip-foreground)'),
       border: '0px',
-      shadow: [computed('box-shadow', 'var(--shadow-pop)')],
+      shadow: castShadows(computed('box-shadow', 'var(--shadow-tooltip)')),
       hitsTooltip: true,
       clippingAncestors: [],
       elements: 0,

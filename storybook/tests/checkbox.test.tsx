@@ -10,7 +10,7 @@ import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as groupStories from '../stories/components-checkbox-group.stories'
 import * as stories from '../stories/components-checkbox.stories'
-import { colour, computed } from '../stories/support/computed'
+import { colour, computed, still } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { nameOf, submitted } from './support/form'
@@ -374,70 +374,68 @@ test('box, check, dash, hover, focus, labels, group spacing and the error follow
         const label = text.getBoundingClientRect()
         const style = getComputedStyle(box)
         // checkbox::REQ-003/AC-01
-        expect([rect.width, rect.height, style.borderTopWidth, style.borderTopLeftRadius]).toEqual([16, 16, '1px', '5.25px'])
+        expect([rect.width, rect.height, style.borderTopWidth, style.borderTopLeftRadius]).toEqual([16, 16, '1px', '5px'])
         // checkbox::REQ-003/AC-04
         expect([getComputedStyle(text).fontSize, getComputedStyle(text).color]).toEqual(['12.5px', colour('--foreground')])
         expect(label.left - rect.right).toBe(8)
         expect(Math.abs(rect.top + 8 - (label.top + parseFloat(getComputedStyle(text).lineHeight) / 2))).toBeLessThan(0.5)
         // components::REQ-001/AC-04
-        expect(style.transitionDuration).toBe('0s')
+        expect(still(box)).toBe(true)
       }
-      expect([getComputedStyle(off.box).backgroundColor, border(off.box)]).toEqual([colour('--card'), colour('--input')])
+      expect([getComputedStyle(off.box).backgroundColor, border(off.box)]).toEqual([colour('--mark-empty'), colour('--mark-empty-border')])
       expect(off.box.querySelector('svg')).toBeNull()
       // checkbox::REQ-003/AC-02
       for (const { box } of [on, mixed]) {
-        expect([getComputedStyle(box).backgroundColor, border(box)]).toEqual([colour('--primary'), colour('--primary')])
+        expect([getComputedStyle(box).backgroundColor, border(box)]).toEqual([colour('--mark'), colour('--mark')])
         const icon = box.querySelector('svg')
         if (!icon) throw new Error('the box draws no icon')
         expect([icon.getBoundingClientRect().width, icon.getBoundingClientRect().height]).toEqual([12, 12])
-        expect(getComputedStyle(icon).color).toBe(colour('--primary-foreground'))
+        expect(getComputedStyle(icon).color).toBe(colour('--mark-foreground'))
       }
       // checkbox::REQ-003/AC-03, components::REQ-001/AC-01, selection-look::REQ-007
+      const shownOutside = shownFocus(colour('--ring'), '2px')
       await userEvent.tab()
       expect(document.activeElement).toBe(off.box)
-      expect(keyboardFocus(off.box)).toEqual(shownFocus())
+      expect(keyboardFocus(off.box)).toEqual(shownOutside)
       await userEvent.tab()
       expect(document.activeElement).toBe(on.box)
-      expect(keyboardFocus(on.box)).toEqual(shownFocus(colour('--primary-foreground')))
+      expect(keyboardFocus(on.box)).toEqual(shownOutside)
       await userEvent.tab()
       expect(document.activeElement).toBe(mixed.box)
-      expect(keyboardFocus(mixed.box)).toEqual(shownFocus(colour('--primary-foreground')))
+      expect(keyboardFocus(mixed.box)).toEqual(shownOutside)
       within(container).getByRole('button', { name: 'Before' }).focus()
       // checkbox::REQ-003/AC-01: under the pointer, on the box or on its label
       for (const target of [off.box, off.text]) {
         await userEvent.hover(target)
-        expect(border(off.box)).toBe(colour('--primary'))
+        expect(border(off.box)).toBe(colour('--mark'))
       }
       await userEvent.unhover(off.text)
       // checkbox::REQ-003/AC-05, with text-field::REQ-003/AC-04's label and message
       const groupLabel = within(topicsGroup).getByText('Topics')
       const boxes = within(topicsGroup).getAllByRole('checkbox')
       expect([getComputedStyle(groupLabel).fontSize, getComputedStyle(groupLabel).fontWeight, getComputedStyle(groupLabel).color])
-        .toEqual(['12.5px', '600', colour('--foreground')])
+        .toEqual(['12.5px', '500', colour('--muted-foreground')])
       const firstRow = boxes[0].closest('label')
       if (!firstRow) throw new Error('the box has no row')
-      expect(firstRow.getBoundingClientRect().top - groupLabel.getBoundingClientRect().bottom).toBe(6)
+      expect(firstRow.getBoundingClientRect().top - groupLabel.getBoundingClientRect().bottom).toBe(8)
       const rows = boxes.map((box) => box.closest('label')?.getBoundingClientRect())
       for (let i = 1; i < rows.length; i++) expect((rows[i]?.top ?? 0) - (rows[i - 1]?.bottom ?? 0)).toBe(8)
       const message = within(required).getByText('Pick one')
       const lastRow = within(required).getAllByRole('checkbox').at(-1)?.closest('label')
       expect(message.getBoundingClientRect().top - (lastRow?.getBoundingClientRect().bottom ?? 0)).toBe(6)
       expect([getComputedStyle(message).fontSize, getComputedStyle(message).color]).toEqual(['11px', colour('--error-foreground')])
-      expect(getComputedStyle(within(required).getByText('Required')).color).toBe(colour('--foreground'))
+      expect(getComputedStyle(within(required).getByText('Required')).color).toBe(colour('--muted-foreground'))
       // checkbox::REQ-003/AC-06: under the pointer, on the box or on its label, the error border thickens inside the box
-      const shadows = (element: Element) => {
-        const value = getComputedStyle(element).boxShadow
-        return value === 'none' ? [] : castShadows(value)
-      }
-      const thick = (element: Element) => [border(element), shadows(element), element.getBoundingClientRect().width]
-      expect(thick(invalidOff.box)).toEqual([colour('--error-foreground'), [], 16])
+      const thick = (element: Element) => [border(element), castShadows(getComputedStyle(element).boxShadow), element.getBoundingClientRect().width]
+      const shadow = (token: string) => castShadows(computed('box-shadow', `var(${token})`))
+      expect(thick(invalidOff.box)).toEqual([colour('--error-border'), shadow('--shadow-field'), 16])
       for (const target of [invalidOff.box, invalidOff.text]) {
         await userEvent.hover(target)
-        expect(thick(invalidOff.box)).toEqual([colour('--error-foreground'), [computed('box-shadow', 'inset 0 0 0 1px var(--error-foreground)')], 16])
+        expect(thick(invalidOff.box)).toEqual([colour('--error-border'), [computed('box-shadow', 'inset 0 0 0 1px var(--error-border)'), ...shadow('--shadow-field')], 16])
       }
       await userEvent.hover(invalidOn.text)
-      expect(thick(invalidOn.box)).toEqual([colour('--primary'), [], 16])
-      expect(getComputedStyle(within(topicsGroup).getByRole('checkbox', { name: 'Beta' })).borderTopColor).toBe(colour('--input'))
+      expect(thick(invalidOn.box)).toEqual([colour('--mark'), shadow('--shadow-mark'), 16])
+      expect(getComputedStyle(within(topicsGroup).getByRole('checkbox', { name: 'Beta' })).borderTopColor).toBe(colour('--mark-empty-border'))
     }
   }
 })

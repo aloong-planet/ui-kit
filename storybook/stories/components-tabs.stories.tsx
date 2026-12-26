@@ -6,7 +6,7 @@ import { Tabs, type TabsProps } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, fn } from 'storybook/test'
-import { choiceIn, boxLook } from './support/choice'
+import { boxLook, choiceIn, mutedOnChoice, segmentIn } from './support/choice'
 import { computed } from './support/computed'
 
 const meta = {
@@ -45,15 +45,14 @@ function Controlled({ onValueChange, disabled }: { onValueChange: (value: Sectio
   )
 }
 
+// Each tab's look, its label's colour and its label's weight
 function look(tab: HTMLElement) {
   const style = getComputedStyle(tab)
-  return {
-    ground: style.backgroundColor,
-    border: [style.borderTopColor, style.borderLeftColor, style.borderRightColor, style.borderBottomColor],
-    text: style.color,
-    weight: style.fontWeight,
-  }
+  return { ...boxLook(tab), text: style.color, weight: style.fontWeight }
 }
+
+// The height of a `page` tab in the look in force (selection-look::REQ-004/AC-03)
+const pageTabHeight = () => (document.documentElement.getAttribute('data-look') === 'lifted' ? 26 : 30)
 
 // Each tab's box: its height, its text size, the space between its sides and its label, and its corners
 function box(tab: HTMLElement) {
@@ -110,37 +109,24 @@ export const Page: StoryObj<{ onValueChange: (value: Section) => void }> = {
       labels: tabs.map((tab) => tab.textContent),
       selected: tabs.map((tab) => tab.getAttribute('aria-selected')),
     }).toEqual({ inList: true, labels: ['Overview', 'Activity12', 'Settings'], selected: ['true', 'false', 'false'] })
-    const border = computed('color', 'var(--border)')
-    const transparent = computed('color', 'transparent')
-    const unselected = {
-      ground: transparent,
-      border: [transparent, transparent, transparent, transparent],
-      text: computed('color', 'var(--muted-foreground)'),
-      weight: '400',
-    }
+    const unselected = { ...segmentIn('rest'), text: computed('color', 'var(--muted-foreground)'), weight: '400' }
     await expect(tabs.map(look)).toEqual([
-      {
-        ground: computed('color', 'var(--background)'),
-        border: [border, border, border, computed('color', 'var(--background)')],
-        text: computed('color', 'var(--primary)'),
-        weight: '600',
-      },
+      { ...segmentIn('chosen'), text: computed('color', 'var(--primary-strong)'), weight: '500' },
       unselected,
       unselected,
     ])
     await expect(tabs.map(box)).toEqual(
-      Array(3).fill({ height: 28, fontSize: '12.5px', padding: ['13px', '13px'], radius: ['7px', '7px', '0px', '0px'] }),
+      Array(3).fill({
+        height: pageTabHeight(),
+        fontSize: '12.5px',
+        padding: ['13px', '13px'],
+        radius: ['14px', '14px', '14px', '14px'],
+      }),
     )
     await expect(gaps(tabs)).toEqual([2, 2])
-    const listStyle = getComputedStyle(list)
-    const rule = list.getBoundingClientRect()
-    await expect({
-      rule: [listStyle.borderBottomWidth, listStyle.borderBottomColor],
-      selectedCoversRule: tabs[0].getBoundingClientRect().bottom === rule.bottom,
-    }).toEqual({ rule: ['1px', border], selectedCoversRule: true })
     const panel = await checkPanel(canvasElement, tabs[0])
-    await expect(panel.getBoundingClientRect().top).toBe(rule.bottom)
-    await expect(count(tabs[1])).toEqual({ gap: 4, colour: computed('color', 'var(--muted-foreground)'), opacity: '1' })
+    await expect(panel.getBoundingClientRect().top).toBe(list.getBoundingClientRect().bottom)
+    await expect(count(tabs[1])).toEqual({ gap: 6, colour: computed('color', 'var(--muted-foreground)'), opacity: '1' })
   },
 }
 
@@ -158,19 +144,19 @@ export const Pill: Story = {
     const list = canvas.getByRole('tablist', { name: 'Conversations' })
     const tabs = canvas.getAllByRole('tab')
     await expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false'])
-    const text = (tab: HTMLElement) => [getComputedStyle(tab).color, getComputedStyle(tab).fontWeight]
-    const muted = [computed('color', 'var(--muted-foreground)'), '600']
-    await expect({ looks: tabs.map(boxLook), text: tabs.map(text) }).toEqual({
-      looks: [choiceIn('chosen'), choiceIn('rest'), choiceIn('rest')],
-      text: [[computed('color', 'var(--primary-strong)'), '600'], muted, muted],
-    })
+    const unselected = { ...choiceIn('rest'), text: mutedOnChoice(), weight: '400' }
+    await expect(tabs.map(look)).toEqual([
+      { ...choiceIn('chosen'), text: computed('color', 'var(--primary-strong)'), weight: '500' },
+      unselected,
+      unselected,
+    ])
     await expect(tabs.map(box)).toEqual(
-      Array(3).fill({ height: 22, fontSize: '11px', padding: ['10px', '10px'], radius: ['7px', '7px', '7px', '7px'] }),
+      Array(3).fill({ height: 22, fontSize: '11px', padding: ['10px', '10px'], radius: ['11px', '11px', '11px', '11px'] }),
     )
     await expect(gaps(tabs)).toEqual([4, 4])
     const panel = await checkPanel(canvasElement, tabs[0])
     await expect(round(panel.getBoundingClientRect().top - list.getBoundingClientRect().bottom)).toBe(8)
-    await expect(count(tabs[0])).toEqual({ gap: 4, colour: computed('color', 'var(--primary-strong)'), opacity: '1' })
+    await expect(count(tabs[0])).toEqual({ gap: 6, colour: computed('color', 'var(--primary-strong)'), opacity: '1' })
   },
 }
 
@@ -227,7 +213,7 @@ export const LongLabel: Story = {
         cut: style.textOverflow === 'ellipsis' && style.whiteSpace === 'nowrap' && tab.scrollWidth > tab.clientWidth,
         height: rect.height,
         inside: rect.right <= column.right,
-      }).toEqual({ label: tab.textContent, cut: true, height: 28, inside: true })
+      }).toEqual({ label: tab.textContent, cut: true, height: pageTabHeight(), inside: true })
     }
   },
 }

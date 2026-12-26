@@ -1,8 +1,10 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+import { cn } from "cn"
 import { X } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { useReturnFocus } from "../../hooks/use-return-focus"
+import { fadeTransitionClass } from "../../lib/motion"
 import { Button } from "./button"
 
 // components::REQ-009, components::REQ-001/AC-04, components::CON-003.
@@ -13,19 +15,20 @@ import { Button } from "./button"
 // Base UI makes it a modal dialog (components::REQ-009/AC-01, components::REQ-009/AC-02), with the focus going onto the
 // close button, the first element in it that takes focus. When the element that had the focus is gone,
 // `useReturnFocus` says where it returns.
-const scrimClass = "fixed inset-0 z-50 bg-overlay"
+const scrimClass = cn("fixed inset-0 z-50 bg-overlay", fadeTransitionClass)
 
 const panelClass =
-  "fixed inset-y-0 right-0 z-50 flex w-[min(720px,80vw)] flex-col border-l border-border-strong bg-popover text-popover-foreground shadow-pop outline-none"
+  "fixed z-50 flex w-[min(720px,80vw)] flex-col overflow-hidden text-popover-foreground shadow-pop outline-none pane-panel pane-edge on-card transition-[opacity,translate] duration-220 ease-ui data-starting-style:translate-x-6 data-starting-style:opacity-0 data-ending-style:transition-none motion-reduce:transition-none"
 
-const headerClass = "border-b border-border pt-4 pe-12 pb-3 ps-4.5"
+const headerClass = "pt-3.5 pe-12 pb-3.75 ps-5"
 
-const titleClass = "mb-1 text-lg font-bold wrap-break-word text-primary"
+const titleClass = "text-lg font-semibold wrap-break-word text-foreground"
 
+const closeVariant = "ghost"
 const closeSize = "icon"
-const closeClass = "absolute top-3 right-3"
+const closeClass = "absolute top-2.75 right-3.5"
 
-const bodyClass = "min-h-0 flex-1 overflow-y-auto p-2.5 wrap-break-word"
+const bodyClass = "min-h-0 flex-1 overflow-y-auto px-5 py-4 wrap-break-word"
 
 // components::CON-001. The app opens and closes it: it shows while `open` is set, and reports each way of closing it
 // through `onOpenChange(false)`.
@@ -51,7 +54,7 @@ function Drawer({ open, onOpenChange, title, closeLabel, children }: DrawerProps
             <DialogPrimitive.Title className={titleClass}>{title}</DialogPrimitive.Title>
             <DialogPrimitive.Close
               render={
-                <Button size={closeSize} aria-label={closeLabel} className={closeClass}>
+                <Button variant={closeVariant} size={closeSize} aria-label={closeLabel} className={closeClass}>
                   <X />
                 </Button>
               }

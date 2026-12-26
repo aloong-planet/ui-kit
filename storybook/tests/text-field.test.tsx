@@ -12,7 +12,7 @@ import preview from '../.storybook/preview'
 import * as stories from '../stories/components-text-field.stories'
 import { computed } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
-import { focusFrom, focusGlow, shownGlow } from './support/focus'
+import { fieldFocus, focusFrom, shownFieldFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
 const { Empty, WithError } = composeStories(stories, preview)
@@ -23,45 +23,24 @@ function field(canvas: HTMLElement, name = 'Name'): HTMLInputElement {
   return within(canvas).getByRole<HTMLInputElement>('textbox', { name })
 }
 
-// text-field::REQ-003/AC-02 and selection-look::REQ-007, from the keyboard and from the pointer; the field casts no
-// shadow other than the glow
+// text-field::REQ-003/AC-02 and selection-look::REQ-007, from the keyboard and from the pointer
 test.each(['keyboard', 'pointer'] as const)('focus from the %s turns the border --ring, with no outline', async (from) => {
   const element = field(mount(<Empty />))
   const ring = computed('color', 'var(--ring)')
   expect(getComputedStyle(element).borderTopColor).not.toBe(ring)
   await focusFrom[from](element)
   expect(document.activeElement).toBe(element)
-  const style = getComputedStyle(element)
-  expect({ border: style.borderTopColor, outline: style.outlineStyle, shadow: castShadows(style.boxShadow), glow: focusGlow(element) }).toEqual({
-    border: ring,
-    outline: 'none',
-    shadow: [],
-    glow: shownGlow,
-  })
+  expect(fieldFocus(element)).toEqual(shownFieldFocus('valid'))
 })
 
-// text-field::REQ-003/AC-03: the border stays and an inset 1px shadow of the same colour thickens it
-test.each(['keyboard', 'pointer'] as const)('focus from the %s thickens an invalid field\'s error border inside the box', async (from) => {
+// text-field::REQ-003/AC-03: the border stays, with the error's glow around the box
+test.each(['keyboard', 'pointer'] as const)('focus from the %s puts the error\'s glow around an invalid field, which keeps its error border', async (from) => {
   const element = field(mount(<WithError />))
-  const error = computed('color', 'var(--error-foreground)')
   const before = element.getBoundingClientRect().toJSON() as DOMRect
-  expect(getComputedStyle(element).boxShadow).toBe('none')
+  expect(castShadows(getComputedStyle(element).boxShadow)).toEqual(castShadows(computed('box-shadow', 'var(--shadow-field)')))
   await focusFrom[from](element)
   expect(document.activeElement).toBe(element)
-  const style = getComputedStyle(element)
-  expect({
-    border: [style.borderTopWidth, style.borderTopColor],
-    shadow: castShadows(style.boxShadow),
-    outline: style.outlineStyle,
-    box: element.getBoundingClientRect().toJSON() as DOMRect,
-    glow: focusGlow(element),
-  }).toEqual({
-    border: ['1px', error],
-    shadow: [computed('box-shadow', 'inset 0 0 0 1px var(--error-foreground)')],
-    outline: 'none',
-    box: before,
-    glow: shownGlow,
-  })
+  expect({ ...fieldFocus(element), box: element.getBoundingClientRect().toJSON() as DOMRect }).toEqual({ ...shownFieldFocus('invalid'), box: before })
 })
 
 // text-field::REQ-001/AC-04

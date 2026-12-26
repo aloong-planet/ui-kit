@@ -8,6 +8,7 @@ import { Button, Drawer } from '@aloong-planet/ui'
 import { useState } from 'react'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-drawer.stories'
+import { inEachLook } from '../stories/support/choice'
 import { isOpen, opened } from '../stories/support/dialog'
 import { button } from './support/button'
 import { keyboardFocus, shownFocus } from './support/focus'
@@ -117,7 +118,8 @@ test('the wheel scrolls a long body to its last line', async () => {
   await vi.waitFor(() => expect(below()).toBe(false))
 })
 
-// components::REQ-009/AC-04, in a window wide enough for the panel and in a narrower one
+// components::REQ-009/AC-04, in a window wide enough for the panel and in a narrower one, in either look: at the
+// window's edges, or 8px clear of them (selection-look::REQ-009/AC-05)
 test.each([
   [1200, 720],
   [600, 480],
@@ -125,12 +127,13 @@ test.each([
   await page.viewport(width, 800)
   const canvas = mount(<Default />)
   const { panel } = await openByKeyboard(canvas)
-  const box = panel.getBoundingClientRect()
-  expect({ width: box.width, right: box.right, top: box.top, bottom: box.bottom }).toEqual({
-    width: expected,
-    right: width,
-    top: 0,
-    bottom: 800,
+  const place = () => {
+    const box = panel.getBoundingClientRect()
+    return { width: box.width, right: box.right, top: box.top, bottom: box.bottom }
+  }
+  expect(inEachLook(place)).toEqual({
+    lifted: { width: expected, right: width, top: 0, bottom: 800 },
+    glass: { width: expected, right: width - 8, top: 8, bottom: 792 },
   })
 })
 

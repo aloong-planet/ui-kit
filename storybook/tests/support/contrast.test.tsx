@@ -36,7 +36,7 @@ test('texts are read with the colour they are drawn in, on the ground behind the
   fixture.innerHTML = `
     <style>.placeholder::placeholder { color: #767676 }</style>
     <span style="color: #000000">Black</span>
-    <div style="background: rgba(0, 0, 0, 0.5)"><span style="color: #ffffff">White on half black</span></div>
+    <div style="background: linear-gradient(transparent, rgba(0, 0, 0, 0.5)), rgba(0, 0, 0, 0.5)"><span style="color: #ffffff">White on half black</span></div>
     <span style="color: #000000; opacity: 0.5">Half black</span>
     <span style="color: #949494; font-size: 24px">Large</span>
     <input class="placeholder" placeholder="Search" style="background: #ffffff" />
@@ -47,7 +47,7 @@ test('texts are read with the colour they are drawn in, on the ground behind the
     <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">For screen readers</span>
     <span style="position: absolute; top: -2000px">Above the page</span>
     <svg style="color: #000000"><text y="20" fill="#767676">In a drawing</text></svg>
-    <div style="background-image: linear-gradient(#000000, #ffffff)"><span style="color: #000000">On a gradient</span></div>
+    <div style="background-image: url(data:,)"><span style="color: #000000">On an image</span></div>
   `
   const read = textContrasts(fixture).map(({ text, ratio, required, disabled }) => ({
     text,
@@ -55,7 +55,7 @@ test('texts are read with the colour they are drawn in, on the ground behind the
     required,
     disabled,
   }))
-  // Worked by hand: 50% black over white, and black at half opacity on white, are mid grey (127.5), 3.98:1 against
+  // Worked by hand: 50% black over white, the lighter end of the gradient over it, and black at half opacity on white, are mid grey (127.5), 3.98:1 against
   // white or black; #767676 on white is 4.54:1; #949494 on white is 3.03:1; black at 45% on white (140.25) is 3.35:1
   expect(read).toEqual([
     { text: 'Black', ratio: 21, required: 4.5, disabled: false },
@@ -68,6 +68,6 @@ test('texts are read with the colour they are drawn in, on the ground behind the
     { text: 'Label of a disabled field', ratio: 3.4, required: 4.5, disabled: true },
     { text: 'Faded, nothing disabled', ratio: 3.4, required: 4.5, disabled: false },
     { text: 'In a drawing', ratio: 4.5, required: 4.5, disabled: false },
-    { text: 'On a gradient', ratio: null, required: 4.5, disabled: false },
+    { text: 'On an image', ratio: null, required: 4.5, disabled: false },
   ])
 })

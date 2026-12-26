@@ -1,6 +1,6 @@
-// components::REQ-012 and components::CON-002 on the Skeleton, in a consumer of the kit. Its stillness under reduced
-// motion is checked in tests/components-skeleton.test.tsx, which emulates the system asking for it; a play function
-// cannot.
+// components::REQ-012 and components::CON-002 on the Skeleton, in a consumer of the kit. Its pulse, and its stillness
+// when the system asks for reduced motion, are checked in tests/components-skeleton.test.tsx, which tells the browser
+// what the system asks for; a play function cannot.
 import { Skeleton, type SkeletonProps } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
@@ -25,8 +25,7 @@ function Row({ variant }: Pick<SkeletonProps, 'variant'>) {
   )
 }
 
-// components::REQ-012/AC-02, components::REQ-012/AC-03 and components::REQ-012/AC-04 on one variant, on the ground
-// given
+// components::REQ-012/AC-02, components::REQ-012/AC-04 and the ground of components::REQ-012/AC-03 on one variant
 async function checkBlocks(canvasElement: HTMLElement, ground: string) {
   const sizes = { title: { width: 192, height: 14 }, line: { width: 288, height: 12 } }
   for (const [name, size] of Object.entries(sizes)) {
@@ -34,14 +33,10 @@ async function checkBlocks(canvasElement: HTMLElement, ground: string) {
     if (!block) throw new Error(`no ${name} block`)
     const style = getComputedStyle(block)
     const rect = block.getBoundingClientRect()
-    const [pulse] = block.getAnimations()
-    const keyframes = pulse?.effect instanceof KeyframeEffect ? pulse.effect.getKeyframes() : []
     await expect({
       name,
       hidden: block.getAttribute('aria-hidden'),
       pointer: style.pointerEvents,
-      animation: [style.animationDuration, style.animationTimingFunction, style.animationIterationCount],
-      keyframes: keyframes.map(({ offset, opacity }) => [offset, opacity]),
       ground: style.backgroundColor,
       radius: style.borderTopLeftRadius,
       size: { width: rect.width, height: rect.height },
@@ -49,31 +44,25 @@ async function checkBlocks(canvasElement: HTMLElement, ground: string) {
       name,
       hidden: 'true',
       pointer: 'none',
-      animation: ['1.6s', 'ease-in-out', 'infinite'],
-      keyframes: [
-        [0, '0.55'],
-        [0.5, '1'],
-        [1, '0.55'],
-      ],
       ground,
-      radius: '5.25px',
+      radius: '5px',
       size,
     })
   }
 }
 
-// The default block, in `--border`: a skeleton given no variant
+// The default block, in `--track`: a skeleton given no variant
 export const Default: Story = {
   render: () => <Row />,
   play: async ({ canvasElement }) => {
-    await checkBlocks(canvasElement, computed('color', 'var(--border)'))
+    await checkBlocks(canvasElement, computed('color', 'var(--track)'))
   },
 }
 
-// The `deep` block, in `--border-strong`
+// The `deep` block, in `--track-hover`
 export const Deep: Story = {
   render: () => <Row variant="deep" />,
   play: async ({ canvasElement }) => {
-    await checkBlocks(canvasElement, computed('color', 'var(--border-strong)'))
+    await checkBlocks(canvasElement, computed('color', 'var(--track-hover)'))
   },
 }

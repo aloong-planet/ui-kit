@@ -36,7 +36,7 @@ export type PaginationProps = PaginationTexts & {
 // pagination::REQ-004: one line, the range at the leading edge, the select and the page controls at the trailing edge,
 // which wrap below the range when the line is too narrow
 const lineClass = "flex flex-wrap items-center gap-x-4 gap-y-2"
-const rangeClass = "text-sm text-muted-foreground"
+const rangeClass = "text-sm text-muted-foreground tabular-nums"
 const trailingClass = "ms-auto flex flex-wrap items-center gap-2"
 // A gap between page buttons keeps a chosen page and a neighbour under the pointer apart
 const listClass = "flex items-center gap-1"
@@ -47,7 +47,7 @@ const pageClass = "min-w-7 px-1.5 tabular-nums"
 // The current page is drawn as a chosen choice, under the pointer as well (selection-look::REQ-001/AC-03,
 // selection-look::REQ-002/AC-03, selection-look::REQ-003/AC-01)
 const currentClass =
-  "border-chosen-border bg-chosen font-semibold text-primary-strong shadow-chosen hover:bg-chosen hover:text-primary-strong"
+  "border-chosen-border bg-chosen font-medium text-primary-strong shadow-chosen hover:bg-chosen hover:text-primary-strong"
 const gapClass = "inline-grid size-7 place-items-center text-muted-foreground"
 const gapIconClass = "size-4"
 const currentPage = "page"

@@ -7,27 +7,26 @@
 // draws text with.
 // Excluded: the badge's `AppColours` story, which draws an app's own colours (theming.md, Out of Scope); and
 // components-storybook, which shows no kit component. Exempt: text in `--primary` on the grounds
-// theming::QR-001/AC-04 names, in purple light; on any other ground it is measured as every other text is.
+// theming::QR-001/AC-04 names, in purple light's lifted look; on any other ground it is measured as every other text is.
 // Gap: a measured text carries only the colours drawn, not the tokens they came from, so a ground drawn in the same
-// colour as one of those three is exempt with them, though theming::QR-001/AC-04 holds it to the bar: in purple
-// light's glass look `--trigger` is `--background`. The token-pairs test reads tokens, but has no `--trigger` pair.
+// colour as one of those three is exempt with them, though theming::QR-001/AC-04 holds it to the bar.
 // Last, keyboard focus is walked from the start of the story with Playwright's Tab key, and the texts inside each
 // element it reaches are measured again in each state, which reaches an unchosen item a group gives the focus to when
 // its value is none of its options.
 // Not driven: a text over a ground that is not one of its ancestors (the ground is worked out from the text's own
-// ancestors); a state a story's play function does not leave and that neither the pointer nor the Tab key reaches,
+// ancestors), such as the scrim and the page behind a drawer's or a dialog's translucent pane; a state a story's play function does not leave and that neither the pointer nor the Tab key reaches,
 // such as an item highlighted by the arrow keys in a list the story leaves closed.
 import { composeStories } from '@storybook/react-vite'
 import { userEvent as storyUserEvent, within } from 'storybook/test'
 import { beforeAll, expect, test } from 'vitest'
-import { page, userEvent } from 'vitest/browser'
+import { commands, page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import { computed } from '../stories/support/computed'
 import { contrast, hex, over, paint, textContrasts, type RGB, type TextContrast } from './support/contrast'
 
 const root = document.documentElement
 const themes = ['purple', 'blue', 'amber'] as const
-const looks = ['lifted', 'glass'] as const
+const looks = ['glass', 'lifted'] as const
 const rootStates = themes.flatMap((theme) => [false, true].flatMap((dark) => looks.map((look) => ({ theme, dark, look }))))
 
 const files = import.meta.glob<Record<string, unknown>>('../stories/{components,charts}-*.stories.tsx', { eager: true })
@@ -54,34 +53,37 @@ function settle() {
   }
 }
 
-// theming::QR-001/AC-04: the grounds on which purple light's `--primary`, as text, is exempt
+// theming::QR-001/AC-04: the grounds on which `--primary`, as text, is exempt in purple light's lifted look
 const primaryExemptGrounds = ['--background', '--muted', '--accent']
 
-// Whether theming::QR-001/AC-04's exemption holds in `theme` and light/dark: purple light only
-function exemptionHolds(theme: string, dark: boolean): boolean {
-  return theme === 'purple' && !dark
+type RootState = (typeof rootStates)[number]
+
+// Whether theming::QR-001/AC-04's exemption holds in a state of the root: in purple light's lifted look only
+function exemptionHolds({ theme, dark, look }: RootState): boolean {
+  return theme === 'purple' && !dark && look === 'lifted'
 }
 
-// Whether `text` is exempt by theming::QR-001/AC-04 in the theme and light/dark now on the root: drawn in `--primary`,
-// unfaded, on one of the grounds that requirement names, in purple light
-function exempt(text: TextContrast, theme: string, dark: boolean): boolean {
-  if (!exemptionHolds(theme, dark)) return false
+// Whether `text` is exempt by theming::QR-001/AC-04 in `state`, which the root is in: drawn in `--primary`, unfaded, on
+// one of the grounds that requirement names
+function exempt(text: TextContrast, state: RootState): boolean {
+  if (!exemptionHolds(state)) return false
   return text.colour === hex(drawn('--primary')) && primaryExemptGrounds.some((ground) => text.ground === hex(drawn(ground)))
 }
 
 // The texts under the bar in `scope`, in each theme, light/dark and look, as lines naming where each was found
 function underTheBar(scope: Element, where: string): string[] {
   const lines: string[] = []
-  for (const { theme, dark, look } of rootStates) {
+  for (const rootState of rootStates) {
+    const { theme, dark, look } = rootState
     root.setAttribute('data-theme', theme)
     root.classList.toggle('dark', dark)
     root.setAttribute('data-look', look)
     settle()
     const state = `${theme} ${dark ? 'dark' : 'light'} ${look}`
     const failing = (text: TextContrast) =>
-      !text.disabled && (text.ratio === null || text.ratio < text.required) && !exempt(text, theme, dark)
+      !text.disabled && (text.ratio === null || text.ratio < text.required) && !exempt(text, rootState)
     for (const text of textContrasts(scope).filter(failing)) {
-      const ratio = text.ratio === null ? 'ground not one colour' : `${text.ratio.toFixed(2)} < ${text.required}`
+      const ratio = text.ratio === null ? 'ground not worked out' : `${text.ratio.toFixed(2)} < ${text.required}`
       lines.push(`${where}, ${state}: "${text.text.slice(0, 30)}" ${ratio} (${text.colour} on ${text.ground})`)
     }
   }
@@ -124,7 +126,7 @@ async function walkTabStops(container: HTMLElement, reached: (element: Element) 
 
 // theming::QR-001/AC-01 and the failure-mode entry on translucent grounds, measured on each text a story draws, at
 // rest, with each element that responds to the pointer under it, and with keyboard focus on each element Tab reaches. A
-// translucent ground is drawn over what is behind it on the page (`--background`).
+// translucent ground is drawn over what is behind it on the page (`--background` with its light).
 test.each(storyFiles)('every text the $name stories draw meets WCAG AA in every theme, mode and look, but where theming::QR-001/AC-04 exempts it', { timeout: 600_000 }, async ({ name, module }) => {
   const stories = composeStories(module as never, preview) as Record<string, Run>
   const lines: string[] = []
@@ -138,6 +140,8 @@ test.each(storyFiles)('every text the $name stories draw meets WCAG AA in every 
     previous?.remove()
     const container = document.body.appendChild(document.createElement('div'))
     previous = container
+    // The story before leaves the pointer over the middle of the page, where this one may draw something
+    await commands.movePointerAway()
     try {
       await Story.run({ canvasElement: container, canvas: within(container), userEvent: storyUserEvent })
     } catch (error) {
@@ -192,13 +196,14 @@ function drawn(token: string): RGB {
 // theming::QR-001/AC-02, theming::QR-001/AC-03 and theming::QR-001/AC-04
 test('the text tokens meet WCAG AA on the grounds an app draws them on, in every theme, mode and look, but where theming::QR-001/AC-04 exempts them', () => {
   const lines: string[] = []
-  for (const { theme, dark, look } of rootStates) {
+  for (const state of rootStates) {
+    const { theme, dark, look } = state
     root.setAttribute('data-theme', theme)
     root.classList.toggle('dark', dark)
     root.setAttribute('data-look', look)
     for (const [text, ground] of tokenPairs) {
       const ratio = contrast(drawn(text), drawn(ground))
-      const isExempt = exemptionHolds(theme, dark) && text === '--primary' && primaryExemptGrounds.includes(ground)
+      const isExempt = exemptionHolds(state) && text === '--primary' && primaryExemptGrounds.includes(ground)
       if (ratio < 4.5 && !isExempt) lines.push(`${theme} ${dark ? 'dark' : 'light'} ${look}: ${text} on ${ground} ${ratio.toFixed(2)}`)
     }
   }

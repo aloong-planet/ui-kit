@@ -35,13 +35,13 @@ reader, and the setting's name must stay the same whichever way it is set.
 
 ### switch::REQ-002 Look
 
-- switch::REQ-002/AC-01: The track is 28 × 16px with fully rounded ends; off, it has an `--input` ground and a 12px
-  `--card` knob 2px from its left end; on, it has a `--primary` ground and a 12px `--primary-foreground` knob 2px from
-  its right end. The knob changes ends at once, without moving across.
-- switch::REQ-002/AC-02: Under the pointer, on the switch or on its label, an off track shows a 1px `--primary` ring
+- switch::REQ-002/AC-01: The track is 28 × 16px with fully rounded ends; off, it is drawn as
+  [selection-look::REQ-011](selection-look.md) says, with a white 12px knob 2px from its left end; on, it has a `--mark`
+  ground and a 12px `--mark-foreground` knob 2px from its right end. The knob casts the shadow of a slider's thumb.
+- switch::REQ-002/AC-02: Under the pointer, on the switch or on its label, an off track also shows a 1px `--mark` ring
   inside its edge.
-- switch::REQ-002/AC-03: Keyboard focus shows [components::REQ-001/AC-01](components.md)'s outline along the track's
-  edge, in `--primary-foreground` while the switch is on.
+- switch::REQ-002/AC-03: Keyboard focus shows [components::REQ-001/AC-01](components.md)'s outline around the track, on or
+  off.
 - switch::REQ-002/AC-04: The label is `text-sm` in `--foreground`, and the switch stands 8px after it, centred on the
   label's first line.
 
@@ -66,9 +66,6 @@ has the kit's components start, and follows the shared requirements of [componen
   toolbar; a switch is a setting with a label. Rejected: a switch variant of the toggle.
 - **The label stands before the switch**, as in a list of settings, where the names line up on the left. Rejected: the
   switch before its label, as a checkbox stands.
-- **The knob does not slide.** The kit animates no change of colour ([components::REQ-001/AC-04](components.md)), and
-  its floating surfaces appear without moving; a sliding knob would be the one moving state change in the kit.
-  Rejected: shadcn/ui's sliding knob.
 
 ## Out of Scope
 

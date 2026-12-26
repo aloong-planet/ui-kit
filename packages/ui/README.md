@@ -33,17 +33,18 @@ root.render(
 - `theme` is <!-- members: Theme -->`purple` (the default), `blue` or `amber`.
 - `mode` is <!-- members: Mode -->`system`, `light` or `dark`. With `system`, light/dark follows the system appearance, also when it
   changes while the page is open.
-- `look` is <!-- members: Look -->`lifted` (the default) or `glass`, and sets how chosen items, items under the pointer and keyboard focus
-  are drawn: in `lifted` a choice sits recessed and the chosen one rises; in `glass` a choice is translucent, the
-  chosen one takes a tint of the theme's colour, and keyboard focus has a glow. The prop is optional.
+- `look` is <!-- members: Look -->`glass` (the default) or `lifted`, and sets what the page and the components are made of: in `glass`
+  controls are clear glass, a chosen item takes a tint of the theme's colour, popups, drawers and dialogs are frosted
+  and keyboard focus has a glow; in `lifted` cards and popups are opaque sheets on a grey page, a choice sits recessed
+  and the chosen one rises. The prop is optional.
 - The kit stores nothing. Your app reads the preference from its own settings, stores it, and passes it in. An
-  unknown value is taken as `purple`, `system` or `lifted`.
+  unknown value is taken as `purple`, `system` or `glass`.
 - Use one ThemeProvider per document: every ThemeProvider writes the same root element, where the theme is the
   `data-theme` attribute, light/dark is the class `dark` and the look is the `data-look` attribute.
 
 ### Before the first frame
 
-A page that renders before the ThemeProvider mounts first shows the root's defaults: purple, `lifted`, and light unless
+A page that renders before the ThemeProvider mounts first shows the root's defaults: purple, `glass`, and light unless
 the root already carries `dark`. To make the first frame show the final theme, light/dark and look, call the apply
 function before anything renders: in an Electron preload script, or in a classic (not `type="module"`) script in the
 page's `<head>`, bundled from this:
@@ -51,7 +52,7 @@ page's `<head>`, bundled from this:
 ```ts
 import { applyTheme } from '@aloong-planet/ui/apply-theme'
 
-applyTheme(theme, mode, look) // look is optional: `lifted` when left out
+applyTheme(theme, mode, look) // look is optional: `glass` when left out
 ```
 
 It loads no React, and resolves `system` against the system appearance at the moment of the call. An Electron app
@@ -578,14 +579,18 @@ as `bg-primary`, `text-muted-foreground`, `border-border-strong` and `shadow-pop
 page itself: the body's background is `--background` and its text `--foreground`. Switching the theme, light/dark or
 look redraws the page at once.
 
+In `glass` the body also has two faint lights in its left corners, in the theme's colour. An element of yours that paints
+its own ground over the whole page, such as a root container with `bg-background`, hides them; leave the page's ground
+to the body.
+
 ## Type and radius scale
 
 `theme.css` sets the scale the components are drawn with, under the names of Tailwind's own utilities: `font-sans`
-and `font-mono`, the type steps `text-xs` (11px), `text-sm` (12.5px), `text-base` (13px, the body text) and `text-lg`
-(15px), and the radius steps `rounded-sm` to `rounded-xl`, derived from `--radius`. It also sets the page's body text
+and `font-mono`, the type steps `text-xs` (11px), `text-sm` (12.5px), `text-base` (13px, the body text), `text-md`
+(14px) and `text-lg` (15px), and the radius steps `rounded-xs` (5px), `rounded-sm` (9px), `rounded-md` (11px),
+`rounded-lg` (12px), `rounded-xl` (14px), `rounded-2xl` (16px) and `rounded-3xl` (18px). It also sets the page's body text
 in `font-sans` at `text-base`. Your app's own utilities of these names take the kit's values too, so your elements
-match the components; Tailwind's other steps (`text-xl` and up; `rounded`, `rounded-xs`, `rounded-2xl` and up) keep
-Tailwind's values.
+match the components; Tailwind's other steps (`text-xl` and up; `rounded`, `rounded-4xl`) keep Tailwind's values.
 
 ## App tokens
 

@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { createContext, useContext, useId, type ComponentProps, type ReactNode } from "react"
 import { focusVisibleClass } from "../../lib/focus"
+import { stateTransitionClass } from "../../lib/motion"
 
 // components::REQ-006, components::CON-003: a card and the parts it stacks. Mira passes the card's spacing to the parts
 // in a CSS variable of its own; the kit's components read no variable but the tokens and Tailwind's
@@ -21,23 +22,24 @@ const slot = {
   footer: "card-footer",
 }
 
-// An image placed directly in the card (components::REQ-006/AC-05): the card clips it inside its border. A `selectable`
-// card (components::REQ-006, selection-look::REQ-001, selection-look::REQ-002, selection-look::REQ-003): its chosen
-// border is the card's own, which lies outside the box its children fill, so an image at its edge does not cover it;
-// the outline of keyboard focus (components::REQ-001/AC-01) is painted after the children. A disabled card lets the
-// pointer through (components::REQ-001/AC-02). components::REQ-001/AC-04.
+// An image placed directly in the card (components::REQ-006/AC-05): the card clips it to its corners. A `selectable`
+// card (components::REQ-006, selection-look::REQ-001, selection-look::REQ-002, selection-look::REQ-003): its border is
+// the card's own, which lies outside the box its children fill, so an image at its edge does not cover it; the outline
+// of keyboard focus (components::REQ-001/AC-01) is painted after the children. A disabled card lets the pointer through
+// (components::REQ-001/AC-02). components::REQ-001/AC-04.
 const cardVariants = cva(
-  "group/card flex flex-col overflow-hidden rounded-lg border text-sm has-[>img:first-child]:pt-0 has-[>img:last-child]:pb-0",
+  "group/card flex flex-col overflow-hidden rounded-3xl text-sm has-[>img:first-child]:pt-0 has-[>img:last-child]:pb-0",
   {
     variants: {
       variant: {
-        default: "border-border bg-card text-card-foreground",
+        default: "on-card bg-card text-card-foreground shadow-card",
         selectable:
           [
-            "cursor-pointer border-choice-border bg-choice text-card-foreground outline-none select-none not-data-pressed:hover:bg-choice-hover not-data-pressed:focus-visible:bg-choice-hover data-pressed:border-chosen-border data-pressed:bg-chosen data-pressed:shadow-chosen data-disabled:pointer-events-none data-disabled:opacity-45",
+            "cursor-pointer rounded-lg border border-choice-border bg-choice sheen text-card-foreground shadow-choice outline-none select-none not-data-pressed:hover:border-choice-hover-border not-data-pressed:hover:bg-choice-hover not-data-pressed:focus-visible:bg-choice-hover data-pressed:border-chosen-border data-pressed:bg-chosen data-pressed:bg-none data-pressed:shadow-chosen data-disabled:pointer-events-none data-disabled:opacity-45",
+            stateTransitionClass,
             focusVisibleClass,
           ],
-        dashed: "border-dashed border-border-strong bg-background text-muted-foreground",
+        dashed: "border border-dashed border-border-dashed bg-transparent text-muted-foreground",
       },
       size: {
         default: "gap-3.5 py-3.5",
@@ -134,7 +136,7 @@ function CardHeader({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot={slot.header}
       className={cn(
-        "grid auto-rows-min items-start gap-1 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
+        "grid auto-rows-min items-start gap-x-3 gap-y-0.5 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
         partVariants({ part: "header", size }),
         className
       )}
@@ -143,12 +145,15 @@ function CardHeader({ className, ...props }: ComponentProps<"div">) {
   )
 }
 
+const titleSizeClass: Record<Size, string> = { default: "text-md leading-5", sm: "text-base leading-5" }
+
 // The title of a pressed `selectable` card (selection-look::REQ-003/AC-01)
 function CardTitle({ className, ...props }: ComponentProps<"div">) {
+  const size = useContext(CardSize)
   return (
     <div
       data-slot={slot.title}
-      className={cn("text-sm font-semibold group-data-pressed/card:text-primary-strong", className)}
+      className={cn("font-semibold group-data-pressed/card:text-primary-strong", titleSizeClass[size], className)}
       {...props}
     />
   )

@@ -18,16 +18,16 @@ type Variant = NonNullable<BadgeProps['variant']>
 
 // What each variant's row describes: its ground, its border's style and colour, its text colour and its weight
 const looks: Record<Variant, { ground: string; border: [string, string]; text: string; weight: string }> = {
-  neutral: { ground: 'transparent', border: ['solid', 'var(--border-strong)'], text: 'var(--muted-foreground)', weight: '400' },
-  dashed: { ground: 'transparent', border: ['dashed', 'var(--border-strong)'], text: 'var(--muted-foreground)', weight: '400' },
-  muted: { ground: 'var(--border)', border: ['solid', 'transparent'], text: 'var(--muted-foreground)', weight: '400' },
-  primary: { ground: 'var(--accent)', border: ['solid', 'transparent'], text: 'var(--primary)', weight: '600' },
-  'primary-outline': { ground: 'transparent', border: ['solid', 'var(--primary)'], text: 'var(--primary)', weight: '400' },
-  success: { ground: 'var(--success)', border: ['solid', 'transparent'], text: 'var(--success-foreground)', weight: '400' },
-  warning: { ground: 'var(--warning)', border: ['solid', 'transparent'], text: 'var(--warning-foreground)', weight: '400' },
-  note: { ground: 'var(--note)', border: ['solid', 'transparent'], text: 'var(--note-foreground)', weight: '400' },
-  risk: { ground: 'transparent', border: ['dashed', 'var(--risk)'], text: 'var(--risk-foreground)', weight: '400' },
-  count: { ground: 'var(--accent)', border: ['solid', 'transparent'], text: 'var(--primary)', weight: '700' },
+  neutral: { ground: 'transparent', border: ['solid', 'var(--border-strong)'], text: 'var(--muted-foreground)', weight: '500' },
+  dashed: { ground: 'transparent', border: ['dashed', 'var(--border-dashed)'], text: 'var(--muted-foreground)', weight: '500' },
+  muted: { ground: 'var(--neutral)', border: ['solid', 'transparent'], text: 'var(--neutral-foreground)', weight: '500' },
+  primary: { ground: 'var(--badge)', border: ['solid', 'transparent'], text: 'var(--accent-foreground)', weight: '500' },
+  'primary-outline': { ground: 'transparent', border: ['solid', 'var(--badge-outline)'], text: 'var(--accent-foreground)', weight: '500' },
+  success: { ground: 'var(--success)', border: ['solid', 'transparent'], text: 'var(--success-foreground)', weight: '500' },
+  warning: { ground: 'var(--warning)', border: ['solid', 'transparent'], text: 'var(--warning-foreground)', weight: '500' },
+  note: { ground: 'var(--note)', border: ['solid', 'transparent'], text: 'var(--note-foreground)', weight: '500' },
+  risk: { ground: 'transparent', border: ['dashed', 'var(--risk)'], text: 'var(--risk-foreground)', weight: '500' },
+  count: { ground: 'var(--badge)', border: ['solid', 'transparent'], text: 'var(--accent-foreground)', weight: '600' },
 }
 
 const labels: Record<Variant, string> = {
@@ -108,7 +108,7 @@ export const Variants: Story = {
           fullyRounded: true,
           wideEnough: true,
         })
-      else await expect({ variant, radius }).toEqual({ variant, radius: 5.25 })
+      else await expect({ variant, radius }).toEqual({ variant, radius: 9 })
     }
   },
 }
@@ -155,7 +155,7 @@ export const AppColours: Story = {
     const element = badge(canvasElement, 'risk')
     const app = computed('color', 'var(--fixture-app-token)')
     await expect({ look: look(element), box: box(element) }).toEqual({
-      look: { ground: app, border: ['dashed', app], text: app, weight: '400' },
+      look: { ground: app, border: ['dashed', app], text: app, weight: '500' },
       box: sharedBox,
     })
   },

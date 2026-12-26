@@ -17,6 +17,12 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+// The entry that holds a message's text: its ground, with the mark before the text (inline-alert::REQ-003/AC-04)
+function entryOf(text: HTMLElement): HTMLElement {
+  if (!text.parentElement) throw new Error('the message has no entry')
+  return text.parentElement
+}
+
 test('an empty styled log leaves the retry button clickable and receives the first message in place', async () => {
   const retry = vi.fn()
   const view = (messages: AlertProps['messages']) => <>
@@ -107,36 +113,45 @@ test('the page keeps its focus and messages stay in flow until cleared, includin
 test('messages in the narrow story preserve line breaks, wrap long words and stay eight pixels apart', () => {
   const canvas = within(mount(<Narrow />))
   const log = canvas.getByRole('log', { name: 'Save errors' })
-  const first = within(log).getByText(/^Upload failed/)
-  const second = within(log).getByText('Could not retry the upload.')
+  const text = within(log).getByText(/^Upload failed/)
+  const first = entryOf(text)
+  const second = entryOf(within(log).getByText('Could not retry the upload.'))
   const bounds = log.getBoundingClientRect()
   expect(bounds.width).toBe(192)
   expect(second.getBoundingClientRect().top - first.getBoundingClientRect().bottom).toBe(8)
   const style = getComputedStyle(first)
   expect([style.fontSize, style.borderRadius, style.borderWidth, style.borderStyle, style.padding, style.boxShadow])
-    .toEqual(['12.5px', '7px', '1px', 'solid', '10px 14px', 'none'])
-  expect(log.querySelector('svg, button, [role="button"]')).toBeNull()
+    .toEqual(['12.5px', '14px', '0px', 'solid', '9px 13px', 'none'])
+  expect(log.querySelector('button, [role="button"]')).toBeNull()
+  // The mark before the text, on its first line
+  const mark = first.querySelector('svg')
+  if (!mark) throw new Error('no mark before the message')
+  const markBox = mark.getBoundingClientRect()
+  expect([mark.getAttribute('aria-hidden'), markBox.width, markBox.height, text.getBoundingClientRect().left - markBox.right]).toEqual(['true', 16, 16, 8])
+  expect(Math.abs(markBox.top + 8 - (text.getBoundingClientRect().top + parseFloat(getComputedStyle(text).lineHeight) / 2))).toBeLessThan(1)
   const range = document.createRange()
-  range.selectNodeContents(first)
+  range.selectNodeContents(text)
   const lines = Array.from(range.getClientRects())
   expect(new Set(lines.map(line => line.top)).size).toBeGreaterThanOrEqual(3)
   expect(style.whiteSpace).toBe('pre-wrap')
-  for (const line of lines) expect(line.right).toBeLessThanOrEqual(bounds.right - 14)
+  for (const line of lines) expect(line.right).toBeLessThanOrEqual(bounds.right - 13)
 })
 
-test('existing messages take the active error colours immediately when the theme changes', () => {
+test('existing messages take the active theme\'s colours immediately when the theme changes', () => {
   const view = (theme: Theme, mode: Mode) => <ThemeProvider theme={theme} mode={mode}>
     <Alert aria-label="Errors" messages={[{ id: 'save', text: 'Offline' }]} />
   </ThemeProvider>
   const canvas = within(mount(view('purple', 'light')))
-  const entry = canvas.getByText('Offline')
+  const entry = entryOf(canvas.getByText('Offline'))
   for (const theme of ['purple', 'blue', 'amber'] as const) {
     for (const mode of ['light', 'dark', 'system'] as const) {
       rerender(view(theme, mode))
       const style = getComputedStyle(entry)
-      expect(style.backgroundColor).toBe(computed('color', 'var(--error)'))
-      expect(style.color).toBe(computed('color', 'var(--error-foreground)'))
-      expect(style.borderColor).toBe(style.color)
+      const mark = entry.querySelector('svg')
+      if (!mark) throw new Error('no mark before the message')
+      expect(style.backgroundColor).toBe(computed('color', 'var(--notice)'))
+      expect(style.color).toBe(computed('color', 'var(--foreground)'))
+      expect(getComputedStyle(mark).color).toBe(computed('color', 'var(--error-mark)'))
       expect(style.transitionDuration).toBe('0s')
     }
   }

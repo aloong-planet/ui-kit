@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 import { DayPicker, type ClassNames, type DayButtonProps, type Formatters, type Labels } from "react-day-picker"
 import { useCloseOnOutsideScroll } from "../../hooks/use-close-on-outside-scroll"
 import { focusOnFillClass, focusVisibleClass } from "../../lib/focus"
+import { popupTransitionClass, stateTransitionClass } from "../../lib/motion"
 import { chevronClass, fieldBoxClass, popupPlacement, positionerClass, surfaceClass, triggerClass, valueClass } from "../../lib/select-look"
 import { Button } from "./button"
 
@@ -89,7 +90,7 @@ export function canChooseToday({ today, fromYear, toYear }: { today: Date; fromY
 // the room Base UI measures on the side it opens (date-picker::REQ-002/AC-09). Its width is at most the width Base UI
 // measures, which with the alignment shift on is the window's, whichever side of it the trigger stands
 // (date-picker::REQ-002/AC-10).
-const popupClass = cn("max-h-(--available-height) max-w-(--available-width) overflow-y-auto p-2.5", surfaceClass)
+const popupClass = cn("max-h-(--available-height) max-w-(--available-width) overflow-y-auto p-3", surfaceClass, popupTransitionClass)
 
 // The placement of the select popup (date-picker::REQ-002/AC-02), except that the select turns off Base UI's alignment
 // flip and shift and the date picker keeps them (date-picker::REQ-002/AC-08). The room kept from the window's edges is
@@ -105,11 +106,12 @@ const captionClass = "mb-2 flex flex-wrap items-center gap-1"
 const dropdownsClass = "flex items-center gap-1"
 const buttonsClass = "ms-auto flex items-center"
 
-// date-picker::REQ-006/AC-03. A dropdown is the system's own `<select>`. The end padding is the chevron's inset and
+// date-picker::REQ-006/AC-03. A dropdown is the system's own `<select>`, without the trigger's drop shadow, since it
+// stands in a popup. The end padding is the chevron's inset and
 // width and 2px more, so the value stops 2px before the chevron.
-const dropdownClass = cn("cursor-pointer appearance-none ps-2 pe-6 font-semibold", fieldBoxClass)
+const dropdownClass = cn(fieldBoxClass, "cursor-pointer appearance-none ps-2 pe-6 font-semibold shadow-choice")
 const dropdownRootClass = "relative inline-flex"
-const dropdownChevronClass = "pointer-events-none absolute end-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+const dropdownChevronClass = "pointer-events-none absolute end-2 top-1/2 size-3.5 -translate-y-1/2 text-faint-foreground"
 
 type DropdownProps = {
   label: string
@@ -208,15 +210,15 @@ const gridAreaClass = "mx-auto w-fit"
 // A day: date-picker::REQ-006/AC-05, date-picker::REQ-006/AC-06, date-picker::REQ-006/AC-07, date-picker::REQ-006/AC-10
 // and selection-look::REQ-006; keyboard focus: components::REQ-001/AC-01. The selected day is not given the wash;
 // `lookClasses` holds each look and `dayLook` picks one.
-const dayClass = cn("grid size-7 cursor-pointer place-items-center rounded-md text-sm outline-none", focusVisibleClass)
+const dayClass = cn("grid size-7 cursor-pointer place-items-center rounded-xl text-sm outline-none", stateTransitionClass, focusVisibleClass)
 const lookClasses = {
-  selected: cn("bg-primary font-semibold text-primary-foreground shadow-selected-day", focusOnFillClass),
-  today: "hover:bg-accent font-semibold text-primary",
-  todayWeekend: "hover:bg-accent font-semibold text-weekend",
-  outside: "hover:bg-accent text-muted-foreground",
-  outsideWeekend: "hover:bg-accent text-weekend-muted",
-  weekend: "hover:bg-accent text-weekend",
-  own: "hover:bg-accent text-foreground",
+  selected: cn("border border-selected-day-border bg-selected-day font-semibold text-selected-day-foreground shadow-selected-day", focusOnFillClass),
+  today: "hover:bg-item-hover font-semibold text-primary-strong",
+  todayWeekend: "hover:bg-item-hover font-semibold text-weekend",
+  outside: "hover:bg-item-hover text-muted-foreground hover:text-foreground",
+  outsideWeekend: "hover:bg-item-hover text-weekend-muted hover:text-weekend",
+  weekend: "hover:bg-item-hover text-weekend",
+  own: "hover:bg-item-hover text-foreground",
 }
 
 /**

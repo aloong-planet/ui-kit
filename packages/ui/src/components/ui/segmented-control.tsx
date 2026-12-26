@@ -5,6 +5,7 @@ import { cn } from "cn"
 import { useState, type ReactNode } from "react"
 import { useValueNoneOfOptionsWarning } from "../../hooks/use-value-none-of-options-warning"
 import { focusVisibleClass } from "../../lib/focus"
+import { stateTransitionClass } from "../../lib/motion"
 import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
 
 // components::REQ-005, components::REQ-001/AC-04, components::CON-003: from Mira's toggle-group and toggle.
@@ -14,16 +15,16 @@ import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
 // A disabled control lets the pointer through as a whole (components::REQ-001/AC-02). Its labels
 // (components::REQ-001/AC-05).
 const groupClass =
-  "inline-flex max-w-full min-w-0 rounded-md border border-choice-border bg-choice p-0.5 data-disabled:pointer-events-none data-disabled:opacity-45"
+  "inline-flex max-w-full min-w-0 rounded-xl border border-choice-border bg-choice p-0.5 shadow-choice sheen data-disabled:pointer-events-none data-disabled:opacity-45"
 
 const segmentVariants = cva(
-  ["block min-w-0 cursor-pointer truncate rounded-sm border border-transparent text-center text-muted-foreground outline-none select-none data-unchecked:hover:border-choice-border data-unchecked:hover:bg-choice-hover data-unchecked:hover:text-foreground data-unchecked:focus-visible:bg-choice-hover data-checked:border-chosen-border data-checked:bg-chosen data-checked:font-semibold data-checked:text-primary-strong data-checked:shadow-chosen", focusVisibleClass],
+  ["block min-w-0 cursor-pointer truncate rounded-lg border border-transparent text-center text-muted-foreground outline-none select-none data-unchecked:hover:bg-segment-hover data-unchecked:hover:text-foreground data-unchecked:focus-visible:bg-segment-hover data-unchecked:focus-visible:text-foreground data-checked:border-chosen-border data-checked:bg-segment-chosen data-checked:font-medium data-checked:text-primary-strong data-checked:shadow-chosen", stateTransitionClass, focusVisibleClass],
   {
     variants: {
       // The line height fills the segment's box, inside its border and the container's border and room, which centres
       // the label and keeps the control as tall as its size (components::REQ-005/AC-04)
       size: {
-        default: "px-3.25 text-sm leading-5",
+        default: "px-3 text-sm leading-5",
         sm: "px-2.5 text-xs leading-3.5",
       },
     },

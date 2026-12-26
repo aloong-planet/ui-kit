@@ -1,7 +1,7 @@
 // The toasts that the Toast's stories and tests read. Base UI renders the Toaster's region in a portal at the end of
 // the page, so the toasts are looked up in the document rather than in the story's canvas.
 
-import { frame } from './frames'
+import { frame, settled } from './frames'
 
 // The region the toasts appear in
 export function region(): HTMLElement {
@@ -24,6 +24,7 @@ export async function toasts(count: number): Promise<HTMLElement[]> {
     if (found.length === count && found.every((element) => element.getBoundingClientRect().height > 0)) {
       await frame()
       await frame()
+      await Promise.all(found.map(settled))
       return found
     }
     await frame()

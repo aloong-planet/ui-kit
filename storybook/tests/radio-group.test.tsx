@@ -8,7 +8,7 @@ import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-radio-group.stories'
-import { colour, computed } from '../stories/support/computed'
+import { colour, computed, still } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { nameOf, submitted } from './support/form'
@@ -359,10 +359,7 @@ test('circle, dot, hover, focus, labels, spacing and the error follow the active
   const invalidOff = parts(container, 'Yes')
   const invalidOn = parts(container, 'No')
   const border = (element: Element) => getComputedStyle(element).borderTopColor
-  const shadows = (element: Element) => {
-    const value = getComputedStyle(element).boxShadow
-    return value === 'none' ? [] : castShadows(value)
-  }
+  const shadow = (token: string) => castShadows(computed('box-shadow', `var(${token})`))
   for (const theme of ['purple', 'blue', 'amber'] as const) {
     for (const mode of ['light', 'dark'] as const) {
       rerender(view(theme, mode))
@@ -379,18 +376,18 @@ test('circle, dot, hover, focus, labels, spacing and the error follow the active
         expect(label.left - rect.right).toBe(8)
         expect(Math.abs(rect.top + 8 - (label.top + parseFloat(getComputedStyle(text).lineHeight) / 2))).toBeLessThan(0.5)
         // components::REQ-001/AC-04
-        expect(style.transitionDuration).toBe('0s')
+        expect(still(circle)).toBe(true)
       }
       // radio-group::REQ-002/AC-01
-      expect([getComputedStyle(off.circle).backgroundColor, border(off.circle)]).toEqual([colour('--card'), colour('--input')])
+      expect([getComputedStyle(off.circle).backgroundColor, border(off.circle)]).toEqual([colour('--mark-empty'), colour('--mark-empty-border')])
       expect(off.circle.firstElementChild).toBeNull()
-      expect([getComputedStyle(on.circle).backgroundColor, border(on.circle)]).toEqual([colour('--card'), colour('--primary')])
+      expect([getComputedStyle(on.circle).backgroundColor, border(on.circle)]).toEqual([colour('--mark-empty'), colour('--mark')])
       const dot = on.circle.firstElementChild
       if (!dot) throw new Error('the chosen circle draws no dot')
       const circleRect = on.circle.getBoundingClientRect()
       const dotRect = dot.getBoundingClientRect()
       expect([dotRect.width, dotRect.height, getComputedStyle(dot).backgroundColor, parseFloat(getComputedStyle(dot).borderTopLeftRadius) >= 3])
-        .toEqual([8, 8, colour('--primary'), true])
+        .toEqual([8, 8, colour('--mark'), true])
       expect([dotRect.left + 4, dotRect.top + 4]).toEqual([circleRect.left + 8, circleRect.top + 8])
       // radio-group::REQ-002/AC-02, components::REQ-001/AC-01, selection-look::REQ-007: on an unchosen circle (the first
       // answer of a group with none chosen), then on a chosen one
@@ -404,29 +401,29 @@ test('circle, dot, hover, focus, labels, spacing and the error follow the active
       // radio-group::REQ-002/AC-01: under the pointer, on the circle or on its label
       for (const target of [off.circle, off.text]) {
         await userEvent.hover(target)
-        expect(border(off.circle)).toBe(colour('--primary'))
+        expect(border(off.circle)).toBe(colour('--mark'))
       }
       await userEvent.unhover(off.text)
       // radio-group::REQ-002/AC-04, with text-field::REQ-003/AC-04's label and message
       const groupLabel = within(plan).getByText('Plan')
       expect([getComputedStyle(groupLabel).fontSize, getComputedStyle(groupLabel).fontWeight, getComputedStyle(groupLabel).color])
-        .toEqual(['12.5px', '600', colour('--foreground')])
+        .toEqual(['12.5px', '500', colour('--muted-foreground')])
       const rows = ['Alpha', 'Beta', 'Gamma'].map((name) => parts(container, name).row.getBoundingClientRect())
-      expect(rows[0].top - groupLabel.getBoundingClientRect().bottom).toBe(6)
+      expect(rows[0].top - groupLabel.getBoundingClientRect().bottom).toBe(8)
       for (let i = 1; i < rows.length; i++) expect(rows[i].top - rows[i - 1].bottom).toBe(8)
       const message = within(required).getByText('Pick another')
       expect(message.getBoundingClientRect().top - invalidOn.row.getBoundingClientRect().bottom).toBe(6)
       expect([getComputedStyle(message).fontSize, getComputedStyle(message).color]).toEqual(['11px', colour('--error-foreground')])
-      expect(getComputedStyle(within(required).getByText('Required')).color).toBe(colour('--foreground'))
+      expect(getComputedStyle(within(required).getByText('Required')).color).toBe(colour('--muted-foreground'))
       // radio-group::REQ-002/AC-05: under the pointer, on the circle or on its label, the error border thickens inside
-      const thick = (element: Element) => [border(element), shadows(element), element.getBoundingClientRect().width]
-      expect(thick(invalidOff.circle)).toEqual([colour('--error-foreground'), [], 16])
+      const thick = (element: Element) => [border(element), castShadows(getComputedStyle(element).boxShadow), element.getBoundingClientRect().width]
+      expect(thick(invalidOff.circle)).toEqual([colour('--error-border'), shadow('--shadow-field'), 16])
       for (const target of [invalidOff.circle, invalidOff.text]) {
         await userEvent.hover(target)
-        expect(thick(invalidOff.circle)).toEqual([colour('--error-foreground'), [computed('box-shadow', 'inset 0 0 0 1px var(--error-foreground)')], 16])
+        expect(thick(invalidOff.circle)).toEqual([colour('--error-border'), [computed('box-shadow', 'inset 0 0 0 1px var(--error-border)'), ...shadow('--shadow-field')], 16])
       }
       await userEvent.hover(invalidOn.text)
-      expect(thick(invalidOn.circle)).toEqual([colour('--primary'), [], 16])
+      expect(thick(invalidOn.circle)).toEqual([colour('--mark'), shadow('--shadow-mark'), 16])
       await userEvent.unhover(invalidOn.text)
     }
   }

@@ -2,7 +2,7 @@
 // pointer and keyboard, form submission and the look in each theme are checked in tests/combobox.test.tsx.
 import { Combobox } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 export default {
   title: 'Components/Combobox',
@@ -61,7 +61,8 @@ export const Open: Story = {
     const field = canvas.getByRole('combobox', { name: 'Country' })
     await userEvent.clear(field)
     await userEvent.type(field, 'lan')
-    await expect(await within(document.body).findByRole('option', { name: 'Iceland' })).toBeVisible()
+    const option = await within(document.body).findByRole('option', { name: 'Iceland' })
+    await waitFor(() => expect(option).toBeVisible())
   },
 }
 
@@ -69,7 +70,7 @@ export const NothingMatches: Story = {
   render: () => <Combobox label="Country" emptyText="No country matches." groups={countries} className="w-72" />,
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole('combobox', { name: 'Country' }), 'zzq')
-    await expect(within(document.body).getByText('No country matches.')).toBeVisible()
+    await waitFor(() => expect(within(document.body).getByText('No country matches.')).toBeVisible())
   },
 }
 

@@ -4,10 +4,9 @@
 
 ## Problem Statement
 
-Every app that uses the kit needs the same looks — three themes, each in light and dark, and two ways of drawing
-chosen items and keyboard focus — and needs light/dark either to follow the system appearance or to be locked by the
-user. Without the kit, each app
-re-implements the token values, the switching rules and the handling of the first frame on its own.
+Every app that uses the kit needs the same choices — three themes, each in light and dark, and two looks — and needs
+light/dark either to follow the system appearance or to be locked by the user. Without the kit, each app re-implements
+the token values, the switching rules and the handling of the first frame on its own.
 
 ## Solution
 
@@ -26,8 +25,8 @@ grounds it is drawn on, to the contrast for text that theming::QR-001 sets.
   while it is selected, light/dark follows the system appearance.
 - **Effective light/dark**: `light` or `dark`, derived from the mode and the current system appearance. It is
   never stored.
-- **Look**: how chosen items, items under the pointer and keyboard focus are drawn — <!-- members: Look -->`lifted` (the default) or
-  `glass` ([selection look](selection-look.md)).
+- **Look**: what the page, the panes and the controls are made of, and how a chosen item, an item under the pointer and
+  keyboard focus are drawn — <!-- members: Look -->`glass` (the default) or `lifted` ([looks](selection-look.md)).
 - **Token**: a CSS custom property a component reads a colour or a size from. Components read only tokens.
 - **General tokens**: the tokens every consumer gets from `@aloong-planet/ui/theme.css`.
 - **App token**: a token an app defines for its own elements on the root contract (theming::REQ-009). The kit
@@ -53,68 +52,90 @@ general tokens; `purple` is the default.
 
 The theme, the effective light/dark and the look are written on the document's root element: the attribute
 `data-theme` holds the theme, the class `dark` is present exactly when the effective light/dark is dark, and the
-attribute `data-look` holds the look. The general tokens are defined for the root element as purple light, and
-overridden per `data-theme` value and under `dark`, except the look tokens of theming::REQ-004: they are defined for the
-root element as `lifted`, in light and under `dark`, and overridden under `data-look` `glass`.
+attribute `data-look` holds the look. The general tokens are defined for the root element as purple light in the
+`glass` look, and overridden per `data-theme` value, under `dark` and under `data-look` `lifted`.
 
 - theming::REQ-003/AC-01: A root element without `data-theme` gets the purple values.
 - theming::REQ-003/AC-02: With `dark` on the root element, every general token takes the dark value of the
   theme in force.
-- theming::REQ-003/AC-03: Changing `data-theme`, `dark` or `data-look` redraws everything on the page at once, with
-  no transition.
-- theming::REQ-003/AC-04: A root element without `data-look` gets the `lifted` values.
+- theming::REQ-003/AC-03: A change of the theme, the effective light/dark or the look by the ThemeProvider or the apply
+  function redraws everything on the page at once: no CSS transition runs for it, the kit's or the app's own.
+- theming::REQ-003/AC-04: A root element without `data-look` gets the `glass` values.
 
 ### theming::REQ-004 General tokens
 
 The general tokens use shadcn/ui's token names for every token the kit reads. A colour shadcn/ui has no
-token for is added the shadcn/ui way, as a `--<name>` / `--<name>-foreground` pair, or as a `-strong` step of
-an existing token. The look tokens, the rows from `--choice` on, have no shadcn/ui counterpart: each is named for
-what it draws, takes its value from the other general tokens of the theme in force, and has a value for each look in
-light and in dark ([selection look](selection-look.md)).
+token for is added the shadcn/ui way, as a `--<name>` / `--<name>-foreground` pair, or as a step of an existing token
+named after it, such as `--primary-strong` or `--error-mark`. The look tokens, the rows from `--shadow-card` on, have no
+shadcn/ui counterpart: each is named for what it draws, takes its value from the colours of the theme in force, and has
+a value for each look in light and in dark ([looks](selection-look.md)).
 
 | Kit token | What it colours |
 |---|---|
-| `--background` | The page; the ground of regular buttons, dashed cards and the selected page tab |
+| `--background` | The page's ground |
 | `--foreground` | Body text |
-| `--card` | Cards, the search box, the text field, the text area, the combobox's field, the slots of a one-time code field and the native select; the ground of a checkbox or a radio button; the knob of an off switch; the ground of a slider's thumb |
+| `--card` | Cards, tables and a field that has the focus |
 | `--card-foreground` | Text on cards |
-| `--popover` | Floating surfaces: select popups, combobox popups, date picker popups, drawers, dialogs |
-| `--popover-foreground` | Text on select popups, combobox popups, date picker popups, drawers and dialogs |
-| `--primary` | The brand colour: selected text, the primary button's tone, the date picker's current day; the fill of a ticked checkbox and of an on switch's track, the ring and dot of a chosen radio button, and a slider's filled track and the border of its thumbs |
-| `--primary-foreground` | Text and icons on a `--primary` fill; the knob of an on switch |
-| `--primary-strong` | The deeper brand text: the selected option's label, the label or title of a chosen item, the primary button's label |
+| `--popover` | Floating surfaces: select popups, combobox popups, date picker popups, toasts, drawers, dialogs |
+| `--popover-foreground` | Text on floating surfaces |
+| `--primary` | The brand colour, in text and thin lines: the outline of a chart's current bar, the icon of a table filter that is set |
+| `--primary-foreground` | Text and icons on a `--primary` fill |
+| `--primary-strong` | The deeper brand text: the label of a chosen item, a card's title, the date picker's current day, the current page of a pagination, a ghost button's label under the pointer, the mark of a sorted column, the text of a table cell's action |
 | `--muted` | Quiet grounds |
-| `--muted-foreground` | Secondary text, placeholders, icons at rest |
-| `--accent` | The hover wash, and the wash of a badge |
-| `--accent-foreground` | Text on the `--accent` wash |
-| `--accent-strong` | The selected-row wash, one step deeper than hover |
-| `--destructive` | The danger colour: the danger button's tone |
+| `--muted-foreground` | Secondary text: placeholders, the labels above fields, table headers, group headings, the text of what is not chosen |
+| `--faint-foreground` | Small marks beside a text, never text: chevrons, the search icon, the breadcrumb's separators, the carets of a sortable column, the separator between a one-time code field's groups |
+| `--accent` | An opaque wash of the brand colour: a table cell's action under the pointer |
+| `--accent-foreground` | Text on the `--accent` wash and on the `primary`, `primary-outline` and `count` badges |
+| `--accent-strong` | The same wash, one step deeper |
+| `--destructive` | The danger colour |
 | `--destructive-foreground` | Text on a `--destructive` fill |
-| `--border` | Dividers, card borders, the rule and the selected tab's border of page tabs, the ground of the muted badge, skeleton blocks |
-| `--border-strong` | Borders of controls, of select popups, combobox popups, date picker popups, drawers and dialogs, of `neutral` and `dashed` badges and of dashed cards; the deep skeleton block; the separator between a one-time code field's groups |
-| `--input` | Borders of text fields, text areas, comboboxes, a one-time code field's slots, native selects, checkboxes and radio buttons; the ground of an off switch's track and of a slider's track |
-| `--ring` | The keyboard focus ring and a focused field's border |
-| `--success` / `--success-foreground` | Success toasts and badges |
+| `--border` | An opaque line: the rule beside a table's pinned column |
+| `--border-strong` | An opaque line one step stronger: the border of a `neutral` badge, the line under a link |
+| `--border-dashed` | The dashed border of a `dashed` badge and a dashed card |
+| `--input` | The border shadcn/ui's own form controls take; the kit's fields take `--field-border` |
+| `--ring` | The keyboard focus outline and a focused field's border |
+| `--line` | Thin rules: between a table's rows, between groups of options, a chart's grid |
+| `--mark` / `--mark-foreground` | A solid mark and what stands on it: a ticked checkbox, a chosen radio button's ring and dot, the track of an on switch, a slider's filled track |
+| `--neutral` / `--neutral-foreground` | The muted badge |
+| `--success` / `--success-foreground` / `--success-mark` | Success badges; `--success-mark` the icon of a success toast |
 | `--warning` / `--warning-foreground` | Warning badges |
-| `--error` / `--error-foreground` | Error toasts and [in-page alerts](inline-alert.md); `--error-foreground` also colours the border and message of an invalid [text field or text area](text-field.md), [combobox](combobox.md), [one-time code field](otp-field.md), [native select](native-select.md) or [checkbox group](checkbox.md) (on its unticked boxes) or [radio group](radio-group.md) (on its unchosen answers), and the danger button's label |
+| `--error` / `--error-foreground` | An error's ground and its text; `--error-foreground` the message under a field or a group |
+| `--error-mark` / `--error-border` | The icon of an error toast and of an [in-page alert](inline-alert.md); the border of an invalid field and of an invalid group's empty checkboxes and radio buttons |
 | `--weekend` / `--weekend-muted` | The date picker's Saturdays and Sundays and their weekday names; `--weekend-muted` its Saturdays and Sundays of the months before and after; the same in every theme |
 | `--note` / `--note-foreground` | Note badges |
 | `--risk` / `--risk-foreground` | The dashed border and the text of a risk badge |
-| `--tooltip` / `--tooltip-foreground` | Tooltips, an inverse surface: the colour of `--foreground` as their ground and of `--background` as their text, in every theme and in light and dark |
+| `--tooltip` / `--tooltip-foreground` | Tooltips, an inverse surface: dark with light text in light, light with dark text in dark, the same in every theme |
 | `--tooltip-warning` | A warning line inside a tooltip, readable on its ground in light and in dark |
-| `--overlay` | The scrim behind drawers and dialogs, the same in light and dark |
-| `--shadow-pop` | The shadow of every floating surface |
+| `--overlay` | The scrim behind drawers and dialogs, the same in every theme |
+| `--shadow-pop` | The shadow and the edge of every floating surface |
 | `--scrollbar-thumb` / `--scrollbar-thumb-hover` | The scrollbar thumb at rest and under the pointer, the same in every theme |
 | `--chart-1` / `--chart-2` / `--chart-3` / `--chart-4` / `--chart-5` | The colours an app gives a chart's series ([charts](charts.md)), the same in every theme, some a little deeper in light than in dark |
-| `--choice` / `--choice-border` / `--choice-hover` | A choice at rest, its border, and its ground under the pointer; `--choice` also the ground of a combobox's chip |
+| `--shadow-card` | The edge and shadow of a card and a table |
+| `--control` / `--control-border` / `--control-hover` / `--control-hover-border` / `--control-active` / `--shadow-control` | A regular button's ground and border at rest and under the pointer, its ground while pressed, and its shadow |
+| `--tonal-primary` / `--tonal-primary-border` / `--tonal-primary-hover` / `--tonal-primary-hover-border` / `--tonal-primary-foreground` | The primary button's ground and border at rest and under the pointer, and its label |
+| `--shadow-tonal-primary` / `--shadow-tonal-primary-hover` | The primary button's shadow at rest and under the pointer |
+| `--tonal-danger` / `--tonal-danger-border` / `--tonal-danger-hover` / `--tonal-danger-hover-border` / `--tonal-danger-foreground` | The danger button's ground and border at rest and under the pointer, and its label |
+| `--shadow-tonal-danger` / `--shadow-tonal-danger-hover` | The danger button's shadow at rest and under the pointer |
+| `--ghost-hover` / `--item-hover` | The wash under the pointer on what has no ground of its own: a ghost button, a collapsible's button, a page number, a link of the sidebar; an option of a list and a day of the date picker |
+| `--choice` / `--choice-border` / `--choice-hover` / `--choice-hover-border` / `--shadow-choice` | A choice's ground and border at rest and under the pointer, and its shadow |
 | `--chosen` / `--chosen-border` / `--shadow-chosen` | A chosen choice's ground, border and shadow |
-| `--trigger` / `--trigger-border` / `--trigger-hover` / `--trigger-hover-border` | A trigger's ground and border at rest and under the pointer |
+| `--segment-chosen` / `--segment-hover` / `--tab-hover` | The ground of a segment or a page tab that is chosen; a segment's and a page tab's ground under the pointer |
+| `--trigger` / `--trigger-border` / `--trigger-hover` / `--trigger-hover-border` / `--shadow-trigger` | A trigger's ground and border at rest and under the pointer, and its shadow |
 | `--trigger-open` / `--trigger-open-border` / `--shadow-trigger-open` | A trigger's ground, border and shadow while its popup is open |
-| `--shadow-selected-day` | The shadow of the date picker's selected day |
+| `--field` / `--field-border` / `--field-hover` / `--field-hover-border` / `--field-invalid-hover` | A field's ground and border at rest and under the pointer, and an invalid field's ground under the pointer |
+| `--shadow-field` / `--shadow-field-focus` / `--shadow-field-invalid` | A field's shadow at rest, with the focus, and with the focus while invalid |
+| `--mark-empty` / `--mark-empty-border` / `--shadow-mark` | The ground and border of an empty checkbox and radio button, and the shadow of a ticked checkbox, a chosen radio button and an on switch |
+| `--track` / `--track-hover` / `--shadow-track` | The track of an off switch, at rest and under the pointer, and of a slider; the two depths of a skeleton block |
+| `--knob` / `--knob-border` / `--shadow-knob` / `--shadow-knob-hover` | A switch's knob and a slider's thumb: ground, border, and shadow at rest and under the pointer |
+| `--chip` / `--shadow-chip` | A combobox's chip |
+| `--option-selected` / `--option-selected-border` / `--option-selected-foreground` / `--option-selected-hover` / `--shadow-option-selected` | The selected option of a list: ground, border, label, ground under the pointer, shadow |
+| `--selected-day-border` / `--selected-day-foreground` / `--shadow-selected-day` | The date picker's selected day: border, number, shadow |
+| `--sidebar-current` / `--sidebar-current-border` / `--sidebar-current-foreground` / `--shadow-sidebar-current` | The sidebar's current page: ground, border, label, shadow |
+| `--badge` / `--badge-outline` | The ground of the `primary` and `count` badges, and the border of a `primary-outline` badge |
+| `--notice` | The ground of an entry of an in-page alert |
+| `--table-head` / `--table-divider` / `--row-hover` / `--sorted` | A table's header row, the short line between two headers, a row under the pointer, the header of the sorted column |
+| `--shadow-tooltip` | A tooltip's shadow and edge |
 | `--shadow-focus` | The glow around keyboard focus: none in `lifted` |
-| `--tonal-primary` / `--tonal-primary-border` / `--tonal-primary-hover` / `--tonal-primary-hover-border` | The primary button's ground and border at rest and under the pointer |
-| `--tonal-danger` / `--tonal-danger-border` / `--tonal-danger-hover` / `--tonal-danger-hover-border` | The danger button's ground and border at rest and under the pointer |
-| `--shadow-tonal-primary` / `--shadow-tonal-primary-hover` / `--shadow-tonal-danger` / `--shadow-tonal-danger-hover` | The primary and the danger button's shadow at rest and under the pointer |
 
 `@aloong-planet/ui/theme.css` also maps each general token into Tailwind's theme, so that a consumer can use
 it in utility classes (`bg-primary`, `text-muted-foreground`, `border-border-strong`), and colours the page
@@ -130,7 +151,7 @@ itself with `--background` and `--foreground`.
 ### theming::REQ-006 ThemeProvider
 
 The ThemeProvider takes the theme and the mode as required props, and the look as the optional prop `look`
-(`lifted` when not given), and writes them on the root element by theming::REQ-003, under theming::CON-001.
+(`glass` when not given), and writes them on the root element by theming::REQ-003, under theming::CON-001.
 
 - theming::REQ-006/AC-01: On mount, the root element reflects the props.
 - theming::REQ-006/AC-02: When a prop changes, the root element reflects the new value.
@@ -138,11 +159,11 @@ The ThemeProvider takes the theme and the mode as required props, and the look a
   the root element; once the mode is `light` or `dark`, or the ThemeProvider unmounts, it no longer reacts
   to the system appearance.
 - theming::REQ-006/AC-04: Given an unknown theme, mode or look, the ThemeProvider leaves the root element as it
-  would for `purple` / `system` / `lifted`.
+  would for `purple` / `system` / `glass`.
 
 ### theming::REQ-007 Synchronous apply function
 
-`@aloong-planet/ui/apply-theme` exports a function that takes a theme, a mode and, optionally, a look (`lifted`
+`@aloong-planet/ui/apply-theme` exports a function that takes a theme, a mode and, optionally, a look (`glass`
 when not given) and writes them on the root element by theming::REQ-003, synchronously, resolving `system` against
 the system appearance at the moment of the call. Called before the document has a root element, as an Electron
 preload script is, it writes them as soon as the root element is created, before the page runs any script of its
@@ -154,7 +175,7 @@ own. The ThemeProvider writes the root element through the same function. It loa
 - theming::REQ-007/AC-02: For the same theme, mode and look, the function and the ThemeProvider leave the root
   element in the same state.
 - theming::REQ-007/AC-03: Given an unknown theme, mode or look, the apply function leaves the root element as it
-  would for `purple` / `system` / `lifted`, and does not throw.
+  would for `purple` / `system` / `glass`, and does not throw.
 
 ### theming::REQ-008 Type and radius scale
 
@@ -162,24 +183,28 @@ own. The ThemeProvider writes the root element through the same function. It loa
 
 | Step | Value |
 |---|---|
-| `font-sans` | `-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif` |
+| `font-sans` | `-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif` |
 | `font-mono` | `ui-monospace, Menlo, monospace` |
 | `text-xs` | 11px |
 | `text-sm` | 12.5px |
 | `text-base` | 13px, the body text |
+| `text-md` | 14px |
 | `text-lg` | 15px |
-| `rounded-sm` | 0.6 × `--radius` (5.25px) |
-| `rounded-md` | 0.8 × `--radius` (7px) |
-| `rounded-lg` | `--radius` (8.75px) |
-| `rounded-xl` | 1.4 × `--radius` (12.25px) |
+| `rounded-xs` | 5px |
+| `rounded-sm` | 9px |
+| `rounded-md` | 11px |
+| `rounded-lg` | 12px |
+| `rounded-xl` | 14px |
+| `rounded-2xl` | 16px |
+| `rounded-3xl` | 18px |
 
-The type steps have a line height of 1.5, `--radius` is 8.75px, and the radius steps are derived from it by
-shadcn/ui's multipliers. The page's body text is in the sans-serif stack at 13px.
+The type steps have a line height of 1.5, and every step is the same in both looks. `--radius`, which shadcn/ui's own
+components read, is 12px. The page's body text is in the sans-serif stack at 13px.
 
-Each step takes the name of Tailwind's utility of that size, so a consumer that imports the stylesheet gets these
-values for its own `text-xs` … `text-lg`, `rounded-sm` … `rounded-xl`, `font-sans` and `font-mono` as well.
-Tailwind's other steps (`text-xl` and up; `rounded`, `rounded-xs`, `rounded-2xl` and up) keep Tailwind's values and
-are not part of the scale.
+Each step but `text-md`, which Tailwind does not have, takes the name of Tailwind's utility of that size, so a consumer
+that imports the stylesheet gets these values for its own `text-xs` … `text-lg`, `rounded-xs` … `rounded-3xl`,
+`font-sans` and `font-mono` as well. Tailwind's other steps (`text-xl` and up; `rounded`, `rounded-4xl`) keep Tailwind's
+values and are not part of the scale.
 
 - theming::REQ-008/AC-01: Kit components set their font family, font sizes and radii only from this scale.
 - theming::REQ-008/AC-02: The scale's sans-serif and monospace stacks and its body text size are the ones
@@ -223,7 +248,9 @@ vertical and horizontal, in place of the platform's.
 
 Applies to: every text the kit's components draw, and every text token on the grounds listed below, in every theme,
 in light and dark, and in each look. The bar is WCAG 2.x level AA for text (SC 1.4.3): a contrast ratio of at least
-4.5:1, or 3:1 for large-scale text as WCAG defines it. A translucent ground counts as composited over `--background`.
+4.5:1, or 3:1 for large-scale text as WCAG defines it. A translucent ground counts as composited over the surface it
+stands on: the page with its light, a card, or a floating surface. Over a gradient, the bar holds at the end that gives
+the text less contrast.
 
 - theming::QR-001/AC-01: Each text a component draws meets the bar against the ground behind it, placeholders
   included, in each state the component draws it in: at rest, under the pointer, chosen or selected, open, and with
@@ -234,8 +261,8 @@ in light and dark, and in each look. The bar is WCAG 2.x level AA for text (SC 1
 - theming::QR-001/AC-03: `--muted-foreground`, and `--primary` and `--primary-strong` as text, meet the bar on
   `--background`, `--card`, `--popover`, `--muted` and `--accent`.
 - theming::QR-001/AC-04: In purple light, text in `--primary` is exempt from theming::QR-001/AC-01 and
-  theming::QR-001/AC-03 on `--background`, `--muted` and `--accent`, in each look; on every other ground it is held
-  to them.
+  theming::QR-001/AC-03 on `--background`, `--muted` and `--accent` in the `lifted` look; on every other ground it is
+  held to them.
 
 ## Constraints
 
@@ -268,9 +295,8 @@ same root element.
   theming::REQ-010/AC-06): Chromium-based browsers then ignore the kit's scrollbar rules for that element and draw the
   platform's scrollbar.
 - **A browser without WebKit's scrollbar pseudo-elements** (Firefox): see theming::REQ-010/AC-07.
-- **A translucent ground over something other than `--background`** (a `glass` choice an app sets on an image or on
-  a colour of its own): theming::QR-001 holds only over `--background`; over anything else the text's contrast is the
-  app's to check.
+- **A translucent ground over something the kit did not draw** (a choice an app sets on an image or on a colour of its
+  own): theming::QR-001 does not hold there; the text's contrast is the app's to check.
 
 ## Implementation Decisions
 
@@ -299,11 +325,13 @@ specs; see `AGENTS.md`).
   when the kit is installed, as shadcn/ui's style is, which an app could not switch and Storybook could not show side
   by side; and the names `style`, which every React element already takes as a prop, and `variant`, which the kit
   gives a component's forms for different purposes ([components](components.md)).
-- **A look is a set of token values** (theming::REQ-004). The components read the look tokens and do not branch on
-  the look, as they do not branch on the theme or light/dark; Radix Themes switches its panel colour the same way,
-  by a token under a data attribute. `pnpm check:tokens` takes the look tokens from the same table, and checks that
-  each is declared for the root, under `dark`, and under `data-look` `glass` in light and in dark. Rejected: each
-  component carrying a class for each look, which every new component would have to repeat.
+- **A look is a set of token values, and of the materials they cannot name** (theming::REQ-004). The components read the
+  look tokens and do not branch on the look, as they do not branch on the theme or light/dark; Radix Themes switches its
+  panel colour the same way, by a token under a data attribute. What is not one colour or one shadow — the light over a
+  control, the ground of a floating surface, the side of the page — is a class of the stylesheet, which a component
+  names without knowing the look. `pnpm check:tokens` takes the look tokens from the same table, and checks that each is
+  declared for the root, under `dark`, and under `data-look` `lifted` in light and in dark. Rejected: each component
+  carrying a class for each look, which every new component would have to repeat.
 - **An app's own colours live in the app** (theming::REQ-009). The kit is shared by every app, and an app's
   domain colours — the badges of its own categories, the colours of its own data — mean nothing to the
   others. Rejected: a stylesheet in the kit holding one app's colours.
@@ -312,10 +340,10 @@ specs; see `AGENTS.md`).
   caller's size class with theirs without being configured; an app that uses the kit gets the same scale for its own
   elements. Rejected: steps under names of the kit's own beside Tailwind's, which `cn` must be told about, since it
   drops an unknown size class that sits beside a text colour class.
-- **The tooltip is an inverse surface** (theming::REQ-004): its ground takes the colour of the page's text and its
-  text the colour of the page, so it stands out from the page in light and in dark alike; shadcn/ui's tooltip is
-  drawn the same way, with its foreground as ground and its background as text. Rejected: a tooltip dark in light
-  and in dark, which in dark lies within a few levels of the page's ground and is set apart only by its shadow.
+- **The tooltip is an inverse surface** (theming::REQ-004): dark in light and light in dark, so it stands out from the
+  page in both; shadcn/ui's tooltip is drawn the same way, with its foreground as ground and its background as text.
+  Rejected: a tooltip dark in light and in dark, which in dark lies within a few levels of the page's ground and is set
+  apart only by its shadow.
 - **The kit draws the scrollbars** (theming::REQ-010). The owner's choice: every page that uses the kit gets
   the same slim scrollbar instead of the platform's, whose width, track and visibility vary by platform and
   by system setting. Rejected: leaving scrollbars to each app.
@@ -327,18 +355,14 @@ specs; see `AGENTS.md`).
   stops it, naming the line. Rejected: a list of the tokens kept in the check beside the table, which a row added to
   the table alone passed.
 - **The text tokens carry theming::QR-001; a token that is only a ground does not move for it.** A text colour that
-  falls under theming::QR-001's bar on a ground it is drawn on moves, in its theme and light/dark, to the nearest step
-  along its own hue toward the theme's text (or, in dark, toward white) that clears the bar on every such ground;
-  `--muted-foreground` has one value per theme and light/dark, which clears the grounds that give it the least
-  contrast, the `glass` chosen ground and the muted badge's `--border`. Purple light's `--primary` is the exemption
-  (theming::QR-001/AC-04): a fill as much as a text colour, it is the lighter purple the theme is drawn in, and
-  `--ring` takes its value; `--accent-foreground` is the deeper purple that clears the bar on `--accent`.
-  Rejected: lightening the grounds, which weakens the hover wash and the chosen grounds every component draws state
-  with; a lighter `--muted-foreground` for the common surfaces with other text tokens for the badge and the chosen
-  card, which leaves an app's muted text on `--border` under the bar; a purple light `--primary` deep enough to clear
-  the bar as text, which draws every `--primary` fill heavier than the theme's purple; and the kit's purple text
-  drawn in a deeper token while `--primary` is lighter, which draws text and fills in two purples where the other
-  themes draw one.
+  falls under theming::QR-001's bar on a ground it is drawn on moves, in its theme, light/dark and look, along its
+  own hue toward the theme's text (or, in dark, toward white) until it clears the bar on every such ground.
+  `--muted-foreground` has one value per theme, light/dark and look, and on a floating surface in `glass` a step deeper
+  one (selection-look::REQ-009/AC-03, [looks](selection-look.md)). In `glass` text in `--primary` clears the bar, and
+  what is filled takes `--mark`, the lighter purple the theme is drawn in. In `lifted` purple light both take that
+  purple, and text in it is the exemption (theming::QR-001/AC-04). Rejected: lightening the grounds, which weakens the
+  hover wash and the chosen grounds every component draws state with; and one purple in `glass` deep enough to clear the
+  bar as text, which draws every mark heavier than the theme's purple.
 
 ## Out of Scope
 
@@ -347,7 +371,8 @@ specs; see `AGENTS.md`).
   borders do not meet it, and meeting it takes visibly darker borders on every control, a look change of its own.
 - **The contrast of an app's own colours**, its app tokens (theming::REQ-009) and text it draws on the kit's grounds
   in colours of its own: the app's to check.
-- **shadcn/ui's sidebar (`--sidebar-*`) tokens**: the [Sidebar](sidebar.md) uses general surface, text and selection tokens.
+- **shadcn/ui's sidebar tokens** (`--sidebar`, `--sidebar-primary`, `--sidebar-accent`, `--sidebar-ring` and their
+  pairs): the [Sidebar](sidebar.md) reads the general tokens and the `--sidebar-current` rows of theming::REQ-004.
 - **Colours for content the kit does not render**, such as headings of rendered markdown.
 - **A thumb that shows only while scrolling**, as macOS's overlay scrollbars do: a drawn scrollbar cannot
   hide on its own, and showing it on scroll would take a script on every scrolling area.

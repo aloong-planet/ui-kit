@@ -4,7 +4,7 @@ import { Check, ChevronDown, X } from "lucide-react"
 import { Fragment, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react"
 import { useCloseOnOutsideScroll } from "../../hooks/use-close-on-outside-scroll"
 import { useFormReset } from "../../hooks/use-form-reset"
-import { fieldFocusWithinClass } from "../../lib/focus"
+import { stateTransitionClass } from "../../lib/motion"
 import {
   checkClass,
   checkSlotClass,
@@ -27,34 +27,33 @@ import { Field } from "./field"
 // out of the tab sequence.
 //
 // The box (combobox::REQ-002/AC-01): text-field::REQ-003/AC-01 to AC-03 drawn on the box around the input, so that the
-// chips stand inside it; while invalid and focused a 1px inset ring of the error colour inside the border makes it read
-// 2px. The input's text starts 12px from the box's leading edge and stops 28px from its trailing edge.
+// chips stand inside it. The input's text starts 11px from the box's leading edge and stops 28px from its trailing edge.
 const boxClass = cn(
-  "relative flex w-full min-w-0 items-center rounded-md border border-input bg-card text-sm text-foreground focus-within:border-ring has-aria-invalid:border-error-foreground has-aria-invalid:focus-within:ring-1 has-aria-invalid:focus-within:ring-error-foreground has-aria-invalid:focus-within:ring-inset",
-  fieldFocusWithinClass,
+  "relative flex w-full min-w-0 items-center rounded-sm border border-field-border bg-field text-sm text-foreground shadow-field not-focus-within:not-has-aria-invalid:hover:border-field-hover-border not-focus-within:hover:bg-field-hover focus-within:border-ring focus-within:bg-card focus-within:shadow-field-focus has-aria-invalid:border-error-border not-focus-within:has-aria-invalid:hover:bg-field-invalid-hover has-aria-invalid:focus-within:shadow-field-invalid",
+  stateTransitionClass,
 )
 const singleBoxClass = "h-7"
 // combobox::REQ-002/AC-02: with chips the box is 28px tall for one row of 20px chips 3px inside it, and grows 22px for
 // each further row
 const chipsBoxClass = "min-h-7 flex-wrap gap-x-1 gap-y-0.5 py-0.75 ps-0.75 pe-6.75"
-const inputClass = "h-full min-w-0 flex-1 bg-transparent ps-2.75 pe-6.75 outline-none placeholder:text-muted-foreground"
+const inputClass = "h-full min-w-0 flex-1 bg-transparent ps-2.5 pe-6.75 outline-none placeholder:text-muted-foreground"
 // After the chips the typed text stands 4px further on; with none shown it starts where the single field's does
 const chipsInputClass = "h-5 min-w-16 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
 const chipsInputAfterChipsClass = "ps-1"
 const chipsInputAloneClass = "ps-2"
-// combobox::REQ-001/AC-04: the chevron, 14px in `--muted-foreground`, 9px from the box's trailing edge; the button
+// combobox::REQ-001/AC-04: the chevron, 14px in `--faint-foreground`, 9px from the box's trailing edge; the button
 // around it covers the box's end, so a press there opens or closes the popup
 const triggerClass = "absolute inset-y-0 end-0 flex w-6.75 cursor-pointer items-center justify-end pe-2 outline-none"
-const chevronClass = "size-3.5 text-muted-foreground"
+const chevronClass = "size-3.5 text-faint-foreground"
 // combobox::REQ-002/AC-02: a chip
 const chipClass =
-  "inline-flex h-5 max-w-full min-w-0 items-center gap-1 rounded-sm bg-choice ps-1.5 pe-0.5 text-xs text-foreground"
+  "inline-flex h-5 max-w-full min-w-0 items-center gap-1 rounded-sm bg-chip sheen ps-1.5 pe-0.5 text-xs text-foreground shadow-chip"
 const chipTextClass = "min-w-0 truncate"
 const chipRemoveClass =
   "inline-flex size-3 shrink-0 cursor-pointer items-center justify-center text-muted-foreground outline-none hover:text-foreground"
 const chipRemoveIconClass = "size-3"
 // combobox::REQ-002/AC-04: the empty text on a row as tall as an option, in line with the options' labels
-const emptyClass = "flex h-8 items-center px-2.5 text-sm text-muted-foreground empty:hidden"
+const emptyClass = "flex h-7.5 items-center px-2 text-sm text-muted-foreground empty:hidden"
 
 type Item<V extends string> = { value: V; label: string }
 // A group of items, with or without a heading (components::REQ-004/AC-10)

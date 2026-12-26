@@ -2,7 +2,7 @@ import { Collapsible, ThemeProvider } from '@aloong-planet/ui'
 import { composeStories } from '@storybook/react-vite'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-collapsible.stories'
-import { computed } from '../stories/support/computed'
+import { computed, still } from '../stories/support/computed'
 import { createPortal } from 'react-dom'
 import { within } from 'storybook/test'
 import { afterEach, expect, test } from 'vitest'
@@ -213,9 +213,9 @@ test('the keyboard outline and hover fill follow the active theme immediately', 
       rerender(view(theme, mode))
       const style = getComputedStyle(trigger)
       expect(keyboardFocus(trigger)).toEqual(shownFocus())
-      expect(style.backgroundColor).toBe(computed('color', 'var(--accent)'))
+      expect(style.backgroundColor).toBe(computed('color', 'var(--ghost-hover)'))
       expect(style.color).toBe(computed('color', 'var(--foreground)'))
-      expect(style.transitionDuration).toBe('0s')
+      expect(still(trigger)).toBe(true)
     }
   }
 })

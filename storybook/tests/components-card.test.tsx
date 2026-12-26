@@ -8,7 +8,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-card.stories'
-import { card, hoveredLook, look, part, pressedLook, restLook } from '../stories/support/card'
+import { card, focusedLook, hoveredLook, look, part, pressedLook, restLook } from '../stories/support/card'
 import { computed } from '../stories/support/computed'
 import { choiceIn, boxLook, inEachLook } from '../stories/support/choice'
 import { keyboardFocus, shownFocus } from './support/focus'
@@ -50,7 +50,7 @@ test('a selectable card inside a toggle group follows its caller for both its pr
   expect(card(canvas, 'archive')).toBe(element)
   expect(element).toHaveAttribute('aria-pressed', 'false')
   // Still focused from the keyboard, now unpressed (selection-look::REQ-003/AC-02)
-  expect(look(element)).toEqual(hoveredLook())
+  expect(look(element)).toEqual(focusedLook())
   expect(document.activeElement).toBe(element)
   await userEvent.keyboard('{Enter}')
   expect(requests).toEqual([false, true])

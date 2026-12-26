@@ -3,6 +3,7 @@ import { cn } from "cn"
 import { useEffect, useId, useRef, useState } from "react"
 import { useFormReset } from "../../hooks/use-form-reset"
 import { focusVisibleWithinClass } from "../../lib/focus"
+import { stateTransitionClass } from "../../lib/motion"
 import { fieldLabelClass } from "./field"
 
 type Pair = [number, number]
@@ -38,10 +39,10 @@ export type SliderProps<V extends number | Pair = number | Pair> = {
   ({ value: V; defaultValue?: never } | { value?: never; defaultValue: V })
 
 // slider::REQ-001, slider::REQ-002, components::CON-003: shadcn/ui's `slider` in the Mira style on Base UI, restyled to
-// the spec: the label and the app's value text on one line above the track, a 4px track with a `--primary` part,
-// 14px thumbs with a `--card` ground and a `--primary` border, and nothing animated (components::REQ-001/AC-04). As
-// Mira's, the thumbs stand inside the track's ends (`thumbAlignment="edge"`) and take the pointer 8px around them; its
-// ring under the pointer and on focus gives way to a 2px border and the kit's focus outline (components::REQ-001/AC-01).
+// the spec: the label and the app's value text on one line above the track, a 4px track with a `--mark` part, and 14px
+// thumbs with the kit's knob. As Mira's, the thumbs stand inside the track's ends (`thumbAlignment="edge"`), take the
+// pointer 8px around them and are ringed under it; its ring on focus gives way to the kit's focus outline
+// (components::REQ-001/AC-01).
 // Base UI draws each thumb as a `<div>` around an `<input type="range">`, which takes the focus and the keys and
 // submits its value under `name`; the keys move a thumb one step, or `largeStep` with Page Up and Page Down.
 const rootClass = "min-w-0"
@@ -50,20 +51,21 @@ const mutedClass = "pointer-events-none opacity-45"
 // long label wraps
 const headerClass = "flex items-baseline justify-between gap-3"
 const labelClass = cn("min-w-0", fieldLabelClass)
-const valueClass = "shrink-0 text-sm whitespace-nowrap text-muted-foreground"
+const valueClass = "shrink-0 text-sm whitespace-nowrap text-muted-foreground tabular-nums"
 // slider::REQ-002/AC-01: the track stands 8px below the label's line, the thumbs' 14px row centred on it
 const controlClass = "relative mt-[3px] flex h-3.5 w-full touch-none items-center select-none"
-// slider::REQ-002/AC-02: the unfilled track in `--input`, the switch's off track, as the confirmed design draws it;
+// slider::REQ-002/AC-02: the unfilled track in `--track`, the switch's off track, as the confirmed design draws it;
 // fully rounded, as the radius steps go past half its height
-const trackClass = "relative h-1 w-full grow overflow-hidden rounded-xl bg-input"
-const indicatorClass = "h-full bg-primary"
+const trackClass = "relative h-1 w-full grow overflow-hidden rounded-xl bg-track shadow-track"
+const indicatorClass = "h-full bg-mark"
 // slider::REQ-002/AC-03; the thumbs are fully rounded, as the largest radius step is more than half their size.
 // slider::REQ-002/AC-05: the pointer area 8px around the thumb's box, drawn by no colour, square as Mira's; it is set
-// from inside the border, which is 1px, and 2px under the pointer and while dragged.
+// from inside the 1px border.
 const thumbClass = cn(
-  "block size-3.5 shrink-0 rounded-xl border border-primary bg-card select-none",
+  "block size-3.5 shrink-0 rounded-xl border border-knob-border bg-knob shadow-knob select-none",
   "after:absolute after:-inset-[9px]",
-  "hover:border-2 hover:after:-inset-[10px] data-dragging:border-2 data-dragging:after:-inset-[10px]",
+  "hover:shadow-knob-hover data-dragging:shadow-knob-hover",
+  stateTransitionClass,
   // slider::REQ-002/AC-04: the outline on the thumb while its input has keyboard focus
   focusVisibleWithinClass,
 )
