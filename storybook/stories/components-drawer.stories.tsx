@@ -8,7 +8,7 @@ import { useState, type ReactNode } from 'react'
 import { expect, userEvent, within } from 'storybook/test'
 import { computed } from './support/computed'
 import { opened } from './support/dialog'
-import { castShadows } from './support/floating'
+import { paneIn, paneLook } from './support/floating'
 
 const meta = {
   title: 'Components/Drawer',
@@ -46,8 +46,8 @@ function ReleaseNotes() {
 }
 
 // The drawer open, for the owner to confirm its look. components::REQ-009/AC-02 announced, components::REQ-009/AC-03,
-// components::REQ-009/AC-04, components::REQ-001/AC-03 and components::REQ-001/AC-04; that nothing covers the panel and
-// that nothing moves as it opens are read as well. The panel's width and its place on the window's right edge are
+// components::REQ-009/AC-04, components::REQ-001/AC-03 and the times of components::REQ-001/AC-04; that nothing covers the
+// panel is read as well. The panel's width and its place on the window's right edge are
 // checked in windows of two widths in tests/components-drawer.test.tsx.
 export const Default: Story = {
   render: () => (
@@ -75,9 +75,7 @@ export const Default: Story = {
         box: [scrimBox.left, scrimBox.top, scrimBox.width, scrimBox.height],
         ground: getComputedStyle(scrim).backgroundColor,
       },
-      ground: style.backgroundColor,
-      border: [style.borderLeftWidth, style.borderLeftColor, style.borderTopWidth],
-      shadow: castShadows(style.boxShadow),
+      look: paneLook(panel, 'panel'),
       title: getComputedStyle(title).color,
       close: {
         right: box.right - closeBox.right,
@@ -88,12 +86,10 @@ export const Default: Story = {
     }).toEqual({
       named: true,
       scrim: { box: [0, 0, window.innerWidth, window.innerHeight], ground: computed('color', 'var(--overlay)') },
-      ground: computed('color', 'var(--popover)'),
-      border: ['1px', computed('color', 'var(--border-strong)'), '0px'],
-      shadow: [computed('box-shadow', 'var(--shadow-pop)')],
-      title: computed('color', 'var(--primary)'),
-      close: { right: 12, top: 12, inHeader: true },
-      motion: ['0s', 'none', '0s'],
+      look: paneIn('panel'),
+      title: computed('color', 'var(--foreground)'),
+      close: { right: 14, top: 11, inHeader: true },
+      motion: ['0.22s', 'none', '0.22s'],
     })
     // The point at the panel's centre hits the panel, so nothing covers it
     const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
@@ -127,11 +123,12 @@ export const LongContent: Story = {
     const body = header?.nextElementSibling
     if (!header || !(body instanceof HTMLElement)) throw new Error('no body after the header')
     const before = [header.getBoundingClientRect().toJSON(), close.getBoundingClientRect().toJSON()]
+    const panelBottom = panel.getBoundingClientRect().bottom
     body.scrollTop = body.scrollHeight
     await expect({
       header: [header.getBoundingClientRect().toJSON(), close.getBoundingClientRect().toJSON()],
       panelBottom: panel.getBoundingClientRect().bottom,
-    }).toEqual({ header: before, panelBottom: window.innerHeight })
+    }).toEqual({ header: before, panelBottom })
   },
 }
 

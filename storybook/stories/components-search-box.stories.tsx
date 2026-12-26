@@ -31,8 +31,8 @@ export const Default: Story = {
       placeholder: field.getAttribute('placeholder'),
       height: field.getBoundingClientRect().height,
     }).toEqual({
-      ground: computed('color', 'var(--card)'),
-      border: ['1px', computed('color', 'var(--input)')],
+      ground: computed('color', 'var(--field)'),
+      border: ['1px', computed('color', 'var(--field-border)')],
       placeholder: 'Name or path',
       height: 28,
     })
@@ -50,7 +50,7 @@ export const Default: Story = {
         middle: iconRect.top + iconRect.height / 2 - (box.top + box.height / 2),
       },
       textStart: parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
-    }).toEqual({ icon: { left: 9, width: 13, height: 13, middle: 0 }, textStart: 28 })
+    }).toEqual({ icon: { left: 9, width: 14, height: 14, middle: 0 }, textStart: 29 })
   },
 }
 

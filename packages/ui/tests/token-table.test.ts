@@ -92,17 +92,17 @@ describe('the look tokens of the token table', () => {
   const withLook = edited(
     12,
     0,
+    '| `--shadow-card` | The edge and shadow of a card |',
     '| `--choice` / `--choice-hover` | A choice at rest and under the pointer |',
-    '| `--shadow-focus` | The glow around keyboard focus |',
   )
 
-  it('are the tokens of the rows from `--choice` on, in order', () => {
-    expect(lookTokens(withLook)).toEqual(['--choice', '--choice-hover', '--shadow-focus'])
+  it('are the tokens of the rows from `--shadow-card` on, in order', () => {
+    expect(lookTokens(withLook)).toEqual(['--shadow-card', '--choice', '--choice-hover'])
   })
 
-  it('stop the check at the heading when no row starts with `--choice`', () => {
+  it('stop the check at the heading when no row starts with `--shadow-card`', () => {
     const stop = stopOf(spec, lookTokens)
     expect(stop.line).toBe(3)
-    expect(stop.problem).toContain('no `--choice` row')
+    expect(stop.problem).toContain('no `--shadow-card` row')
   })
 })

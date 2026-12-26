@@ -1,6 +1,7 @@
 import { cn } from "cn"
 import type { ComponentProps } from "react"
 import { focusVisibleClass } from "../../lib/focus"
+import { stateTransitionClass } from "../../lib/motion"
 import type { AccessibleNameProps } from "../../lib/props"
 
 type SidebarGroup = {
@@ -14,16 +15,17 @@ export type SidebarProps = Omit<ComponentProps<"nav">, "children" | "aria-label"
   currentHref?: string
 }
 
-const headingClass = "px-2 pb-1 text-xs font-semibold text-muted-foreground"
+const headingClass = "px-2 pb-1 text-xs font-medium text-muted-foreground"
 const listClass = "flex flex-col gap-px"
 const linkClass = cn(
-  "block min-w-0 truncate rounded-md px-2 py-1.75 text-sm outline-none",
+  "block min-w-0 truncate rounded-xl border border-transparent px-1.75 py-1.5 text-sm text-foreground outline-none",
+  stateTransitionClass,
   focusVisibleClass,
 )
 
 function Sidebar({ groups, currentHref, className, ...props }: SidebarProps) {
   return (
-    <nav {...props} className={cn("flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto border-e border-border bg-card px-2 py-0.5 text-card-foreground", className)}>
+    <nav {...props} className={cn("flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto pane-side p-2 text-foreground", className)}>
       {groups.map((group) => (
         <div key={group.id}>
           {group.label && <div className={headingClass}>{group.label}</div>}
@@ -33,8 +35,8 @@ function Sidebar({ groups, currentHref, className, ...props }: SidebarProps) {
               return (
                 <li key={href}>
                   <a href={href} aria-current={current ? "page" : undefined} className={cn(linkClass, current
-                    ? "bg-accent-strong"
-                    : "hover:bg-accent")}>
+                    ? "border-sidebar-current-border bg-sidebar-current font-medium text-sidebar-current-foreground shadow-sidebar-current"
+                    : "hover:bg-ghost-hover")}>
                     {label}
                   </a>
                 </li>

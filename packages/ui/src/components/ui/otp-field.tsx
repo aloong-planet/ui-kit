@@ -36,17 +36,17 @@ export type OtpFieldProps = {
 // otp-field::REQ-001, otp-field::REQ-002, components::CON-003: shadcn/ui's `input-otp` in the Mira style on Base UI,
 // built on Base UI's one-time code field (`OTPField`) in place of the `input-otp` package it wraps, with the text
 // field's label and message (field.tsx). Mira's 28px slots joined into one bordered strip give way to slots standing
-// 6px apart, each the text field's box (ground, border, focus and invalid state) with its character centred; its
-// minus icon between groups to an 8 × 1px `--border-strong` line; its ring on the active slot to the text field's focus.
+// 6px apart, each the text field's box (ground, border, focus and invalid state) with its character centred; its minus
+// icon between groups to an 8 × 1px `--faint-foreground` line; its ring on the active slot to the text field's focus.
 // Base UI renders each slot as an `<input>`: it filters what is typed or pasted by `validationType`, keeps the code
 // without gaps, moves the focus, offers the first slot to autofill as a one-time code, and submits the code under
-// `name` from a hidden input. Nothing is animated (components::REQ-001/AC-04).
+// `name` from a hidden input.
 const rowClass = "flex items-center gap-1.5"
 // otp-field::REQ-002/AC-01, otp-field::REQ-002/AC-02, otp-field::REQ-002/AC-04: a focused slot selects its character,
 // which shows as typed, with no selection ground, as the confirmed design draws it
 const slotClass = cn("size-7 shrink-0 p-0 text-center selection:bg-transparent", fieldSurfaceClass)
 // otp-field::REQ-001/AC-07, otp-field::REQ-002/AC-01: not announced
-const separatorClass = "h-px w-2 shrink-0 bg-border-strong"
+const separatorClass = "h-px w-2 shrink-0 bg-faint-foreground"
 
 // otp-field, Failure modes and boundaries: one console error each time the field is given group sizes it cannot use
 function useError(label: string, length: number, groups: readonly number[] | undefined) {

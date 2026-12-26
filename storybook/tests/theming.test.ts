@@ -43,13 +43,13 @@ test('a head script calling the apply function sets the theme, light/dark and lo
 <html>
   <head>
     <script>${script}</script>
-    <script>KitTheme.applyTheme('blue', 'system', 'glass')</script>
+    <script>KitTheme.applyTheme('blue', 'system', 'lifted')</script>
   </head>
   <body>
     ${recordRoot}
   </body>
 </html>`)
-  await expect(rootSeen(page)).resolves.toEqual({ theme: 'blue', dark: true, look: 'glass' })
+  await expect(rootSeen(page)).resolves.toEqual({ theme: 'blue', dark: true, look: 'lifted' })
   await page.context().close()
 })
 
@@ -61,7 +61,7 @@ test(beforeTheRoot, async () => {
   const page = await darkPage()
   await page.addInitScript(`${script}
 window.hadNoRoot = document.documentElement === null
-KitTheme.applyTheme('amber', 'system', 'glass')`)
+KitTheme.applyTheme('amber', 'system', 'lifted')`)
   await page.route('http://kit.test/', (route) =>
     route.fulfill({
       contentType: 'text/html',
@@ -70,6 +70,6 @@ KitTheme.applyTheme('amber', 'system', 'glass')`)
   )
   await page.goto('http://kit.test/')
   await expect(page.evaluate(() => (window as unknown as { hadNoRoot: boolean }).hadNoRoot)).resolves.toBe(true)
-  await expect(rootSeen(page)).resolves.toEqual({ theme: 'amber', dark: true, look: 'glass' })
+  await expect(rootSeen(page)).resolves.toEqual({ theme: 'amber', dark: true, look: 'lifted' })
   await page.context().close()
 })

@@ -46,16 +46,16 @@ the app's error message under it, so that the person and a screen reader are tol
 
 ### text-field::REQ-003 Look
 
-- text-field::REQ-003/AC-01: The box is 28px tall, in `text-sm` with `rounded-md` corners, with a `--card` ground, a
-  1px `--input` border, `--foreground` text, the placeholder in `--muted-foreground`, and 11px between its sides and
-  its text.
+- text-field::REQ-003/AC-01: The box is 28px tall, in `text-sm` with `rounded-sm` corners, drawn as a field of
+  [selection-look::REQ-010](selection-look.md), with `--foreground` text, the placeholder in `--muted-foreground`, and
+  10px between its sides and its text.
 - text-field::REQ-003/AC-02: Focusing the field, from the keyboard or the pointer, turns its border `--ring` and shows
   no outline: the text field's exception to [components::REQ-001/AC-01](components.md).
-- text-field::REQ-003/AC-03: While the field is marked invalid, its border is `--error-foreground`. Focused while
-  invalid, the border is 2px of `--error-foreground` drawn inside the box, so the box keeps its size, and shows no
+- text-field::REQ-003/AC-03: While the field is marked invalid, its border is `--error-border`. Focused while invalid, it
+  keeps that border, adds what selection-look::REQ-010/AC-03 draws around it, so the box keeps its size, and shows no
   `--ring` and no outline.
-- text-field::REQ-003/AC-04: The label is `text-sm` semibold in `--foreground`, 4px above the box, and keeps its colour
-  while the field is invalid. The message is `text-xs` in `--error-foreground`, 4px below the box.
+- text-field::REQ-003/AC-04: The label is `text-sm` medium in `--muted-foreground`, 4px above the box, and keeps its
+  colour while the field is invalid. The message is `text-xs` in `--error-foreground`, 4px below the box.
 - text-field::REQ-003/AC-05: The label and the message wrap within the field's width, and a word longer than the width
   breaks onto the next line instead of running past it.
 - text-field::REQ-003/AC-06: With `monospace`, the typed text and the placeholder are set in `font-mono`; the label and
@@ -105,14 +105,14 @@ decision carries its reason and the alternative it rejected (this repository kee
 - **The box is the search box's** (text-field::REQ-003/AC-01), under the decision in [components](components.md) that
   controls side by side share the button heights. Rejected: a taller box in a text size off the type scale, as a
   consumer's sketch drew it.
-- **Focus thickens an invalid field's error border instead of replacing it** (text-field::REQ-003/AC-03). The app
+- **Focus adds to an invalid field's error border instead of replacing it** (text-field::REQ-003/AC-03). The app
   shows its error while the focus is still in the field, after Return; the border keeps showing the error while the
   person corrects the value, and the focus still shows, on the border as for any text field. Primer React draws it
   the same way (38.48.0). The owner's choice. Rejected: the `--ring` border taking over on focus, as GOV.UK Frontend
   does (6.6.0), which hides the error's border while the person types; and no change on focus, as shadcn/ui's Mira
   input, which shows no focus at all on an invalid field.
-- **The invalid border and the message take `--error-foreground`.** They sit on the page's and the card's grounds,
-  where they must be read in light and in dark, as the in-page alert's text is. Rejected: `--destructive`, which
+- **The message takes `--error-foreground` and the invalid border `--error-border`.** They sit on the page's and the
+  card's grounds, where they must be seen in light and in dark. Rejected: `--destructive`, which
   shadcn/ui's field and input use and which is the danger button's colour, a dark red that stays below 3:1 against the
   dark grounds.
 - **A new message is announced politely.** It is the kit's rule for errors in the page

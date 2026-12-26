@@ -24,18 +24,18 @@ A table shows records under named columns. Readers can narrow the rows, order th
 - table::REQ-002/AC-01: Activating a sortable header orders its rows ascending, then descending, then in their supplied order. Activating another column starts ascending on that column. Equal values keep their supplied order.
 - table::REQ-002/AC-02: The current sorted header announces its direction. Changing a filter preserves the sort. Numbers sort numerically and text sorts by text value. In a mixed column, ordered numbers come before text in ascending order and after text in descending order.
 
-- table::REQ-002/AC-03: A sortable header places its title at the start and two visible, stacked carets at the trailing edge of its sort button, before the filter when present. The active direction takes the primary colour and the sorted header has an accent wash. A filter on the same column is a separate focusable control on that line.
+- table::REQ-002/AC-03: A sortable header places its title at the start and two visible, stacked carets 4px after it, before the filter when present. The active direction is in `--primary-strong`, and the sorted header has `--foreground` text on the ground [selection-look::REQ-011](selection-look.md) gives it. A filter on the same column is a separate focusable control on that line.
 
 ### table::REQ-003 Open a record
 
 - table::REQ-003/AC-01: When a row link is present, Tab reaches it once per row and Enter opens its destination. Clicking an ordinary cell or its padding opens the same destination. Browser link actions include opening in a new tab.
 - table::REQ-003/AC-02: Controls in custom cell content keep their own clicks. A row without a destination has no row link.
-- table::REQ-003/AC-03: A leaf column can give an individual record cell a named link or button. Clicking its noninteractive content or its padding activates the cell action. A plain value is underlined in the theme’s strong primary colour, and the cell takes the accent background on hover. Enter follows the link, which supports native browser link actions. Enter or Space invokes the button. The caller supplies the destination or opens its own detail view.
+- table::REQ-003/AC-03: A leaf column can give an individual record cell a named link or button. Clicking its noninteractive content or its padding activates the cell action. A plain value is underlined in the theme’s strong primary colour, and the cell takes the `--accent` ground on hover. Enter follows the link, which supports native browser link actions. Enter or Space invokes the button. The caller supplies the destination or opens its own detail view.
 - table::REQ-003/AC-04: A cell action takes precedence over the row destination within that cell. A column can omit its action for a record. The row destination applies to the remaining cells. If every cell has its own action, there is no separate row link. Embedded Web Components receive pointer input within their host. Headers and summaries do not activate a record cell.
 
 ### table::REQ-004 Compact layout (direct acceptance)
 
-In the default compact density, headers, body and summary cells have 8px padding on each side. Middle density uses 12px vertical and 8px horizontal padding. Spacious density uses 16px on each side. The header uses a muted ground. With default borders, a short centred vertical rule separates adjacent column labels. Column labels occupy one line and end in an ellipsis when the text exceeds the space available inside its header cell.
+The table has `rounded-2xl` corners, is in `text-sm`, and sets its digits at one width. In the default compact density, headers, body and summary cells have 8px padding on each side. Middle density uses 12px vertical and 8px horizontal padding. Spacious density uses 16px on each side. In every density the first column's text starts 16px from the table's edge and the last column ends 16px from it. The header row, its short centred rules between adjacent column labels with default borders, and a row under the pointer are drawn as [selection-look::REQ-011](selection-look.md) says; column labels are in medium weight and `--muted-foreground`. Column labels occupy one line and end in an ellipsis when the text exceeds the space available inside its header cell.
 
 ### table::REQ-005 Grid borders (direct acceptance)
 

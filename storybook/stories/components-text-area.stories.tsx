@@ -5,6 +5,7 @@ import { TextArea, type TextAreaProps } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect } from 'storybook/test'
+import { cast } from './support/choice'
 import { computed } from './support/computed'
 
 const meta = {
@@ -28,7 +29,8 @@ function parts(canvasElement: HTMLElement) {
   return { area, label, message: canvasElement.querySelector('p') }
 }
 
-const sans = '-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif'
+// As Chromium writes the stack back: it gives `BlinkMacSystemFont` as `system-ui`
+const sans = '-apple-system, "system-ui", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif'
 const mono = 'ui-monospace, Menlo, monospace'
 
 export const Empty: Story = {
@@ -57,18 +59,18 @@ export const Empty: Story = {
       placeholder: getComputedStyle(area, '::placeholder').color,
     }).toEqual({
       height: 70.25,
-      ground: computed('color', 'var(--card)'),
-      border: ['1px', computed('color', 'var(--input)')],
+      ground: computed('color', 'var(--field)'),
+      border: ['1px', computed('color', 'var(--field-border)')],
       text: ['12.5px', computed('color', 'var(--foreground)'), sans],
-      radius: '7px',
-      padding: ['6px', '11px', '6px', '11px'],
+      radius: '9px',
+      padding: ['6px', '10px', '6px', '10px'],
       placeholder: computed('color', 'var(--muted-foreground)'),
     })
     const labelStyle = getComputedStyle(label)
     await expect({
       text: [labelStyle.fontSize, labelStyle.fontWeight, labelStyle.color],
       gap: box.top - label.getBoundingClientRect().bottom,
-    }).toEqual({ text: ['12.5px', '600', computed('color', 'var(--foreground)')], gap: 4 })
+    }).toEqual({ text: ['12.5px', '500', computed('color', 'var(--muted-foreground)')], gap: 4 })
   },
 }
 
@@ -106,16 +108,16 @@ export const WithError: Story = {
     const messageStyle = getComputedStyle(message)
     await expect({
       border: [getComputedStyle(area).borderTopWidth, getComputedStyle(area).borderTopColor],
-      shadow: getComputedStyle(area).boxShadow,
+      shadow: cast(getComputedStyle(area).boxShadow),
       message: [message.textContent, messageStyle.fontSize, messageStyle.color, messageStyle.fontFamily],
       gap: message.getBoundingClientRect().top - area.getBoundingClientRect().bottom,
       label: getComputedStyle(label).color,
     }).toEqual({
-      border: ['1px', error],
-      shadow: 'none',
+      border: ['1px', computed('color', 'var(--error-border)')],
+      shadow: cast(computed('box-shadow', 'var(--shadow-field)')),
       message: ['Enter a summary.', '11px', error, sans],
       gap: 4,
-      label: computed('color', 'var(--foreground)'),
+      label: computed('color', 'var(--muted-foreground)'),
     })
   },
 }

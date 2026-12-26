@@ -89,7 +89,8 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright({ contextOptions: { colorScheme: 'dark' } }),
+            // Reduced motion, so that what a test reads is what an element settles on (components::REQ-001/AC-04)
+            provider: playwright({ contextOptions: { colorScheme: 'dark', reducedMotion: 'reduce' } }),
             commands: { openLinkInNewTab, dragResizeHandle, wheelOver, dragThumb, releasePointer },
             instances: [{ browser: 'chromium' }],
           },
@@ -108,8 +109,9 @@ export default defineConfig({
               // Playwright starts a headless Chromium with its scrollbars hidden; shown, they take their place in the
               // layout as in a user's browser, which the scrollbar stories measure (theming::REQ-010)
               launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
-              // A dark system appearance, so that the mode `system` leaves a different root than `light` does
-              contextOptions: { colorScheme: 'dark' },
+              // A dark system appearance, so that the mode `system` leaves a different root than `light` does; and
+              // reduced motion, as above
+              contextOptions: { colorScheme: 'dark', reducedMotion: 'reduce' },
             }),
             instances: [{ browser: 'chromium' }],
           },

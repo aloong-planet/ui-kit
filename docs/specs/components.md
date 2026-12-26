@@ -17,7 +17,6 @@ The kit supplies themed controls, navigation, feedback, content containers and c
 
 - **Variant**: a form of a component the caller chooses for a different purpose (a danger button, a pill
   tab). Another way of drawing the same thing for the same purpose is not a variant.
-- **Wash**: the pale `--accent` ground ([theming](theming.md) `theming::REQ-004`).
 - **Floating surface**: a select popup, a combobox's popup ([combobox](combobox.md)), a date picker's popup ([date
   picker](date-picker.md)), a tooltip, a toast, a drawer or a dialog.
 
@@ -29,18 +28,23 @@ Applies to every interactive component in this spec.
 
 - components::REQ-001/AC-01: Keyboard focus shows a solid 2px `--ring` outline inside the element, along its edge
   and over its content; on the `primary` and `danger` buttons and the date picker's selected day the outline is in
-  the element's text colour. Pointer focus shows no outline. The search box (components::REQ-003/AC-02), the
+  the element's text colour, and on a [checkbox](checkbox.md) and a [switch](switch.md) it stands 2px outside the
+  element. Pointer focus shows no outline. The search box (components::REQ-003/AC-02), the
   [text field and text area](text-field.md) (text-field::REQ-003/AC-02), the [combobox](combobox.md)
   (combobox::REQ-002/AC-01), the slots of the [one-time code field](otp-field.md) (otp-field::REQ-002/AC-02) and the
   [native select](native-select.md) (native-select::REQ-002/AC-01) show their focus on their border instead, from the
   keyboard or the pointer.
 - components::REQ-001/AC-02: A disabled control shows its muted look, the control at 45% opacity, does not react
   to hover, and cannot be activated by pointer or keyboard.
-- components::REQ-001/AC-03: Select popups, drawers and dialogs use the `--popover` ground and a 1px
-  `--border-strong` border; tooltips and toasts take their own grounds (components::REQ-008,
-  components::REQ-011). Every floating surface casts the `--shadow-pop` shadow.
-- components::REQ-001/AC-04: No component animates a change of colour or shadow ([theming](theming.md)
-  `theming::REQ-003/AC-03`).
+- components::REQ-001/AC-03: A floating surface is drawn as a pane, and a tooltip as a tooltip, of
+  [selection-look::REQ-009](selection-look.md).
+- components::REQ-001/AC-04: The colours, border and shadow of a button, a tab, a segment, a toggle, a card, a field, a
+  trigger, a checkbox, a radio button, a switch, a slider's thumb, a day, a sidebar's link and a table's row change over
+  120ms, a switch's knob slides and a select's chevron turns in the same time, and any other colour changes at once. A
+  popup fades in growing from 97% of its size, from its trigger, over 140ms; over 220ms a drawer fades in moving 24px
+  from the right, a confirm dialog fades in growing from 97%, and a scrim and a toast fade in. Each of them leaves at
+  once, also when it is closed before it has fully appeared. All ease by `cubic-bezier(0.2, 0, 0, 1)`. While the system
+  asks for reduced motion, all of these happen at once.
 - components::REQ-001/AC-05: The labels of buttons, select triggers and options, segments, tabs and badges
   stay on one line and are cut with an ellipsis when the space runs out; the text of toasts, tooltips,
   dialogs and drawers wraps. Disclosure labels follow [collapsible::REQ-001/AC-08](collapsible.md), and the labels and
@@ -51,26 +55,26 @@ Applies to every interactive component in this spec.
 
 ### components::REQ-002 Button
 
-The standard form: `--background` ground, 1px `--border-strong` border, `--foreground` text; under the
-pointer, a `--primary` border and the wash.
+The standard form is a regular button ([selection-look::REQ-011](selection-look.md)) with its label in `--foreground`.
+Labels are in medium weight.
 
 | Variant | Look |
 |---|---|
 | `default` | The standard form above |
-| `primary` | A `--primary` tint ([selection-look::REQ-008](selection-look.md)) — for an app's main action |
-| `danger` | A `--destructive` tint ([selection-look::REQ-008](selection-look.md)) |
-| `ghost` | No ground or border, `--muted-foreground` text; under the pointer, the wash and `--primary` text |
+| `primary` | Tinted in the theme's colour ([selection-look::REQ-008](selection-look.md)) — for an app's main action |
+| `danger` | Tinted in `--destructive` (selection-look::REQ-008) |
+| `ghost` | No ground or border, `--muted-foreground` text; under the pointer, the ground of selection-look::REQ-011 and `--primary-strong` text |
 | `link` | Inline text in the font of the text around it, underlined in `--border-strong`; under the pointer, `--foreground` text and an underline in the text colour |
 
 The sizes apply to every variant but `link`, which takes no size. `lg` is for text, with or without a leading icon; it has no icon-only counterpart.
 
 | Size | Use | Box |
 |---|---|---|
-| `default` | Buttons in forms, dialogs and toolbars | 28px tall, `text-sm`, `rounded-md`; an icon before the label is 14px, 5px from it |
-| `sm` | Actions on a list row | 22px tall, `text-xs`, `rounded-md`; an icon before the label is 12px, 4px from it |
-| `icon` | An icon-only button | 28 × 28px, `rounded-md`, a 16px icon |
-| `icon-sm` | A small icon-only button on a row or inside a note | 22 × 22px, `rounded-sm`, a 14px icon |
-| `lg` | A touch-friendly text action | 44px tall, at least 44px wide, `text-lg`, `rounded-md`, 16px horizontal padding; a leading icon is 16px, 6px before the label |
+| `default` | Buttons in forms, dialogs and toolbars | 28px tall, `text-sm`, `rounded-xl`, 12px horizontal padding; an icon before the label is 14px, 5px from it |
+| `sm` | Actions on a list row | 22px tall, `text-xs`, `rounded-md`, 8px horizontal padding; an icon before the label is 12px, 4px from it |
+| `icon` | An icon-only button | 28 × 28px, `rounded-xl`, a 16px icon |
+| `icon-sm` | A small icon-only button on a row or inside a note | 22 × 22px, `rounded-md`, a 14px icon |
+| `lg` | A touch-friendly text action | 44px tall, at least 44px wide, `text-lg`, `rounded-3xl`, 20px horizontal padding; a leading icon is 16px, 6px before the label |
 
 - components::REQ-002/AC-01: Each variant renders as its row describes, at rest and under the pointer.
 - components::REQ-002/AC-02: Each size renders the box its row describes, with steps of the scale
@@ -82,32 +86,33 @@ The sizes apply to every variant but `link`, which takes no size. `lg` is for te
 
 ### components::REQ-003 Search box
 
-One form: a text field with a leading search icon, in `text-sm` with `rounded-md` corners. The icon is 13px, 9px
-from the field's leading edge and centred on its height; typed text starts 28px from that edge.
+One form: a text field with a leading search icon, in `text-sm` with `rounded-sm` corners. The icon is 14px, in
+`--faint-foreground`, 9px inside the field's leading edge and centred on its height; typed text starts 29px from that
+edge.
 
 - components::REQ-003/AC-01: The search icon sits inside the field at the leading edge, and typed text starts
   after it.
 - components::REQ-003/AC-02: Focusing the field turns its border `--ring`, with no outline.
-- components::REQ-003/AC-03: The field has a `--card` ground, a 1px `--input` border and the placeholder the
-  caller passes, and no clear button.
+- components::REQ-003/AC-03: The field is drawn as a field of [selection-look::REQ-010](selection-look.md), with the
+  placeholder the caller passes, and has no clear button.
 - components::REQ-003/AC-04: The field is 28px tall, as tall as a `default` button.
 
 ### components::REQ-004 Select
 
 One form: a trigger and a popup of options. A select always has a selected value; it has no state without one. A
 value none of its options holds leaves no option selected (components::REQ-016). The trigger shows its label in
-`text-sm` semibold, with `rounded-md` corners and a 14px chevron in `--muted-foreground`. The popup has `rounded-lg`
-corners and 4px of padding around its options, which are 32px tall, in `text-sm` semibold, with `rounded-md` corners
-and a 14px check.
+`text-sm`, with `rounded-sm` corners and a 14px chevron in `--faint-foreground`. The popup has `rounded-2xl` corners and
+4px of padding around its options, which are 30px tall, 2px apart, in `text-sm`, with `rounded-lg` corners and a 14px
+check.
 
 - components::REQ-004/AC-01: The trigger shows the selected option's label in the look of a trigger
-  ([selection look](selection-look.md) `selection-look::REQ-005`); its chevron turns 180° while open.
+  ([selection-look::REQ-005](selection-look.md)); its chevron turns 180° while open.
 - components::REQ-004/AC-02: The popup opens 6px from the trigger, below it, or above it when there is not
   room below; when its options do not fit, they scroll inside it.
-- components::REQ-004/AC-03: An option under the pointer or the keyboard highlight shows the wash; the
-  selected option shows its label in `--primary-strong` and a check icon in `--primary`, and every option
-  keeps room for the check so labels stay aligned.
-- components::REQ-004/AC-04: Options can be split into groups by a 1px `--border` divider.
+- components::REQ-004/AC-03: An option under the pointer or the keyboard highlight, and the selected option, are drawn as
+  [selection-look::REQ-011](selection-look.md) draws them; the selected option's label is in medium weight, with a check
+  icon in the label's colour, and every option keeps room for the check so labels stay aligned.
+- components::REQ-004/AC-04: Options can be split into groups by a 1px `--line` divider.
 - components::REQ-004/AC-05: Arrow keys move the highlight, Enter selects, and Esc closes the popup and
   returns focus to the trigger; a click outside closes it.
 - components::REQ-004/AC-06: The trigger is 28px tall, as tall as a `default` button.
@@ -118,15 +123,15 @@ and a 14px check.
   the popup closed.
 - components::REQ-004/AC-09: A select used without a selected value, or with a value that is none of its options,
   fails the type check.
-- components::REQ-004/AC-10: A group can have a heading above its options: 24px tall, in `text-xs` semibold and
-  `--muted-foreground`, its text in line with the options' labels. The pointer over a heading shows no wash, the
+- components::REQ-004/AC-10: A group can have a heading above its options: 24px tall, in `text-xs` medium and
+  `--muted-foreground`, its text in line with the options' labels. The pointer over a heading changes nothing, the
   highlight passes over it, and a click on it selects nothing and leaves the popup open. Screen readers announce it
   as the name of its group. A heading too long for the popup follows components::REQ-001/AC-05.
 - components::REQ-004/AC-11: With `name`, a form the select is in submits its value under that name.
 
 ### components::REQ-005 Segmented control
 
-Segments side by side in one container ([selection look](selection-look.md) `selection-look::REQ-004`), one of them
+Segments side by side in one container ([selection-look::REQ-004](selection-look.md)), one of them
 selected, or none when the value is none of its options (components::REQ-016).
 
 | Size | Use | Box |
@@ -148,8 +153,8 @@ selected, or none when the value is none of its options (components::REQ-016).
 
 A card stacks an optional header, content and footer in that order. The header's title, description and action
 are each optional. Footer items sit in a row. A header with `border-b` or a footer with `border-t` keeps the
-size's spacing between its text and that border. Other border classes add no spacing. The card has `rounded-lg`
-corners and `text-sm` text.
+size's spacing between its text and that border. Other border classes add no spacing. The card has `rounded-3xl`
+corners, a `selectable` one `rounded-lg`, and `text-sm` text.
 
 | Size | Spacing |
 |---|---|
@@ -158,9 +163,9 @@ corners and `text-sm` text.
 
 | Variant | Look |
 |---|---|
-| `default` | `--card` ground, 1px `--border` border, `--card-foreground` text |
-| `selectable` | A button, drawn as a choice ([selection look](selection-look.md)) |
-| `dashed` | `--background` ground, 1px dashed `--border-strong` border, `--muted-foreground` text — for empty states and notes |
+| `default` | `--card` ground, edged as [selection-look::REQ-011](selection-look.md) says, `--card-foreground` text |
+| `selectable` | A button, drawn as a choice ([looks](selection-look.md)) |
+| `dashed` | No ground, 1px dashed `--border-dashed` border, `--muted-foreground` text — for empty states and notes |
 
 A card is `default` unless the caller names another variant.
 
@@ -172,41 +177,41 @@ A card is `default` unless the caller names another variant.
   (false by default) and toggles unless the caller cancels the request.
 - components::REQ-006/AC-03: Each size spaces the parts apart, and from the card's edges, by its row's spacing.
 - components::REQ-006/AC-04: The header shows the title, the description under it, and the action at its top-right
-  corner; the title is in `text-sm` semibold, the description in `text-xs` and `--muted-foreground`.
+  corner; the title is in `text-md` semibold (`text-base` in the `sm` size), the description, 2px under it, in `text-xs`
+  and `--muted-foreground`.
 - components::REQ-006/AC-05: An image placed directly in a card spans the card's full width; as the card's first
   child it runs to the card's top edge, and as its last child to its bottom edge, its corners following the card's.
 
 ### components::REQ-007 Badge
 
-A small label in one shape: 18px tall whether or not its variant shows a border, in `text-xs` with `rounded-sm`
+A small label in one shape: 18px tall whether or not its variant shows a border, in `text-xs` medium with `rounded-sm`
 corners and 6px between its sides and its text. A leading icon is 10px, 3px before the text. It is `neutral` unless
 the caller names another of these variants:
 
 | Variant | Look |
 |---|---|
 | `neutral` | 1px `--border-strong` border, `--muted-foreground` text |
-| `dashed` | 1px dashed `--border-strong` border, `--muted-foreground` text |
-| `muted` | `--border` ground, `--muted-foreground` text |
-| `primary` | The wash, `--primary` text, heavier weight |
-| `primary-outline` | 1px `--primary` border, `--primary` text |
+| `dashed` | 1px dashed `--border-dashed` border, `--muted-foreground` text |
+| `muted` | `--neutral` ground, `--neutral-foreground` text |
+| `primary` | `--badge` ground, `--accent-foreground` text |
+| `primary-outline` | 1px `--badge-outline` border, `--accent-foreground` text |
 | `success` | `--success` ground, `--success-foreground` text |
 | `warning` | `--warning` ground, `--warning-foreground` text |
 | `note` | `--note` ground, `--note-foreground` text |
 | `risk` | 1px dashed `--risk` border, `--risk-foreground` text |
-| `count` | A rounded number in the wash, `--primary` text in bold: fully rounded ends, at least as wide as it is tall |
+| `count` | A number on the `--badge` ground in semibold `--accent-foreground`: fully rounded ends, at least as wide as it is tall |
 
 - components::REQ-007/AC-01: Each variant renders as its row describes.
 - components::REQ-007/AC-02: A badge can carry a leading icon before its text.
 - components::REQ-007/AC-03: A caller's own classes override a badge's ground, border and text colours, so
   an app can colour a badge with its app tokens ([theming](theming.md) `theming::REQ-009`).
-- components::REQ-007/AC-04: Every variant is 18px tall, in `text-xs`, with 6px between its sides and its text and
-  `rounded-sm` corners, except `count`, whose ends are fully rounded; a leading icon is 10px, 3px before the text.
+- components::REQ-007/AC-04: Every variant but `count` renders the shape the paragraph above gives.
 
 ### components::REQ-008 Tooltip
 
 One form: `--tooltip` ground, `--tooltip-foreground` text, no border, and the text the caller passes, followed by a
 warning line in `--tooltip-warning` when the caller passes one apart from the text. Its text is `text-sm`, with
-`rounded-lg` corners and 6px of padding above and below and 10px beside, and wraps within 440px; the warning line
+`rounded-xl` corners and 6px of padding above and below and 10px beside, and wraps within 440px; the warning line
 stands 4px below the text.
 
 - components::REQ-008/AC-01: It opens when its trigger is hovered or receives keyboard focus, and closes when
@@ -223,15 +228,13 @@ stands 4px below the text.
 
 ### components::REQ-009 Drawer
 
-A panel along the right edge of the window, the full window height, `min(720px, 80vw)` wide, with a header
-holding its title in `--primary` and an icon-only close button at its top-right corner, over a scrim in
-`--overlay`. Below the header, its body holds the content the caller passes. The app opens it and closes it: it
+A panel at the right of the window, `min(720px, 80vw)` wide and as tall as [selection-look::REQ-009](selection-look.md)
+lets it, with a header holding its title and an icon-only close button at its top-right corner, over a scrim. Below the header, its body holds the content the caller passes. The app opens it and closes it: it
 shows while the app says it is open, and reports each way of closing it to the app.
 
-The panel has a 1px `--border-strong` border on its left edge. Its header has 16px of padding above, 12px below and
-18px at its left, keeps 48px at its right clear for the close button, and is ruled off from the body by a 1px
-`--border` line; the title is `text-lg` bold. The close button is an `icon` button 12px from the panel's top and right
-edges. The body has 10px of padding.
+Its header has 14px of padding above, 15px below and 20px at its left, and keeps 48px at its right clear for the close
+button; the title is `text-lg` semibold in `--foreground`. The close button is a `ghost` `icon` button 11px from the
+panel's top edge and 14px from its right. The body has 16px of padding above and below and 20px beside.
 
 - components::REQ-009/AC-01: Esc, a click on the scrim, and the close button each close it.
 - components::REQ-009/AC-02: While open, keyboard focus moves into it and stays inside it, the page behind
@@ -239,22 +242,19 @@ edges. The body has 10px of padding.
   element that had focus when it opened.
 - components::REQ-009/AC-03: The close button carries the accessible name the caller passes
   (components::CON-001).
-- components::REQ-009/AC-04: The panel runs along the right edge of the window for its full height,
-  `min(720px, 80vw)` wide, over a scrim in `--overlay`; its header shows the title in `--primary` and the
-  close button at its top-right corner.
+- components::REQ-009/AC-04: The panel and its header render as the paragraphs above describe.
 - components::REQ-009/AC-05: Content taller than the panel scrolls inside the body, while the header and its close
   button stay in view.
 
 ### components::REQ-010 Confirm dialog
 
-A box `min(520px, 88vw)` wide, centred near the top of the window over a scrim in `--overlay`, with a title, a body
+A box `min(520px, 88vw)` wide, centred near the top of the window over a scrim, with a title, a body
 the caller passes, and its buttons at the bottom right — cancel first, then the confirming action. The app opens it and
 closes it, as it does the drawer, and is told separately when the confirming action is chosen.
 
 The box's top is 7% of the window's height below the window's top, and it is at most 82% of the window's height tall.
-It has `rounded-xl` corners and 22px of padding above and below and 26px beside. The title is `text-lg` bold; the body
-is `text-sm` in `--muted-foreground` with a line height of 1.7, 12px below the title and 14px above the buttons, which
-stand 8px apart.
+It has `rounded-3xl` corners and 20px of padding. The title is `text-lg` semibold; the body is `text-sm` in
+`--muted-foreground` with a line height of 1.65, 6px below the title and 20px above the buttons, which stand 8px apart.
 
 - components::REQ-010/AC-01: The cancel button is a `default` button; the confirming action is a `danger`
   button when the caller marks the action destructive, and a `primary` button otherwise.
@@ -264,8 +264,7 @@ stand 8px apart.
   dialog, and the dialog is announced under its title; on closing, focus returns to the element that had focus when
   it opened.
 - components::REQ-010/AC-04: Activating the confirming action runs the caller's action once and closes the dialog.
-- components::REQ-010/AC-05: The box, `min(520px, 88vw)` wide, sits centred near the top of the window over a scrim
-  in `--overlay`, showing its title, the caller's body, and its buttons at the bottom right with cancel first.
+- components::REQ-010/AC-05: The box renders as the paragraphs above describe.
 - components::REQ-010/AC-06: The body is announced as the dialog's description.
 - components::REQ-010/AC-07: The box never runs past the window: a body taller than the room left scrolls inside the
   box, while the title and the buttons stay in view.
@@ -280,13 +279,14 @@ Toasts appear at the bottom centre of the window, 18px above its bottom edge, st
 with the newest at the bottom. Any code in the app can raise one, of a variant and with its text. An app shows them
 through one Toaster (components::CON-005), which carries the label screen readers announce for the region the toasts
 appear in. A toast takes keyboard focus, so it shows the keyboard focus ring of components::REQ-001/AC-01. Its text
-is `text-sm`, with `rounded-lg` corners and 10px of padding above and below and 16px beside, and wraps within 440px.
+is `text-sm`, with `rounded-2xl` corners and 8px of padding above and below, 12px before its icon and 16px after its text,
+and wraps within 440px.
 Each toast is drawn in front of the older ones above it, so its shadow falls on them and theirs not on it.
 
 | Variant | Look |
 |---|---|
-| `success` | `--success` ground, `--success-foreground` text and 1px border |
-| `error` | `--error` ground, `--error-foreground` text and 1px border |
+| `success` | A 16px check in a circle in `--success-mark`, 8px before the text |
+| `error` | A 16px cross in a circle in `--error-mark`, 8px before the text |
 
 - components::REQ-011/AC-01: With no pointer over it and the window in the foreground, a toast disappears
   3200ms after it appears.
@@ -311,8 +311,8 @@ A placeholder block, drawn as components::REQ-012/AC-03 and components::REQ-012/
 - components::REQ-012/AC-01: When the system asks for reduced motion, the block does not pulse.
 - components::REQ-012/AC-02: The block is hidden from screen readers and does not react to the pointer.
 - components::REQ-012/AC-03: The block pulses between 55% and full opacity over 1.6s, eased in and out,
-  repeating, in `--border`, or `--border-strong` for `deep`.
-- components::REQ-012/AC-04: The block has `rounded-sm` corners and the width and height the caller's classes give
+  repeating, in `--track`, or `--track-hover` for `deep`.
+- components::REQ-012/AC-04: The block has `rounded-xs` corners and the width and height the caller's classes give
   it.
 
 ### components::REQ-013 Tabs
@@ -323,14 +323,14 @@ and no panel showing (components::REQ-016). Tabs are `page` unless the caller na
 
 | Variant | Use | Look |
 |---|---|---|
-| `page` | Switching the sections of a page | Folder tabs above a 1px `--border` rule; the selected tab takes the `--background` ground, a 1px `--border` border on its top and sides, and `--primary` text in a heavier weight, and joins the panel below it; the others show `--muted-foreground` text, `--foreground` under the pointer |
-| `pill` | Switching between categories of a list | Separate pill buttons, drawn as choices ([selection look](selection-look.md)), with `--muted-foreground` text, `--foreground` under the pointer |
+| `page` | Switching the sections of a page | Tabs side by side, drawn as [selection-look::REQ-004/AC-03](selection-look.md) says |
+| `pill` | Switching between categories of a list | Separate pill buttons, drawn as choices ([looks](selection-look.md)) |
 
-A tab of either variant can show a count in its label's colour, 4px after the label. A `page` tab is
-28px tall, as tall as a `default` button, in `text-sm`, with 13px between its sides and its label and `rounded-md`
-top corners; the tabs stand 2px apart, and the panel starts directly under the rule. A `pill` tab is 22px tall, as
-tall as an `sm` button, in `text-xs` semibold, with 10px between its sides and its label and `rounded-md` corners;
-the tabs stand 4px apart, and the panel starts 8px under the row. The panel has no ground and no padding of its own.
+A tab that is not selected shows `--muted-foreground` text, `--foreground` under the pointer. A tab of either variant can
+show a count in its label's colour, in `text-xs`, 6px after the label. A `page` tab is in `text-sm`, with 13px between its
+sides and its label; the tabs stand 2px apart. A `pill` tab is 22px tall, as tall as an `sm` button, in `text-xs`, with
+10px between its sides and its label and `rounded-md` corners; the tabs stand 4px apart. The panel starts directly
+under a row of `page` tabs and 8px under a row of `pill` tabs, and has no ground and no padding of its own.
 
 - components::REQ-013/AC-01: Each variant renders as its row describes.
 - components::REQ-013/AC-02: The tab row is announced as a tab list under the label the caller passes
@@ -477,9 +477,6 @@ Applies to: every consumer. A document has at most one Toaster.
 - **A selected tab the app disables**, alone or with every other tab: it stays selected and its panel shows, also
   once the tabs are enabled again, and the tabs report no change; the selection changes only when the user picks a tab
   or the app passes a value, whether the app holds the selection or leaves it to the tabs (components::REQ-013).
-- **`page` tabs on a surface other than the page's ground**, such as inside a card: the selected tab keeps its
-  `--background` ground, which joins a panel on the page's `--background` but not one on a `--card` ground
-  (components::REQ-013).
 - **The selected segment activated again**: components::REQ-005/AC-05.
 - **A click outside an open select popup**: components::REQ-004/AC-05, components::REQ-004/AC-08.
 - **A `link` button given a size**: components::REQ-002/AC-04.
@@ -512,10 +509,10 @@ Applies to: every consumer. A document has at most one Toaster.
 - **A tinted `primary` button.** Apps need a prominent main action, drawn in the brand colour
   ([selection-look::REQ-008](selection-look.md)). Rejected: outlined buttons only.
 - **Button heights align controls that sit side by side.** Icon-only and text buttons, search boxes, text fields,
-  select triggers, segmented controls and tabs line up in toolbars, forms and rows at 28px beside a `default` button
-  (a `page` tab) or 22px beside an `sm` one (a `pill` tab). Rejected: a 32px `icon`
-  button, which stands above the 28px text buttons beside it, and fields, triggers, segmented controls and tabs of 29
-  to 35px.
+  select triggers and segmented controls line up in toolbars, forms and rows at 28px beside a `default` button, or, with
+  `pill` tabs, at 22px beside an `sm` one. A row of `page` tabs heads a section and stands on a line of its own.
+  Rejected: a 32px `icon` button, which stands above the 28px text buttons beside it, and fields, triggers and segmented
+  controls of 29 to 35px.
 - **The segmented control is a radio group.** It is one choice among mutually exclusive options that the user cannot
   empty, which is what a radio group announces and keeps. Rejected: Base UI's toggle group, on which shadcn/ui's
   `toggle-group` is built, which announces its segments as pressed toggle buttons and empties the selection when the
@@ -569,7 +566,7 @@ Applies to: every consumer. A document has at most one Toaster.
   `<select>` with no option selected both submit nothing; submitting a value that nothing on the screen shows would
   make the form disagree with the screen. Rejected: submitting the app's value.
 - **The tabs render their panels.** Each tab is linked to the panel it shows, so a screen reader announces which
-  content a tab controls, and the selected `page` tab joins its panel. Rejected: a row of tabs
+  content a tab controls. Rejected: a row of tabs
   only, the app switching the content below it, which leaves the tabs unlinked to what they switch.
 - **The selection follows the arrow keys in the tabs**, as in the segmented control: their panels show at once,
   which is when the WAI-ARIA tabs pattern recommends it. Rejected: Base UI's default, where the
@@ -611,10 +608,14 @@ Applies to: every consumer. A document has at most one Toaster.
   (AA) asks that content shown on hover can be reached by the pointer without disappearing; while open, a tooltip
   therefore takes the pointer over the area it covers. Rejected: a tooltip the pointer passes through, which
   disappears when the pointer moves onto it.
-- **The tooltip has no arrow, and neither the tooltip nor a toast moves as it appears or leaves.** The kit's floating
-  surfaces share one form, and the select popup has neither; shadcn/ui's motion classes come from `tw-animate-css`,
-  which the kit does not depend on. Rejected:
-  shadcn/ui's arrow and its fade and zoom, and an option for an arrow, for which no general need has been shown.
+- **What moves is short and says where a thing came from** (components::REQ-001/AC-04): a popup grows from its trigger,
+  a drawer comes from the side it stands on, a switch's knob slides to its other end. A tooltip appears at once, since a
+  person moving along a row of icons reads one after another. Rejected: no motion at all, under which a surface that
+  covers the page replaces it between two frames; motion as a surface leaves, during which its buttons take a second
+  press and the page behind takes none; and shadcn/ui's motion classes, which come from `tw-animate-css`, a dependency
+  the kit does not take.
+- **The tooltip has no arrow**, as no floating surface of the kit has. Rejected: shadcn/ui's arrow, and an option for
+  one, for which no general need has been shown.
 - **One warning line, passed apart from the tooltip's text.** The caller never styles a line itself, and a tooltip
   stays a short description rather than a layout of its own. Rejected: several lines, any of them markable as a
   warning.
@@ -675,17 +676,14 @@ Applies to: every consumer. A document has at most one Toaster.
   inside another one; the kit draws it, so the question always sits over a scrim and looks the same wherever the app
   renders it. Rejected: Base UI's default, under which the drawer behind the question stays undimmed when the app
   renders the dialog inside the drawer, and is dimmed when the app renders it outside.
-- **Neither the drawer nor the confirm dialog moves as it opens or closes**: both appear and disappear at once. The
-  kit's floating surfaces share one form, and the select popup does not move.
-  Rejected: shadcn/ui's slide and fade of the panel, and the fade and zoom of the dialog.
 - **The floating surfaces stand in a fixed order** (components::REQ-001/AC-06): tooltips in front, then toasts, then
   select popups, drawers and confirm dialogs, among which the one opened last is in front. A toast reports what the
   user has just done, often from inside a drawer or a dialog, and the Toaster mounts before them; a tooltip is
   short-lived and anchored to what the pointer or focus is on, so it stays readable over a toast. Rejected: one level for every surface, under which
   a toast raised from an open drawer or dialog is drawn under it; and raising only the toasts, which puts a toast over
   a tooltip.
-- **One floating shadow, `--shadow-pop`, for every floating surface.** Rejected: a shadow per kind of
-  surface, which gives the same depth several looks.
+- **One floating shadow, `--shadow-pop`, for every pane.** Rejected: a shadow per kind of surface, which gives the same
+  depth several looks.
 
 ## Out of Scope
 

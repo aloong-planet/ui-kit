@@ -5,4 +5,4 @@ export const tooltipLayerClass = "z-70"
 
 // A floating surface (components::REQ-008/AC-04, components::REQ-001/AC-03). Its text: components::REQ-001/AC-05.
 export const tooltipClass =
-  "max-w-[440px] rounded-lg bg-tooltip px-2.5 py-1.5 text-sm text-tooltip-foreground shadow-pop outline-none"
+  "max-w-[440px] rounded-xl bg-tooltip px-2.5 py-1.5 text-sm text-tooltip-foreground shadow-tooltip outline-none frost"

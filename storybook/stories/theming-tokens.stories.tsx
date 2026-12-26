@@ -7,7 +7,8 @@ import { applyTheme } from '@aloong-planet/ui/apply-theme'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
 import { computed } from './support/computed'
-import { lookValues, tokenValues } from './theming-token-values'
+import { cast } from './support/choice'
+import { looks, lookValues, modes, themes, tokenValues } from './theming-token-values'
 
 // Every general token with a colour, then its background, text and border utilities, written out in full so that
 // Tailwind finds and compiles them
@@ -23,6 +24,7 @@ const colourTokens = [
   '--primary-strong bg-primary-strong text-primary-strong border-primary-strong',
   '--muted bg-muted text-muted border-muted',
   '--muted-foreground bg-muted-foreground text-muted-foreground border-muted-foreground',
+  '--faint-foreground bg-faint-foreground text-faint-foreground border-faint-foreground',
   '--accent bg-accent text-accent border-accent',
   '--accent-foreground bg-accent-foreground text-accent-foreground border-accent-foreground',
   '--accent-strong bg-accent-strong text-accent-strong border-accent-strong',
@@ -30,14 +32,25 @@ const colourTokens = [
   '--destructive-foreground bg-destructive-foreground text-destructive-foreground border-destructive-foreground',
   '--border bg-border text-border border-border',
   '--border-strong bg-border-strong text-border-strong border-border-strong',
+  '--border-dashed bg-border-dashed text-border-dashed border-border-dashed',
   '--input bg-input text-input border-input',
   '--ring bg-ring text-ring border-ring',
+  '--line bg-line text-line border-line',
+  '--mark bg-mark text-mark border-mark',
+  '--mark-foreground bg-mark-foreground text-mark-foreground border-mark-foreground',
+  '--neutral bg-neutral text-neutral border-neutral',
+  '--neutral-foreground bg-neutral-foreground text-neutral-foreground border-neutral-foreground',
   '--success bg-success text-success border-success',
   '--success-foreground bg-success-foreground text-success-foreground border-success-foreground',
+  '--success-mark bg-success-mark text-success-mark border-success-mark',
   '--warning bg-warning text-warning border-warning',
   '--warning-foreground bg-warning-foreground text-warning-foreground border-warning-foreground',
   '--error bg-error text-error border-error',
   '--error-foreground bg-error-foreground text-error-foreground border-error-foreground',
+  '--error-mark bg-error-mark text-error-mark border-error-mark',
+  '--error-border bg-error-border text-error-border border-error-border',
+  '--weekend bg-weekend text-weekend border-weekend',
+  '--weekend-muted bg-weekend-muted text-weekend-muted border-weekend-muted',
   '--note bg-note text-note border-note',
   '--note-foreground bg-note-foreground text-note-foreground border-note-foreground',
   '--risk bg-risk text-risk border-risk',
@@ -53,28 +66,100 @@ const colourTokens = [
   '--chart-3 bg-chart-3 text-chart-3 border-chart-3',
   '--chart-4 bg-chart-4 text-chart-4 border-chart-4',
   '--chart-5 bg-chart-5 text-chart-5 border-chart-5',
+  '--control bg-control text-control border-control',
+  '--control-border bg-control-border text-control-border border-control-border',
+  '--control-hover bg-control-hover text-control-hover border-control-hover',
+  '--control-hover-border bg-control-hover-border text-control-hover-border border-control-hover-border',
+  '--control-active bg-control-active text-control-active border-control-active',
+  '--tonal-primary bg-tonal-primary text-tonal-primary border-tonal-primary',
+  '--tonal-primary-border bg-tonal-primary-border text-tonal-primary-border border-tonal-primary-border',
+  '--tonal-primary-hover bg-tonal-primary-hover text-tonal-primary-hover border-tonal-primary-hover',
+  '--tonal-primary-hover-border bg-tonal-primary-hover-border text-tonal-primary-hover-border border-tonal-primary-hover-border',
+  '--tonal-primary-foreground bg-tonal-primary-foreground text-tonal-primary-foreground border-tonal-primary-foreground',
+  '--tonal-danger bg-tonal-danger text-tonal-danger border-tonal-danger',
+  '--tonal-danger-border bg-tonal-danger-border text-tonal-danger-border border-tonal-danger-border',
+  '--tonal-danger-hover bg-tonal-danger-hover text-tonal-danger-hover border-tonal-danger-hover',
+  '--tonal-danger-hover-border bg-tonal-danger-hover-border text-tonal-danger-hover-border border-tonal-danger-hover-border',
+  '--tonal-danger-foreground bg-tonal-danger-foreground text-tonal-danger-foreground border-tonal-danger-foreground',
+  '--ghost-hover bg-ghost-hover text-ghost-hover border-ghost-hover',
+  '--item-hover bg-item-hover text-item-hover border-item-hover',
   '--choice bg-choice text-choice border-choice',
   '--choice-border bg-choice-border text-choice-border border-choice-border',
   '--choice-hover bg-choice-hover text-choice-hover border-choice-hover',
+  '--choice-hover-border bg-choice-hover-border text-choice-hover-border border-choice-hover-border',
   '--chosen bg-chosen text-chosen border-chosen',
   '--chosen-border bg-chosen-border text-chosen-border border-chosen-border',
+  '--segment-chosen bg-segment-chosen text-segment-chosen border-segment-chosen',
+  '--segment-hover bg-segment-hover text-segment-hover border-segment-hover',
+  '--tab-hover bg-tab-hover text-tab-hover border-tab-hover',
   '--trigger bg-trigger text-trigger border-trigger',
   '--trigger-border bg-trigger-border text-trigger-border border-trigger-border',
   '--trigger-hover bg-trigger-hover text-trigger-hover border-trigger-hover',
   '--trigger-hover-border bg-trigger-hover-border text-trigger-hover-border border-trigger-hover-border',
   '--trigger-open bg-trigger-open text-trigger-open border-trigger-open',
   '--trigger-open-border bg-trigger-open-border text-trigger-open-border border-trigger-open-border',
-  '--tonal-primary bg-tonal-primary text-tonal-primary border-tonal-primary',
-  '--tonal-primary-border bg-tonal-primary-border text-tonal-primary-border border-tonal-primary-border',
-  '--tonal-primary-hover bg-tonal-primary-hover text-tonal-primary-hover border-tonal-primary-hover',
-  '--tonal-primary-hover-border bg-tonal-primary-hover-border text-tonal-primary-hover-border border-tonal-primary-hover-border',
-  '--tonal-danger bg-tonal-danger text-tonal-danger border-tonal-danger',
-  '--tonal-danger-border bg-tonal-danger-border text-tonal-danger-border border-tonal-danger-border',
-  '--tonal-danger-hover bg-tonal-danger-hover text-tonal-danger-hover border-tonal-danger-hover',
-  '--tonal-danger-hover-border bg-tonal-danger-hover-border text-tonal-danger-hover-border border-tonal-danger-hover-border',
+  '--field bg-field text-field border-field',
+  '--field-border bg-field-border text-field-border border-field-border',
+  '--field-hover bg-field-hover text-field-hover border-field-hover',
+  '--field-hover-border bg-field-hover-border text-field-hover-border border-field-hover-border',
+  '--field-invalid-hover bg-field-invalid-hover text-field-invalid-hover border-field-invalid-hover',
+  '--mark-empty bg-mark-empty text-mark-empty border-mark-empty',
+  '--mark-empty-border bg-mark-empty-border text-mark-empty-border border-mark-empty-border',
+  '--track bg-track text-track border-track',
+  '--track-hover bg-track-hover text-track-hover border-track-hover',
+  '--knob bg-knob text-knob border-knob',
+  '--knob-border bg-knob-border text-knob-border border-knob-border',
+  '--chip bg-chip text-chip border-chip',
+  '--option-selected bg-option-selected text-option-selected border-option-selected',
+  '--option-selected-border bg-option-selected-border text-option-selected-border border-option-selected-border',
+  '--option-selected-foreground bg-option-selected-foreground text-option-selected-foreground border-option-selected-foreground',
+  '--option-selected-hover bg-option-selected-hover text-option-selected-hover border-option-selected-hover',
+  '--selected-day-border bg-selected-day-border text-selected-day-border border-selected-day-border',
+  '--selected-day-foreground bg-selected-day-foreground text-selected-day-foreground border-selected-day-foreground',
+  '--sidebar-current bg-sidebar-current text-sidebar-current border-sidebar-current',
+  '--sidebar-current-border bg-sidebar-current-border text-sidebar-current-border border-sidebar-current-border',
+  '--sidebar-current-foreground bg-sidebar-current-foreground text-sidebar-current-foreground border-sidebar-current-foreground',
+  '--badge bg-badge text-badge border-badge',
+  '--badge-outline bg-badge-outline text-badge-outline border-badge-outline',
+  '--notice bg-notice text-notice border-notice',
+  '--table-head bg-table-head text-table-head border-table-head',
+  '--table-divider bg-table-divider text-table-divider border-table-divider',
+  '--row-hover bg-row-hover text-row-hover border-row-hover',
+  '--sorted bg-sorted text-sorted border-sorted',
 ].map((entry) => {
   const [token, bg, text, border] = entry.split(' ')
   return { token, bg, text, border }
+})
+
+// Every general token with a shadow, then its utility
+const shadowTokens = [
+  '--shadow-pop shadow-pop',
+  '--shadow-card shadow-card',
+  '--shadow-control shadow-control',
+  '--shadow-tonal-primary shadow-tonal-primary',
+  '--shadow-tonal-primary-hover shadow-tonal-primary-hover',
+  '--shadow-tonal-danger shadow-tonal-danger',
+  '--shadow-tonal-danger-hover shadow-tonal-danger-hover',
+  '--shadow-choice shadow-choice',
+  '--shadow-chosen shadow-chosen',
+  '--shadow-trigger shadow-trigger',
+  '--shadow-trigger-open shadow-trigger-open',
+  '--shadow-field shadow-field',
+  '--shadow-field-focus shadow-field-focus',
+  '--shadow-field-invalid shadow-field-invalid',
+  '--shadow-mark shadow-mark',
+  '--shadow-track shadow-track',
+  '--shadow-knob shadow-knob',
+  '--shadow-knob-hover shadow-knob-hover',
+  '--shadow-chip shadow-chip',
+  '--shadow-option-selected shadow-option-selected',
+  '--shadow-selected-day shadow-selected-day',
+  '--shadow-sidebar-current shadow-sidebar-current',
+  '--shadow-tooltip shadow-tooltip',
+  '--shadow-focus shadow-focus',
+].map((entry) => {
+  const [token, shadow] = entry.split(' ')
+  return { token, shadow }
 })
 
 const meta = {
@@ -114,10 +199,11 @@ function utilityMismatches(canvas: HTMLElement): string[] {
       if (actual !== expected) mismatches.push(`${state}: ${name}-${token.slice(2)} is ${actual}, not ${expected}`)
     }
   }
-  // Tailwind's shadow utilities put empty ring and inset layers before the shadow itself
-  const shadow = getComputedStyle(utility(canvas, '--shadow-pop shadow')).boxShadow
-  if (!shadow.endsWith(`, ${computed('box-shadow', 'var(--shadow-pop)')}`))
-    mismatches.push(`${state}: shadow-pop is ${shadow}`)
+  for (const { token } of shadowTokens) {
+    const actual = cast(getComputedStyle(utility(canvas, `${token} shadow`)).boxShadow)
+    const expected = cast(computed('box-shadow', `var(${token})`))
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) mismatches.push(`${state}: ${token.slice(2)} is ${actual.join(', ')}, not ${expected.join(', ')}`)
+  }
   return mismatches
 }
 
@@ -134,16 +220,18 @@ export const Tokens: Story = {
           <code className="text-sm">{token}</code>
         </li>
       ))}
-      <li className="flex items-center gap-3">
-        <span data-utility="--shadow-pop shadow" className="size-8 shrink-0 rounded-md bg-popover shadow-pop" />
-        <code className="text-sm">--shadow-pop</code>
-      </li>
+      {shadowTokens.map(({ token, shadow }) => (
+        <li key={token} className="flex items-center gap-3">
+          <span data-utility={`${token} shadow`} className={`size-8 shrink-0 rounded-md bg-popover ${shadow}`} />
+          <code className="text-sm">{token}</code>
+        </li>
+      ))}
     </ul>
   ),
   // The utilities in the toolbar's state. The sheet is what the owner switches with the toolbar, so checking it leaves
   // the root as the toolbar set it; the other state is checked by `UtilitiesFollowTheRoot`.
   play: async ({ canvasElement, globals }) => {
-    await expect(colourTokens).toHaveLength(60)
+    await expect([colourTokens.length, shadowTokens.length]).toEqual([113, 24])
     await expect(utilityMismatches(canvasElement)).toEqual([])
     await expect(root.getAttribute('data-theme')).toBe(globals.theme)
   },
@@ -159,75 +247,70 @@ export const UtilitiesFollowTheRoot: Story = {
   },
 }
 
-// The states of the root contract (theming::REQ-003) and the values each must give
+// The states of the root contract (theming::REQ-003): each theme and light/dark in each look, a root without
+// `data-theme`, and one without `data-look`; and the values each must give
 const states = [
-  { name: 'no data-theme', values: tokenValues['purple-light'], write: () => root.removeAttribute('data-theme') },
-  { name: 'purple light', values: tokenValues['purple-light'], write: () => applyTheme('purple', 'light') },
-  { name: 'purple dark', values: tokenValues['purple-dark'], write: () => applyTheme('purple', 'dark') },
-  { name: 'blue light', values: tokenValues['blue-light'], write: () => applyTheme('blue', 'light') },
-  { name: 'blue dark', values: tokenValues['blue-dark'], write: () => applyTheme('blue', 'dark') },
-  { name: 'amber light', values: tokenValues['amber-light'], write: () => applyTheme('amber', 'light') },
-  { name: 'amber dark', values: tokenValues['amber-dark'], write: () => applyTheme('amber', 'dark') },
-]
-
-// theming::REQ-001, theming::REQ-003/AC-01 and theming::REQ-003/AC-02: every token read in each state of the root
-// against the literal values
-export const ValuesInEveryThemeAndLightDark: Story = {
-  tags: ['!dev'],
-  render: () => <div />,
-  play: async () => {
-    const mismatches: string[] = []
-    for (const { name, values, write } of states) {
-      applyTheme('purple', 'light')
-      write()
-      for (const [token, value] of Object.entries(values)) {
-        const actual = computed(propertyOf(token), `var(${token})`)
-        const expected = computed(propertyOf(token), value)
-        if (actual !== expected) mismatches.push(`${name}: ${token} is ${actual}, not ${expected}`)
-      }
-    }
-    await expect(Object.keys(tokenValues['purple-light'])).toHaveLength(42)
-    await expect(mismatches).toEqual([])
-  },
-}
-
-// The states of the root contract with a look, each theme and light/dark in each look, and a root without `data-look`
-const lookStates = [
-  ...(['purple', 'blue', 'amber'] as const).flatMap((theme) =>
-    (['light', 'dark'] as const).flatMap((mode) =>
-      (['lifted', 'glass'] as const).map((look) => ({
+  ...themes.flatMap((theme) =>
+    modes.flatMap((mode) =>
+      looks.map((look) => ({
         name: `${theme} ${mode} ${look}`,
-        values: lookValues(tokenValues[`${theme}-${mode}`], look, mode === 'dark'),
+        values: tokenValues(theme, mode, look),
+        looks: lookValues(theme, mode, look),
         write: () => applyTheme(theme, mode, look),
       })),
     ),
   ),
   {
-    name: 'purple light, no data-look',
-    values: lookValues(tokenValues['purple-light'], 'lifted', false),
+    name: 'no data-theme',
+    values: tokenValues('purple', 'light', 'glass'),
+    looks: lookValues('purple', 'light', 'glass'),
     write: () => {
-      applyTheme('purple', 'light', 'glass')
+      applyTheme('blue', 'light', 'glass')
+      root.removeAttribute('data-theme')
+    },
+  },
+  {
+    name: 'no data-look',
+    values: tokenValues('purple', 'light', 'glass'),
+    looks: lookValues('purple', 'light', 'glass'),
+    write: () => {
+      applyTheme('purple', 'light', 'lifted')
       root.removeAttribute('data-look')
     },
   },
 ]
 
-// theming::REQ-003/AC-04 and theming::REQ-004/AC-01: every look token read in each state of `lookStates`
+// Reads the tokens `valuesOf` gives in each state of the root against their literal values
+function valueMismatches(valuesOf: (state: (typeof states)[number]) => Record<string, string>): string[] {
+  const mismatches: string[] = []
+  for (const state of states) {
+    state.write()
+    for (const [token, value] of Object.entries(valuesOf(state))) {
+      const actual = computed(propertyOf(token), `var(${token})`)
+      const expected = computed(propertyOf(token), value)
+      if (actual !== expected) mismatches.push(`${state.name}: ${token} is ${actual}, not ${expected}`)
+    }
+  }
+  return mismatches
+}
+
+// theming::REQ-001, theming::REQ-003/AC-01 and theming::REQ-003/AC-02: every token but the look tokens
+export const ValuesInEveryThemeAndLightDark: Story = {
+  tags: ['!dev'],
+  render: () => <div />,
+  play: async () => {
+    await expect(Object.keys(states[0].values)).toHaveLength(54)
+    await expect(valueMismatches(({ values }) => values)).toEqual([])
+  },
+}
+
+// theming::REQ-003/AC-04 and theming::REQ-004/AC-01: every look token
 export const LookValuesInEveryThemeLightDarkAndLook: Story = {
   tags: ['!dev'],
   render: () => <div />,
   play: async () => {
-    const mismatches: string[] = []
-    for (const { name, values, write } of lookStates) {
-      write()
-      for (const [token, value] of Object.entries(values)) {
-        const actual = computed(propertyOf(token), `var(${token})`)
-        const expected = computed(propertyOf(token), value)
-        if (actual !== expected) mismatches.push(`${name}: ${token} is ${actual}, not ${expected}`)
-      }
-    }
-    await expect(Object.keys(lookStates[0].values)).toHaveLength(27)
-    await expect(mismatches).toEqual([])
+    await expect(Object.keys(states[0].looks)).toHaveLength(83)
+    await expect(valueMismatches(({ looks }) => looks)).toEqual([])
   },
 }
 
@@ -238,7 +321,6 @@ export const PageFollowsTheTheme: Story = {
   play: async () => {
     const mismatches: string[] = []
     for (const { name, write } of states) {
-      applyTheme('purple', 'light')
       write()
       const page = getComputedStyle(document.body)
       const background = computed('color', 'var(--background)')
@@ -246,7 +328,7 @@ export const PageFollowsTheTheme: Story = {
       if (page.backgroundColor !== background) mismatches.push(`${name}: background ${page.backgroundColor}`)
       if (page.color !== text) mismatches.push(`${name}: text ${page.color}`)
     }
-    await expect(new Set(states.map(({ values }) => values['--background'])).size).toBe(6)
+    await expect(new Set(states.map(({ values }) => values['--background'])).size).toBe(12)
     await expect(mismatches).toEqual([])
   },
 }
@@ -274,7 +356,7 @@ export const RecoloursWithNoTransition: Story = {
   tags: ['!dev'],
   play: async ({ canvasElement }) => {
     const elements = [root, document.body, ...canvasElement.querySelectorAll('*')]
-    await expect(elements.length).toBeGreaterThan(36 * 4)
+    await expect(elements.length).toBeGreaterThan(colourTokens.length * 4)
     const transitions = elements.flatMap((element) =>
       colourTransitions(element).map((property) => `${element.tagName.toLowerCase()} ${property}`),
     )

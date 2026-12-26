@@ -42,8 +42,9 @@ message under it.
 ### native-select::REQ-002 Look
 
 - native-select::REQ-002/AC-01: The field is drawn as [text-field::REQ-003/AC-01 to AC-03](text-field.md) draw a text
-  field's box, focus and invalid state, showing the selected option's label, with a 14px chevron in `--muted-foreground`
-  9px from its trailing edge; the label stops 28px from that edge and is cut with an ellipsis when it does not fit.
+  field's box, focus and invalid state, but for what [selection-look::REQ-010/AC-04](selection-look.md) says, showing the
+  selected option's label, with a 14px chevron in `--faint-foreground` 9px from its trailing edge; the label stops 28px
+  from that edge and is cut with an ellipsis when it does not fit.
 - native-select::REQ-002/AC-02: The label and the message are drawn as text-field::REQ-003/AC-04 draws them.
 - native-select::REQ-002/AC-03: The list or picker that opens is the system's own, in the system's look.
 

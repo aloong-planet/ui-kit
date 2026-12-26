@@ -12,9 +12,9 @@ export type BreadcrumbProps = Omit<ComponentProps<"nav">, "children" | "aria-lab
 const listClass = "flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-muted-foreground"
 const currentClass = "min-w-0 max-w-full wrap-anywhere text-foreground"
 const currentPage = "page"
-const separatorClass = "size-3.5 shrink-0"
+const separatorClass = "size-3 shrink-0 text-faint-foreground"
 const itemClass = "inline-flex min-w-0 max-w-full items-center gap-1.5"
-const linkClass = cn("min-w-0 rounded-sm wrap-anywhere outline-none hover:text-foreground", focusVisibleClass)
+const linkClass = cn("min-w-0 rounded-xs wrap-anywhere outline-none hover:text-foreground", focusVisibleClass)
 
 function Breadcrumb({ ancestors, current, className, ...props }: BreadcrumbProps) {
   return (

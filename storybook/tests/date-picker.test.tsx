@@ -15,7 +15,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-date-picker.stories'
-import { boxLook, cast, inEachLook, triggerIn } from '../stories/support/choice'
+import { boxLook, cast, dropdownIn, inEachLook, triggerIn } from '../stories/support/choice'
 import { computed } from '../stories/support/computed'
 import { calendar, days, isOpen, monthButton, shownMonth } from '../stories/support/date-picker'
 import { frames } from '../stories/support/frames'
@@ -612,9 +612,9 @@ test('a dropdown is drawn as a trigger at rest and under the pointer, and keeps 
   await userEvent.click(year)
   const listOpen = { open: year.matches(':open'), looks: inEachLook(() => boxLook(year)) }
   expect({ atRest, hovered, listOpen }).toEqual({
-    atRest: inEachLook(() => triggerIn('rest')),
-    hovered: inEachLook(() => triggerIn('hover')),
-    listOpen: { open: true, looks: inEachLook(() => triggerIn('hover')) },
+    atRest: inEachLook(() => dropdownIn('rest', surface)),
+    hovered: inEachLook(() => dropdownIn('hover', surface)),
+    listOpen: { open: true, looks: inEachLook(() => dropdownIn('hover', surface)) },
   })
 })
 
@@ -773,7 +773,7 @@ test('a popup wider than the window is as wide as it, with the buttons on a seco
     edges: [box.left, box.right],
     rows: new Set(dropdowns.map((dropdown) => dropdown.bottom)).size,
     secondLine: buttons.map((button) => rect(button).top - dropdowns[0].bottom),
-    fromEnd: box.right - 11 - rect(buttons[2]).right,
+    fromEnd: box.right - 12 - rect(buttons[2]).right,
     scrollX: window.scrollX,
   }).toEqual({
     edges: [0, document.documentElement.clientWidth],
@@ -795,6 +795,7 @@ test('a day under the pointer shows the wash, the selected day keeps its fill, t
       const style = getComputedStyle(element)
       return [style.backgroundColor, style.color, style.fontWeight]
     }
+    const deep = (element: HTMLElement) => [getComputedStyle(element).backgroundImage, getComputedStyle(element).borderTopColor]
     const selected = ownDay(surface, 1)
     const current = ownDay(surface, 16)
     const plain = ownDay(surface, 28)
@@ -802,18 +803,24 @@ test('a day under the pointer shows the wash, the selected day keeps its fill, t
     await userEvent.hover(plain)
     const hovered = look(plain)
     await userEvent.hover(selected)
-    const fill = computed('color', 'var(--primary)')
     const transparent = computed('color', 'transparent')
     // selection-look::REQ-006 on the selected day, in either look
     const selectedShadow = inEachLook(() => cast(getComputedStyle(selected).boxShadow))
     expect(selectedShadow).toEqual(inEachLook(() => cast(computed('box-shadow', 'var(--shadow-selected-day)'))))
+    // The selected day's ground under the pointer, from its top to its foot (selection-look::REQ-006/AC-01): the tests run
+    // in purple dark (vite.config.ts), whose Tint is #a07de1 (selection-look::REQ-012)
+    const tint = (share: number) => `color-mix(in srgb, #a07de1 ${share}%, transparent)`
+    expect(deep(selected)).toEqual([
+      computed('background-image', `linear-gradient(${tint(64)}, ${tint(46)})`),
+      computed('color', 'var(--selected-day-border)'),
+    ])
     expect({ atRest, hovered, selected: look(selected) }).toEqual({
       atRest: {
-        current: [transparent, computed('color', 'var(--primary)'), '600'],
+        current: [transparent, computed('color', 'var(--primary-strong)'), '600'],
         plain: [transparent, computed('color', 'var(--foreground)'), '400'],
       },
-      hovered: [computed('color', 'var(--accent)'), computed('color', 'var(--foreground)'), '400'],
-      selected: [fill, computed('color', 'var(--primary-foreground)'), '600'],
+      hovered: [computed('color', 'var(--item-hover)'), computed('color', 'var(--foreground)'), '400'],
+      selected: [transparent, computed('color', 'var(--selected-day-foreground)'), '600'],
     })
   } finally {
     vi.useRealTimers()
@@ -832,7 +839,7 @@ test('in a week from Sunday, the weekend columns\' names and weekend days are in
     const surface = await open(mount(<DatePicker {...base} weekStartsOn={0} defaultValue={new Date(2026, 11, 1)} />))
     const look = (element: HTMLElement) => [getComputedStyle(element).color, getComputedStyle(element).fontWeight]
     const weekend = computed('color', 'var(--weekend)')
-    const muted = computed('color', 'var(--muted-foreground)')
+    const muted = computed('color', 'var(--muted-foreground)', surface)
     expect({
       names: [...surface.querySelectorAll<HTMLElement>('th')].map((cell) => [cell.textContent, getComputedStyle(cell).color]),
       current: look(ownDay(surface, 19)),

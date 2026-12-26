@@ -9,9 +9,9 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import '../.storybook/preview'
 import { countries } from '../stories/components-native-select.stories'
-import { colour, computed, radius } from '../stories/support/computed'
+import { colour, computed, radius, still } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
-import { focusFrom, focusGlow, shownGlow } from './support/focus'
+import { fieldFocus, focusFrom, shownFieldFocus } from './support/focus'
 import { submitted } from './support/form'
 import { mount, rerender, unmount } from './support/mount'
 
@@ -59,7 +59,8 @@ test('the options show in their groups under the headings, and a disabled option
   const flat = fieldOf(mount(<NativeSelect label="Country" options={options} defaultValue="ie" onValueChange={(value) => { changes.push(value) }} />))
   expect({ groups: flat.querySelectorAll('optgroup').length, options: [...flat.options].map((option) => [option.textContent, option.disabled]) })
     .toEqual({ groups: 0, options: [['Ireland', false], ['Iceland', true], ['New Zealand', false]] })
-  await userEvent.selectOptions(flat, 'is').catch(() => undefined)
+  // Playwright waits for the option to be enabled, which it never is
+  await userEvent.selectOptions(flat, 'is', { timeout: 500 }).catch(() => undefined)
   expect({ changes, shown: shown(flat) }).toEqual({ changes: [], shown: 'Ireland' })
 })
 
@@ -233,8 +234,9 @@ test.each([
   expect(parts.map((part) => (part as HTMLElement).getBoundingClientRect().width)).toEqual([width, width, width, width])
 })
 
-// native-select::REQ-002/AC-01 in each theme, in light and dark: the text field's box, the selected option's label in
-// the text field's weight, the chevron 14px in --muted-foreground 9px from the trailing edge, the label stopping 28px
+// native-select::REQ-002/AC-01 in each theme, in light and dark: the text field's box, which
+// the glass look draws as a trigger (selection-look::REQ-010/AC-04), the selected option's label in
+// the text field's weight, the chevron 14px in --faint-foreground 9px from the trailing edge, the label stopping 28px
 // from that edge and cut with an ellipsis
 test('the field is drawn as a text field\'s box with the chevron at its end, in every theme in light and dark', () => {
   const view = (theme: 'purple' | 'blue' | 'amber', mode: 'light' | 'dark') => <ThemeProvider theme={theme} mode={mode}>
@@ -258,42 +260,36 @@ test('the field is drawn as a text field\'s box with the chevron at its end, in 
         chevron: [icon.width, icon.height, getComputedStyle(chevron).color, box.right - icon.right, Math.round(icon.top + icon.height / 2 - (box.top + box.height / 2))],
       }).toEqual({
         theme, mode,
-        box: [200, 28, radius('--radius-md'), colour('--card'), '1px', 'solid', colour('--input')],
+        box: [200, 28, radius('--radius-sm'), colour('--trigger'), '1px', 'solid', colour('--trigger-border')],
         text: ['12.5px', '400', colour('--foreground'), 'none', 'ellipsis', 'nowrap'],
         textEnd: 28,
-        chevron: [14, 14, colour('--muted-foreground'), 9, 0],
+        chevron: [14, 14, colour('--faint-foreground'), 9, 0],
       })
     }
   }
 })
 
-// native-select::REQ-002/AC-01 by text-field::REQ-003/AC-02 and selection-look::REQ-007: focus from the keyboard or the
-// pointer turns the border --ring, with no outline, and the glow in the glass look
+// native-select::REQ-002/AC-01 by text-field::REQ-003/AC-02, selection-look::REQ-007 and selection-look::REQ-010/AC-04:
+// focus from the keyboard or the pointer turns the border --ring, with no outline, and in the glass look adds the glow to
+// an open trigger's light
 test.each(['keyboard', 'pointer'] as const)('focus from the %s turns the border --ring, with no outline', async (from) => {
   const select = fieldOf(mount(<NativeSelect {...country} defaultValue="ie" />))
   await focusFrom[from](select)
   await userEvent.keyboard('{Escape}')
   expect(document.activeElement).toBe(select)
-  const style = getComputedStyle(select)
-  expect({ border: style.borderTopColor, outline: style.outlineStyle, shadow: castShadows(style.boxShadow), glow: focusGlow(select) })
-    .toEqual({ border: colour('--ring'), outline: 'none', shadow: [], glow: shownGlow })
+  const shown = shownFieldFocus('valid')
+  expect(fieldFocus(select)).toEqual({ ...shown, shadow: [...castShadows(computed('box-shadow', 'var(--shadow-trigger-open)')), ...shown.shadow] })
 })
 
-// native-select::REQ-002/AC-01 by text-field::REQ-003/AC-03: an invalid field's border stays and thickens inside the box
-test.each(['keyboard', 'pointer'] as const)('focus from the %s thickens an invalid field\'s error border inside the box', async (from) => {
+// native-select::REQ-002/AC-01 by text-field::REQ-003/AC-03: an invalid field's border stays, with the error's glow around
+// the box
+test.each(['keyboard', 'pointer'] as const)('focus from the %s puts the error\'s glow around an invalid field, which keeps its error border', async (from) => {
   const select = fieldOf(mount(<NativeSelect {...country} defaultValue="is" error="We do not ship to Iceland yet." />))
   const before = select.getBoundingClientRect().toJSON() as DOMRect
   await focusFrom[from](select)
   await userEvent.keyboard('{Escape}')
   expect(document.activeElement).toBe(select)
-  const style = getComputedStyle(select)
-  expect({ border: [style.borderTopWidth, style.borderTopColor], shadow: castShadows(style.boxShadow), box: select.getBoundingClientRect().toJSON() as DOMRect, glow: focusGlow(select) })
-    .toEqual({
-      border: ['1px', colour('--error-foreground')],
-      shadow: [computed('box-shadow', 'inset 0 0 0 1px var(--error-foreground)')],
-      box: before,
-      glow: shownGlow,
-    })
+  expect({ ...fieldFocus(select), box: select.getBoundingClientRect().toJSON() as DOMRect }).toEqual({ ...shownFieldFocus('invalid'), box: before })
 })
 
 // native-select::REQ-002/AC-02: the label and the message drawn as the text field draws them
@@ -319,12 +315,12 @@ test('the label and the message look as a text field\'s', () => {
   })
 })
 
-// components::REQ-001/AC-04: no change of colour or shadow is animated
-test('nothing in the field animates a change of colour or shadow', () => {
+// components::REQ-001/AC-04: with the system asking for reduced motion no change of colour or shadow is animated
+test('nothing in the field animates a change of colour or shadow under reduced motion', () => {
   const canvas = mount(<NativeSelect {...country} defaultValue="is" error="We do not ship to Iceland yet." />)
   const elements = [...canvas.querySelectorAll<HTMLElement>('*')]
   expect(elements.length).toBeGreaterThan(0)
-  expect(elements.filter((element) => getComputedStyle(element).transitionDuration.split(',').some((duration) => parseFloat(duration) > 0))).toEqual([])
+  expect(elements.filter((element) => !still(element))).toEqual([])
 })
 
 // The native-select boundary "A value none of the options holds" by components::REQ-016/AC-01, AC-02 and AC-04: the value

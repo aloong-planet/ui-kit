@@ -17,9 +17,10 @@ const typeSteps = [
   { utility: 'text-xs', use: 'Small text, such as badges, counts and field messages' },
   { utility: 'text-sm', use: 'Most controls, such as buttons, fields, selects and tabs' },
   { utility: 'text-base', use: 'Body text' },
-  { utility: 'text-lg', use: 'Titles, such as a drawer\'s or a dialog\'s, and large buttons' },
+  { utility: 'text-md', use: 'Titles, such as a card\'s or a dialog\'s' },
+  { utility: 'text-lg', use: 'Large buttons' },
 ]
-const radiusSteps = ['rounded-sm', 'rounded-md', 'rounded-lg', 'rounded-xl']
+const radiusSteps = ['rounded-xs', 'rounded-sm', 'rounded-md', 'rounded-lg', 'rounded-xl', 'rounded-2xl', 'rounded-3xl']
 
 const sample = 'The quick brown fox 敏捷的狐狸 0123456789'
 
@@ -68,13 +69,22 @@ export const Scale: Story = {
       return getComputedStyle(element)
     }
     const body = getComputedStyle(document.body)
-    await expect(body.fontFamily).toBe('-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif')
+    // Chromium writes `BlinkMacSystemFont` back as `system-ui`
+    await expect(body.fontFamily).toBe('-apple-system, "system-ui", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif')
     await expect(body.fontSize).toBe('13px')
     await expect(step('font-mono').fontFamily).toBe('ui-monospace, Menlo, monospace')
-    const sizes = { 'text-xs': '11px', 'text-sm': '12.5px', 'text-base': '13px', 'text-lg': '15px' }
+    const sizes = { 'text-xs': '11px', 'text-sm': '12.5px', 'text-base': '13px', 'text-md': '14px', 'text-lg': '15px' }
     for (const [name, size] of Object.entries(sizes))
       await expect({ name, size: step(name).fontSize }).toEqual({ name, size })
-    const radii = { 'rounded-sm': '5.25px', 'rounded-md': '7px', 'rounded-lg': '8.75px', 'rounded-xl': '12.25px' }
+    const radii = {
+      'rounded-xs': '5px',
+      'rounded-sm': '9px',
+      'rounded-md': '11px',
+      'rounded-lg': '12px',
+      'rounded-xl': '14px',
+      'rounded-2xl': '16px',
+      'rounded-3xl': '18px',
+    }
     for (const [name, radius] of Object.entries(radii))
       await expect({ name, radius: step(name).borderTopLeftRadius }).toEqual({ name, radius })
   },

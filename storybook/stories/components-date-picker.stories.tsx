@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, fn, userEvent, within } from 'storybook/test'
 import { computed } from './support/computed'
-import { castShadows, positionerAncestorsWith } from './support/floating'
+import { paneIn, paneLook, positionerAncestorsWith } from './support/floating'
 import { calendar, days, monthButton } from './support/date-picker'
 
 const meta = {
@@ -75,7 +75,7 @@ export const Default: StoryObj<{ onValueChange: (day: Date) => void; onClick: ()
     }
     await expect({ ...look(trigger), width: trigger.getBoundingClientRect().width }).toEqual({ ...look(select), width: 192 })
     await expect(look(trigger)).toEqual(
-      expect.objectContaining({ height: 28, ground: computed('color', 'var(--trigger)'), radius: '7px' }),
+      expect.objectContaining({ height: 28, ground: computed('color', 'var(--trigger)'), radius: '9px' }),
     )
   },
 }
@@ -99,19 +99,15 @@ export const Open: Story = {
     await expect({
       top: box.top - anchor.bottom,
       left: box.left - anchor.left,
-      ground: style.backgroundColor,
-      border: [style.borderTopWidth, style.borderTopColor],
-      shadow: castShadows(style.boxShadow),
+      look: paneLook(surface, 'popup'),
       radius: style.borderTopLeftRadius,
       padding: style.padding,
     }).toEqual({
       top: 6,
       left: 0,
-      ground: computed('color', 'var(--popover)'),
-      border: ['1px', computed('color', 'var(--border-strong)')],
-      shadow: [computed('box-shadow', 'var(--shadow-pop)')],
-      radius: '8.75px',
-      padding: '10px',
+      look: paneIn('popup'),
+      radius: '16px',
+      padding: '12px',
     })
     const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
     await expect({ hitsPopup: hit ? surface.contains(hit) : false, clippingAncestors: positionerAncestorsWith(surface) }).toEqual({
@@ -177,7 +173,7 @@ export const Open: Story = {
         [28, 28],
       ],
       buttonGround: computed('color', 'transparent'),
-      dropdowns: Array(2).fill([28, computed('color', 'var(--trigger)'), computed('color', 'var(--trigger-border)'), '12.5px']),
+      dropdowns: Array(2).fill([28, computed('color', 'var(--trigger)', surface), computed('color', 'var(--trigger-border)', surface), '12.5px']),
       dropdownInsets: Array(2).fill(['8px', 8]),
       todayPadding: ['8px', '8px'],
       todayAgainst: [0, 0],
@@ -197,7 +193,7 @@ export const Open: Story = {
       radius: getComputedStyle(all[0]).borderTopLeftRadius,
       across: rects[1].left - rects[0].right,
       down: rects[7].top - rects[0].bottom,
-      // 10px of padding inside the 1px border, from the caption row's ends and under the last row of days; the grid
+      // 12px of padding, from the caption row's ends and under the last row of days; the grid
       // centred, to a fraction of a pixel where the popup's width, set by the today button's text, is not whole
       captionInset: [caption.left - box.left, box.right - caption.right],
       underLastRow: box.bottom - rects[41].bottom,
@@ -206,18 +202,18 @@ export const Open: Story = {
       own: getComputedStyle(all[1]).color,
     }).toEqual({
       weekdays: 7,
-      weekdayText: ['11px', computed('color', 'var(--muted-foreground)')],
+      weekdayText: ['11px', computed('color', 'var(--muted-foreground)', surface)],
       captionGap: 8,
       days: 42,
       size: [28, 28],
-      radius: '7px',
+      radius: '14px',
       across: 4,
       down: 4,
-      captionInset: [11, 11],
-      underLastRow: 11,
+      captionInset: [12, 12],
+      underLastRow: 12,
       centred: true,
       // December 2026 starts on a Tuesday, so its first row opens with Monday 30 November
-      outside: computed('color', 'var(--muted-foreground)'),
+      outside: computed('color', 'var(--muted-foreground)', surface),
       own: computed('color', 'var(--foreground)'),
     })
   },

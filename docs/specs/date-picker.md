@@ -115,20 +115,21 @@ the current day. A press on a day chooses it, tells the app, and closes the popu
 
 ### date-picker::REQ-006 Look
 
-- date-picker::REQ-006/AC-01: The popup has `rounded-lg` corners and 10px of padding; the caption row stands 8px above
+- date-picker::REQ-006/AC-01: The popup has `rounded-2xl` corners and 12px of padding; the caption row stands 8px above
   the weekday row.
 - date-picker::REQ-006/AC-02: The previous- and next-month buttons are `ghost` `icon` buttons
   ([components::REQ-002](components.md)) holding a left and a right chevron.
 - date-picker::REQ-006/AC-03: Each dropdown shows its value and a 14px chevron in the look and height of the select's
-  trigger ([components::REQ-004/AC-01](components.md), [components::REQ-004/AC-06](components.md)), with 8px of
-  padding before its value and its chevron 8px in from the dropdown's end.
+  trigger ([components::REQ-004/AC-01](components.md), [components::REQ-004/AC-06](components.md)), its value in semibold,
+  with 8px of padding before it and its chevron 8px in from the dropdown's end.
 - date-picker::REQ-006/AC-04: The weekday names are `text-xs` in `--muted-foreground`, each centred over its column.
-- date-picker::REQ-006/AC-05: A day is a 28 × 28px button with `rounded-md` corners and its number centred in
+- date-picker::REQ-006/AC-05: A day is a 28 × 28px button with `rounded-xl` corners and its number centred in
   `text-sm`; the days stand 4px apart in both directions. The month's own days are in `--foreground`, the days from
   the months before and after in `--muted-foreground`.
-- date-picker::REQ-006/AC-06: A day under the pointer shows the wash. The selected day has a `--primary` ground and
-  `--primary-foreground` text in a heavier weight, under the pointer as well. The current day, when not selected, has
-  its number in `--primary` in a heavier weight.
+- date-picker::REQ-006/AC-06: A day under the pointer has the ground [selection-look::REQ-011](selection-look.md) gives
+  it, and a day from the months before and after then has the colour of the month's own. The selected day is drawn as
+  selection-look::REQ-006 says, its number in semibold, under the pointer as well. The current day, when not selected,
+  has its number in `--primary-strong` in semibold.
 - date-picker::REQ-006/AC-07: Keyboard focus on a day, a button or a dropdown shows the outline of
   [components::REQ-001/AC-01](components.md).
 - date-picker::REQ-006/AC-08: Where the caption row is wider than the grid of days, the popup is as wide as the
@@ -139,7 +140,7 @@ the current day. A press on a day chooses it, tells the app, and closes the popu
   date-picker::REQ-005/AC-05 puts them, and the numbers of the month's own Saturdays and Sundays are in `--weekend`,
   and the numbers of the Saturdays and Sundays of the months before and after in `--weekend-muted`, in the regular
   weight, in place of the colours of date-picker::REQ-006/AC-04 and AC-05. The current day on a Saturday or Sunday has
-  its number in `--weekend` in the heavier weight, in place of the current day's `--primary` of
+  its number in `--weekend` in the heavier weight, in place of the current day's `--primary-strong` of
   date-picker::REQ-006/AC-06; a selected Saturday or Sunday takes the selected day's look of
   date-picker::REQ-006/AC-06.
 
@@ -234,15 +235,13 @@ rejected (this repository keeps decisions in its specs; see `AGENTS.md`).
   `--weekend` and `--weekend-muted` ([theming](theming.md)), rather than `--error-foreground`, whose red means an
   error. Rejected: the theme colour, which marks the current day; muted weekends, as iOS's calendar has, which would
   read as days of the months before and after; and a wash over the weekend columns, as macOS's calendar has, which
-  would hide the wash under the pointer.
+  would hide the ground a day takes under the pointer.
 - **Six rows of days in every month** (date-picker::REQ-002/AC-04). The popup keeps its height as the months change, so
   a popup opened above its trigger does not move away from it. Rejected: as many rows as the month needs.
 - **The selected day is filled, the current day only coloured** (date-picker::REQ-006/AC-06). The fill reads as the
-  choice and stays apart from the wash under the pointer; the current day must be found without looking chosen.
+  choice and stays apart from a day under the pointer; the current day must be found without looking chosen.
   shadcn/ui's `calendar` fills the selected day the same way. Rejected: shadcn/ui's muted ground for the current day,
   which reads as a hovered day.
-- **No colour changes with a transition and nothing moves as the popup opens or closes**, as for the select's popup
-  ([components::REQ-001/AC-04](components.md)). Rejected: shadcn/ui's fade and zoom on the popover.
 
 ## Out of Scope
 
