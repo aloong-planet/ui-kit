@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect } from 'storybook/test'
 import { cast } from './support/choice'
-import { computed } from './support/computed'
+import { computed, fontSans } from './support/computed'
 
 const meta = {
   title: 'Components/Text field',
@@ -29,8 +29,6 @@ function parts(canvasElement: HTMLElement) {
   return { input, label, message: canvasElement.querySelector('p') }
 }
 
-// As Chromium writes the stack back: it gives `BlinkMacSystemFont` as `system-ui`
-const sans = '-apple-system, "system-ui", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif'
 const mono = 'ui-monospace, Menlo, monospace'
 
 export const Empty: Story = {
@@ -61,7 +59,7 @@ export const Empty: Story = {
       height: 28,
       ground: computed('color', 'var(--field)'),
       border: ['1px', computed('color', 'var(--field-border)')],
-      text: ['12.5px', computed('color', 'var(--foreground)'), sans],
+      text: ['12.5px', computed('color', 'var(--foreground)'), fontSans()],
       radius: '9px',
       sides: ['10px', '10px'],
       placeholder: computed('color', 'var(--muted-foreground)'),
@@ -120,7 +118,7 @@ export const WithError: Story = {
     }).toEqual({
       border: ['1px', computed('color', 'var(--error-border)')],
       shadow: cast(computed('box-shadow', 'var(--shadow-field)')),
-      message: ['Enter a name.', '11px', error, sans],
+      message: ['Enter a name.', '11px', error, fontSans()],
       gap: 4,
       label: computed('color', 'var(--muted-foreground)'),
     })
@@ -159,7 +157,7 @@ export const Monospace: Story = {
       message: getComputedStyle(message).fontFamily,
       height: field.getBoundingClientRect().height,
       size: getComputedStyle(field).fontSize,
-    }).toEqual({ field: mono, placeholder: mono, label: sans, message: sans, height: 28, size: '12.5px' })
+    }).toEqual({ field: mono, placeholder: mono, label: fontSans(), message: fontSans(), height: 28, size: '12.5px' })
   },
 }
 

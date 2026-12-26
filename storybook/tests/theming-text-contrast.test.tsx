@@ -19,7 +19,7 @@
 import { composeStories } from '@storybook/react-vite'
 import { userEvent as storyUserEvent, within } from 'storybook/test'
 import { beforeAll, expect, test } from 'vitest'
-import { page, userEvent } from 'vitest/browser'
+import { commands, page, userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import { computed } from '../stories/support/computed'
 import { contrast, hex, over, paint, textContrasts, type RGB, type TextContrast } from './support/contrast'
@@ -140,6 +140,8 @@ test.each(storyFiles)('every text the $name stories draw meets WCAG AA in every 
     previous?.remove()
     const container = document.body.appendChild(document.createElement('div'))
     previous = container
+    // The story before leaves the pointer over the middle of the page, where this one may draw something
+    await commands.movePointerAway()
     try {
       await Story.run({ canvasElement: container, canvas: within(container), userEvent: storyUserEvent })
     } catch (error) {

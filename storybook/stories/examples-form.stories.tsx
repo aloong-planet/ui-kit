@@ -139,7 +139,7 @@ function WorkspaceForm({ onCancel }: { onCancel: () => void }) {
               <div>
                 {/* The select has no visible label of its own (components::CON-001): the app sets one above it
                     and names the trigger with it */}
-                <span id={regionLabel} className="mb-1 block text-sm font-semibold text-foreground">Region</span>
+                <span id={regionLabel} className="mb-1 block text-sm font-medium text-muted-foreground">Region</span>
                 <Select aria-labelledby={regionLabel} className="w-full" name="region" options={regions} defaultValue="eu-central" />
               </div>
             </div>

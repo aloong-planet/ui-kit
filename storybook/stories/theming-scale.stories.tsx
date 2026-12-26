@@ -2,6 +2,7 @@
 // confirms the steps.
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
+import { fontSans } from './support/computed'
 
 const meta = {
   title: 'Theming/Scale',
@@ -69,8 +70,7 @@ export const Scale: Story = {
       return getComputedStyle(element)
     }
     const body = getComputedStyle(document.body)
-    // Chromium writes `BlinkMacSystemFont` back as `system-ui`
-    await expect(body.fontFamily).toBe('-apple-system, "system-ui", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif')
+    await expect(body.fontFamily).toBe(fontSans())
     await expect(body.fontSize).toBe('13px')
     await expect(step('font-mono').fontFamily).toBe('ui-monospace, Menlo, monospace')
     const sizes = { 'text-xs': '11px', 'text-sm': '12.5px', 'text-base': '13px', 'text-md': '14px', 'text-lg': '15px' }
