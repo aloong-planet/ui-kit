@@ -47,10 +47,11 @@ words, quoted. Never confirm a design or a look yourself.
 
 ## Merging
 
-- A pull request that changes no executable content merges under `docs-auto-merge`
-  (`docs/ops/merging.md`): the worker merges it, as its delivery rules say, and reports the merge.
-- Every other pull request waits for the owner. When a worker reports one, check that it is open, that its
-  head is the commit the worker reported, and that its CI passed. Then ask the owner, giving its URL.
+- A pull request merges under `auto-merge` (`docs/ops/merging.md`): the worker that delivered it merges it, as
+  its delivery rules say, and reports the merge.
+- A pull request that does not meet the conditions of those rules waits for the owner. When a worker reports
+  one, check that it is open, that its head is the commit the worker reported, and that its CI passed. Then
+  ask the owner, giving its URL.
 - When the owner approves a pull request in this session, merge it yourself, as the `github-ops` and
   `implement` skills say for a merge and as the global instructions say about compacting before a merge:
   check again that it is open, that its head is unchanged and that its CI passed; squash-merge it and delete
