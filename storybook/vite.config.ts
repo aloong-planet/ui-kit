@@ -66,6 +66,11 @@ const releasePointer: BrowserCommand<[]> = async ({ page }) => {
   await page.mouse.up()
 }
 
+// Moves the pointer to a point outside the page, where it is over nothing (tests/support/pointer-away.ts)
+const movePointerAway: BrowserCommand<[]> = async ({ page }) => {
+  await page.mouse.move(-1000, -1000)
+}
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
@@ -86,11 +91,13 @@ export default defineConfig({
         test: {
           name: 'interaction',
           include: ['tests/**/*.test.tsx'],
+          setupFiles: ['./tests/support/pointer-away.ts'],
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright({ contextOptions: { colorScheme: 'dark' } }),
-            commands: { openLinkInNewTab, dragResizeHandle, wheelOver, dragThumb, releasePointer },
+            // Reduced motion, so that what a test reads is what an element settles on (components::REQ-001/AC-04)
+            provider: playwright({ contextOptions: { colorScheme: 'dark', reducedMotion: 'reduce' } }),
+            commands: { openLinkInNewTab, dragResizeHandle, wheelOver, dragThumb, releasePointer, movePointerAway },
             instances: [{ browser: 'chromium' }],
           },
         },
@@ -101,15 +108,18 @@ export default defineConfig({
         plugins: [storybookTest({ configDir: `${import.meta.dirname}/.storybook` })],
         test: {
           name: 'storybook',
+          setupFiles: ['./tests/support/pointer-away.ts'],
           browser: {
             enabled: true,
             headless: true,
+            commands: { movePointerAway },
             provider: playwright({
               // Playwright starts a headless Chromium with its scrollbars hidden; shown, they take their place in the
               // layout as in a user's browser, which the scrollbar stories measure (theming::REQ-010)
               launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
-              // A dark system appearance, so that the mode `system` leaves a different root than `light` does
-              contextOptions: { colorScheme: 'dark' },
+              // A dark system appearance, so that the mode `system` leaves a different root than `light` does; and
+              // reduced motion, as above
+              contextOptions: { colorScheme: 'dark', reducedMotion: 'reduce' },
             }),
             instances: [{ browser: 'chromium' }],
           },

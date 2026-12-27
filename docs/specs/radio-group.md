@@ -48,20 +48,20 @@ find an answer chosen for them before they have answered.
 
 ### radio-group::REQ-002 Look
 
-- radio-group::REQ-002/AC-01: A radio button is a 16px circle with a `--card` ground and a 1px `--input` border; under
-  the pointer, on the circle or on its label, its border is `--primary`. Chosen, it keeps the `--card` ground, its
-  border is `--primary`, and an 8px `--primary` dot stands at its centre.
+- radio-group::REQ-002/AC-01: A radio button is a 16px circle with a 1px border, drawn as
+  [selection-look::REQ-011](selection-look.md) draws an empty radio button; under the pointer, on the circle or on its
+  label, its border is `--mark`. Chosen, it keeps its ground, its border is `--mark`, and an 8px `--mark` dot stands at its
+  centre.
 - radio-group::REQ-002/AC-02: Keyboard focus shows [components::REQ-001/AC-01](components.md)'s outline on the circle,
   following its round edge, whether the answer is chosen or not.
 - radio-group::REQ-002/AC-03: An answer's label is `text-sm` in `--foreground`, 8px after its circle, which stands
   centred on the label's first line.
 - radio-group::REQ-002/AC-04: The group label is drawn as [text-field::REQ-003/AC-04](text-field.md) draws a field's
-  label, 6px above the answers; stacked answers stand 8px apart, and answers in a row 16px apart, rows 8px apart; the
+  label, 8px above the answers; stacked answers stand 8px apart, and answers in a row 16px apart, rows 8px apart; the
   message is drawn as that criterion draws a field's message, 6px below the answers.
-- radio-group::REQ-002/AC-05: While the group is marked invalid, every answer that is not chosen has an
-  `--error-foreground` border. Under the pointer, on the circle or on its label, that border is 2px of
-  `--error-foreground` drawn inside the circle, so the circle keeps its size, in place of radio-group::REQ-002/AC-01's
-  `--primary`.
+- radio-group::REQ-002/AC-05: While the group is marked invalid, every answer that is not chosen has an `--error-border`
+  border. Under the pointer, on the circle or on its label, that border is 2px of `--error-border` drawn inside the
+  circle, so the circle keeps its size, in place of radio-group::REQ-002/AC-01's `--mark`.
 
 ## Failure modes and boundaries
 
@@ -86,11 +86,11 @@ has the kit's components start, and follows the shared requirements of [componen
 - **The label and the message come with the component**, as in the [text field](text-field.md). Rejected: shadcn/ui's
   separate label and field parts.
 - **Answers are stacked unless the caller asks for a row**, as GOV.UK offers inline radios beside the stacked ones.
-- **A chosen answer is not filled** (radio-group::REQ-002/AC-01). Rejected: filling the chosen circle with `--primary`
+- **A chosen answer is not filled** (radio-group::REQ-002/AC-01). Rejected: filling the chosen circle with `--mark`
   as a ticked checkbox is ([checkbox](checkbox.md), Implementation Decisions).
 - **An invalid group's unchosen circle under the pointer** (radio-group::REQ-002/AC-05) follows an invalid checkbox
   group's unticked box ([checkbox::REQ-003/AC-06](checkbox.md)), so the two read alike in one form. Rejected:
-  `--primary`, which hides the error under the pointer; and no change, as shadcn/ui's Mira radio.
+  `--mark`, which hides the error under the pointer; and no change, as shadcn/ui's Mira radio.
 - **A disabled answer's value** (radio-group::REQ-001/AC-06) is left out of a form's submission, as the HTML Standard
   leaves out a disabled control and as a disabled [checkbox](checkbox.md) or [switch](switch.md) is left out; the app
   still holds the value. Rejected: submitting the chosen answer of a disabled group, a value the person cannot change.

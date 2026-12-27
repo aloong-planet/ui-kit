@@ -29,21 +29,29 @@ function scrollArea(table: HTMLTableElement) {
   throw new Error('The wide table has no horizontal scroll area')
 }
 
+// A cell's padding on its top, right, bottom and left
+function paddings(cell: Element) {
+  const style = getComputedStyle(cell)
+  return [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft].map(parseFloat)
+}
+
 function texts(row: HTMLTableRowElement) {
   return [...row.cells].map(cell => cell.textContent)
 }
 
 it.each([
-  { name: 'compact', Story: Default, padding: '8px', bordered: false },
-  { name: 'middle', Story: Middle, padding: '12px 8px', bordered: false },
-  { name: 'bordered middle', Story: Bordered, padding: '12px 8px', bordered: true },
-  { name: 'spacious', Story: Spacious, padding: '16px', bordered: false },
+  { name: 'compact', Story: Default, padding: [8, 8], bordered: false },
+  { name: 'middle', Story: Middle, padding: [12, 8], bordered: false },
+  { name: 'bordered middle', Story: Bordered, padding: [12, 8], bordered: true },
+  { name: 'spacious', Story: Spacious, padding: [16, 16], bordered: false },
 ])('uses $name spacing and borders across the header, records and summary', ({ Story, padding, bordered }) => {
   const table = tableIn(mount(<Story />))
   const rows = [table.tHead!.rows[0], table.tBodies[0].rows[0], table.tFoot!.rows[0]]
   for (const row of rows) {
     expect(row.cells).toHaveLength(5)
-    for (const cell of row.cells) expect(getComputedStyle(cell).padding).toBe(padding)
+    // The outer columns stand 16px from the table's edges (table::REQ-004)
+    const [block, inline] = padding
+    expect([...row.cells].map(paddings)).toEqual([0, 1, 2, 3, 4].map((index) => [block, index === 4 ? 16 : inline, block, index === 0 ? 16 : inline]))
     const verticalRule = Math.max(parseFloat(getComputedStyle(row.cells[1]).borderRightWidth),
       parseFloat(getComputedStyle(row.cells[2]).borderLeftWidth))
     expect(verticalRule > 0).toBe(bordered)
@@ -77,7 +85,7 @@ it('lays out uneven header groups over their leaves and uses nested leaves for f
   ])
   for (const name of ['Delivery', 'Tracking']) {
     const groupHeader = within(header).getByRole('columnheader', { name })
-    expect(getComputedStyle(groupHeader).backgroundColor).toBe(computed('color', 'var(--muted)'))
+    expect(getComputedStyle(groupHeader).backgroundColor).toBe(computed('color', 'var(--table-head)'))
     const group = within(groupHeader)
     expect(group.queryByRole('button')).toBeNull()
     expect(group.queryByRole('combobox')).toBeNull()
@@ -154,7 +162,8 @@ it('keeps all header tiers and both leaf edges in place during combined scrollin
     const rule = getComputedStyle(trailing, '::before')
     expect(rule.width).toBe('1px')
     expect(rule.insetInlineStart).toBe('-1px')
-    expect(rule.backgroundColor).toBe(getComputedStyle(lastRow.cells[1]).borderInlineEndColor)
+    // Opaque, over the clear line at the end of the cell beside it
+    expect(rule.backgroundColor).toBe(computed('color', 'var(--border)'))
   }
   middleCells.forEach((cell, index) => expectNear(cell.getBoundingClientRect().left, middleLefts[index] - 160))
 })

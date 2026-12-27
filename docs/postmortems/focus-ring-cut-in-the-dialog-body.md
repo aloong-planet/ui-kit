@@ -27,7 +27,7 @@ keyboard. The focus-ring tests checked the dialog's own buttons, which do not st
 - `tests/components-confirm-dialog.test.tsx` put a kit Button at the edge of the body, reached it with Shift+Tab, and
   checked the ring's reach on all four sides lay inside the body; it went red without the padding.
 
-Since then keyboard focus is drawn inside the element's edge (components::REQ-001/AC-01), so the outline no longer
-reaches outside a control and the scrolling body cannot clip it; that test was removed with the change. The padding
-stays, and now keeps 4px of the glow the `glass` look draws around a focused element (selection-look::REQ-007) in
-view; no test checks it.
+Since then keyboard focus is drawn inside the element's edge, where the scrolling body cannot clip it, on every control
+but a checkbox and a switch, whose outline reaches 4px outside them (components::REQ-001/AC-01); that test was removed
+with the change. The padding stays: it holds the whole outline of a checkbox or a switch, and keeps 4px of the glow the
+`glass` look draws around a focused element (selection-look::REQ-007) in view; no test checks it.

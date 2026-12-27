@@ -2,6 +2,7 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cn } from "cn"
 import { useState } from "react"
 import { focusVisibleClass } from "../../lib/focus"
+import { stateTransitionClass } from "../../lib/motion"
 
 export type ToggleProps = {
   children: string
@@ -27,8 +28,9 @@ function Toggle({ children, className, defaultPressed, pressed, onPressedChange,
       aria-pressed={isPressed}
       disabled={disabled}
       className={cn(
-        "inline-block h-7 max-w-full min-w-0 cursor-pointer truncate rounded-md border border-choice-border bg-choice px-2 text-center align-middle text-sm leading-6.5 font-normal text-foreground outline-none select-none",
-        "not-aria-pressed:hover:bg-choice-hover not-aria-pressed:focus-visible:bg-choice-hover aria-pressed:border-chosen-border aria-pressed:bg-chosen aria-pressed:font-semibold aria-pressed:text-primary-strong aria-pressed:shadow-chosen",
+        "inline-block h-7 max-w-full min-w-0 cursor-pointer truncate rounded-xl border border-choice-border bg-choice px-2.5 text-center align-middle text-sm leading-6.5 font-normal text-foreground shadow-choice outline-none select-none sheen",
+        "not-aria-pressed:hover:border-choice-hover-border not-aria-pressed:hover:bg-choice-hover not-aria-pressed:focus-visible:bg-choice-hover aria-pressed:border-chosen-border aria-pressed:bg-chosen aria-pressed:bg-none aria-pressed:font-medium aria-pressed:text-primary-strong aria-pressed:shadow-chosen",
+        stateTransitionClass,
         focusVisibleClass,
         "disabled:pointer-events-none disabled:opacity-45",
         className,

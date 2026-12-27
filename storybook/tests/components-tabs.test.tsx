@@ -10,7 +10,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-tabs.stories'
-import { choiceIn, boxLook, inEachLook } from '../stories/support/choice'
+import { boxLook, choiceIn, inEachLook } from '../stories/support/choice'
 import { computed } from '../stories/support/computed'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
@@ -32,16 +32,16 @@ function look(element: Element) {
   return { ground: style.backgroundColor, border: style.borderTopColor, text: style.color, weight: style.fontWeight }
 }
 
-// components::REQ-013/AC-01 on the `page` row under the pointer: an unselected tab keeps its ground and border, and the
-// selected one keeps its look
-test('an unselected page tab under the pointer shows --foreground text, the selected one keeps its look', async () => {
+// components::REQ-013/AC-01 on the `page` row under the pointer: an unselected tab keeps its border and takes the row's
+// ground under the pointer, and the selected one keeps its look
+test('an unselected page tab under the pointer shows its ground and --foreground text, the selected one keeps its look', async () => {
   const canvas = mount(<Page />)
   const selectedTab = tab(canvas, 'Overview')
   const otherTab = tab(canvas, 'Activity')
   const selectedLook = look(selectedTab)
   await userEvent.hover(otherTab)
   expect(look(otherTab)).toEqual({
-    ground: computed('color', 'transparent'),
+    ground: computed('color', 'var(--tab-hover)'),
     border: computed('color', 'transparent'),
     text: computed('color', 'var(--foreground)'),
     weight: '400',
@@ -84,7 +84,7 @@ test('keyboard focus on an unselected pill gives it its ground under the pointer
     selected: 'false',
     hovered: false,
   })
-  expect(inEachLook(() => boxLook(all))).toEqual(inEachLook(() => choiceIn('hover', true)))
+  expect(inEachLook(() => boxLook(all))).toEqual(inEachLook(() => choiceIn('focus')))
 })
 
 // components::REQ-013/AC-02, components::REQ-013/AC-03: by the arrow keys and by a click; the tabs report each change

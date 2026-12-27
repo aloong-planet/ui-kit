@@ -49,9 +49,9 @@ it.
 
 ### otp-field::REQ-002 Look
 
-- otp-field::REQ-002/AC-01: A slot is 28 × 28px with `rounded-md` corners, a `--card` ground, a 1px `--input` border and
-  its character centred in `text-sm` `--foreground`; slots stand 6px apart, and a separator is a 8 × 1px
-  `--border-strong` line centred between two groups, 6px from each.
+- otp-field::REQ-002/AC-01: A slot is 28 × 28px with `rounded-sm` corners, drawn as a field of
+  [selection-look::REQ-010](selection-look.md), its character centred in `text-sm` `--foreground`; slots stand 6px apart,
+  and a separator is a 8 × 1px `--faint-foreground` line centred between two groups, 6px from each.
 - otp-field::REQ-002/AC-02: The focused slot shows its focus as [text-field::REQ-003/AC-02](text-field.md) shows a text
   field's, and an invalid slot as [text-field::REQ-003/AC-03](text-field.md) shows an invalid field, focused or not.
 - otp-field::REQ-002/AC-03: The label and the message are drawn as [text-field::REQ-003/AC-04](text-field.md) draws a

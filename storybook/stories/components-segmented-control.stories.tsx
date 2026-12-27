@@ -6,7 +6,7 @@ import { SegmentedControl } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, fn } from 'storybook/test'
-import { choiceIn, boxLook } from './support/choice'
+import { boxLook, choiceIn, mutedOnChoice, segmentIn } from './support/choice'
 import { computed } from './support/computed'
 
 const meta = {
@@ -52,17 +52,15 @@ export const Default: StoryObj<{ onValueChange: (value: Range) => void }> = {
       labels: segments.map((segment) => segment.textContent),
       checked: segments.map((segment) => segment.getAttribute('aria-checked')),
     }).toEqual({ inGroup: true, labels: ['Day', 'Week', 'Month'], checked: ['false', 'true', 'false'] })
-    // components::REQ-005/AC-01, selection-look::REQ-004/AC-02: each segment's look, the selected one read against a
-    // chosen choice's
+    // components::REQ-005/AC-01, selection-look::REQ-004/AC-02: each segment's look
     const look = (segment: HTMLElement) => {
       const style = getComputedStyle(segment)
       return { ...boxLook(segment), text: style.color, weight: style.fontWeight }
     }
-    const transparent = computed('color', 'transparent')
-    const unselected = { ground: transparent, border: ['1px', transparent], shadow: [], text: computed('color', 'var(--muted-foreground)'), weight: '400' }
+    const unselected = { ...segmentIn('rest'), text: mutedOnChoice(), weight: '400' }
     await expect(segments.map(look)).toEqual([
       unselected,
-      { ...choiceIn('chosen'), text: computed('color', 'var(--primary-strong)'), weight: '600' },
+      { ...segmentIn('chosen'), text: computed('color', 'var(--primary-strong)'), weight: '500' },
       unselected,
     ])
   },
@@ -99,9 +97,9 @@ export const Sizes: Story = {
         height: expected.height,
         fontSize: expected.fontSize,
         look: choiceIn('rest'),
-        radius: '7px',
+        radius: '14px',
         room: '2px',
-        segmentRadius: '5.25px',
+        segmentRadius: '12px',
         clips: 'visible',
       })
     }

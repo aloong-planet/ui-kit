@@ -15,7 +15,7 @@ that spec's file.
 |---|---|
 | [Package](package.md) | How apps consume the kit: the npm package, its entry points, React 19, and Tailwind CSS v4 in the consumer |
 | [Theming](theming.md) | The three themes in light and dark, their tokens, how the theme, mode and look reach the document root, the type and radius scale, the scrollbars, and the contrast the kit's text keeps |
-| [Selection look](selection-look.md) | How chosen items, items under the pointer, keyboard focus and the primary and danger buttons are drawn in the two looks, <!-- members: Look -->lifted and glass |
+| [Looks](selection-look.md) | What the page, its floating surfaces, fields, buttons and marks are made of, and how chosen items, items under the pointer and keyboard focus are drawn, in the two looks, <!-- members: Look -->glass and lifted |
 | [Components](components.md) | Shared component rules, controls and sizes, overlays and Storybook |
 | [Table](table.md) | Search, filter, sort and page records, follow row or cell links, and open details from a cell button |
 | [Sidebar](sidebar.md) | Navigate application sections through grouped links |

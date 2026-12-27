@@ -60,11 +60,11 @@ in the field, and shows the app's error message under it.
 ### combobox::REQ-002 Look
 
 - combobox::REQ-002/AC-01: The field is drawn as [text-field::REQ-003/AC-01 to AC-03](text-field.md) draw a text
-  field's box, focus and invalid state, with a 14px chevron in `--muted-foreground` 9px from its trailing edge, and the
+  field's box, focus and invalid state, with a 14px chevron in `--faint-foreground` 9px from its trailing edge, and the
   text stopping 28px from that edge. The label and the message are drawn as text-field::REQ-003/AC-04 draws them.
 - combobox::REQ-002/AC-02: With `multiple`, chips stand in the field 4px apart, wrapping onto further rows as they fill
-  it, and the field grows by one 22px row for each further row. A chip is 20px tall, `text-xs` in `--foreground` on a
-  `--choice` ground with `rounded-sm` corners, 6px between its leading side and its label, and its remove button is a
+  it, and the field grows by one 22px row for each further row. A chip is 20px tall, `text-xs` in `--foreground`,
+  drawn as [selection-look::REQ-011](selection-look.md) says with `rounded-sm` corners, 6px between its leading side and its label, and its remove button is a
   12px cross in `--muted-foreground`, `--foreground` under the pointer, 2px from its trailing side.
 - combobox::REQ-002/AC-03: The popup is a floating surface drawn and placed as the select's popup:
   [components::REQ-001/AC-03](components.md) for its ground, border and shadow, components::REQ-004 for its corners,

@@ -7,7 +7,7 @@ import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-switch.stories'
-import { colour, computed } from '../stories/support/computed'
+import { colour, computed, still } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { submitted } from './support/form'
@@ -23,8 +23,11 @@ function parts(container: HTMLElement, name = 'Notifications') {
   return { control, knob, text }
 }
 
-// The shadows the track casts, none at rest
-const ringOf = (track: Element) => castShadows(getComputedStyle(track).boxShadow).filter((layer) => layer !== 'none')
+// The shadows the track draws beside those of its look, `--shadow-track` off and `--shadow-mark` on: its ring
+function ringOf(track: Element) {
+  const own = castShadows(computed('box-shadow', track.hasAttribute('data-checked') ? 'var(--shadow-mark)' : 'var(--shadow-track)'))
+  return castShadows(getComputedStyle(track).boxShadow).filter((layer) => layer !== 'none' && !own.includes(layer))
+}
 
 test('the label names the switch in both states and stands before it', async () => {
   const { control, text } = parts(mount(<Switch label="Notifications" />))
@@ -183,35 +186,35 @@ test('track, knob, hover, focus and label follow the active theme in light and d
         expect([style.fontSize, style.color]).toEqual(['12.5px', colour('--foreground')])
         expect(track.left - label.right).toBe(8)
         expect(Math.abs(track.top + 8 - (label.top + parseFloat(style.lineHeight) / 2))).toBeLessThan(0.5)
-        // components::REQ-001/AC-04, switch::REQ-002/AC-01: the state shows at once
-        for (const element of [control, knob]) expect(getComputedStyle(element).transitionDuration).toBe('0s')
+        // components::REQ-001/AC-04: with the system asking for reduced motion the state shows at once
+        for (const element of [control, knob]) expect(still(element)).toBe(true)
       }
       expect(ringOf(off.control)).toEqual([])
-      expect(getComputedStyle(off.control).backgroundColor).toBe(colour('--input'))
-      expect(getComputedStyle(off.knob).backgroundColor).toBe(colour('--card'))
+      expect(getComputedStyle(off.control).backgroundColor).toBe(colour('--track'))
+      expect(getComputedStyle(off.knob).backgroundColor).toBe(colour('--knob'))
       expect(off.knob.getBoundingClientRect().left - off.control.getBoundingClientRect().left).toBe(2)
-      expect(getComputedStyle(on.control).backgroundColor).toBe(colour('--primary'))
-      expect(getComputedStyle(on.knob).backgroundColor).toBe(colour('--primary-foreground'))
+      expect(getComputedStyle(on.control).backgroundColor).toBe(colour('--mark'))
+      expect(getComputedStyle(on.knob).backgroundColor).toBe(colour('--mark-foreground'))
       expect(on.control.getBoundingClientRect().right - on.knob.getBoundingClientRect().right).toBe(2)
       // switch::REQ-002/AC-03, components::REQ-001/AC-01, selection-look::REQ-007
       within(container).getByRole('button', { name: 'Before' }).focus()
       await userEvent.tab()
       expect(document.activeElement).toBe(off.control)
-      expect(keyboardFocus(off.control)).toEqual(shownFocus())
+      expect(keyboardFocus(off.control)).toEqual(shownFocus(colour('--ring'), '2px'))
       await userEvent.tab()
       expect(document.activeElement).toBe(on.control)
-      expect(keyboardFocus(on.control)).toEqual(shownFocus(colour('--primary-foreground')))
+      expect(keyboardFocus(on.control)).toEqual(shownFocus(colour('--ring'), '2px'))
       within(container).getByRole('button', { name: 'Before' }).focus()
       // switch::REQ-002/AC-02, on the switch and on its label; the on track does not change
-      const ring = castShadows(computed('box-shadow', 'inset 0 0 0 1px var(--primary)'))
+      const ring = castShadows(computed('box-shadow', 'inset 0 0 0 1px var(--mark)'))
       for (const target of [off.control, off.text]) {
         await userEvent.hover(target)
         expect(ringOf(off.control)).toEqual(ring)
-        expect(getComputedStyle(off.control).backgroundColor).toBe(colour('--input'))
+        expect(getComputedStyle(off.control).backgroundColor).toBe(colour('--track-hover'))
       }
       await userEvent.hover(on.text)
       expect(ringOf(on.control)).toEqual([])
-      expect(getComputedStyle(on.control).backgroundColor).toBe(colour('--primary'))
+      expect(getComputedStyle(on.control).backgroundColor).toBe(colour('--mark'))
     }
   }
 })

@@ -10,7 +10,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-segmented-control.stories'
-import { choiceIn, boxLook, inEachLook } from '../stories/support/choice'
+import { boxLook, inEachLook, segmentIn } from '../stories/support/choice'
 import { computed } from '../stories/support/computed'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
@@ -34,18 +34,17 @@ const ranges = [
 ] as const
 
 // components::REQ-005/AC-01 and selection-look::REQ-004/AC-02, at rest and under the pointer, in either look
-test('an unselected segment under the pointer takes a choice\'s ground, the selected one stays chosen', async () => {
+test('an unselected segment under the pointer takes its ground, the selected one stays chosen', async () => {
   const canvas = mount(<Default />)
   const day = segment(canvas, 'Day')
   const week = segment(canvas, 'Week')
   const month = segment(canvas, 'Month')
-  const transparent = computed('color', 'transparent')
-  expect(inEachLook(() => boxLook(month))).toEqual(inEachLook(() => ({ ground: transparent, border: ['1px', transparent], shadow: [] })))
+  expect(inEachLook(() => boxLook(month))).toEqual(inEachLook(() => segmentIn('rest')))
   await userEvent.hover(day)
-  expect(inEachLook(() => [boxLook(day), boxLook(week)])).toEqual(inEachLook(() => [choiceIn('hover'), choiceIn('chosen')]))
+  expect(inEachLook(() => [boxLook(day), boxLook(week)])).toEqual(inEachLook(() => [segmentIn('hover'), segmentIn('chosen')]))
   expect(getComputedStyle(day).color).toBe(computed('color', 'var(--foreground)'))
   await userEvent.hover(week)
-  expect(inEachLook(() => boxLook(week))).toEqual(inEachLook(() => choiceIn('chosen')))
+  expect(inEachLook(() => boxLook(week))).toEqual(inEachLook(() => segmentIn('chosen')))
 })
 
 // selection-look::REQ-003/AC-02 on a segment. The arrow keys select the segment they reach, so the app moves the
@@ -66,7 +65,7 @@ test('keyboard focus on an unselected segment gives it its ground under the poin
     checked: 'false',
     hovered: false,
   })
-  expect(inEachLook(() => boxLook(week).ground)).toEqual(inEachLook(() => choiceIn('hover').ground))
+  expect(inEachLook(() => boxLook(week).ground)).toEqual(inEachLook(() => segmentIn('hover').ground))
 })
 
 // components::REQ-005/AC-02, components::REQ-005/AC-03

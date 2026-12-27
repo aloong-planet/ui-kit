@@ -5,15 +5,16 @@ regression after the first fix; both before it merged, so no release carried it.
 
 ## What happened
 
-`pnpm check:tokens` is the only guard for three acceptance criteria: components read colours only from general tokens
-and never branch on the theme or light/dark (components::CON-004), no component animates a colour
-(components::REQ-001/AC-04), and fonts, font sizes and radii come only from the scale (theming::REQ-008/AC-01). It
-let through every one of them when written in a form it did not list: arbitrary properties (`[font-size:14px]`,
-`[color:red]`, `[transition-property:background-color]`), 24 of the 51 colour utilities Tailwind compiles
-(`ring-offset-*`, `text-shadow-*`, `scrollbar-thumb-*`, `mask-*` …), the compound variants built on `dark`
-(`not-dark:`, `group-dark:` …), and a colour written as an element's attribute (`fill="red"`). After the first fix it
-still let through a colour reached through a variable of any name (`bg-(--brand)`, `ring-(--brand)`) and a named
-colour outside the colour properties (`shadow-[0_0_0_2px_red]`, `bg-[linear-gradient(red,blue)]`).
+`pnpm check:tokens` was the only guard for three acceptance criteria: components read colours only from general
+tokens and never branch on the theme or light/dark (components::CON-004), no component animated a colour (what
+components::REQ-001/AC-04 asked then), and fonts, font sizes and radii come only from the scale
+(theming::REQ-008/AC-01). It let through every one of them when written in a form it did not list: arbitrary
+properties (`[font-size:14px]`, `[color:red]`, `[transition-property:background-color]`), 24 of the 51 colour
+utilities Tailwind compiles (`ring-offset-*`, `text-shadow-*`, `scrollbar-thumb-*`, `mask-*` …), the compound
+variants built on `dark` (`not-dark:`, `group-dark:` …), and a colour written as an element's attribute
+(`fill="red"`). After the first fix it still let through a colour reached through a variable of any name
+(`bg-(--brand)`, `ring-(--brand)`) and a named colour outside the colour properties (`shadow-[0_0_0_2px_red]`,
+`bg-[linear-gradient(red,blue)]`).
 
 ## Root cause
 

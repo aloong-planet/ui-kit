@@ -75,7 +75,7 @@ passes the amounts, the words and the series' colours. The controls that choose 
 
 ### charts::REQ-003 Value axis
 
-- charts::REQ-003/AC-01: The axis stands left of the bars: labels from 0 up, each with a 1px dashed `--border` line
+- charts::REQ-003/AC-01: The axis stands left of the bars: labels from 0 up, each with a 1px dashed `--line` line
   across the bars' area, behind the bars, at the height a bar of that amount reaches. The bars' area starts 9px under
   the chart's top, which is the room half of the topmost label takes.
 - charts::REQ-003/AC-02: The labels are the multiples of one step, from 0 to the last that does not exceed the tallest

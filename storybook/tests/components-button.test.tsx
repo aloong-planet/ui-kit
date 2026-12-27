@@ -9,7 +9,7 @@ import preview from '../.storybook/preview'
 import * as stories from '../stories/components-button.stories'
 import { button } from '../stories/support/button'
 import { cast } from '../stories/support/choice'
-import { computed } from '../stories/support/computed'
+import { computed, still } from '../stories/support/computed'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { mount, unmount } from './support/mount'
 
@@ -48,10 +48,10 @@ test('each variant under the pointer shows the look its row describes', async ()
   const canvas = mount(<Variants />)
   const atRest = Object.fromEntries(variants.map((name) => [name, look(button(canvas, name))]))
   const underPointer = {
-    default: { ...atRest.default, ground: computed('color', 'var(--accent)'), border: computed('color', 'var(--primary)') },
+    default: { ...atRest.default, ground: computed('color', 'var(--control-hover)'), border: computed('color', 'var(--control-hover-border)') },
     primary: tonalUnderPointer(atRest.primary, 'primary'),
     danger: tonalUnderPointer(atRest.danger, 'danger'),
-    ghost: { ...atRest.ghost, ground: computed('color', 'var(--accent)'), text: computed('color', 'var(--primary)') },
+    ghost: { ...atRest.ghost, ground: computed('color', 'var(--ghost-hover)'), text: computed('color', 'var(--primary-strong)') },
     link: {
       ...atRest.link,
       text: computed('color', 'var(--foreground)'),
@@ -80,7 +80,7 @@ test('large buttons follow their variant at rest and on hover across themes and 
         const large = button(canvas, `${variant} lg`)
         const regular = button(canvas, `${variant} default`)
         expect(look(large)).toEqual(look(regular))
-        expect(getComputedStyle(large).transitionDuration).toBe('0s')
+        expect(still(large)).toBe(true)
         await userEvent.hover(regular)
         const hovered = look(regular)
         await userEvent.hover(large)
@@ -96,7 +96,8 @@ test('a narrow row keeps the short target, full accessible label and separate hi
   const long = button(canvas, 'long')
   const next = button(canvas, 'next')
   const shortBox = short.getBoundingClientRect()
-  expect([shortBox.width, shortBox.height]).toEqual([44, 44])
+  // At least the 44px a short label is given: with a wider font the label and its sides take a little more
+  expect({ wide: shortBox.width >= 44 && shortBox.width < 46, height: shortBox.height }).toEqual({ wide: true, height: 44 })
   expect(long).toHaveAccessibleName('Open the next project in the list')
   expect(long.scrollWidth).toBeGreaterThan(long.clientWidth)
   const style = getComputedStyle(long)
@@ -123,7 +124,7 @@ test('a narrow row keeps the short target, full accessible label and separate hi
 // components::REQ-001/AC-01 and selection-look::REQ-007 on each variant
 test('keyboard focus outlines every variant, in its label colour on a tonal button, and pointer focus does not', async () => {
   const canvas = mount(<Variants />)
-  const labels: Record<string, string> = { primary: 'var(--primary-strong)', danger: 'var(--error-foreground)' }
+  const labels: Record<string, string> = { primary: 'var(--tonal-primary-foreground)', danger: 'var(--tonal-danger-foreground)' }
   for (const name of variants) {
     const element = button(canvas, name)
     await userEvent.tab()

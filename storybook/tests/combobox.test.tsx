@@ -9,8 +9,8 @@ import { afterEach, expect, test } from 'vitest'
 import { page as browserPage, userEvent } from 'vitest/browser'
 import '../.storybook/preview'
 import { countries, people } from '../stories/components-combobox.stories'
-import { colour, computed, radius } from '../stories/support/computed'
-import { castShadows, inFront } from '../stories/support/floating'
+import { colour, computed, radius, still } from '../stories/support/computed'
+import { castShadows, inFront, paneIn, paneLook } from '../stories/support/floating'
 import { optionLabel, popup } from '../stories/support/select'
 import { focusFrom, focusGlow, shownGlow } from './support/focus'
 import { submitted } from './support/form'
@@ -631,26 +631,26 @@ test.each(['keyboard', 'pointer'] as const)('focus from the %s turns the box\'s 
   expect(document.activeElement).toBe(field)
   const style = getComputedStyle(box)
   expect({ border: style.borderTopColor, outline: [style.outlineStyle, getComputedStyle(field).outlineStyle], shadow: castShadows(style.boxShadow), glow: focusGlow(box) })
-    .toEqual({ border: colour('--ring'), outline: ['none', 'none'], shadow: [], glow: shownGlow })
+    .toEqual({ border: colour('--ring'), outline: ['none', 'none'], shadow: castShadows(computed('box-shadow', 'var(--shadow-field-focus)')), glow: shownGlow })
 })
 
 // combobox::REQ-002/AC-01 with text-field::REQ-003/AC-03
-test.each(['keyboard', 'pointer'] as const)('focus from the %s thickens an invalid box\'s error border inside it', async (from) => {
+test.each(['keyboard', 'pointer'] as const)('focus from the %s puts the error\'s glow around an invalid box, which keeps its error border', async (from) => {
   const field = fieldOf(mount(single({ error: 'Choose a country we ship to.' })))
   const box = boxOf(field)
   const before = box.getBoundingClientRect().toJSON() as DOMRect
-  expect(getComputedStyle(box).boxShadow).toBe('none')
+  expect(getComputedStyle(box).borderTopColor).toBe(colour('--error-border'))
   await focusFrom[from](field)
   const style = getComputedStyle(box)
   expect({ border: [style.borderTopWidth, style.borderTopColor], shadow: castShadows(style.boxShadow), rect: box.getBoundingClientRect().toJSON() as DOMRect, glow: focusGlow(box) })
-    .toEqual({ border: ['1px', colour('--error-foreground')], shadow: [computed('box-shadow', 'inset 0 0 0 1px var(--error-foreground)')], rect: before, glow: shownGlow })
+    .toEqual({ border: ['1px', colour('--error-border')], shadow: castShadows(computed('box-shadow', 'var(--shadow-field-invalid)')), rect: before, glow: { lifted: false, glass: false } })
 })
 
 // combobox::REQ-002/AC-01
 test.each([
   ['single', () => single({ defaultValue: 'nz' })],
   ['multiple', () => several({ defaultValue: ['ana'] })],
-] as const)('a %s field\'s chevron is 14px in --muted-foreground, 9px from the trailing edge, and the text stops 28px from it', (_, combobox) => {
+] as const)('a %s field\'s chevron is 14px in --faint-foreground, 9px from the trailing edge, and the text stops 28px from it', (_, combobox) => {
   const container = mount(<div style={{ width: 300 }}>{combobox()}</div>)
   const field = within(container).getByRole<HTMLInputElement>('combobox')
   const box = boxOf(field).getBoundingClientRect()
@@ -659,11 +659,11 @@ test.each([
   const icon = chevron.getBoundingClientRect()
   const textEnd = field.getBoundingClientRect().right - parseFloat(getComputedStyle(field).paddingRight)
   expect([icon.width, icon.height, getComputedStyle(chevron).color, box.right - icon.right, box.right - textEnd])
-    .toEqual([14, 14, colour('--muted-foreground'), 9, 28])
+    .toEqual([14, 14, colour('--faint-foreground'), 9, 28])
 })
 
 // combobox::REQ-002/AC-02: two chips, the first under the pointer's test of its remove button
-test('chips are 20px, text-xs on --choice with small corners, 4px apart, their remove cross 12px and 2px from the end', async () => {
+test('chips are 20px, text-xs on --chip with small corners, 4px apart, their remove cross 12px and 2px from the end', async () => {
   const container = mount(<div style={{ width: 400 }}>{several({ defaultValue: ['ana', 'ben'] })}</div>)
   const buttons = within(container).getAllByRole('button', { name: /^Remove / })
   const [first, second] = buttons.map((button) => button.parentElement as HTMLElement)
@@ -677,7 +677,7 @@ test('chips are 20px, text-xs on --choice with small corners, 4px apart, their r
     apart: b.left - a.right,
     cross: [cross.width, cross.height, a.right - cross.right, getComputedStyle(buttons[0]).color],
   }).toEqual({
-    chip: [20, '11px', colour('--foreground'), colour('--choice'), radius('--radius-sm')],
+    chip: [20, '11px', colour('--foreground'), colour('--chip'), radius('--radius-sm')],
     lead: 6,
     apart: 4,
     cross: [12, 12, 2, colour('--muted-foreground')],
@@ -717,7 +717,7 @@ async function popupLook(chosen: string, other: string) {
   if (!heading || !divider) throw new Error('no heading or divider')
   const check = option(chosen).querySelector('svg')
   return {
-    surface: [style.backgroundColor, style.borderTopWidth, style.borderTopColor, castShadows(style.boxShadow), style.borderTopLeftRadius, style.paddingTop, style.paddingLeft],
+    surface: [paneLook(surface, 'popup'), style.borderTopLeftRadius, style.paddingTop, style.paddingLeft],
     option: [option(other).getBoundingClientRect().height, plain.fontSize, plain.paddingLeft, plain.backgroundColor, getComputedStyle(option(chosen)).backgroundColor],
     chosen: [getComputedStyle(optionLabel(option(chosen))).color, check && getComputedStyle(check).color, check?.getBoundingClientRect().width],
     heading: [getComputedStyle(heading).fontSize, getComputedStyle(heading).color, heading.getBoundingClientRect().height],
@@ -754,7 +754,7 @@ test('the empty text stands on a row as tall as an option, text-sm in --muted-fo
   const range = document.createRange()
   range.selectNodeContents(empty)
   expect([empty.getBoundingClientRect().height, range.getBoundingClientRect().left, style.fontSize, style.color])
-    .toEqual([...row, '12.5px', colour('--muted-foreground')])
+    .toEqual([...row, '12.5px', colour('--muted-foreground', popupOf())])
 })
 
 // combobox::REQ-002/AC-01 to AC-03 in each theme and mode: the box, the chevron, a chip and the popup's ground
@@ -770,20 +770,17 @@ test.each([
   const atRest = [box.backgroundColor, box.borderTopColor, chip.backgroundColor, chip.color, getComputedStyle(chevron).color]
   await userEvent.click(chevronOf(field))
   const surface = await popup()
-  expect([...atRest, getComputedStyle(surface).backgroundColor])
-    .toEqual([colour('--card'), colour('--input'), colour('--choice'), colour('--foreground'), colour('--muted-foreground'), colour('--popover')])
+  expect([...atRest, paneLook(surface, 'popup')])
+    .toEqual([colour('--field'), colour('--field-border'), colour('--chip'), colour('--foreground'), colour('--faint-foreground'), paneIn('popup')])
 })
 
-// components::REQ-001/AC-04 on the box, a chip and the open popup
-test('nothing in the combobox moves by a transition or an animation', async () => {
+// components::REQ-001/AC-04 on the box, a chip and the open popup, with the system asking for reduced motion
+test('nothing in the combobox moves by a transition or an animation under reduced motion', async () => {
   const container = mount(several({ defaultValue: ['ana'] }))
   const field = fieldOf(container, 'Notify')
   const chip = within(container).getByRole('button', { name: 'Remove Ana Silva' }).parentElement as HTMLElement
   await userEvent.click(chevronOf(field))
   const surface = await popup()
   const option = (await page().findAllByRole('option'))[0]
-  expect([boxOf(field), chip, surface, option, chevronOf(field)].map((element) => {
-    const style = getComputedStyle(element)
-    return [style.transitionDuration.split(',').every((duration) => duration.trim() === '0s'), style.animationName]
-  })).toEqual([0, 1, 2, 3, 4].map(() => [true, 'none']))
+  expect([boxOf(field), chip, surface, option, chevronOf(field)].map(still)).toEqual([true, true, true, true, true])
 })

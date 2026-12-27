@@ -1,4 +1,5 @@
 // The parts of a Card that the Card's stories and tests read, and the looks they compare a card with
+import { mutedOnChoice } from './choice'
 import { computed } from './computed'
 import { castShadows } from './floating'
 
@@ -38,12 +39,15 @@ export function look(element: HTMLElement) {
   }
 }
 
-// A `default` card, which an unpressed `selectable` card looks like at rest
+// The shadows of a shadow token, none where the look in force draws none
+const shadows = (token: string) => castShadows(computed('box-shadow', `var(${token})`))
+
+// A `default` card (selection-look::REQ-011)
 export const defaultLook = () => ({
   ground: computed('color', 'var(--card)'),
-  border: ['1px', 'solid', computed('color', 'var(--border)')],
+  border: ['0px', 'solid', computed('color', 'var(--card-foreground)')],
   text: computed('color', 'var(--card-foreground)'),
-  shadow: [],
+  shadow: shadows('--shadow-card'),
   title: computed('color', 'var(--card-foreground)'),
   description: computed('color', 'var(--muted-foreground)'),
 })
@@ -54,11 +58,24 @@ export const restLook = () => ({
   ...defaultLook(),
   ground: computed('color', 'var(--choice)'),
   border: ['1px', 'solid', computed('color', 'var(--choice-border)')],
+  shadow: shadows('--shadow-choice'),
+  description: mutedOnChoice(),
 })
 
-// An unpressed `selectable` card under the pointer or with keyboard focus (selection-look::REQ-001/AC-02,
-// selection-look::REQ-002/AC-02, selection-look::REQ-003/AC-02)
-export const hoveredLook = () => ({ ...restLook(), ground: computed('color', 'var(--choice-hover)') })
+// An unpressed `selectable` card under the pointer (selection-look::REQ-001/AC-02, selection-look::REQ-002/AC-02)
+export const hoveredLook = () => ({
+  ...restLook(),
+  ground: computed('color', 'var(--choice-hover)'),
+  border: ['1px', 'solid', computed('color', 'var(--choice-hover-border)')],
+})
+
+// An unpressed `selectable` card with keyboard focus and no pointer on it: the ground it has under the pointer
+// (selection-look::REQ-003/AC-02), and the glow (selection-look::REQ-007)
+export const focusedLook = () => ({
+  ...restLook(),
+  ground: computed('color', 'var(--choice-hover)'),
+  shadow: [...shadows('--shadow-focus'), ...shadows('--shadow-choice')],
+})
 
 // A pressed `selectable` card, under the pointer as well: chosen; its description is not changed by being chosen
 // (selection-look::REQ-001/AC-03, selection-look::REQ-002/AC-03, selection-look::REQ-003/AC-01)
@@ -66,6 +83,6 @@ export const pressedLook = () => ({
   ...restLook(),
   ground: computed('color', 'var(--chosen)'),
   border: ['1px', 'solid', computed('color', 'var(--chosen-border)')],
-  shadow: castShadows(computed('box-shadow', 'var(--shadow-chosen)')),
+  shadow: shadows('--shadow-chosen'),
   title: computed('color', 'var(--primary-strong)'),
 })

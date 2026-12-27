@@ -132,10 +132,10 @@ test('the keyboard reaches each toast, newest first, and the toast it is on show
   expect(keyboardFocus(first)).toEqual(shownFocus())
 })
 
-// A window 300px tall and more toasts than it holds: eight, raised oldest first, returned from top to bottom as they
+// A window 240px tall and more toasts than it holds: eight, raised oldest first, returned from top to bottom as they
 // stand, with whether a toast stands whole inside the window
 async function overflowing(): Promise<{ all: HTMLElement[]; whole: (element: HTMLElement) => boolean }> {
-  await page.viewport(viewport.width, 300)
+  await page.viewport(viewport.width, 240)
   mount(<Success />)
   for (const index of [1, 2, 3, 4, 5, 6, 7, 8]) toast.success(`Saved file ${index}`)
   const all = await toasts(8)
@@ -197,8 +197,8 @@ test('a toast raised while the column stands at the newest is shown at the botto
 })
 
 // The boundary "More toasts than the window holds": a toast raised while the column is scrolled up from the newest
-// leaves the toasts in view where they stand, also with the keyboard in the toasts' region, where Base UI adds its
-// focus guards beside the toasts
+// leaves the toasts in view where they stand, to the half pixel the browser rounds a scroll to, also with the keyboard
+// in the toasts' region, where Base UI adds its focus guards beside the toasts
 test.each(['pointer', 'pointer and the keyboard'])('a toast raised while the column is scrolled up leaves the toasts in view where they stand (with the %s on the toasts)', async (on) => {
   const { all, whole } = await overflowing()
   if (on !== 'pointer') {
@@ -209,10 +209,10 @@ test.each(['pointer', 'pointer and the keyboard'])('a toast raised while the col
   await frames(10)
   const watched = all.find((element) => whole(element) && element.getBoundingClientRect().top > 40)
   if (!watched) throw new Error('no toast in view')
-  const before = px(watched.getBoundingClientRect().top)
+  const before = watched.getBoundingClientRect().top
   toast.success('Saved file 9')
   await toasts(9)
-  expect(px(watched.getBoundingClientRect().top)).toBe(before)
+  expect(Math.abs(watched.getBoundingClientRect().top - before)).toBeLessThanOrEqual(0.5)
 })
 
 // The boundary "More toasts than the window holds": a toast swiped away while the column is scrolled up from the

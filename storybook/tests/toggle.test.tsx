@@ -2,7 +2,7 @@ import { ThemeProvider, Toggle, Tooltip, type Mode, type Theme } from '@aloong-p
 import { composeStories } from '@storybook/react-vite'
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-toggle.stories'
-import { computed } from '../stories/support/computed'
+import { computed, still } from '../stories/support/computed'
 import { isOpen, tooltip } from '../stories/support/tooltip'
 import { within } from 'storybook/test'
 import { afterEach, expect, test } from 'vitest'
@@ -42,7 +42,8 @@ test.each(['click', '{Enter}', ' '])('%s requests one change in either direction
   await activate()
   expect(requests).toEqual([[true]])
   expect(button).toHaveAttribute('aria-pressed', 'false')
-  expect(getComputedStyle(button).borderTopColor).toBe(computed('color', 'var(--choice-border)'))
+  // Not chosen: at rest or, where the pointer stands on it, under the pointer
+  expect(getComputedStyle(button).borderTopColor).toBe(computed('color', button.matches(':hover') ? 'var(--choice-hover-border)' : 'var(--choice-border)'))
   expect(document.activeElement).toBe(button)
   rerender(view(true))
   expect(requests).toEqual([[true]])
@@ -50,7 +51,7 @@ test.each(['click', '{Enter}', ' '])('%s requests one change in either direction
   await activate()
   expect(requests).toEqual([[true], [false]])
   expect(button).toHaveAttribute('aria-pressed', 'true')
-  expect(getComputedStyle(button).fontWeight).toBe('600')
+  expect(getComputedStyle(button).fontWeight).toBe('500')
   expect(document.activeElement).toBe(button)
   rerender(view(false))
   expect(requests).toEqual([[true], [false]])
@@ -84,7 +85,7 @@ test.each([false, true])('a disabled toggle preserves its pressed state (%s) unt
   expect(style.opacity).toBe('0.45')
   expect(style.backgroundColor).toBe(computed('color', initial ? 'var(--chosen)' : 'var(--choice)'))
   expect(style.borderTopColor).toBe(computed('color', initial ? 'var(--chosen-border)' : 'var(--choice-border)'))
-  expect(style.fontWeight).toBe(initial ? '600' : '400')
+  expect(style.fontWeight).toBe(initial ? '500' : '400')
   await userEvent.click(button, { force: true })
   await userEvent.tab()
   expect(document.activeElement).toBe(canvas.getByRole('button', { name: 'Next' }))
@@ -108,7 +109,7 @@ test('rest, hover, keyboard focus and pressed styling follow the active theme', 
   expect(document.activeElement).toBe(off)
   expect(off.getBoundingClientRect().height).toBe(28)
   expect(getComputedStyle(off).fontSize).toBe('12.5px')
-  expect(getComputedStyle(off).borderRadius).toBe('7px')
+  expect(getComputedStyle(off).borderRadius).toBe('14px')
   for (const theme of ['purple', 'blue', 'amber'] as const) {
     for (const mode of ['light', 'dark', 'system'] as const) {
       rerender(view(theme, mode))
@@ -118,12 +119,12 @@ test('rest, hover, keyboard focus and pressed styling follow the active theme', 
       expect(keyboardFocus(off)).toEqual(shownFocus())
       // selection-look::REQ-003/AC-02 on the unpressed toggle; the pressed one, chosen under the pointer as well
       // (selection-look::REQ-003/AC-01)
-      expect(inEachLook(() => [boxLook(off), boxLook(on)])).toEqual(inEachLook(() => [choiceIn('hover', true), choiceIn('chosen')]))
+      expect(inEachLook(() => [boxLook(off), boxLook(on)])).toEqual(inEachLook(() => [choiceIn('focus'), choiceIn('chosen')]))
       expect([rest.color, pressed.color]).toEqual([computed('color', 'var(--foreground)'), computed('color', 'var(--primary-strong)')])
       await userEvent.hover(off)
       expect(inEachLook(() => [boxLook(off), boxLook(on)])).toEqual(inEachLook(() => [choiceIn('hover', true), choiceIn('chosen')]))
-      expect([pressed.fontWeight, rest.fontWeight]).toEqual(['600', '400'])
-      expect([rest.transitionDuration, pressed.transitionDuration]).toEqual(['0s', '0s'])
+      expect([pressed.fontWeight, rest.fontWeight]).toEqual(['500', '400'])
+      expect([still(off), still(on)]).toEqual([true, true])
     }
   }
   await userEvent.click(on)

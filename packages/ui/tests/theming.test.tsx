@@ -68,38 +68,38 @@ test.each(['purple', 'blue', 'amber'] as const)('the %s theme is written as the 
   expect(rootState()).toEqual({ theme, dark: false })
 })
 
-const looks = ['lifted', 'glass'] as const
+const looks = ['glass', 'lifted'] as const
 
 test.each(looks)('the %s look is written as the root data-look', (look) => {
   applyTheme('blue', 'dark', look)
   expect({ ...rootState(), look: rootLook() }).toEqual({ theme: 'blue', dark: true, look })
 })
 
-// Called again without a look on a root left glass, so that writing `lifted` and leaving the root alone tell apart
-test('the apply function given no look writes the lifted look', () => {
-  applyTheme('blue', 'light', 'glass')
+// Called again without a look on a root left lifted, so that writing `glass` and leaving the root alone tell apart
+test('the apply function given no look writes the glass look', () => {
+  applyTheme('blue', 'light', 'lifted')
   applyTheme('blue', 'light')
-  expect(rootLook()).toBe('lifted')
+  expect(rootLook()).toBe('glass')
 })
 
-test('the ThemeProvider writes its look on mount and when it changes, and lifted when it is not given', () => {
-  render('amber', 'light', 'glass')
-  const mountedLook = rootLook()
+test('the ThemeProvider writes its look on mount and when it changes, and glass when it is not given', () => {
   render('amber', 'light', 'lifted')
-  const changed = rootLook()
+  const mountedLook = rootLook()
   render('amber', 'light', 'glass')
+  const changed = rootLook()
+  render('amber', 'light', 'lifted')
   render('amber', 'light')
-  expect([mountedLook, changed, rootLook()]).toEqual(['glass', 'lifted', 'lifted'])
+  expect([mountedLook, changed, rootLook()]).toEqual(['lifted', 'glass', 'glass'])
 })
 
-// An unknown look, as read from damaged storage: each case starts from a root left glass
-test.each(['neon', null, ''])('given the look %j, both leave the root as for lifted', (look) => {
-  applyTheme('purple', 'light', 'glass')
+// An unknown look, as read from damaged storage: each case starts from a root left lifted
+test.each(['neon', null, ''])('given the look %j, both leave the root as for glass', (look) => {
+  applyTheme('purple', 'light', 'lifted')
   expect(() => applyTheme('purple', 'light', look as Look)).not.toThrow()
   const byFunction = rootLook()
-  render('purple', 'light', 'glass')
+  render('purple', 'light', 'lifted')
   render('purple', 'light', look as Look)
-  expect([byFunction, rootLook()]).toEqual(['lifted', 'lifted'])
+  expect([byFunction, rootLook()]).toEqual(['glass', 'glass'])
 })
 
 test('with mode system, the root follows a change of the system appearance while the page is open', async () => {
@@ -248,7 +248,7 @@ test(noStorage, async () => {
   ]
   try {
     for (const theme of themes) for (const mode of modes) for (const look of looks) applyTheme(theme, mode, look)
-    render('blue', 'system', 'glass')
+    render('blue', 'system', 'lifted')
     await setSystemAppearance('dark')
     render('amber', 'light')
     unmount()

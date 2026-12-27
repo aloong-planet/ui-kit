@@ -67,18 +67,20 @@ test('an option under the pointer shows the wash', async () => {
   const surface = await popup()
   const options = [...surface.querySelectorAll<HTMLElement>('[role="option"]')]
   expect(options.length).toBe(3)
-  const wash = computed('color', 'var(--accent)')
+  // The selected option, the first, has a ground of its own, deeper under the pointer
+  const [plain, wash, selected, selectedWash] = ['transparent', 'var(--item-hover)', 'var(--option-selected)', 'var(--option-selected-hover)']
+    .map((value) => computed('color', value, surface))
   for (const [index, option] of options.entries()) {
     await userEvent.hover(option)
     expect({
       index,
-      grounds: options.map((other) => getComputedStyle(other).backgroundColor === wash),
+      grounds: options.map((other) => getComputedStyle(other).backgroundColor),
       selectedLabel: getComputedStyle(optionLabel(options[0])).color,
       check: options[0].querySelector('svg') !== null,
     }).toEqual({
       index,
-      grounds: options.map((other) => other === option),
-      selectedLabel: computed('color', 'var(--primary-strong)'),
+      grounds: options.map((other, at) => (at === 0 ? [selected, selectedWash] : [plain, wash])[other === option ? 1 : 0]),
+      selectedLabel: computed('color', 'var(--option-selected-foreground)', surface),
       check: true,
     })
   }
@@ -93,10 +95,10 @@ test('the keyboard opens the popup, moves the highlight, selects, and closes it 
   expect(document.activeElement).toBe(element)
   await userEvent.keyboard('{Enter}')
   const surface = await popup()
-  const wash = computed('color', 'var(--accent)')
+  const washes = ['var(--item-hover)', 'var(--option-selected-hover)'].map((value) => computed('color', value, surface))
   const washed = () =>
     [...surface.querySelectorAll<HTMLElement>('[role="option"]')]
-      .filter((option) => getComputedStyle(option).backgroundColor === wash)
+      .filter((option) => washes.includes(getComputedStyle(option).backgroundColor))
       .map((option) => option.textContent)
   expect(washed()).toEqual(['Last updated'])
   await userEvent.keyboard('{ArrowDown}{ArrowDown}')
@@ -234,7 +236,7 @@ test('the highlight and the pointer pass over a group heading', async () => {
   await userEvent.tab()
   await userEvent.keyboard('{Enter}')
   const surface = await popup()
-  const wash = computed('color', 'var(--accent)')
+  const wash = computed('color', 'var(--item-hover)', surface)
   const washed = () =>
     [...surface.querySelectorAll<HTMLElement>('*')]
       .filter((node) => getComputedStyle(node).backgroundColor === wash)

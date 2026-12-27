@@ -2,6 +2,7 @@ import { cn } from "cn"
 import { Funnel, Triangle } from "lucide-react"
 import { useLayoutEffect, useRef, useState, type Key, type ReactNode } from "react"
 import { focusVisibleClass } from "../../lib/focus"
+import { stateTransitionClass } from "../../lib/motion"
 import { pageCount, pageWithin } from "../../lib/pagination"
 import type { AccessibleNameProps } from "../../lib/props"
 import { columnLayout, filterKey, visibleRows, type TableColumn, type TableColumnDefinition, type TableSort } from "../../lib/table-rows"
@@ -51,21 +52,22 @@ export type TableProps<Row> = BaseProps<Row> & (
 )
 
 const searchClass = "max-w-xs"
-const surfaceClass = "w-full overflow-x-auto rounded-lg border border-border bg-card text-card-foreground"
-const tableClass = "w-full border-collapse text-start text-sm"
-const headClass = "border-b border-border bg-muted text-foreground"
+const surfaceClass = "w-full overflow-x-auto rounded-2xl bg-card text-card-foreground shadow-card on-card"
+const tableClass = "w-full border-collapse text-start text-sm tabular-nums"
+const headClass = "border-b border-line bg-table-head text-muted-foreground"
 const padding = { compact: 'p-2', middle: 'px-2 py-3', spacious: 'p-4' }
-const headerClass = "text-start align-middle font-semibold bg-muted"
-const shortDivider = "after:pointer-events-none after:absolute after:inset-e-0 after:top-1/2 after:h-[1.6em] after:w-px after:-translate-y-1/2 after:bg-border-strong"
-const headerContentClass = "flex min-h-5.5 items-center gap-1"
-const headerTextClass = "min-w-0 flex-1 truncate"
+const headerClass = "text-start align-middle font-medium bg-table-head"
+const shortDivider = "after:pointer-events-none after:absolute after:inset-e-0 after:top-1/2 after:h-[1.2em] after:w-px after:-translate-y-1/2 after:bg-table-divider"
+const headerContentClass = "relative flex min-h-5.5 items-center gap-1"
+const headerTextClass = "min-w-0 truncate"
 const groupLabelClass = "block truncate"
-const sortClass = cn("flex min-h-5.5 min-w-0 flex-1 cursor-pointer items-center justify-between gap-1 rounded-sm text-start hover:text-primary-strong", focusVisibleClass)
+// The button takes the pointer over the whole content of its header cell, but for the filter beside it
+const sortClass = cn("group/sort flex min-h-5.5 min-w-0 cursor-pointer items-center gap-1 rounded-xs text-start after:absolute after:inset-0 hover:text-primary-strong", focusVisibleClass)
 const sortLabelClass = "truncate"
-const caretsClass = "flex shrink-0 flex-col text-muted-foreground"
-const caretClass = "size-2 fill-current"
+const caretsClass = "flex shrink-0 flex-col text-faint-foreground opacity-55 group-hover/sort:opacity-100 group-focus-visible/sort:opacity-100 data-sorted:opacity-100"
+const caretClass = "size-1.75 fill-current stroke-none"
 const filterIconClass = "size-3.5"
-const filterClass = cn("inline-grid size-5.5 shrink-0 cursor-pointer place-items-center rounded-sm hover:bg-accent data-popup-open:bg-accent", focusVisibleClass)
+const filterClass = cn("relative inline-grid size-5.5 shrink-0 cursor-pointer place-items-center rounded-xs hover:bg-ghost-hover data-popup-open:bg-ghost-hover", focusVisibleClass)
 const emptyClass = "text-center align-middle text-muted-foreground"
 const groupScope = 'colgroup'
 const headerScope = "col"
@@ -116,9 +118,9 @@ function ColumnHeader<Row>({ column, direction, changeSort, filterValue, changeF
       {column.sortable ? (
         <button type={buttonType} onClick={changeSort} className={sortClass}>
           <span className={sortLabelClass}>{column.header}</span>
-          <span aria-hidden className={caretsClass}>
-            <Triangle className={cn(caretClass, direction === "ascending" && "text-primary")} />
-            <Triangle className={cn(caretClass, "rotate-180", direction === "descending" && "text-primary")} />
+          <span aria-hidden data-sorted={direction ? "" : undefined} className={caretsClass}>
+            <Triangle className={cn(caretClass, direction === "ascending" && "text-primary-strong")} />
+            <Triangle className={cn(caretClass, "rotate-180", direction === "descending" && "text-primary-strong")} />
           </span>
         </button>
       ) : <span className={headerTextClass}>{column.header}</span>}
@@ -203,10 +205,15 @@ export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessag
   const cellPadding = padding[density]
   // With moving cells each border must paint with its own cell, including the header tiers.
   const separate = bordered || !!fixedColumns || scroll?.y !== undefined
-  const gridRule = 'border-e border-border'
+  const gridRule = 'border-e border-line'
+  // The outer columns stand 16px from the table's edges, whatever the density (table::REQ-004)
+  function edgePadding(start: number, span: number) {
+    return cn(start === 0 && 'ps-4', start + span === leaves.length && 'pe-4')
+  }
   function pinned(index: number) {
     if (index === 0 && (fixedColumns === 'first' || fixedColumns === 'both')) return edgesFit ? 'sticky start-0 z-20' : 'relative'
     if (index === leaves.length - 1 && (fixedColumns === 'last' || fixedColumns === 'both')) {
+      // Its edge is opaque, since it lies over the end line of the cell beside it: two clear lines would add up
       return cn(edgesFit ? 'sticky end-0 z-20' : 'relative', edgesFit && bordered && index > 0 &&
         'before:pointer-events-none before:absolute before:inset-y-0 before:-start-px before:w-px before:bg-border')
     }
@@ -215,7 +222,7 @@ export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessag
   const hasCellActions = leaves.some(column => column.cellAction)
   const bodyCellClasses = leaves.map((_, index) => {
     const edge = pinned(index)
-    return cn(cellPadding, 'align-middle', separate && 'group-not-last:border-b border-border',
+    return cn(cellPadding, edgePadding(index, 1), 'align-middle', separate && 'group-not-last:border-b border-line',
       bordered && index < leaves.length - 1 && gridRule,
       edge || ((fixedColumns || hasCellActions) && 'relative'), edge && 'bg-inherit')
   })
@@ -238,9 +245,9 @@ export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessag
                 return <th key={column.id} data-pinned={edge ? true : undefined} scope={group ? groupScope : headerScope} aria-sort={direction}
                   colSpan={colSpan} rowSpan={rowSpan} className={cn(headerClass, cellPadding,
                     edge || 'relative', hasNext && (bordered ? gridRule : shortDivider),
-                    (separate || group) && 'border-b border-border', group && 'text-center',
+                    (separate || group) && 'border-b border-line', group && 'text-center',
                     !group && column.sortable && 'max-w-0 min-w-18', !group && column.sortable && column.filter && 'min-w-24',
-                    direction && 'bg-accent')}>
+                    edgePadding(start, colSpan), direction && 'bg-sorted text-foreground')}>
                   {group ? <span className={groupLabelClass}>{column.header}</span> : <ColumnHeader column={column}
                     direction={direction} changeSort={() => changeSort(column.id)} filterValue={filters.get(column.id)}
                     changeFilter={key => changeFilter(column, key)} />}
@@ -254,7 +261,7 @@ export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessag
               const actions = hasCellActions ? leaves.map(column => column.cellAction?.(row)) : undefined
               const rowLinkIndex = link && actions ? actions.findIndex(action => !action) : 0
               return (
-                <tr key={rowKey(row)} className={cn('group bg-card', !separate && 'border-b border-border last:border-0', link && rowLinkIndex >= 0 && 'relative isolate hover:bg-accent')}>
+                <tr key={rowKey(row)} className={cn('group hover:bg-row-hover', stateTransitionClass, separate && 'bg-card', !separate && 'border-b border-line last:border-0', link && rowLinkIndex >= 0 && 'relative isolate')}>
                   {leaves.map((column, index) => {
                     const action = actions?.[index]
                     const secondary = index !== rowLinkIndex
@@ -276,7 +283,7 @@ export function Table<Row>({ rows, columns, rowKey, rowLink, search, emptyMessag
             {visible.length === 0 && <tr><td colSpan={leaves.length} className={cn(emptyClass, cellPadding)}>{emptyMessage}</td></tr>}
           </tbody>
           {totals && <tfoot><tr>
-            {leaves.map((column, index) => <td key={column.id} className={cn(cellPadding, 'border-t border-border bg-muted align-middle font-medium',
+            {leaves.map((column, index) => <td key={column.id} className={cn(cellPadding, edgePadding(index, 1), 'border-t border-line bg-table-head align-middle font-medium',
               pinned(index), bordered && index < leaves.length - 1 && gridRule)}>
               {Object.hasOwn(totals, column.id) ? totals[column.id] : null}
             </td>)}

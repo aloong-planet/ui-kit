@@ -6,7 +6,7 @@ import { Button, toast, Toaster } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
 import { computed } from './support/computed'
-import { castShadows } from './support/floating'
+import { paneIn, paneLook } from './support/floating'
 import { region, toasts } from './support/toast'
 
 const meta = {
@@ -40,22 +40,21 @@ async function raise(canvasElement: HTMLElement, count: number) {
 // components::REQ-011/AC-02: the buttons it holds are counted; components::REQ-011/AC-03: the region that holds it is
 // read for its label and its live setting
 function look(element: HTMLElement) {
-  const style = getComputedStyle(element)
+  const mark = element.querySelector('svg')
+  if (!mark) throw new globalThis.Error('no mark in the toast')
   return {
-    ground: style.backgroundColor,
-    textColour: style.color,
-    border: [style.borderTopWidth, style.borderTopColor],
-    shadow: castShadows(style.boxShadow),
+    look: paneLook(element, 'popup'),
+    textColour: getComputedStyle(element).color,
+    mark: getComputedStyle(mark).color,
     buttons: element.querySelectorAll('button, [role="button"]').length,
     region: [region().getAttribute('aria-label'), region().getAttribute('aria-live'), region().contains(element)],
   }
 }
 
 const expected = (variant: 'success' | 'error') => ({
-  ground: computed('color', `var(--${variant})`),
-  textColour: computed('color', `var(--${variant}-foreground)`),
-  border: ['1px', computed('color', `var(--${variant}-foreground)`)],
-  shadow: [computed('box-shadow', 'var(--shadow-pop)')],
+  look: paneIn('popup'),
+  textColour: computed('color', 'var(--popover-foreground)'),
+  mark: computed('color', `var(--${variant}-mark)`),
   buttons: 0,
   region: ['Messages', 'polite', true],
 })

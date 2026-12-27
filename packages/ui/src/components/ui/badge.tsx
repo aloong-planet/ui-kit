@@ -9,22 +9,22 @@ import type { ComponentProps, ReactNode } from "react"
 // icon sits on its middle. A caller's classes come last (components::REQ-007/AC-03) and leave its size and border
 // style.
 const badgeVariants = cva(
-  "inline-block h-4.5 max-w-full min-w-0 truncate rounded-sm border border-transparent px-1.5 align-middle text-xs leading-4 font-normal [&>svg]:pointer-events-none [&>svg]:me-0.75 [&>svg]:inline-block [&>svg]:size-2.5 [&>svg]:align-middle",
+  "inline-block h-4.5 max-w-full min-w-0 truncate rounded-sm border border-transparent px-1.5 align-middle text-xs leading-4 font-medium [&>svg]:pointer-events-none [&>svg]:me-0.75 [&>svg]:inline-block [&>svg]:size-2.5 [&>svg]:align-middle",
   {
     variants: {
       variant: {
         neutral: "border-border-strong text-muted-foreground",
-        dashed: "border-dashed border-border-strong text-muted-foreground",
-        muted: "bg-border text-muted-foreground",
-        primary: "bg-accent font-semibold text-primary",
-        "primary-outline": "border-primary text-primary",
+        dashed: "border-dashed border-border-dashed text-muted-foreground",
+        muted: "bg-neutral text-neutral-foreground",
+        primary: "bg-badge text-accent-foreground",
+        "primary-outline": "border-badge-outline text-accent-foreground",
         success: "bg-success text-success-foreground",
         warning: "bg-warning text-warning-foreground",
         note: "bg-note text-note-foreground",
         risk: "border-dashed border-risk text-risk-foreground",
         // A number: its ends fully rounded, since the largest radius step is more than half its height, and at least
         // as wide as it is tall, its digits all of one width
-        count: "min-w-4.5 rounded-xl bg-accent text-center font-bold text-primary tabular-nums",
+        count: "min-w-4.5 rounded-xl bg-badge text-center font-semibold text-accent-foreground tabular-nums",
       },
     },
     defaultVariants: {

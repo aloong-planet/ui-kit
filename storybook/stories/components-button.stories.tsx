@@ -53,17 +53,17 @@ export const Variants: Story = {
   // around it
   play: async ({ canvasElement }) => {
     const looks: Record<string, { ground: string; border: string; text: string; shadow?: string }> = {
-      default: { ground: 'var(--background)', border: 'var(--border-strong)', text: 'var(--foreground)' },
+      default: { ground: 'var(--control)', border: 'var(--control-border)', text: 'var(--foreground)', shadow: 'var(--shadow-control)' },
       primary: {
         ground: 'var(--tonal-primary)',
         border: 'var(--tonal-primary-border)',
-        text: 'var(--primary-strong)',
+        text: 'var(--tonal-primary-foreground)',
         shadow: 'var(--shadow-tonal-primary)',
       },
       danger: {
         ground: 'var(--tonal-danger)',
         border: 'var(--tonal-danger-border)',
-        text: 'var(--error-foreground)',
+        text: 'var(--tonal-danger-foreground)',
         shadow: 'var(--shadow-tonal-danger)',
       },
       ghost: { ground: 'transparent', border: 'transparent', text: 'var(--muted-foreground)' },
@@ -128,11 +128,11 @@ export const Sizes: Story = {
   // components::REQ-002/AC-02: every size in each variant, the icon before a text button's label included
   play: async ({ canvasElement }) => {
     const sizes = {
-      lg: { width: undefined, height: 44, fontSize: '15px', radius: '7px', icon: { size: 16, gap: 6 } },
-      default: { width: undefined, height: 28, fontSize: '12.5px', radius: '7px', icon: { size: 14, gap: 5 } },
-      sm: { width: undefined, height: 22, fontSize: '11px', radius: '7px', icon: { size: 12, gap: 4 } },
-      icon: { width: 28, height: 28, fontSize: undefined, radius: '7px', icon: undefined },
-      'icon-sm': { width: 22, height: 22, fontSize: undefined, radius: '5.25px', icon: undefined },
+      lg: { width: undefined, height: 44, fontSize: '15px', radius: '18px', icon: { size: 16, gap: 6 } },
+      default: { width: undefined, height: 28, fontSize: '12.5px', radius: '14px', icon: { size: 14, gap: 5 } },
+      sm: { width: undefined, height: 22, fontSize: '11px', radius: '11px', icon: { size: 12, gap: 4 } },
+      icon: { width: 28, height: 28, fontSize: undefined, radius: '14px', icon: undefined },
+      'icon-sm': { width: 22, height: 22, fontSize: undefined, radius: '11px', icon: undefined },
     }
     for (const variant of boxVariants) {
       for (const [size, expected] of Object.entries(sizes)) {
@@ -148,7 +148,7 @@ export const Sizes: Story = {
           radius: expected.radius,
         })
         if (size === 'lg') {
-          await expect([style.minWidth, style.paddingLeft, style.paddingRight]).toEqual(['44px', '16px', '16px'])
+          await expect([style.minWidth, style.paddingLeft, style.paddingRight]).toEqual(['44px', '20px', '20px'])
         }
         if (!expected.icon) continue
         // The gap runs from the icon's right edge to the left edge of the label's text

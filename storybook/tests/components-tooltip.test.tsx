@@ -100,7 +100,7 @@ test('a click on the trigger closes the tooltip until the pointer leaves the tri
   await tooltip()
   await userEvent.click(refresh)
   await vi.waitFor(() => expect(isOpen()).toBe(false))
-  for (const position of [{ x: 4, y: 4 }, { x: 24, y: 24 }, { x: 14, y: 14 }]) await userEvent.hover(refresh, { position })
+  for (const position of [{ x: 6, y: 8 }, { x: 22, y: 20 }, { x: 14, y: 14 }]) await userEvent.hover(refresh, { position })
   await frames(3)
   expect(isOpen()).toBe(false)
   await userEvent.hover(button(canvas, 'Elsewhere'))

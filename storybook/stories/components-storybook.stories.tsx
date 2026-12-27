@@ -25,7 +25,7 @@ export const OffersEveryThemeModeAndLook: Story = {
       (preview.globalTypes?.[name]?.toolbar?.items as { value: string }[] | undefined)?.map((item) => item.value)
     await expect(values('theme')).toEqual(['purple', 'blue', 'amber'])
     await expect(values('mode')).toEqual(['system', 'light', 'dark'])
-    await expect(values('look')).toEqual(['lifted', 'glass'])
+    await expect(values('look')).toEqual(['glass', 'lifted'])
   },
 }
 
@@ -52,15 +52,15 @@ export const PurpleAndSystem: Story = {
     await expect(systemIsDark()).toBe(true)
     await expect(root.getAttribute('data-theme')).toBe('purple')
     await expect(root.classList.contains('dark')).toBe(true)
-    // The toolbar's look opens on lifted
-    await expect(root.getAttribute('data-look')).toBe('lifted')
+    // The toolbar's look opens on glass
+    await expect(root.getAttribute('data-look')).toBe('glass')
   },
 }
 
-export const GlassLook: Story = {
-  globals: { theme: 'blue', mode: 'light', look: 'glass' },
+export const LiftedLook: Story = {
+  globals: { theme: 'blue', mode: 'light', look: 'lifted' },
   play: async () => {
-    await expect(root.getAttribute('data-look')).toBe('glass')
+    await expect(root.getAttribute('data-look')).toBe('lifted')
     await expect(root.getAttribute('data-theme')).toBe('blue')
   },
 }

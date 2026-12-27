@@ -9,9 +9,9 @@ import { within } from 'storybook/test'
 import { afterEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import '../.storybook/preview'
-import { colour, computed } from '../stories/support/computed'
+import { colour, computed, radius, still } from '../stories/support/computed'
 import { castShadows } from '../stories/support/floating'
-import { focusFrom, focusGlow, shownGlow } from './support/focus'
+import { fieldFocus, focusFrom, shownFieldFocus } from './support/focus'
 import { submitted } from './support/form'
 import { mount, rerender, unmount } from './support/mount'
 
@@ -340,15 +340,6 @@ test('letters show and are reported as typed', async () => {
     .toEqual({ changes: ['k', 'kQ'], shown: ['k', 'Q'], transform: 'none' })
 })
 
-// The radius of `rounded-md` as the page computes it: `--radius` by 0.8 (theming::REQ-008)
-function roundedMd(): string {
-  const probe = document.body.appendChild(document.createElement('div'))
-  probe.style.borderRadius = 'calc(var(--radius) * 0.8)'
-  const radius = getComputedStyle(probe).borderTopLeftRadius
-  probe.remove()
-  return radius
-}
-
 // otp-field::REQ-002/AC-01 and otp-field::REQ-002/AC-03 in each theme, in light and dark: the slots, the separator, the
 // label and the message
 test('the slots, the separator, the label and the message follow the active theme in light and dark', () => {
@@ -374,9 +365,9 @@ test('the slots, the separator, the label and the message follow the active them
         }).toEqual({
           theme, mode,
           size: [28, 28],
-          radius: roundedMd(),
-          ground: colour('--card'),
-          border: ['1px', 'solid', colour('--input')],
+          radius: radius('--radius-sm'),
+          ground: colour('--field'),
+          border: ['1px', 'solid', colour('--field-border')],
           text: ['12.5px', colour('--foreground'), 'center'],
         })
       }
@@ -387,7 +378,7 @@ test('the slots, the separator, the label and the message follow the active them
         apart: [1, 2, 4, 5].map((index) => rects[index].left - rects[index - 1].right),
         separator: [line.width, line.height, line.left - rects[2].right, rects[3].left - line.right, line.top + line.height / 2 - (rects[2].top + 14)],
         ground: getComputedStyle(separator).backgroundColor,
-      }).toEqual({ apart: [6, 6, 6, 6], separator: [8, 1, 6, 6, 0], ground: colour('--border-strong') })
+      }).toEqual({ apart: [6, 6, 6, 6], separator: [8, 1, 6, 6, 0], ground: colour('--faint-foreground') })
       // The label and the message as a text field's (text-field::REQ-003/AC-04): 4px above the slots and 4px under
       // The message comes with an invalid look on every slot (otp-field::REQ-002/AC-02), so it is read on its own render
       rerender(view(theme, mode, 'This code has expired.'))
@@ -399,7 +390,7 @@ test('the slots, the separator, the label and the message follow the active them
         label: [labelStyle.fontSize, labelStyle.fontWeight, labelStyle.color, rects[0].top - label.getBoundingClientRect().bottom],
         message: [messageStyle.fontSize, messageStyle.color, message.getBoundingClientRect().top - rects[0].bottom],
       }).toEqual({
-        label: ['12.5px', '600', colour('--foreground'), 4],
+        label: ['12.5px', '500', colour('--muted-foreground'), 4],
         message: ['11px', colour('--error-foreground'), 4],
       })
     }
@@ -428,43 +419,25 @@ test.each(['keyboard', 'pointer'] as const)('focus from the %s turns the slot\'s
   expect(getComputedStyle(slot).borderTopColor).not.toBe(ring)
   await focusFrom[from](slot)
   expect(focusedSlot(canvas)).toBe(0)
-  const style = getComputedStyle(slot)
-  expect({ border: style.borderTopColor, outline: style.outlineStyle, shadow: castShadows(style.boxShadow), glow: focusGlow(slot) })
-    .toEqual({ border: ring, outline: 'none', shadow: [], glow: shownGlow })
+  expect(fieldFocus(slot)).toEqual(shownFieldFocus('valid'))
 })
 
-// otp-field::REQ-002/AC-02 and text-field::REQ-003/AC-03: an invalid slot's error border, thickened inside the box when
-// focused
-test.each(['keyboard', 'pointer'] as const)('focus from the %s thickens an invalid slot\'s error border inside it', async (from) => {
+// otp-field::REQ-002/AC-02 and text-field::REQ-003/AC-03: an invalid slot's error border, with the error's glow around
+// the slot when focused
+test.each(['keyboard', 'pointer'] as const)('focus from the %s puts the error\'s glow around an invalid slot, which keeps its error border', async (from) => {
   const canvas = mount(<OtpField {...code} error="This code has expired." />)
   const slots = slotsOf(canvas)
-  const error = colour('--error-foreground')
-  for (const slot of slots) expect([getComputedStyle(slot).borderTopColor, getComputedStyle(slot).boxShadow]).toEqual([error, 'none'])
+  const atRest = [colour('--error-border'), castShadows(computed('box-shadow', 'var(--shadow-field)'))]
+  for (const slot of slots) expect([getComputedStyle(slot).borderTopColor, castShadows(getComputedStyle(slot).boxShadow)]).toEqual(atRest)
   const before = slots[0].getBoundingClientRect().toJSON() as DOMRect
   await focusFrom[from](slots[0])
   expect(focusedSlot(canvas)).toBe(0)
-  const style = getComputedStyle(slots[0])
-  expect({
-    border: [style.borderTopWidth, style.borderTopColor],
-    shadow: castShadows(style.boxShadow),
-    outline: style.outlineStyle,
-    box: slots[0].getBoundingClientRect().toJSON() as DOMRect,
-    glow: focusGlow(slots[0]),
-  }).toEqual({
-    border: ['1px', error],
-    shadow: [computed('box-shadow', 'inset 0 0 0 1px var(--error-foreground)')],
-    outline: 'none',
-    box: before,
-    glow: shownGlow,
-  })
+  expect({ ...fieldFocus(slots[0]), box: slots[0].getBoundingClientRect().toJSON() as DOMRect }).toEqual({ ...shownFieldFocus('invalid'), box: before })
 })
 
-// components::REQ-001/AC-04: nothing animates
-test('no slot or separator animates a change', async () => {
+// components::REQ-001/AC-04: with the system asking for reduced motion nothing animates
+test('no slot or separator animates a change under reduced motion', async () => {
   const canvas = mount(<OtpField {...code} groups={[3, 3]} />)
   await userEvent.click(slotsOf(canvas)[0])
-  for (const part of rowOf(canvas).children) {
-    const style = getComputedStyle(part)
-    expect([style.transitionDuration, style.animationName]).toEqual(['0s', 'none'])
-  }
+  expect([...rowOf(canvas).children].filter((part) => !still(part))).toEqual([])
 })

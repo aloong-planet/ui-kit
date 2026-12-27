@@ -11,7 +11,7 @@ import { userEvent } from 'vitest/browser'
 import { computed } from '../stories/support/computed'
 import { calendar, isOpen as isCalendarOpen } from '../stories/support/date-picker'
 import { isOpen as isDialogOpen, opened } from '../stories/support/dialog'
-import { castShadows, inFront } from '../stories/support/floating'
+import { castShadows, inFront, paneIn, paneLook } from '../stories/support/floating'
 import { isOpen as isSelectOpen, popup } from '../stories/support/select'
 import { toasts } from '../stories/support/toast'
 import { isOpen as isTooltipOpen, tooltip } from '../stories/support/tooltip'
@@ -65,25 +65,10 @@ function EverySurface() {
   )
 }
 
-// The ground, the border on each of its edges (top, right, bottom and left) and the layers of shadow an open surface
-// draws. An edge with a border is read as its width, style and colour; an edge with none as its width alone, since a
-// border of no width draws nothing.
-function look(surface: HTMLElement) {
-  const style = getComputedStyle(surface)
-  return {
-    ground: style.backgroundColor,
-    border: ['top', 'right', 'bottom', 'left'].map((edge) => {
-      const width = style.getPropertyValue(`border-${edge}-width`)
-      return width === '0px'
-        ? width
-        : [width, style.getPropertyValue(`border-${edge}-style`), style.getPropertyValue(`border-${edge}-color`)]
-    }),
-    shadow: castShadows(style.boxShadow),
-  }
+// The ground, the border on each edge and the shadow of the tooltip, which is not a pane but a surface of one colour
+function tooltipLook(surface: HTMLElement) {
+  return { ...paneLook(surface, 'popup'), ground: getComputedStyle(surface).backgroundColor }
 }
-
-// A 1px solid border in a colour, on an edge
-const line = (color: string) => ['1px', 'solid', color]
 
 // components::REQ-001/AC-03 on six surfaces: the select popup, the date picker's popup (date-picker::REQ-002/AC-03),
 // the drawer (components::REQ-009), the confirm dialog, the tooltip (components::REQ-008/AC-04) and a `success` toast
@@ -94,7 +79,7 @@ const line = (color: string) => ['1px', 'solid', color]
 test.each([
   ['purple', 'light'],
   ['amber', 'dark'],
-] as const)('every floating surface stands on its ground with its border and casts the --shadow-pop shadow in %s %s', async (theme, mode) => {
+] as const)('every floating surface stands on its ground, with no border, and casts its shadow in %s %s', async (theme, mode) => {
   const canvas = mount(
     <ThemeProvider theme={theme} mode={mode}>
       <EverySurface />
@@ -104,47 +89,47 @@ test.each([
   const state = [root.getAttribute('data-theme'), root.classList.contains('dark')]
 
   await userEvent.hover(button(canvas, 'Refresh'))
-  const tip = look(await tooltip())
+  const tip = tooltipLook(await tooltip())
   await userEvent.hover(button(canvas, 'Save'))
   await vi.waitFor(() => expect(isTooltipOpen()).toBe(false))
 
   await userEvent.click(trigger(canvas))
-  const select = look(await popup())
+  const select = paneLook(await popup(), 'popup')
   await userEvent.keyboard('{Escape}')
   await vi.waitFor(() => expect(isSelectOpen()).toBe(false))
 
   await userEvent.click(button(canvas, 'Pick a day'))
-  const days = look(await calendar())
+  const days = paneLook(await calendar(), 'popup')
   await userEvent.keyboard('{Escape}')
   await vi.waitFor(() => expect(isCalendarOpen()).toBe(false))
 
   await userEvent.click(button(canvas, 'Open the drawer'))
-  const drawer = look(await opened('dialog'))
+  const drawer = paneLook(await opened('dialog'), 'panel')
   await userEvent.keyboard('{Escape}')
   await vi.waitFor(() => expect(isDialogOpen('dialog')).toBe(false))
 
   await userEvent.click(button(canvas, 'Open the dialog'))
-  const dialog = look(await opened('alertdialog'))
+  const dialog = paneLook(await opened('alertdialog'), 'panel')
   await userEvent.keyboard('{Escape}')
   await vi.waitFor(() => expect(isDialogOpen('alertdialog')).toBe(false))
 
   // Raised last: a toast is announced as a `dialog` too, and would be taken for the drawer
   await userEvent.click(button(canvas, 'Save'))
   const [raised] = await toasts(1)
-  const message = look(raised)
+  const message = paneLook(raised, 'popup')
 
-  const popover = computed('color', 'var(--popover)')
-  const strong = line(computed('color', 'var(--border-strong)'))
-  const success = line(computed('color', 'var(--success-foreground)'))
-  const shadow = [computed('box-shadow', 'var(--shadow-pop)')]
   expect({ state, select, days, tooltip: tip, toast: message, drawer, dialog }).toEqual({
     state: [theme, mode === 'dark'],
-    select: { ground: popover, border: [strong, strong, strong, strong], shadow },
-    days: { ground: popover, border: [strong, strong, strong, strong], shadow },
-    tooltip: { ground: computed('color', 'var(--tooltip)'), border: ['0px', '0px', '0px', '0px'], shadow },
-    toast: { ground: computed('color', 'var(--success)'), border: [success, success, success, success], shadow },
-    drawer: { ground: popover, border: ['0px', '0px', '0px', strong], shadow },
-    dialog: { ground: popover, border: [strong, strong, strong, strong], shadow },
+    select: paneIn('popup'),
+    days: paneIn('popup'),
+    tooltip: {
+      ground: computed('color', 'var(--tooltip)'),
+      border: ['0px', '0px', '0px', '0px'],
+      shadow: castShadows(computed('box-shadow', 'var(--shadow-tooltip)')),
+    },
+    toast: paneIn('popup'),
+    drawer: paneIn('panel'),
+    dialog: paneIn('panel'),
   })
 })
 

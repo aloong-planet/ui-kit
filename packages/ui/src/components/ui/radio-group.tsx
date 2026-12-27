@@ -3,6 +3,7 @@ import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group"
 import { cn } from "cn"
 import { useId, useState } from "react"
 import { focusVisibleClass } from "../../lib/focus"
+import { stateTransitionClass } from "../../lib/motion"
 import { FieldMessage, fieldLabelClass } from "./field"
 
 // components::CON-001, radio-group::REQ-001/AC-01: the label names the group, which takes no ARIA name of its own. JSX
@@ -28,21 +29,21 @@ export type RadioGroupProps<V extends string = string> = {
 } & ({ value: NoInfer<V> | null; defaultValue?: never } | { value?: never; defaultValue?: NoInfer<V> })
 
 // radio-group::REQ-001, radio-group::REQ-002, components::CON-003: shadcn/ui's `radio-group` in the Mira style on Base
-// UI, restyled to the spec: a 16px circle with a `--card` ground in light and dark (Mira tints it with `--input` in
-// dark), chosen as a `--primary` dot inside a `--primary` ring, and nothing animated (components::REQ-001/AC-04). Mira's focus ring, its invalid
-// ring and its hit area larger than the circle give way to the kit's focus outline (components::REQ-001/AC-01), the
-// group's error border (radio-group::REQ-002/AC-05) and a `<label>` around the circle and its label, which a click
-// anywhere on chooses. The label and the message come with the group, as the text field's do. Base UI draws a
-// `<span role="radio">` that takes Space and ignores Enter, beside a hidden radio input that submits the answer's value
-// under `name` while it is chosen (radio-group::REQ-001/AC-06). Its group moves the focus with the arrow keys over the
-// enabled answers, wrapping at the ends, and chooses the answer they reach (radio-group::REQ-001/AC-05). Base UI also
-// gives one answer the tab stop, but keeps it on a disabled answer when that answer is chosen or when every answer is
-// disabled; the group sets the tab stop itself instead (see `tabStop`).
+// UI, restyled to the spec: a 16px circle with the ground and the border of the kit's marks, chosen as a `--mark` dot
+// inside a `--mark` ring. Mira's focus ring, its invalid ring and its hit area larger than the circle give way to the
+// kit's focus outline (components::REQ-001/AC-01), the group's error border (radio-group::REQ-002/AC-05) and a
+// `<label>` around the circle and its label, which a click anywhere on chooses. The label and the message come with the
+// group, as the text field's do. Base UI draws a `<span role="radio">` that takes Space and ignores Enter, beside a
+// hidden radio input that submits the answer's value under `name` while it is chosen (radio-group::REQ-001/AC-06). Its
+// group moves the focus with the arrow keys over the enabled answers, wrapping at the ends, and chooses the answer they
+// reach (radio-group::REQ-001/AC-05). Base UI also gives one answer the tab stop, but keeps it on a disabled answer
+// when that answer is chosen or when every answer is disabled; the group sets the tab stop itself instead (see
+// `tabStop`).
 const groupClass = "min-w-0"
 const mutedClass = "pointer-events-none opacity-45"
 // radio-group::REQ-002/AC-04: the group label is drawn as the text field's label and the message as its message
-// (text-field::REQ-003/AC-04), 6px from the answers
-const groupLabelClass = cn("mb-1.5", fieldLabelClass)
+// (text-field::REQ-003/AC-04): the label 8px above the answers, the message 6px below them
+const groupLabelClass = cn("mb-2", fieldLabelClass)
 const messageClass = "mt-1.5"
 const optionsClass = {
   vertical: "flex flex-col gap-2",
@@ -55,20 +56,21 @@ const circleSlotClass = "flex h-lh items-center"
 // The circle and the dot are fully rounded, since the largest radius step is more than half their size, as the
 // switch's knob is
 const circleClass = cn(
-  "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-input bg-card outline-none",
+  "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-mark-empty-border bg-mark-empty shadow-field outline-none",
+  stateTransitionClass,
   // radio-group::REQ-002/AC-01
-  "data-checked:border-primary",
+  "data-checked:border-mark data-checked:shadow-mark",
   // radio-group::REQ-002/AC-02
   focusVisibleClass,
 )
 // radio-group::REQ-002/AC-01, under the pointer on the circle or on its label
-const hoverClass = "group-hover/radio:border-primary"
+const hoverClass = "group-hover/radio:border-mark"
 // radio-group::REQ-002/AC-05: an unchosen circle of an invalid group has the error border, which under the pointer, on
 // the circle or on its label, a 1px inset ring of the same colour thickens inside the circle, as the checkbox's
 const invalidClass =
-  "not-data-checked:border-error-foreground not-data-checked:group-hover/radio:ring-1 not-data-checked:group-hover/radio:ring-inset not-data-checked:group-hover/radio:ring-error-foreground"
+  "not-data-checked:border-error-border not-data-checked:group-hover/radio:ring-1 not-data-checked:group-hover/radio:ring-inset not-data-checked:group-hover/radio:ring-error-border"
 // radio-group::REQ-002/AC-01
-const dotClass = "size-2 rounded-xl bg-primary"
+const dotClass = "size-2 rounded-xl bg-mark"
 
 type RadioItemProps = {
   label: string

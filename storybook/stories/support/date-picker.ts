@@ -1,7 +1,7 @@
 // The parts of an open DatePicker's popup that the date picker's stories and tests read. The popup is rendered in a
 // portal, at the end of the page, so it is looked up in the document rather than in the story's canvas; Base UI takes
 // it off the page once it has closed.
-import { frame } from './frames'
+import { frame, settled } from './frames'
 
 // The open popup: the dialog that holds a grid of days
 function openSurface(): HTMLElement | undefined {
@@ -16,6 +16,7 @@ export async function calendar(): Promise<HTMLElement> {
     if (surface && surface.getBoundingClientRect().height > 0) {
       await frame()
       await frame()
+      await settled(surface)
       return surface
     }
     await frame()

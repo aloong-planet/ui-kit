@@ -5,7 +5,8 @@ import { within } from 'storybook/test'
 import { afterEach, expect, test, vi } from 'vitest'
 import { commands, userEvent } from 'vitest/browser'
 import '../.storybook/preview'
-import { colour } from '../stories/support/computed'
+import { colour, computed, still } from '../stories/support/computed'
+import { castShadows } from '../stories/support/floating'
 import { keyboardFocus, shownFocus } from './support/focus'
 import { submitted } from './support/form'
 import { mount, rerender, unmount } from './support/mount'
@@ -21,6 +22,10 @@ afterEach(() => {
   unmount()
   vi.restoreAllMocks()
 })
+
+// The shadows a thumb draws, and those of a token
+const shadowOf = (thumb: Element) => castShadows(getComputedStyle(thumb).boxShadow)
+const shadow = (token: string) => castShadows(computed('box-shadow', `var(${token})`))
 
 const percent = (value: number) => `${value}%`
 const dollars = (value: number) => `$${value}`
@@ -297,17 +302,17 @@ test('the label, the value, the track and the thumbs follow the active theme in 
       const label = within(container).getByText('Volume')
       const value = within(container).getByText('40%')
       expect([getComputedStyle(label).fontSize, getComputedStyle(label).fontWeight, getComputedStyle(label).color])
-        .toEqual(['12.5px', '600', colour('--foreground')])
+        .toEqual(['12.5px', '500', colour('--muted-foreground')])
       expect([getComputedStyle(value).fontSize, getComputedStyle(value).color]).toEqual(['12.5px', colour('--muted-foreground')])
       const track = thumbOf(volume).parentElement?.firstElementChild as HTMLElement
       const line = label.getBoundingClientRect()
       expect(track.getBoundingClientRect().top - line.bottom).toBe(8)
-      // slider::REQ-002/AC-02: the unfilled track in --input, the part up to the thumb in --primary
+      // slider::REQ-002/AC-02: the unfilled track in --track, the part up to the thumb in --mark
       const trackStyle = getComputedStyle(track)
       expect([track.getBoundingClientRect().height, trackStyle.backgroundColor, parseFloat(trackStyle.borderTopLeftRadius) >= 2])
-        .toEqual([4, colour('--input'), true])
+        .toEqual([4, colour('--track'), true])
       const indicator = track.firstElementChild as HTMLElement
-      expect(getComputedStyle(indicator).backgroundColor).toBe(colour('--primary'))
+      expect(getComputedStyle(indicator).backgroundColor).toBe(colour('--mark'))
       expect(indicator.getBoundingClientRect().left).toBe(track.getBoundingClientRect().left)
       // slider::REQ-002/AC-03: 14px circles centred on the track at their value, inside its ends at min and max
       for (const input of [volume, low, high]) {
@@ -317,19 +322,19 @@ test('the label, the value, the track and the thumbs follow the active theme in 
         const own = thumb.parentElement?.firstElementChild?.getBoundingClientRect()
         if (!own) throw new Error('the thumb stands by no track')
         expect([rect.width, rect.height, style.borderTopWidth, style.borderTopColor, style.backgroundColor, parseFloat(style.borderTopLeftRadius) >= 7])
-          .toEqual([14, 14, '1px', colour('--primary'), colour('--card'), true])
+          .toEqual([14, 14, '1px', colour('--knob-border'), colour('--knob'), true])
         expect(Math.abs(rect.top + 7 - (own.top + 2))).toBeLessThan(0.5)
         // components::REQ-001/AC-04
-        expect(style.transitionDuration).toBe('0s')
+        expect(still(thumb)).toBe(true)
       }
       const ends = thumbOf(low).parentElement?.firstElementChild?.getBoundingClientRect()
       if (!ends) throw new Error('the range has no track')
       expect([thumbOf(low).getBoundingClientRect().left, thumbOf(high).getBoundingClientRect().right]).toEqual([ends.left, ends.right])
-      // slider::REQ-002/AC-03: 2px under the pointer
+      // slider::REQ-002/AC-03: its shadow under the pointer
       await userEvent.hover(thumbOf(volume))
-      expect(getComputedStyle(thumbOf(volume)).borderTopWidth).toBe('2px')
+      expect(shadowOf(thumbOf(volume))).toEqual(shadow('--shadow-knob-hover'))
       await userEvent.unhover(thumbOf(volume))
-      expect(getComputedStyle(thumbOf(volume)).borderTopWidth).toBe('1px')
+      expect(shadowOf(thumbOf(volume))).toEqual(shadow('--shadow-knob'))
       // slider::REQ-002/AC-04, components::REQ-001/AC-01, selection-look::REQ-007
       await userEvent.tab()
       expect(document.activeElement).toBe(volume)
@@ -347,20 +352,20 @@ test('a press on a thumb focuses it without an outline', async () => {
   expect(getComputedStyle(thumbOf(input)).outlineStyle).toBe('none')
 })
 
-// slider::REQ-002/AC-03: 2px while dragged, read with the pointer held 60px past the track's end, off the thumb, which
-// stops at max, so that the border under the pointer plays no part
-test('a thumb\'s border is 2px while it is dragged, with the pointer off it', async () => {
+// slider::REQ-002/AC-03: its shadow while dragged, read with the pointer held 60px past the track's end, off the thumb,
+// which stops at max, so that the shadow under the pointer plays no part
+test('a thumb keeps its shadow under the pointer while it is dragged, with the pointer off it', async () => {
   const container = await show(<Slider label="Volume" formatValue={percent} defaultValue={40} />)
   const thumb = thumbOf(inputs(container)[0])
   const from = thumb.getBoundingClientRect()
   const past = controlOf(container).getBoundingClientRect().right + 60 - (from.left + from.width / 2)
   try {
     await commands.dragThumb('Volume', [past], false)
-    expect([valuesOf(container), thumb.matches(':hover'), getComputedStyle(thumb).borderTopWidth]).toEqual([[100], false, '2px'])
+    expect([valuesOf(container), thumb.matches(':hover'), shadowOf(thumb)]).toEqual([[100], false, shadow('--shadow-knob-hover')])
   } finally {
     await commands.releasePointer()
   }
-  expect(getComputedStyle(thumb).borderTopWidth).toBe('1px')
+  expect(shadowOf(thumb)).toEqual(shadow('--shadow-knob'))
 })
 
 // The boundary "A value outside the bounds, a range whose first value exceeds its second, or min not below max"

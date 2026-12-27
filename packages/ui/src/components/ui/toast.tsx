@@ -1,7 +1,9 @@
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "cn"
+import { CircleCheck, CircleX } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { focusVisibleClass } from "../../lib/focus"
+import { fadeTransitionClass } from "../../lib/motion"
 
 // components::REQ-011, components::CON-003.
 //
@@ -48,13 +50,15 @@ const viewportClass =
 // A floating surface (components::REQ-011/AC-05, components::REQ-001/AC-03, components::REQ-001/AC-05,
 // components::REQ-011/AC-02). It follows the pointer while it is swiped, in Base UI's directions
 // (components::REQ-011/AC-07). Base UI makes a toast focusable (components::REQ-001/AC-01).
+const iconClass = "size-4 shrink-0"
 const toastClass = cn(
-  "pointer-events-auto max-w-[440px] translate-x-(--toast-swipe-movement-x) translate-y-(--toast-swipe-movement-y) rounded-lg border px-4 py-2.5 text-sm shadow-pop outline-none select-none",
+  "pointer-events-auto max-w-[440px] translate-x-(--toast-swipe-movement-x) translate-y-(--toast-swipe-movement-y) flex items-center gap-2 rounded-2xl py-2 ps-3 pe-4 text-sm text-popover-foreground shadow-pop outline-none select-none pane-popover",
+  fadeTransitionClass,
   focusVisibleClass,
 )
-const variantClass: Record<Variant, string> = {
-  success: "border-success-foreground bg-success text-success-foreground",
-  error: "border-error-foreground bg-error text-error-foreground",
+const variantIcon = {
+  success: <CircleCheck aria-hidden className={cn(iconClass, "text-success-mark")} />,
+  error: <CircleX aria-hidden className={cn(iconClass, "text-error-mark")} />,
 }
 
 // The newest toast the column shows, and where it stands, while the column is scrolled up from the newest: a column
@@ -116,8 +120,9 @@ function Column({ label }: { label: string }) {
             }
           }}
           toast={item}
-          className={cn(toastClass, variantClass[item.type as Variant])}
+          className={toastClass}
         >
+          {variantIcon[item.type as Variant]}
           <ToastPrimitive.Title />
         </ToastPrimitive.Root>
       ))}

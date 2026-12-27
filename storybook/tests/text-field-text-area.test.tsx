@@ -17,9 +17,7 @@ declare module 'vitest/browser' {
 }
 import preview from '../.storybook/preview'
 import * as stories from '../stories/components-text-area.stories'
-import { computed } from '../stories/support/computed'
-import { castShadows } from '../stories/support/floating'
-import { focusFrom, focusGlow, shownGlow } from './support/focus'
+import { fieldFocus, focusFrom, shownFieldFocus } from './support/focus'
 import { mount, rerender, unmount } from './support/mount'
 
 const { Empty, WithError } = composeStories(stories, preview)
@@ -166,7 +164,8 @@ test('a long line wraps at the box\'s width and scrolls inside it', async () => 
 })
 
 // text-field::REQ-003/AC-02, text-field::REQ-003/AC-03 and selection-look::REQ-007 on the text area, from the keyboard
-// and from the pointer: the border shows the focus, an invalid one thickened inside the box, with no outline
+// and from the pointer: the border and the glow around it show the focus, an invalid one in the error's own, with no
+// outline
 test.each([
   ['keyboard', 'valid'],
   ['pointer', 'valid'],
@@ -177,20 +176,7 @@ test.each([
   const before = element.getBoundingClientRect().toJSON() as DOMRect
   await focusFrom[from](element)
   expect(document.activeElement).toBe(element)
-  const style = getComputedStyle(element)
-  const expected = validity === 'valid'
-    ? { border: computed('color', 'var(--ring)'), shadow: [] }
-    : {
-        border: computed('color', 'var(--error-foreground)'),
-        shadow: [computed('box-shadow', 'inset 0 0 0 1px var(--error-foreground)')],
-      }
-  expect({
-    border: style.borderTopColor,
-    shadow: castShadows(style.boxShadow),
-    outline: style.outlineStyle,
-    box: element.getBoundingClientRect().toJSON() as DOMRect,
-    glow: focusGlow(element),
-  }).toEqual({ ...expected, outline: 'none', box: before, glow: shownGlow })
+  expect({ ...fieldFocus(element), box: element.getBoundingClientRect().toJSON() as DOMRect }).toEqual({ ...shownFieldFocus(validity), box: before })
 })
 
 // text-field::REQ-003/AC-07 and components::REQ-001/AC-02 on a disabled text area: nothing typed reaches it. The clicks

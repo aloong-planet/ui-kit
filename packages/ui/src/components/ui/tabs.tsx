@@ -4,6 +4,7 @@ import { cn } from "cn"
 import { useRef, useState, type ReactNode } from "react"
 import { useValueNoneOfOptionsWarning } from "../../hooks/use-value-none-of-options-warning"
 import { focusVisibleClass } from "../../lib/focus"
+import { stateTransitionClass } from "../../lib/motion"
 import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
 
 // components::REQ-013, components::REQ-001/AC-04, components::CON-003. It takes its tabs as data, as the segmented
@@ -15,7 +16,7 @@ import type { AccessibleNameProps, SelectedValueProps } from "../../lib/props"
 const rootVariants = cva("flex min-w-0 flex-col", {
   variants: {
     variant: {
-      // The panel starts directly under the rule
+      // The panel starts directly under the row
       page: "",
       // The panel starts 8px under the row
       pill: "gap-2",
@@ -26,30 +27,28 @@ const rootVariants = cva("flex min-w-0 flex-col", {
 const listVariants = cva("flex min-w-0", {
   variants: {
     variant: {
-      page: "gap-0.5 border-b border-border",
+      page: "w-fit max-w-full gap-0.5 rounded-2xl tab-tray",
       pill: "gap-1",
     },
   },
 })
 
 // A tab is inline content of its box; the line height fills the box inside its border, which centres the label. Under
-// the pointer an unselected tab changes (components::REQ-013) and the selected tab keeps its look. A `page` tab reaches
-// 1px below the row onto the rule, so the selected one, whose bottom border takes the `--background` ground, covers the
-// rule under it and joins the panel below it.
+// the pointer an unselected tab changes (components::REQ-013) and the selected tab keeps its look.
 const tabVariants = cva(
-  ["block min-w-0 cursor-pointer truncate border outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-45", focusVisibleClass],
+  ["block min-w-0 cursor-pointer truncate border outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-45", stateTransitionClass, focusVisibleClass],
   {
     variants: {
       variant: {
-        page: "-mb-px h-7 rounded-t-md border-transparent px-3.25 text-sm leading-6.5 text-muted-foreground not-data-active:hover:text-foreground data-active:border-border data-active:border-b-background data-active:bg-background data-active:font-semibold data-active:text-primary",
-        pill: "h-5.5 rounded-md border-choice-border bg-choice px-2.5 text-xs leading-5 font-semibold text-muted-foreground not-data-active:hover:bg-choice-hover not-data-active:hover:text-foreground not-data-active:focus-visible:bg-choice-hover data-active:border-chosen-border data-active:bg-chosen data-active:text-primary-strong data-active:shadow-chosen",
+        page: "rounded-xl border-transparent px-3.25 text-sm tab-height text-muted-foreground not-data-active:hover:bg-tab-hover not-data-active:hover:text-foreground data-active:border-chosen-border data-active:bg-segment-chosen data-active:font-medium data-active:text-primary-strong data-active:shadow-chosen",
+        pill: "h-5.5 rounded-md border-choice-border bg-choice px-2.5 text-xs leading-5 text-muted-foreground shadow-choice sheen not-data-active:hover:border-choice-hover-border not-data-active:hover:bg-choice-hover not-data-active:hover:text-foreground not-data-active:focus-visible:bg-choice-hover not-data-active:focus-visible:text-foreground data-active:border-chosen-border data-active:bg-chosen data-active:bg-none data-active:font-medium data-active:text-primary-strong data-active:shadow-chosen",
       },
     },
   }
 )
 
 // A count after the label, in the label's colour
-const countClass = "ms-1"
+const countClass = "ms-1.5 text-xs tabular-nums"
 
 // The panel has no ground and no padding of its own: its content brings its own
 const panelClass = cn("min-w-0 outline-none", focusVisibleClass)

@@ -7,9 +7,9 @@ import { Button, ConfirmDialog, Drawer } from '@aloong-planet/ui'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState, type ReactNode } from 'react'
 import { expect, fn, userEvent, within } from 'storybook/test'
-import { computed } from './support/computed'
+import { colour } from './support/computed'
 import { opened } from './support/dialog'
-import { castShadows } from './support/floating'
+import { paneIn, paneLook } from './support/floating'
 
 const meta = {
   title: 'Components/ConfirmDialog',
@@ -60,27 +60,28 @@ function look(element: Element) {
   return { ground: style.backgroundColor, border: style.borderTopColor, text: style.color }
 }
 
+// The same from its tokens, as a button in the dialog `box` reads them
 const looks = {
-  default: () => ({
-    ground: computed('color', 'var(--background)'),
-    border: computed('color', 'var(--border-strong)'),
-    text: computed('color', 'var(--foreground)'),
+  default: (box: Element) => ({
+    ground: colour('--control', box),
+    border: colour('--control-border', box),
+    text: colour('--foreground', box),
   }),
-  primary: () => ({
-    ground: computed('color', 'var(--tonal-primary)'),
-    border: computed('color', 'var(--tonal-primary-border)'),
-    text: computed('color', 'var(--primary-strong)'),
+  primary: (box: Element) => ({
+    ground: colour('--tonal-primary', box),
+    border: colour('--tonal-primary-border', box),
+    text: colour('--tonal-primary-foreground', box),
   }),
-  danger: () => ({
-    ground: computed('color', 'var(--tonal-danger)'),
-    border: computed('color', 'var(--tonal-danger-border)'),
-    text: computed('color', 'var(--error-foreground)'),
+  danger: (box: Element) => ({
+    ground: colour('--tonal-danger', box),
+    border: colour('--tonal-danger-border', box),
+    text: colour('--tonal-danger-foreground', box),
   }),
 }
 
 // The dialog open, for the owner to confirm its look. components::REQ-010/AC-01, components::REQ-010/AC-03 announced,
-// components::REQ-010/AC-05, components::REQ-010/AC-06, components::REQ-001/AC-03 and components::REQ-001/AC-04; that
-// nothing covers the box and that nothing moves as it opens are read as well. The box's width in windows of two widths
+// components::REQ-010/AC-05, components::REQ-010/AC-06, components::REQ-001/AC-03 and the times of
+// components::REQ-001/AC-04; that nothing covers the box is read as well. The box's width in windows of two widths
 // is checked in tests/components-confirm-dialog.test.tsx.
 export const Default: StoryObj<{ onConfirm: () => void }> = {
   args: { onConfirm: fn() },
@@ -105,9 +106,7 @@ export const Default: StoryObj<{ onConfirm: () => void }> = {
         box: [scrimBox.left, scrimBox.top, scrimBox.width, scrimBox.height],
         ground: getComputedStyle(scrim).backgroundColor,
       },
-      ground: style.backgroundColor,
-      border: [style.borderTopWidth, style.borderTopColor],
-      shadow: castShadows(style.boxShadow),
+      look: paneLook(box, 'panel'),
       buttons: {
         cancel: look(cancel),
         confirm: look(confirm),
@@ -120,12 +119,10 @@ export const Default: StoryObj<{ onConfirm: () => void }> = {
       named: true,
       centred: true,
       top: Math.round(window.innerHeight * 0.07),
-      scrim: { box: [0, 0, window.innerWidth, window.innerHeight], ground: computed('color', 'var(--overlay)') },
-      ground: computed('color', 'var(--popover)'),
-      border: ['1px', computed('color', 'var(--border-strong)')],
-      shadow: [computed('box-shadow', 'var(--shadow-pop)')],
-      buttons: { cancel: looks.default(), confirm: looks.primary(), gap: 8, right: 27, belowBody: true },
-      motion: ['0s', 'none', '0s'],
+      scrim: { box: [0, 0, window.innerWidth, window.innerHeight], ground: colour('--overlay') },
+      look: paneIn('panel'),
+      buttons: { cancel: looks.default(box), confirm: looks.primary(box), gap: 8, right: 20, belowBody: true },
+      motion: ['0.22s', 'none', '0.22s'],
     })
     // The point at the box's centre hits the box, so nothing covers it
     const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
@@ -143,7 +140,7 @@ export const Destructive: StoryObj<{ onConfirm: () => void }> = {
     await expect({
       cancel: look(within(box).getByRole('button', { name: 'Cancel' })),
       confirm: look(within(box).getByRole('button', { name: 'Delete' })),
-    }).toEqual({ cancel: looks.default(), confirm: looks.danger() })
+    }).toEqual({ cancel: looks.default(box), confirm: looks.danger(box) })
   },
 }
 
@@ -272,7 +269,7 @@ export const InsideDrawer: StoryObj<{ onConfirm: () => void }> = {
       ownScrim: true,
       drawerScrimUnder: true,
       box: [0, 0, window.innerWidth, window.innerHeight],
-      ground: computed('color', 'var(--overlay)'),
+      ground: colour('--overlay'),
     })
   },
 }

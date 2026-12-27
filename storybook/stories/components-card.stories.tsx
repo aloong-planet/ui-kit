@@ -62,14 +62,14 @@ export const Default: Story = {
     await expect({ look: look(element), fontSize: style.fontSize, radius: style.borderTopLeftRadius }).toEqual({
       look: defaultLook(),
       fontSize: '12.5px',
-      radius: '8.75px',
+      radius: '18px',
     })
     const title = part(element, 'title')
     const description = part(element, 'description')
     await expect({
       title: [getComputedStyle(title).fontSize, getComputedStyle(title).fontWeight],
       description: getComputedStyle(description).fontSize,
-    }).toEqual({ title: ['12.5px', '600'], description: '11px' })
+    }).toEqual({ title: ['14px', '600'], description: '11px' })
     const header = part(element, 'header')
     const headerStyle = getComputedStyle(header)
     const box = header.getBoundingClientRect()
@@ -167,8 +167,8 @@ export const Dashed: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expect(look(card(canvasElement, 'dashed'))).toEqual({
-      ground: computed('color', 'var(--background)'),
-      border: ['1px', 'dashed', computed('color', 'var(--border-strong)')],
+      ground: computed('color', 'transparent'),
+      border: ['1px', 'dashed', computed('color', 'var(--border-dashed)')],
       text: computed('color', 'var(--muted-foreground)'),
       shadow: [],
       title: computed('color', 'var(--muted-foreground)'),
@@ -292,7 +292,7 @@ export const Image: Story = {
         fullWidth: image.left === inner.left && image.width === inner.width,
         edge: name === 'bottom' ? image.bottom === inner.bottom : image.top === inner.top,
         clipped: [style.overflow, style.borderTopLeftRadius],
-      }).toEqual({ name, fullWidth: true, edge: true, clipped: ['hidden', '8.75px'] })
+      }).toEqual({ name, fullWidth: true, edge: true, clipped: ['hidden', name === 'pressed' ? '12px' : '18px'] })
     }
   },
 }

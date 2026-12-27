@@ -4,6 +4,7 @@ import { Check, Minus } from "lucide-react"
 import { useId, useState } from "react"
 import { checkboxGroupValue } from "../../lib/checkbox-group"
 import { focusVisibleClass } from "../../lib/focus"
+import { stateTransitionClass } from "../../lib/motion"
 import { FieldMessage, fieldLabelClass } from "./field"
 
 // components::CON-001, checkbox::REQ-001/AC-01: the label is the box's name, so the box takes no ARIA name of its own.
@@ -26,32 +27,32 @@ export type CheckboxProps = {
 } & ({ checked: boolean; defaultChecked?: never } | { checked?: never; defaultChecked?: boolean })
 
 // checkbox::REQ-001, checkbox::REQ-003, components::CON-003: shadcn/ui's `checkbox` in the Mira style on Base UI,
-// restyled to the spec: a 16px box with `rounded-sm` corners (Mira's 4px is off the kit's scale), a `--card` ground in
-// light and dark (Mira tints it with `--input` in dark), a 12px check (Mira's is 14px), and nothing animated
-// (components::REQ-001/AC-04). Mira's focus ring, its invalid ring and its hit area larger than the box give way to the
-// kit's focus outline (components::REQ-001/AC-01), the group's error border (checkbox::REQ-003/AC-06) and a `<label>`
-// around the box and its label, which a click anywhere on toggles. Base UI draws a `<span role="checkbox">` that takes
-// Space and ignores Enter, beside a hidden checkbox that submits `value`, or "on", under `name` while ticked
-// (checkbox::REQ-001/AC-03, checkbox::REQ-001/AC-05).
+// restyled to the spec: a 16px box with `rounded-xs` corners (Mira's 4px is off the kit's scale), the ground and the
+// border of the kit's marks, and a 12px check (Mira's is 14px). Mira's focus ring, its invalid ring and its hit area
+// larger than the box give way to the kit's focus outline (components::REQ-001/AC-01), the group's error border
+// (checkbox::REQ-003/AC-06) and a `<label>` around the box and its label, which a click anywhere on toggles. Base UI
+// draws a `<span role="checkbox">` that takes Space and ignores Enter, beside a hidden checkbox that submits `value`,
+// or "on", under `name` while ticked (checkbox::REQ-001/AC-03, checkbox::REQ-001/AC-05).
 const rowClass = "group/checkbox flex w-fit max-w-full cursor-pointer items-start gap-2 text-sm text-foreground select-none"
 const mutedClass = "pointer-events-none opacity-45"
 const labelClass = "min-w-0 wrap-break-word"
 // checkbox::REQ-003/AC-04: as tall as the label's first line, the box centred in it
 const boxSlotClass = "flex h-lh items-center"
 const boxClass = cn(
-  "flex size-4 cursor-pointer items-center justify-center rounded-sm border border-input bg-card text-primary-foreground outline-none",
+  "flex size-4 cursor-pointer items-center justify-center rounded-xs border border-mark-empty-border bg-mark-empty text-mark-foreground shadow-field outline-none",
+  stateTransitionClass,
   // checkbox::REQ-003/AC-02
-  "data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary",
+  "data-checked:border-mark data-checked:bg-mark data-checked:shadow-mark data-indeterminate:border-mark data-indeterminate:bg-mark data-indeterminate:shadow-mark",
   focusVisibleClass,
-  // checkbox::REQ-003/AC-03: `--ring` is `--primary` in every theme, which a ticked box is filled with
-  "data-checked:focus-visible:outline-primary-foreground data-indeterminate:focus-visible:outline-primary-foreground",
+  // checkbox::REQ-003/AC-03: outside the box, as the outline would take most of a box this small
+  "focus-visible:outline-offset-2",
 )
 // checkbox::REQ-003/AC-01, under the pointer on the box or on its label
-const hoverClass = "group-hover/checkbox:border-primary"
+const hoverClass = "group-hover/checkbox:border-mark"
 // checkbox::REQ-003/AC-06: an unticked box of an invalid group has the error border, which under the pointer, on the box
 // or on its label, a 1px inset ring of the same colour thickens inside the box (checkbox::REQ-003/AC-01)
 const invalidClass =
-  "not-data-checked:not-data-indeterminate:border-error-foreground not-data-checked:not-data-indeterminate:group-hover/checkbox:ring-1 not-data-checked:not-data-indeterminate:group-hover/checkbox:ring-inset not-data-checked:not-data-indeterminate:group-hover/checkbox:ring-error-foreground"
+  "not-data-checked:not-data-indeterminate:border-error-border not-data-checked:not-data-indeterminate:group-hover/checkbox:ring-1 not-data-checked:not-data-indeterminate:group-hover/checkbox:ring-inset not-data-checked:not-data-indeterminate:group-hover/checkbox:ring-error-border"
 const indicatorClass = "flex"
 const iconClass = "size-3"
 
@@ -121,10 +122,10 @@ export type CheckboxGroupProps<V extends string = string> = {
 } & ({ value: readonly NoInfer<V>[]; defaultValue?: never } | { value?: never; defaultValue?: readonly NoInfer<V>[] })
 
 // checkbox::REQ-002, checkbox::REQ-003/AC-05: the group label is drawn as the text field's label and the message as its
-// message (text-field::REQ-003/AC-04), 6px from the boxes. Base UI's CheckboxGroup is not used: it reports the values
-// in the order they were ticked, and holds strings only.
+// message (text-field::REQ-003/AC-04): the label 8px above the boxes, the message 6px below them. Base UI's
+// CheckboxGroup is not used: it reports the values in the order they were ticked, and holds strings only.
 const groupClass = "min-w-0"
-const groupLabelClass = cn("mb-1.5", fieldLabelClass)
+const groupLabelClass = cn("mb-2", fieldLabelClass)
 const optionsClass = "flex flex-col gap-2"
 const messageClass = "mt-1.5"
 

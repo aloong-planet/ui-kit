@@ -36,13 +36,13 @@ const preview: Preview = {
         title: 'Look',
         dynamicTitle: true,
         items: [
-          { value: 'lifted', title: 'Lifted' },
           { value: 'glass', title: 'Glass' },
+          { value: 'lifted', title: 'Lifted' },
         ],
       },
     },
   },
-  initialGlobals: { theme: 'purple', mode: 'system', look: 'lifted' },
+  initialGlobals: { theme: 'purple', mode: 'system', look: 'glass' },
   decorators: [
     (Story, { globals }) => (
       <ThemeProvider theme={globals.theme as Theme} mode={globals.mode as Mode} look={globals.look as Look}>

@@ -9,7 +9,7 @@ import { useState } from 'react'
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import { boxLook, triggerIn } from './support/choice'
 import { computed } from './support/computed'
-import { castShadows, positionerAncestorsWith } from './support/floating'
+import { paneIn, paneLook, positionerAncestorsWith } from './support/floating'
 import { checkSlot, isOpen, optionLabel, popup } from './support/select'
 
 const meta = {
@@ -86,21 +86,16 @@ export const Open: Story = {
     const surface = await popup()
     const box = surface.getBoundingClientRect()
     const anchor = trigger.getBoundingClientRect()
-    const style = getComputedStyle(surface)
     await expect({
       top: box.top - anchor.bottom,
       left: box.left - anchor.left,
       width: box.width,
-      ground: style.backgroundColor,
-      border: [style.borderTopWidth, style.borderTopColor],
-      shadow: castShadows(style.boxShadow),
+      look: paneLook(surface, 'popup'),
     }).toEqual({
       top: 6,
       left: 0,
       width: anchor.width,
-      ground: computed('color', 'var(--popover)'),
-      border: ['1px', computed('color', 'var(--border-strong)')],
-      shadow: [computed('box-shadow', 'var(--shadow-pop)')],
+      look: paneIn('popup'),
     })
     // The point at the popup's centre hits the popup, so nothing clips or covers it, and no ancestor of its
     // positioner sets up a box that would clip a fixed element
@@ -119,8 +114,8 @@ export const Open: Story = {
       lefts: labels.map((label) => label.left - labels[0].left),
       rights: labels.map((label) => label.right - labels[0].right),
     }).toEqual({
-      selectedLabel: computed('color', 'var(--primary-strong)'),
-      check: computed('color', 'var(--primary)'),
+      selectedLabel: computed('color', 'var(--option-selected-foreground)'),
+      check: computed('color', 'var(--option-selected-foreground)'),
       checks: [false, true, false],
       lefts: [0, 0, 0],
       rights: [0, 0, 0],
@@ -157,7 +152,7 @@ export const Groups: Story = {
       colour: getComputedStyle(divider).backgroundColor,
       between: first.getBoundingClientRect().bottom <= rect.top && rect.bottom <= second.getBoundingClientRect().top,
       groups: [within(first).getAllByRole('option').length, within(second).getAllByRole('option').length],
-    }).toEqual({ height: 1, colour: computed('color', 'var(--border)'), between: true, groups: [1, 2] })
+    }).toEqual({ height: 1, colour: computed('color', 'var(--line)'), between: true, groups: [1, 2] })
   },
 }
 
@@ -202,11 +197,11 @@ export const GroupHeadings: Story = {
     const labelLefts = within(surface)
       .getAllByRole('option')
       .map((option) => optionLabel(option).getBoundingClientRect().left)
-    const muted = computed('color', 'var(--muted-foreground)')
+    const muted = computed('color', 'var(--muted-foreground)', surface)
     await expect({ headings, options: labelLefts.length }).toEqual({
       headings: [
-        { text: 'Recent', height: 24, fontSize: '11px', fontWeight: '600', colour: muted, textLeft: labelLefts[0] },
-        { text: 'Archived', height: 24, fontSize: '11px', fontWeight: '600', colour: muted, textLeft: labelLefts[0] },
+        { text: 'Recent', height: 24, fontSize: '11px', fontWeight: '500', colour: muted, textLeft: labelLefts[0] },
+        { text: 'Archived', height: 24, fontSize: '11px', fontWeight: '500', colour: muted, textLeft: labelLefts[0] },
       ],
       options: 3,
     })

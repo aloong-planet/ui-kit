@@ -4,6 +4,7 @@ import { afterEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import '../src/styles.css'
 import { Default } from '../stories/components-sidebar.stories'
+import { boxLook, tokenLook } from '../stories/support/choice'
 import { computed } from '../stories/support/computed'
 import { mount, rerender, unmount } from './support/mount'
 
@@ -15,19 +16,19 @@ test('spaces navigation rows apart and keeps the current wash when hovered', asy
   const ordinary = within(nav).getByRole('link', { name: 'Overview' })
   const current = within(nav).getByRole('link', { current: 'page' })
   const row = getComputedStyle(ordinary)
-  expect([getComputedStyle(nav).paddingBlockStart, getComputedStyle(nav).paddingInlineStart]).toEqual(['2px', '8px'])
-  expect([row.paddingBlockStart, row.paddingInlineStart, row.borderRadius]).toEqual(['7px', '8px', '7px'])
+  expect([getComputedStyle(nav).paddingBlockStart, getComputedStyle(nav).paddingInlineStart]).toEqual(['8px', '8px'])
+  // The border's 1px is part of the padding (sidebar::REQ-001/AC-04)
+  const inset = (side: string, border: string) => parseFloat(side) + parseFloat(border)
+  expect([inset(row.paddingBlockStart, row.borderTopWidth), inset(row.paddingInlineStart, row.borderLeftWidth), row.borderRadius]).toEqual([7, 8, '14px'])
   expect(current.getBoundingClientRect().top - ordinary.getBoundingClientRect().bottom).toBe(1)
-  const hoverColor = computed('color', 'var(--accent)')
-  const currentColor = computed('color', 'var(--accent-strong)')
-  expect(hoverColor).not.toBe(currentColor)
+  const hoverColor = computed('color', 'var(--ghost-hover)')
+  const currentLook = tokenLook('--sidebar-current', '--sidebar-current-border', '--shadow-sidebar-current')
+  expect(hoverColor).not.toBe(currentLook.ground)
   await userEvent.hover(ordinary)
   expect(getComputedStyle(ordinary).backgroundColor).toBe(hoverColor)
-  expect(getComputedStyle(current).backgroundColor).toBe(currentColor)
+  expect(boxLook(current)).toEqual(currentLook)
   await userEvent.hover(current)
-  expect(getComputedStyle(current).backgroundColor).toBe(currentColor)
-  expect(getComputedStyle(current).borderTopWidth).toBe('0px')
-  expect(getComputedStyle(current).boxShadow).toBe('none')
+  expect(boxLook(current)).toEqual(currentLook)
 })
 
 test('groups keep their order and moving focus leaves the active destination alone', async () => {

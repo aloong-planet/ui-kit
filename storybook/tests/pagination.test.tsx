@@ -186,7 +186,7 @@ test('lays out one line of 28px controls and draws the current page as a chosen 
   expect(getComputedStyle(current).color).toBe(computed('color', 'var(--primary-strong)'))
   expect(inEachLook(() => boxLook(current))).toEqual(inEachLook(() => choiceIn('chosen')))
   await userEvent.hover(neighbour)
-  expect(getComputedStyle(neighbour).backgroundColor).toBe(computed('color', 'var(--accent)'))
+  expect(getComputedStyle(neighbour).backgroundColor).toBe(computed('color', 'var(--ghost-hover)'))
   expect(neighbour.getBoundingClientRect().left).toBeGreaterThan(current.getBoundingClientRect().right)
   await userEvent.hover(current)
   expect(inEachLook(() => boxLook(current))).toEqual(inEachLook(() => choiceIn('chosen')))

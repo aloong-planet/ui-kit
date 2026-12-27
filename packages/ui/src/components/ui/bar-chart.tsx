@@ -255,7 +255,7 @@ const Plot = /* @__PURE__ */ memo(function Plot(props: PlotProps) {
         </defs>
         {/* charts::REQ-003/AC-01 */}
         {ticks.length > 0 && (
-          <CartesianGrid vertical={false} syncWithTicks stroke={"var(--border)"} strokeDasharray={"3 3"} shapeRendering={"crispEdges"} />
+          <CartesianGrid vertical={false} syncWithTicks stroke={"var(--line)"} strokeDasharray={"3 3"} shapeRendering={"crispEdges"} />
         )}
         <XAxis dataKey={"index"} hide />
         <YAxis

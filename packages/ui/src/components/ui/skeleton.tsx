@@ -5,11 +5,11 @@ import type { ComponentProps } from "react"
 // components::REQ-012, components::CON-003: a placeholder block whose pulse theme.css holds
 // (components::REQ-012/AC-01). It stands in for content that is not there yet, so it lets the pointer through to what
 // lies under it (components::REQ-012/AC-02). Its size: components::REQ-012/AC-04.
-const skeletonVariants = cva("pointer-events-none animate-skeleton-pulse rounded-sm motion-reduce:animate-none", {
+const skeletonVariants = cva("pointer-events-none animate-skeleton-pulse rounded-xs motion-reduce:animate-none", {
   variants: {
     variant: {
-      default: "bg-border",
-      deep: "bg-border-strong",
+      default: "bg-track",
+      deep: "bg-track-hover",
     },
   },
   defaultVariants: {
