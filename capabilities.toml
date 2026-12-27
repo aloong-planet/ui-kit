@@ -23,10 +23,8 @@ enabled = false
 [mutation-testing]
 enabled = false
 
-[docs-auto-merge]
+[auto-merge]
 enabled = true
-source = "docs/ops/merging.md"
-enforced-by = []
 
 [theming]
 enabled = true

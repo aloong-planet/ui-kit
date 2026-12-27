@@ -2,24 +2,23 @@
 
 ## Merging without the owner's approval
 
-`capabilities.toml` declares `docs-auto-merge`: the agent merges a pull request that changes no executable
-content once its CI has passed, without waiting for the owner. Every other pull request waits for the
-owner's approval. The conditions, and how the agent establishes each of them, are the delivery rules of
-the `implement` skill and are not repeated here.
+`capabilities.toml` declares `auto-merge`: the agent merges a pull request it delivered once its CI has
+passed, without waiting for the owner, whether the pull request changes code or only documents. The
+conditions, and how the agent establishes each of them, are the delivery rules of the `implement` skill and
+are not repeated here.
 
-That reach includes the project's instruction files (`AGENTS.md`, `CLAUDE.md`), every file under `docs/`
-(prototypes with their scripts and styles included), and a change of comments alone in a JavaScript,
-TypeScript or Python file. Two kinds of file inside it still wait for approval, because the owner asks to
-see a pull request that changes either before it merges (the invariant in `AGENTS.md`):
+One of those conditions is that the owner has not asked to see the change before it merges. The owner asks
+so for every pull request that changes one of these (the invariant in `AGENTS.md`):
 
 - `AGENTS.md` and `CLAUDE.md`: every session loads them, so a change binds all the work that follows.
 - Anything under `docs/prototypes/`, its scripts and styles included.
 
-A pull request that changes one of those files together with other documents waits as a whole.
+A pull request that changes one of those files together with others waits as a whole.
 
-The owner chose this on 2026-11-12. Its costs:
+The owner chose this on 2026-12-27. Its costs:
 
-- The owner sees such a change only after it is in `main`.
-- A comment-only change to source merges without approval, although tools and agents read comments.
+- The owner sees a change, code included, only after it is in `main`.
+- A component's look can be in `main` before the owner has confirmed it on its Storybook stories. It does not
+  count as done until then (`AGENTS.md`, Invariants).
 
-To end it, set `enabled = false` under `[docs-auto-merge]`.
+To end it, set `enabled = false` under `[auto-merge]`; every pull request then waits for the owner's approval.
