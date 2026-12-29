@@ -16,7 +16,7 @@ afterEach(() => {
 
 const drawn = (token: string) => paint(computed('color', `var(${token})`)).slice(0, 3) as RGB
 
-test.each(['purple', 'blue', 'amber'])('the chart colours stand out from the dark grounds of %s', (theme) => {
+test.each(['purple', 'blue', 'amber', 'green'])('the chart colours stand out from the dark grounds of %s', (theme) => {
   root.setAttribute('data-theme', theme)
   root.classList.add('dark')
   const ratios = ['--card', '--background'].flatMap((ground) =>

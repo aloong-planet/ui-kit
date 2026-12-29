@@ -9,8 +9,8 @@ A page looks like one thing only when everything on it is made of the same mater
 float over it, the fields and the buttons. The items a person picks or turns on, and the triggers that open a list or a
 month, have to show at a glance which one is chosen, and keyboard focus has to show wherever it is, in one way across
 every component. A frame drawn around a chosen item, or outside a focused one, reads as heavy. Apps differ in the mood
-they want: one a light glass tinted with the theme's colour, another plain sheets that stand off a grey ground. A main
-or danger action filled solid with its colour outweighs everything around it.
+they want: one a light glass tinted with the theme's colour, another plain sheets that stand off a grey ground. On a
+page tinted with the theme's colour a main or danger action filled solid with its own outweighs everything around it.
 
 ## Solution
 
@@ -20,6 +20,9 @@ theme's colour, and what floats is frosted, and `lifted`, where cards and floati
 ground, a choice sits recessed, and the chosen one rises. Cards and tables, which hold what people read, are opaque in
 both. Keyboard focus is a solid outline in both looks, with a glow around it in `glass`. The `primary` and `danger`
 buttons take a tint of their colour, translucent in `glass` and raised in `lifted`, which deepens under the pointer.
+
+The `green` theme keeps its colour out of the grounds, in both looks: they are white and grey, and the green is in
+labels, lines and marks. Only the `primary` button and the date picker's selected day have a green ground.
 
 ## Terms
 
@@ -35,7 +38,8 @@ buttons take a tint of their colour, translucent in `glass` and raised in `lifte
 
 A value in parentheses is the one in dark; without parentheses a value holds in light and in dark. A colour "at 10%" is
 drawn at that opacity over what is behind it; a colour "10% into" another is mixed with it, and is opaque when the other
-is.
+is. The values hold in every theme; selection-look::REQ-013 names what `green` draws otherwise, and its values take the
+place of the others.
 
 ## Functional Requirements
 
@@ -97,9 +101,9 @@ Applies to: every trigger.
 ### selection-look::REQ-006 The date picker's selected day
 
 - selection-look::REQ-006/AC-01: The day's ground deepens from its top to its foot: the Tint from 28% to 58% in light,
-  and in dark from 64% to 46% in purple, 52% to 38% in blue and 46% to 34% in amber; in `glass` into white at 55% (over
-  what is behind it), in `lifted` into `--popover`. Its 1px border is the Tint at 60% (90%), and its number is in the
-  Ink (white).
+  and in dark from 64% to 46% in purple, 52% to 38% in blue, 46% to 34% in amber and 48% to 35% in green; in `glass`
+  into white at 55% (over what is behind it), in `lifted` into `--popover`. Its 1px border is the Tint at 60% (90%), and
+  its number is in the Ink (white).
 - selection-look::REQ-006/AC-02: It casts a shadow of `0 2px 6px -1px` at 60%, of `--mark` (of the Tint).
 - selection-look::REQ-006/AC-03: In `glass` light also runs along the inside of its edge: white at 85% (45%) under its
   top edge, `0 1px 1px`, and at 40% (18%) over its foot, `0 -3px 5px -2px`.
@@ -144,8 +148,8 @@ keeps its ground and casts no shadow.
   line runs inside its top edge at 90% (7%), and a white light falls on it from its top edge, 60% there and none at three
   quarters of its height (4%, and none at its foot). In dark, text in `--muted-foreground` on a choice, a trigger or a
   button this light falls on is a step lighter, white 20% into it, also while the choice is chosen. Tinted glass is the
-  Tint 16% into white at 55% (the Tint at 28%, in blue and amber at 24%); its 1px edge is the Tint at 32% (50%), the
-  line inside its top edge is at 70% (13%), and no light falls on it.
+  Tint 16% into white at 55% (the Tint at 28%, in blue, amber and green at 24%); its 1px edge is the Tint at 32% (50%),
+  the line inside its top edge is at 70% (13%), and no light falls on it.
 - selection-look::REQ-009/AC-03: In `glass` a pane blurs what is behind it by 28px and shows it at 180% saturation. The
   ground of a popup or a toast runs from the Tint 3% into `--popover` at its top to 9% at its foot, 90% opaque there and
   88% here (10% to 5%, 90% opaque); that of a drawer or a dialog from the Tint 2% into `--card`, 92% opaque, to 7%, 88%
@@ -220,14 +224,41 @@ Each thing in the table is drawn as its row says, in the look in force. "None" i
 
 Beside the general tokens a look draws with these colours, a value for each theme in light and in dark:
 
-| Colour | Used by | Purple | Blue | Amber |
-|---|---|---|---|---|
-| Tint, the theme's hue at its most vivid | `glass`, and the selected day in both | `#8b67c9` (`#a07de1`) | `#4c78b8` (`#6f9bd0`) | `#94712e` (`#c9a25a`) |
-| Shade, what lines and shadows are drawn in | `glass` | `#3c384c` (black) | `#3f3930` (black) | `#47391f` (black) |
-| Ink, the deepest text of the theme's hue | `glass`, and the selected day in both | `#432a68` (`#f7f2fe`) | `#274164` (`#dbe9fa`) | `#4a3812` (`#f9efd8`) |
-| Flat, a regular button's ground | `lifted` | `#ebebec` (`#2e2e33`) | `#ebe9e6` (`#2c3138`) | `#ede7dd` (`#332f28`) |
-| Raised, a chosen segment and an open trigger | `lifted` | `--card` (`#3d3d44`) | `--card` (`#3b4149`) | `--card` (`#443f37`) |
-| Standing, any other chosen choice | `lifted` | `--card` (`#35353b`) | `--card` (`#333940`) | `--card` (`#3b362e`) |
+| Colour | Used by | Purple | Blue | Amber | Green |
+|---|---|---|---|---|---|
+| Tint, the theme's hue at its most vivid | `glass`, and the selected day in both | `#8b67c9` (`#a07de1`) | `#4c78b8` (`#6f9bd0`) | `#94712e` (`#c9a25a`) | `#00b96b` (`#2ed790`) |
+| Shade, what lines and shadows are drawn in | `glass` | `#3c384c` (black) | `#3f3930` (black) | `#47391f` (black) | `#585a5a` (black) |
+| Ink, the deepest text of the theme's hue | `glass`, and the selected day in both | `#432a68` (`#f7f2fe`) | `#274164` (`#dbe9fa`) | `#4a3812` (`#f9efd8`) | `#003d23` (`#bce6d5`) |
+| Flat, a regular button's ground | `lifted` | `#ebebec` (`#2e2e33`) | `#ebe9e6` (`#2c3138`) | `#ede7dd` (`#332f28`) | `#e7e9e8` (`#2b2b2b`) |
+| Raised, a chosen segment and an open trigger | `lifted` | `--card` (`#3d3d44`) | `--card` (`#3b4149`) | `--card` (`#443f37`) | `--card` (`#3d3d3d`) |
+| Standing, any other chosen choice | `lifted` | `--card` (`#35353b`) | `--card` (`#333940`) | `--card` (`#3b362e`) | `--card` (`#333333`) |
+
+### selection-look::REQ-013 The `green` theme's grounds
+
+Applies to: both looks while the theme is `green`, except where a criterion names one.
+
+- selection-look::REQ-013/AC-01: A grey, `#a6a9a8` (`#848484`), takes the place of the Tint in `glass` and of `--mark`
+  in `lifted`, in the same shares, in the ground of what has none of its own while the pointer is on it (segments and
+  `page` tabs in `glass` among them), of an option and a day under the pointer or the highlight, of a table's row under
+  the pointer and its sorted header, of the sidebar's current page, and of a regular button while pressed; in `glass`
+  also of the selected option, and of a field under the pointer (in light only on a card, a table or a pane); in
+  `lifted` also of a regular button under the pointer.
+- selection-look::REQ-013/AC-02: In `glass` white (`#848484`) takes the place of the Tint, in the same shares, in the
+  page's lights, in a pane's ground, in the ground of a regular button, a choice and a trigger under the pointer and of
+  a chosen choice, and in light in that of a field on the page under the pointer.
+- selection-look::REQ-013/AC-03: In `glass` the border of a chosen choice is `--mark` (`#29ad76`), and the selected
+  option and the sidebar's current page have none. In `glass`, too, no white line runs inside the top edge of these
+  three, and none of them casts a shadow; nor does a tonal button, a ticked checkbox, a chosen radio button or an on
+  switch.
+- selection-look::REQ-013/AC-04: The `primary` button is filled: its ground is `#00874e` (`#2ed790`), under the pointer
+  `#007a46` (`#29c282`), it has no border, and its label is white (`#141414`).
+- selection-look::REQ-013/AC-05: The `danger` button has no red in its ground at rest: in `glass` it is white at 55% (it
+  has none), in `lifted` `--card`. Under the pointer `--destructive` is 8% into that (at 14% in `glass`, 14% into
+  `--card` in `lifted`).
+- selection-look::REQ-013/AC-06: The `primary` and `count` badges' ground is black at 6% (white at 12%).
+- selection-look::REQ-013/AC-07: In `glass` a tooltip is `#262626` at 82% (`#e7e9e8` at 88%), and the scrim is black at
+  26% (50%).
+- selection-look::REQ-013/AC-08: In `glass` the blur of the glow around keyboard focus is `--mark` at 20%.
 
 ## Failure modes and boundaries
 
@@ -271,13 +302,32 @@ Beside the general tokens a look draws with these colours, a value for each them
   app's own track would keep its ground and border.
 - **A chosen label also changes colour, and a toggle's, a segment's and a tab's weight** (selection-look::REQ-003/AC-01),
   so the state is not told by grounds and shadows alone, which differ little from the rest ground in contrast.
-- **The `primary` and `danger` buttons are tinted, not filled** (selection-look::REQ-008). In purple light a white
-  label on a solid `--primary` fill clears theming::QR-001 by little, so the fill cannot get lighter; a tint lets the
-  label take the deeper colour of its hue. Rejected: a brighter solid fill, whose white label would fall under the bar;
-  the solid fill with a deeper step under the pointer, which keeps it the heaviest thing on the page; and a light inside
-  a tonal button's top edge in `glass`, which does not meet its border cleanly.
+- **The `primary` and `danger` buttons are tinted, not filled**, in every theme but `green` (selection-look::REQ-008;
+  for `green` see below). In purple light a white label on a solid `--primary` fill clears theming::QR-001 by little, so
+  the fill cannot get lighter; a tint lets the label take the deeper colour of its hue. Rejected: a brighter solid fill,
+  whose white label would fall under the bar; the solid fill with a deeper step under the pointer, which keeps it the
+  heaviest thing on the page; and a light inside a tonal button's top edge in `glass`, which does not meet its border
+  cleanly.
 - **The selected day is drawn alike in both looks** (selection-look::REQ-006): a deep glass of the theme's hue, which the
   owner chose over a solid `--mark` fill. Rejected: a day of its own for `lifted`.
+- **`green` puts no colour in its grounds** (selection-look::REQ-013). The owner's choice: colours like those of Yuque,
+  whose pages are white and grey with one bright green for what is chosen, marked or the main action, and no colour
+  behind a component. The greys of the page, the sheets and the text, the Tint, `--mark` and the edge of what is chosen
+  are Yuque's own; the materials stay the look's, so that the theme holds in both. The selected day keeps the deep glass
+  of selection-look::REQ-006, a mark on one day rather than the ground of a component. Rejected: a green tint in every
+  ground, as the other themes have theirs, which the owner turned down; and a third look, since what differs is colours
+  alone.
+- **The `primary` button of `green` is filled, and deeper in light than Yuque's** (selection-look::REQ-013/AC-04). White
+  on Yuque's `#00b96b` is 2.58:1, under theming::QR-001, so the fill is that hue darkened until a white label clears the
+  bar, at 4.59:1; in dark it is Yuque's own, with Yuque's dark label. The `danger` button is unfilled, as Yuque's
+  regular one is, and its red label and border tell it apart. Rejected: `#00b96b` under a near-black label in light,
+  which clears the bar but stands beside the white check the same green carries in a ticked checkbox; and a pale green
+  ground, the tint the theme does without.
+- **`green` sets what a look draws with, not what it draws** (selection-look::REQ-013). A look's formula reads the wash,
+  the light, the edges and the fills from variables of the stylesheet's own, with the theme's colour as their fallback,
+  so a formula stands once for every theme and `green` states each value once for both looks. Rejected: look tokens
+  declared in a theme's block, which every new look token would have to be added to, and which the `lifted` block, of
+  the same specificity and further down, would override.
 
 ## Out of Scope
 

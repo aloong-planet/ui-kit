@@ -14,7 +14,9 @@
    The blocks stand in this order because some of them have the same specificity: a look's block after the themes', the
    lifted light blocks before the lifted dark ones.
    A variable whose name starts with `--_` is this file's own: a step the tokens are worked out from, or what a
-   material below is made of. No component and no app reads one.
+   material below is made of. No component and no app reads one. One read with a fallback, such as
+   `var(--_wash, var(--_tint))`, is a theme's to set, and holds in both looks (selection-look::REQ-013); the fallback is
+   what the look draws for a theme that sets none.
    The colours text is drawn in are set for theming::QR-001, which `storybook/tests/theming-text-contrast.test.tsx`
    measures.
    App tokens: theming::REQ-009. `pnpm check:tokens` takes the tokens from the token table of theming::REQ-004, and
@@ -68,10 +70,10 @@
   --note-foreground: #5c5100;
   --risk: #d79a5b;
   --risk-foreground: #87562d;
-  --tooltip: rgba(43, 39, 53, 0.82);
+  --tooltip: color-mix(in srgb, var(--_smoke, #2b2735) 82%, transparent);
   --tooltip-foreground: #f6f4fa;
   --tooltip-warning: #f0bd8c;
-  --overlay: rgba(24, 22, 34, 0.26);
+  --overlay: color-mix(in srgb, var(--_scrim, #181622) 26%, transparent);
   --shadow-pop: var(--_rim), 0 2px 6px color-mix(in srgb, var(--_shade) 8%, transparent), 0 18px 44px color-mix(in srgb, var(--_shade) 15%, transparent);
   --scrollbar-thumb: rgba(0, 0, 0, 0.25);
   --scrollbar-thumb-hover: rgba(0, 0, 0, 0.4);
@@ -88,31 +90,31 @@
   --control-hover-border: var(--_tint-edge-strong);
   --control-active: var(--_tinted);
   --shadow-control: inset 0 1px 0 var(--_shine), 0 1px 2px color-mix(in srgb, var(--_shade) 9%, transparent);
-  --tonal-primary: color-mix(in srgb, var(--_tint) 24%, var(--_clear));
-  --tonal-primary-border: color-mix(in srgb, var(--_tint) 45%, transparent);
-  --tonal-primary-hover: color-mix(in srgb, var(--_tint) 32%, var(--_clear));
-  --tonal-primary-hover-border: color-mix(in srgb, var(--_tint) 55%, transparent);
-  --tonal-primary-foreground: var(--_deep);
-  --shadow-tonal-primary: 0 4px 12px -3px color-mix(in srgb, var(--mark) 60%, transparent);
-  --shadow-tonal-primary-hover: 0 5px 14px -3px color-mix(in srgb, var(--mark) 78%, transparent);
-  --tonal-danger: color-mix(in srgb, var(--destructive) 20%, var(--_clear));
+  --tonal-primary: var(--_main, color-mix(in srgb, var(--_tint) 24%, var(--_clear)));
+  --tonal-primary-border: var(--_filled-edge, color-mix(in srgb, var(--_tint) 45%, transparent));
+  --tonal-primary-hover: var(--_main-hover, color-mix(in srgb, var(--_tint) 32%, var(--_clear)));
+  --tonal-primary-hover-border: var(--_filled-edge, color-mix(in srgb, var(--_tint) 55%, transparent));
+  --tonal-primary-foreground: var(--_main-text, var(--_deep));
+  --shadow-tonal-primary: 0 4px 12px -3px color-mix(in srgb, var(--_cast, var(--mark)) 60%, transparent);
+  --shadow-tonal-primary-hover: 0 5px 14px -3px color-mix(in srgb, var(--_cast, var(--mark)) 78%, transparent);
+  --tonal-danger: color-mix(in srgb, var(--destructive) var(--_danger-share, 20%), var(--_clear));
   --tonal-danger-border: color-mix(in srgb, var(--destructive) 45%, transparent);
-  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 27%, var(--_clear));
+  --tonal-danger-hover: color-mix(in srgb, var(--destructive) var(--_danger-hover-share, 27%), var(--_clear));
   --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 55%, transparent);
   --tonal-danger-foreground: #991b1b;
-  --shadow-tonal-danger: 0 4px 12px -3px color-mix(in srgb, var(--destructive) 57%, transparent);
-  --shadow-tonal-danger-hover: 0 5px 14px -3px color-mix(in srgb, var(--destructive) 74%, transparent);
-  --ghost-hover: color-mix(in srgb, var(--_tint) 9%, transparent);
-  --item-hover: color-mix(in srgb, var(--_tint) 12%, transparent);
+  --shadow-tonal-danger: 0 4px 12px -3px color-mix(in srgb, var(--_cast, var(--destructive)) 57%, transparent);
+  --shadow-tonal-danger-hover: 0 5px 14px -3px color-mix(in srgb, var(--_cast, var(--destructive)) 74%, transparent);
+  --ghost-hover: color-mix(in srgb, var(--_wash, var(--_tint)) 9%, transparent);
+  --item-hover: color-mix(in srgb, var(--_wash, var(--_tint)) 12%, transparent);
   --choice: var(--_clear);
   --choice-border: var(--_edge);
   --choice-hover: var(--_tinted-hover);
   --choice-hover-border: var(--_tint-edge);
   --shadow-choice: inset 0 1px 0 var(--_shine);
-  --chosen: var(--_tinted);
-  --chosen-border: var(--_tint-edge);
-  --shadow-chosen: inset 0 1px 0 var(--_tinted-shine), 0 10px 24px -10px color-mix(in srgb, var(--mark) 60%, transparent);
-  --segment-chosen: var(--_tinted);
+  --chosen: color-mix(in srgb, var(--_light, var(--_tint)) var(--_chosen-share), var(--_clear));
+  --chosen-border: var(--_chosen-edge, var(--_tint-edge));
+  --shadow-chosen: inset 0 1px 0 var(--_tinted-shine), 0 10px 24px -10px color-mix(in srgb, var(--_cast, var(--mark)) 60%, transparent);
+  --segment-chosen: var(--chosen);
   --segment-hover: var(--ghost-hover);
   --tab-hover: var(--ghost-hover);
   --trigger: var(--_clear);
@@ -125,7 +127,7 @@
   --shadow-trigger-open: inset 0 1px 0 var(--_shine);
   --field: var(--_clear);
   --field-border: var(--_edge);
-  --field-hover: color-mix(in srgb, var(--_tint) 6%, rgba(255, 255, 255, 0.75));
+  --field-hover: color-mix(in srgb, var(--_light, var(--_tint)) 6%, rgba(255, 255, 255, 0.75));
   --field-hover-border: var(--_tint-edge-strong);
   --field-invalid-hover: color-mix(in srgb, var(--error-border) 5%, rgba(255, 255, 255, 0.75));
   --shadow-field: var(--_sunk);
@@ -133,7 +135,7 @@
   --shadow-field-invalid: 0 0 0 1px color-mix(in srgb, var(--error-border) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--error-border) 24%, transparent);
   --mark-empty: rgba(255, 255, 255, 0.7);
   --mark-empty-border: color-mix(in srgb, var(--_shade) 34%, transparent);
-  --shadow-mark: 0 3px 8px -2px color-mix(in srgb, var(--mark) 60%, transparent);
+  --shadow-mark: 0 3px 8px -2px color-mix(in srgb, var(--_cast, var(--mark)) 60%, transparent);
   --track: color-mix(in srgb, var(--_shade) 22%, transparent);
   --track-hover: color-mix(in srgb, var(--_shade) 31%, transparent);
   --shadow-track: inset 0 1px 2px color-mix(in srgb, var(--_shade) 16%, transparent);
@@ -144,26 +146,26 @@
   --chip: rgba(255, 255, 255, 0.8);
   --shadow-chip: 0 0 0 0.5px color-mix(in srgb, var(--_shade) 24%, transparent), inset 0 1px 0 var(--_shine), 0 1px 2px color-mix(in srgb, var(--_shade) 8%, transparent);
   --option-selected: var(--_tinted);
-  --option-selected-border: var(--_tint-edge);
+  --option-selected-border: var(--_filled-edge, var(--_tint-edge));
   --option-selected-foreground: var(--primary-strong);
-  --option-selected-hover: color-mix(in srgb, var(--_tint) 22%, var(--_clear));
+  --option-selected-hover: color-mix(in srgb, var(--_wash, var(--_tint)) 22%, var(--_clear));
   --shadow-option-selected: var(--shadow-sidebar-current);
   --selected-day-border: color-mix(in srgb, var(--_tint) 60%, transparent);
   --selected-day-foreground: var(--_deep);
   --shadow-selected-day: inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -3px 5px -2px rgba(255, 255, 255, 0.4), 0 2px 6px -1px color-mix(in srgb, var(--mark) 60%, transparent);
   --sidebar-current: var(--_tinted);
-  --sidebar-current-border: var(--_tint-edge);
+  --sidebar-current-border: var(--_filled-edge, var(--_tint-edge));
   --sidebar-current-foreground: var(--primary-strong);
-  --shadow-sidebar-current: inset 0 1px 0 var(--_tinted-shine), 0 3px 10px -5px color-mix(in srgb, var(--mark) 50%, transparent);
-  --badge: color-mix(in srgb, var(--_tint) 15%, transparent);
+  --shadow-sidebar-current: inset 0 1px 0 var(--_tinted-shine), 0 3px 10px -5px color-mix(in srgb, var(--_cast, var(--mark)) 50%, transparent);
+  --badge: var(--_badge, color-mix(in srgb, var(--_tint) 15%, transparent));
   --badge-outline: var(--_tint-edge);
   --notice: color-mix(in srgb, var(--error-border) 10%, transparent);
   --table-head: var(--card);
   --table-divider: transparent;
-  --row-hover: color-mix(in srgb, var(--_tint) 7%, var(--card));
-  --sorted: color-mix(in srgb, var(--_tint) 9%, var(--card));
+  --row-hover: color-mix(in srgb, var(--_wash, var(--_tint)) 7%, var(--card));
+  --sorted: color-mix(in srgb, var(--_wash, var(--_tint)) 9%, var(--card));
   --shadow-tooltip: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 26px color-mix(in srgb, var(--_shade) 15%, transparent);
-  --shadow-focus: 0 0 0 1px color-mix(in srgb, var(--mark) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--mark) 30%, transparent);
+  --shadow-focus: 0 0 0 1px color-mix(in srgb, var(--mark) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--mark) var(--_glow-share, 30%), transparent);
   /* The theme's tint, the shade its lines and shadows are drawn in, and its deepest text; how much of the tint a chosen
      thing and the chosen day take */
   --_tint: #8b67c9;
@@ -178,19 +180,19 @@
   --_clear-on-card: color-mix(in srgb, var(--_shade) 5%, transparent);
   --_edge: color-mix(in srgb, var(--_shade) 14%, transparent);
   --_shine: rgba(255, 255, 255, 0.9);
-  --_tinted-hover: color-mix(in srgb, var(--_tint) 10%, var(--_clear));
-  --_tinted: color-mix(in srgb, var(--_tint) var(--_chosen-share), var(--_clear));
+  --_tinted-hover: color-mix(in srgb, var(--_light, var(--_tint)) 10%, var(--_clear));
+  --_tinted: color-mix(in srgb, var(--_wash, var(--_tint)) var(--_chosen-share), var(--_clear));
   --_tint-edge: color-mix(in srgb, var(--_tint) 32%, transparent);
   --_tint-edge-strong: color-mix(in srgb, var(--_tint) 45%, transparent);
   --_tinted-shine: rgba(255, 255, 255, 0.7);
   --_sunk: inset 0 1px 2px color-mix(in srgb, var(--_shade) 8%, transparent);
   --_rim: 0 0 0 0.5px color-mix(in srgb, var(--_shade) 13%, transparent), inset 1px 1px 0 rgba(255, 255, 255, 0.95), inset -1px -1px 0 rgba(255, 255, 255, 0.55);
   /* What the materials below are made of */
-  --_backdrop: radial-gradient(520px 420px at 0 0, color-mix(in srgb, var(--_tint) 16%, transparent), transparent 72%), radial-gradient(420px 460px at 0 100%, color-mix(in srgb, var(--_tint) 10%, transparent), transparent 72%);
+  --_backdrop: radial-gradient(520px 420px at 0 0, color-mix(in srgb, var(--_light, var(--_tint)) 16%, transparent), transparent 72%), radial-gradient(420px 460px at 0 100%, color-mix(in srgb, var(--_light, var(--_tint)) 10%, transparent), transparent 72%);
   --_sheen: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 75%);
   --_frost: blur(28px) saturate(180%);
-  --_pane-popover: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--_tint) 3%, var(--popover)) 90%, transparent), color-mix(in srgb, color-mix(in srgb, var(--_tint) 9%, var(--popover)) 88%, transparent));
-  --_pane-panel: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--_tint) 2%, var(--card)) 92%, transparent), color-mix(in srgb, color-mix(in srgb, var(--_tint) 7%, var(--card)) 88%, transparent));
+  --_pane-popover: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--_light, var(--_tint)) 3%, var(--popover)) 90%, transparent), color-mix(in srgb, color-mix(in srgb, var(--_light, var(--_tint)) 9%, var(--popover)) 88%, transparent));
+  --_pane-panel: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--_light, var(--_tint)) 2%, var(--card)) 92%, transparent), color-mix(in srgb, color-mix(in srgb, var(--_light, var(--_tint)) 7%, var(--card)) 88%, transparent));
   --_pane-muted-foreground: color-mix(in srgb, #000000 9%, var(--muted-foreground));
   --_pane-rim: inset 1px 1px 0 rgba(255, 255, 255, 0.95), inset -1px -1px 0 rgba(255, 255, 255, 0.55);
   --_panel-gap: 8px;
@@ -208,7 +210,7 @@
   --_trigger-on-card: var(--_clear-on-card);
   --_field-on-card: var(--_clear-on-card);
   --_field-border-on-card: var(--_edge);
-  --_field-hover-on-card: color-mix(in srgb, var(--_tint) 8%, transparent);
+  --_field-hover-on-card: color-mix(in srgb, var(--_wash, var(--_tint)) 8%, transparent);
   --_field-invalid-hover-on-card: var(--field-invalid-hover);
   --_shadow-field-on-card: var(--_sunk);
   /* The base shadcn/ui's own components read; the kit's radius steps are below */
@@ -258,10 +260,10 @@
   --note-foreground: #f0dd8a;
   --risk: #8a5f34;
   --risk-foreground: #f0bd8c;
-  --tooltip: rgba(235, 232, 242, 0.88);
+  --tooltip: color-mix(in srgb, var(--_smoke, #ebe8f2) 88%, transparent);
   --tooltip-foreground: #211f27;
   --tooltip-warning: #88450e;
-  --overlay: rgba(0, 0, 0, 0.5);
+  --overlay: color-mix(in srgb, var(--_scrim, #000000) 50%, transparent);
   --shadow-pop: var(--_rim), 0 2px 6px rgba(0, 0, 0, 0.35), 0 18px 44px rgba(0, 0, 0, 0.5);
   --scrollbar-thumb: rgba(255, 255, 255, 0.22);
   --scrollbar-thumb-hover: rgba(255, 255, 255, 0.36);
@@ -278,31 +280,31 @@
   --control-hover-border: var(--_tint-edge-strong);
   --control-active: var(--_tinted);
   --shadow-control: inset 0 1px 0 var(--_shine), 0 1px 3px rgba(0, 0, 0, 0.35);
-  --tonal-primary: color-mix(in srgb, var(--_tint) 40%, transparent);
-  --tonal-primary-border: color-mix(in srgb, var(--_tint) 55%, transparent);
-  --tonal-primary-hover: color-mix(in srgb, var(--_tint) 50%, transparent);
-  --tonal-primary-hover-border: color-mix(in srgb, var(--_tint) 65%, transparent);
-  --tonal-primary-foreground: var(--_deep);
-  --shadow-tonal-primary: 0 4px 12px -3px color-mix(in srgb, var(--mark) 80%, transparent);
-  --shadow-tonal-primary-hover: 0 5px 14px -3px color-mix(in srgb, var(--mark) 91%, transparent);
-  --tonal-danger: color-mix(in srgb, var(--destructive) 30%, transparent);
+  --tonal-primary: var(--_main, color-mix(in srgb, var(--_tint) 40%, transparent));
+  --tonal-primary-border: var(--_filled-edge, color-mix(in srgb, var(--_tint) 55%, transparent));
+  --tonal-primary-hover: var(--_main-hover, color-mix(in srgb, var(--_tint) 50%, transparent));
+  --tonal-primary-hover-border: var(--_filled-edge, color-mix(in srgb, var(--_tint) 65%, transparent));
+  --tonal-primary-foreground: var(--_main-text, var(--_deep));
+  --shadow-tonal-primary: 0 4px 12px -3px color-mix(in srgb, var(--_cast, var(--mark)) 80%, transparent);
+  --shadow-tonal-primary-hover: 0 5px 14px -3px color-mix(in srgb, var(--_cast, var(--mark)) 91%, transparent);
+  --tonal-danger: color-mix(in srgb, var(--destructive) var(--_danger-share, 30%), transparent);
   --tonal-danger-border: color-mix(in srgb, var(--destructive) 60%, transparent);
-  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 38%, transparent);
+  --tonal-danger-hover: color-mix(in srgb, var(--destructive) var(--_danger-hover-share, 38%), transparent);
   --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 72%, transparent);
   --tonal-danger-foreground: #ffa49d;
-  --shadow-tonal-danger: 0 4px 12px -3px color-mix(in srgb, var(--destructive) 80%, transparent);
-  --shadow-tonal-danger-hover: 0 5px 14px -3px color-mix(in srgb, var(--destructive) 91%, transparent);
-  --ghost-hover: color-mix(in srgb, var(--_tint) 17%, transparent);
-  --item-hover: color-mix(in srgb, var(--_tint) 20%, transparent);
+  --shadow-tonal-danger: 0 4px 12px -3px color-mix(in srgb, var(--_cast, var(--destructive)) 80%, transparent);
+  --shadow-tonal-danger-hover: 0 5px 14px -3px color-mix(in srgb, var(--_cast, var(--destructive)) 91%, transparent);
+  --ghost-hover: color-mix(in srgb, var(--_wash, var(--_tint)) 17%, transparent);
+  --item-hover: color-mix(in srgb, var(--_wash, var(--_tint)) 20%, transparent);
   --choice: var(--_clear);
   --choice-border: var(--_edge);
   --choice-hover: var(--_tinted-hover);
   --choice-hover-border: var(--_tint-edge);
   --shadow-choice: inset 0 1px 0 var(--_shine);
-  --chosen: var(--_tinted);
-  --chosen-border: var(--_tint-edge);
-  --shadow-chosen: inset 0 1px 0 var(--_tinted-shine), 0 10px 24px -10px color-mix(in srgb, var(--mark) 80%, transparent);
-  --segment-chosen: var(--_tinted);
+  --chosen: color-mix(in srgb, var(--_light, var(--_tint)) var(--_chosen-share), transparent);
+  --chosen-border: var(--_chosen-edge, var(--_tint-edge));
+  --shadow-chosen: inset 0 1px 0 var(--_tinted-shine), 0 10px 24px -10px color-mix(in srgb, var(--_cast, var(--mark)) 80%, transparent);
+  --segment-chosen: var(--chosen);
   --segment-hover: var(--ghost-hover);
   --tab-hover: var(--ghost-hover);
   --trigger: var(--_clear);
@@ -315,7 +317,7 @@
   --shadow-trigger-open: inset 0 1px 0 var(--_shine);
   --field: rgba(0, 0, 0, 0.24);
   --field-border: var(--_edge);
-  --field-hover: color-mix(in srgb, var(--_tint) 12%, var(--field));
+  --field-hover: color-mix(in srgb, var(--_wash, var(--_tint)) 12%, var(--field));
   --field-hover-border: var(--_tint-edge-strong);
   --field-invalid-hover: color-mix(in srgb, var(--error-border) 9%, rgba(0, 0, 0, 0.2));
   --shadow-field: var(--_sunk);
@@ -323,7 +325,7 @@
   --shadow-field-invalid: 0 0 0 1px color-mix(in srgb, var(--error-border) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--error-border) 24%, transparent);
   --mark-empty: rgba(255, 255, 255, 0.05);
   --mark-empty-border: rgba(255, 255, 255, 0.32);
-  --shadow-mark: 0 3px 8px -2px color-mix(in srgb, var(--mark) 60%, transparent);
+  --shadow-mark: 0 3px 8px -2px color-mix(in srgb, var(--_cast, var(--mark)) 60%, transparent);
   --track: rgba(255, 255, 255, 0.2);
   --track-hover: rgba(255, 255, 255, 0.28);
   --shadow-track: inset 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -333,27 +335,27 @@
   --shadow-knob-hover: 0 1px 4px rgba(0, 0, 0, 0.5), 0 0 0 5px color-mix(in srgb, var(--_tint) 28%, transparent);
   --chip: rgba(255, 255, 255, 0.13);
   --shadow-chip: 0 0 0 0.5px rgba(255, 255, 255, 0.2), inset 0 1px 0 var(--_shine), 0 1px 2px rgba(0, 0, 0, 0.35);
-  --option-selected: color-mix(in srgb, var(--_tint) 22%, transparent);
-  --option-selected-border: var(--_tint-edge);
+  --option-selected: color-mix(in srgb, var(--_wash, var(--_tint)) 22%, transparent);
+  --option-selected-border: var(--_filled-edge, var(--_tint-edge));
   --option-selected-foreground: color-mix(in srgb, #ffffff 35%, var(--primary-strong));
-  --option-selected-hover: color-mix(in srgb, var(--_tint) 30%, transparent);
+  --option-selected-hover: color-mix(in srgb, var(--_wash, var(--_tint)) 30%, transparent);
   --shadow-option-selected: var(--shadow-sidebar-current);
   --selected-day-border: color-mix(in srgb, var(--_tint) 90%, transparent);
   --selected-day-foreground: #ffffff;
   --shadow-selected-day: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -3px 5px -2px rgba(255, 255, 255, 0.18), 0 2px 6px -1px color-mix(in srgb, var(--_tint) 60%, transparent);
   --sidebar-current: var(--_tinted);
-  --sidebar-current-border: var(--_tint-edge);
+  --sidebar-current-border: var(--_filled-edge, var(--_tint-edge));
   --sidebar-current-foreground: var(--primary-strong);
-  --shadow-sidebar-current: inset 0 1px 0 var(--_tinted-shine), 0 3px 10px -5px color-mix(in srgb, var(--mark) 50%, transparent);
-  --badge: color-mix(in srgb, var(--_tint) 26%, transparent);
+  --shadow-sidebar-current: inset 0 1px 0 var(--_tinted-shine), 0 3px 10px -5px color-mix(in srgb, var(--_cast, var(--mark)) 50%, transparent);
+  --badge: var(--_badge, color-mix(in srgb, var(--_tint) 26%, transparent));
   --badge-outline: var(--_tint-edge);
   --notice: color-mix(in srgb, var(--error-border) 15%, transparent);
   --table-head: var(--card);
   --table-divider: transparent;
-  --row-hover: color-mix(in srgb, var(--_tint) 12%, var(--card));
-  --sorted: color-mix(in srgb, var(--_tint) 14%, var(--card));
+  --row-hover: color-mix(in srgb, var(--_wash, var(--_tint)) 12%, var(--card));
+  --sorted: color-mix(in srgb, var(--_wash, var(--_tint)) 14%, var(--card));
   --shadow-tooltip: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 26px rgba(0, 0, 0, 0.5);
-  --shadow-focus: 0 0 0 1px color-mix(in srgb, var(--mark) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--mark) 40%, transparent);
+  --shadow-focus: 0 0 0 1px color-mix(in srgb, var(--mark) 22%, transparent), 0 0 18px 2px color-mix(in srgb, var(--mark) var(--_glow-share, 40%), transparent);
   /* The theme's tint, the shade its lines and shadows are drawn in, and its deepest text; how much of the tint a chosen
      thing and the chosen day take */
   --_tint: #a07de1;
@@ -368,19 +370,19 @@
   --_clear-on-card: rgba(255, 255, 255, 0.055);
   --_edge: rgba(255, 255, 255, 0.1);
   --_shine: rgba(255, 255, 255, 0.07);
-  --_tinted-hover: color-mix(in srgb, var(--_tint) 18%, transparent);
-  --_tinted: color-mix(in srgb, var(--_tint) var(--_chosen-share), transparent);
+  --_tinted-hover: color-mix(in srgb, var(--_light, var(--_tint)) 18%, transparent);
+  --_tinted: color-mix(in srgb, var(--_wash, var(--_tint)) var(--_chosen-share), transparent);
   --_tint-edge: color-mix(in srgb, var(--_tint) 50%, transparent);
   --_tint-edge-strong: color-mix(in srgb, var(--_tint) 55%, transparent);
   --_tinted-shine: rgba(255, 255, 255, 0.13);
   --_sunk: inset 0 1px 2px rgba(0, 0, 0, 0.3);
   --_rim: 0 0 0 0.5px rgba(0, 0, 0, 0.5), inset 1px 1px 0 rgba(255, 255, 255, 0.17), inset -1px -1px 0 rgba(255, 255, 255, 0.07);
   /* What the materials below are made of */
-  --_backdrop: radial-gradient(520px 420px at 0 0, color-mix(in srgb, var(--_tint) 16%, transparent), transparent 72%), radial-gradient(420px 460px at 0 100%, color-mix(in srgb, var(--_tint) 10%, transparent), transparent 72%);
+  --_backdrop: radial-gradient(520px 420px at 0 0, color-mix(in srgb, var(--_light, var(--_tint)) 16%, transparent), transparent 72%), radial-gradient(420px 460px at 0 100%, color-mix(in srgb, var(--_light, var(--_tint)) 10%, transparent), transparent 72%);
   --_sheen: linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
   --_frost: blur(28px) saturate(180%);
-  --_pane-popover: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--_tint) 10%, var(--popover)) 90%, transparent), color-mix(in srgb, color-mix(in srgb, var(--_tint) 5%, var(--popover)) 90%, transparent));
-  --_pane-panel: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--_tint) 6%, var(--popover)) 90%, transparent), color-mix(in srgb, color-mix(in srgb, var(--_tint) 3%, var(--card)) 90%, transparent));
+  --_pane-popover: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--_light, var(--_tint)) 10%, var(--popover)) 90%, transparent), color-mix(in srgb, color-mix(in srgb, var(--_light, var(--_tint)) 5%, var(--popover)) 90%, transparent));
+  --_pane-panel: linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--_light, var(--_tint)) 6%, var(--popover)) 90%, transparent), color-mix(in srgb, color-mix(in srgb, var(--_light, var(--_tint)) 3%, var(--card)) 90%, transparent));
   --_pane-muted-foreground: color-mix(in srgb, #ffffff 20%, var(--muted-foreground));
   --_pane-rim: inset 1px 1px 0 rgba(255, 255, 255, 0.17), inset -1px -1px 0 rgba(255, 255, 255, 0.07);
   --_panel-gap: 8px;
@@ -398,7 +400,7 @@
   --_trigger-on-card: var(--_clear-on-card);
   --_field-on-card: rgba(0, 0, 0, 0.2);
   --_field-border-on-card: var(--_edge);
-  --_field-hover-on-card: color-mix(in srgb, var(--_tint) 12%, rgba(0, 0, 0, 0.2));
+  --_field-hover-on-card: color-mix(in srgb, var(--_wash, var(--_tint)) 12%, rgba(0, 0, 0, 0.2));
   --_field-invalid-hover-on-card: var(--field-invalid-hover);
   --_shadow-field-on-card: var(--_sunk);
 }
@@ -499,6 +501,87 @@
   --_day-foot: 34%;
 }
 
+/* `green` keeps its colour out of the grounds, which are white and grey; it is in labels, lines and marks, the filled
+   `primary` button and the date picker's selected day. The variables from `--_wash` on are its own, and hold in the
+   lifted look too (selection-look::REQ-013). */
+:root[data-theme="green"] {
+  --background: #f4f5f5;
+  --foreground: #262626;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --primary: #007a47;
+  --primary-strong: #00663b;
+  --muted: #f4f5f5;
+  --muted-foreground: #585a5a;
+  --faint-foreground: #8a8f8d;
+  --accent: #eff0f0;
+  --accent-foreground: #00663b;
+  --accent-strong: #e7e9e8;
+  --mark: #00b96b;
+  --neutral: #eff0f0;
+  --neutral-foreground: #585a5a;
+  --_tint: #00b96b;
+  --_shade: #585a5a;
+  --_deep: #003d23;
+  --_chosen-share: 16%;
+  --_day-top: 28%;
+  --_day-foot: 58%;
+  --_wash: #a6a9a8;
+  --_badge: rgba(0, 0, 0, 0.06);
+  --_light: #ffffff;
+  --_cast: transparent;
+  --_tinted-shine: transparent;
+  --_filled-edge: transparent;
+  --_chosen-edge: var(--mark);
+  --_glow-share: 20%;
+  --_main: #00874e;
+  --_main-hover: #007a46;
+  --_main-text: #ffffff;
+  --_danger-share: 0%;
+  --_danger-hover-share: 8%;
+  --_smoke: #262626;
+  --_scrim: #000000;
+}
+
+:root.dark[data-theme="green"] {
+  --background: #141414;
+  --foreground: #e2e2e2;
+  --card: #1f1f1f;
+  --popover: #292929;
+  --primary: #6bd1a6;
+  --primary-strong: #97d8bc;
+  --muted: #292929;
+  --muted-foreground: #b3b3b3;
+  --faint-foreground: #848484;
+  --accent: #333333;
+  --accent-foreground: #97d8bc;
+  --accent-strong: #424242;
+  --mark: #2ed790;
+  --neutral: rgba(255, 255, 255, 0.09);
+  --neutral-foreground: #b3b3b3;
+  --_tint: #2ed790;
+  --_shade: #000000;
+  --_deep: #bce6d5;
+  --_chosen-share: 24%;
+  --_day-top: 48%;
+  --_day-foot: 35%;
+  --_wash: #848484;
+  --_badge: rgba(255, 255, 255, 0.12);
+  --_light: #848484;
+  --_cast: transparent;
+  --_tinted-shine: transparent;
+  --_filled-edge: transparent;
+  --_chosen-edge: #29ad76;
+  --_glow-share: 20%;
+  --_main: #2ed790;
+  --_main-hover: #29c282;
+  --_main-text: #141414;
+  --_danger-share: 0%;
+  --_danger-hover-share: 14%;
+  --_smoke: #e7e9e8;
+  --_scrim: #000000;
+}
+
 /* The lifted look: white sheets on a grey ground; what is not chosen is recessed, what is chosen or
    open rises */
 :root[data-look="lifted"] {
@@ -536,26 +619,26 @@
   --shadow-card: var(--_sheet), 0 4px 10px -5px rgba(0, 0, 0, 0.07);
   --control: var(--_flat);
   --control-border: transparent;
-  --control-hover: color-mix(in srgb, var(--mark) 15%, var(--card));
+  --control-hover: color-mix(in srgb, var(--_wash, var(--mark)) 15%, var(--card));
   --control-hover-border: color-mix(in srgb, var(--mark) 45%, var(--card));
-  --control-active: color-mix(in srgb, var(--mark) 22%, var(--card));
+  --control-active: color-mix(in srgb, var(--_wash, var(--mark)) 22%, var(--card));
   --shadow-control: 0 0 #0000;
-  --tonal-primary: color-mix(in srgb, var(--mark) 14%, var(--card));
-  --tonal-primary-border: color-mix(in srgb, var(--mark) 45%, var(--card));
-  --tonal-primary-hover: color-mix(in srgb, var(--mark) 22%, var(--card));
-  --tonal-primary-hover-border: color-mix(in srgb, var(--mark) 55%, var(--card));
-  --tonal-primary-foreground: var(--primary-strong);
+  --tonal-primary: var(--_main, color-mix(in srgb, var(--mark) 14%, var(--card)));
+  --tonal-primary-border: var(--_filled-edge, color-mix(in srgb, var(--mark) 45%, var(--card)));
+  --tonal-primary-hover: var(--_main-hover, color-mix(in srgb, var(--mark) 22%, var(--card)));
+  --tonal-primary-hover-border: var(--_filled-edge, color-mix(in srgb, var(--mark) 55%, var(--card)));
+  --tonal-primary-foreground: var(--_main-text, var(--primary-strong));
   --shadow-tonal-primary: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 10px -4px rgba(0, 0, 0, 0.18);
   --shadow-tonal-primary-hover: 0 2px 4px rgba(0, 0, 0, 0.08), 0 7px 16px -5px rgba(0, 0, 0, 0.24);
-  --tonal-danger: color-mix(in srgb, var(--destructive) 14%, var(--card));
+  --tonal-danger: color-mix(in srgb, var(--destructive) var(--_danger-share, 14%), var(--card));
   --tonal-danger-border: color-mix(in srgb, var(--destructive) 45%, var(--card));
-  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 22%, var(--card));
+  --tonal-danger-hover: color-mix(in srgb, var(--destructive) var(--_danger-hover-share, 22%), var(--card));
   --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 55%, var(--card));
   --tonal-danger-foreground: #991b1b;
   --shadow-tonal-danger: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 10px -4px rgba(0, 0, 0, 0.18);
   --shadow-tonal-danger-hover: 0 2px 4px rgba(0, 0, 0, 0.08), 0 7px 16px -5px rgba(0, 0, 0, 0.24);
-  --ghost-hover: color-mix(in srgb, var(--mark) 12%, transparent);
-  --item-hover: color-mix(in srgb, var(--mark) 12%, transparent);
+  --ghost-hover: color-mix(in srgb, var(--_wash, var(--mark)) 12%, transparent);
+  --item-hover: color-mix(in srgb, var(--_wash, var(--mark)) 12%, transparent);
   --choice: var(--_recess);
   --choice-border: transparent;
   --choice-hover: var(--_recess-hover);
@@ -603,17 +686,17 @@
   --selected-day-border: color-mix(in srgb, var(--_tint) 60%, transparent);
   --selected-day-foreground: var(--_deep);
   --shadow-selected-day: 0 2px 6px -1px color-mix(in srgb, var(--mark) 60%, transparent);
-  --sidebar-current: color-mix(in srgb, var(--mark) 24%, var(--background));
+  --sidebar-current: color-mix(in srgb, var(--_wash, var(--mark)) 24%, var(--background));
   --sidebar-current-border: transparent;
   --sidebar-current-foreground: var(--foreground);
   --shadow-sidebar-current: 0 0 #0000;
-  --badge: color-mix(in srgb, var(--mark) 15%, var(--card));
+  --badge: var(--_badge, color-mix(in srgb, var(--mark) 15%, var(--card)));
   --badge-outline: var(--mark);
   --notice: var(--error);
   --table-head: color-mix(in srgb, var(--foreground) 3.5%, var(--card));
   --table-divider: color-mix(in srgb, var(--foreground) 10%, transparent);
-  --row-hover: color-mix(in srgb, var(--mark) 7%, var(--card));
-  --sorted: color-mix(in srgb, var(--mark) 12%, var(--card));
+  --row-hover: color-mix(in srgb, var(--_wash, var(--mark)) 7%, var(--card));
+  --sorted: color-mix(in srgb, var(--_wash, var(--mark)) 12%, var(--card));
   --shadow-tooltip: var(--shadow-pop);
   --shadow-focus: 0 0 #0000;
   /* A flat control, what is raised, and a chosen thing, which in dark stands a step lower than what is raised; the
@@ -684,6 +767,22 @@
   --_chosen: var(--card);
 }
 
+:root[data-look="lifted"][data-theme="green"] {
+  --background: #f4f5f5;
+  --foreground: #262626;
+  --primary: #007a47;
+  --primary-strong: #00663b;
+  --muted: #f4f5f5;
+  --muted-foreground: #585a5a;
+  --faint-foreground: #8a8f8d;
+  --accent: #eff0f0;
+  --accent-foreground: #00663b;
+  --accent-strong: #e7e9e8;
+  --_flat: #e7e9e8;
+  --_raised: var(--card);
+  --_chosen: var(--card);
+}
+
 :root.dark[data-look="lifted"] {
   --background: #18181b;
   --foreground: #f4f4f5;
@@ -719,26 +818,26 @@
   --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 10px -5px rgba(0, 0, 0, 0.35);
   --control: var(--_flat);
   --control-border: transparent;
-  --control-hover: color-mix(in srgb, var(--mark) 18%, var(--card));
+  --control-hover: color-mix(in srgb, var(--_wash, var(--mark)) 18%, var(--card));
   --control-hover-border: color-mix(in srgb, var(--mark) 45%, var(--card));
-  --control-active: color-mix(in srgb, var(--mark) 26%, var(--card));
+  --control-active: color-mix(in srgb, var(--_wash, var(--mark)) 26%, var(--card));
   --shadow-control: 0 0 #0000;
-  --tonal-primary: color-mix(in srgb, var(--mark) 20%, var(--card));
-  --tonal-primary-border: color-mix(in srgb, var(--mark) 45%, var(--card));
-  --tonal-primary-hover: color-mix(in srgb, var(--mark) 30%, var(--card));
-  --tonal-primary-hover-border: color-mix(in srgb, var(--mark) 55%, var(--card));
-  --tonal-primary-foreground: var(--primary-strong);
+  --tonal-primary: var(--_main, color-mix(in srgb, var(--mark) 20%, var(--card)));
+  --tonal-primary-border: var(--_filled-edge, color-mix(in srgb, var(--mark) 45%, var(--card)));
+  --tonal-primary-hover: var(--_main-hover, color-mix(in srgb, var(--mark) 30%, var(--card)));
+  --tonal-primary-hover-border: var(--_filled-edge, color-mix(in srgb, var(--mark) 55%, var(--card)));
+  --tonal-primary-foreground: var(--_main-text, var(--primary-strong));
   --shadow-tonal-primary: 0 1px 2px rgba(0, 0, 0, 0.5), 0 5px 12px -5px rgba(0, 0, 0, 0.7);
   --shadow-tonal-primary-hover: 0 2px 4px rgba(0, 0, 0, 0.55), 0 8px 18px -6px rgba(0, 0, 0, 0.8);
-  --tonal-danger: color-mix(in srgb, var(--destructive) 20%, var(--card));
+  --tonal-danger: color-mix(in srgb, var(--destructive) var(--_danger-share, 20%), var(--card));
   --tonal-danger-border: color-mix(in srgb, var(--destructive) 45%, var(--card));
-  --tonal-danger-hover: color-mix(in srgb, var(--destructive) 30%, var(--card));
+  --tonal-danger-hover: color-mix(in srgb, var(--destructive) var(--_danger-hover-share, 30%), var(--card));
   --tonal-danger-hover-border: color-mix(in srgb, var(--destructive) 55%, var(--card));
   --tonal-danger-foreground: #fca5a5;
   --shadow-tonal-danger: 0 1px 2px rgba(0, 0, 0, 0.5), 0 5px 12px -5px rgba(0, 0, 0, 0.7);
   --shadow-tonal-danger-hover: 0 2px 4px rgba(0, 0, 0, 0.55), 0 8px 18px -6px rgba(0, 0, 0, 0.8);
-  --ghost-hover: color-mix(in srgb, var(--mark) 18%, transparent);
-  --item-hover: color-mix(in srgb, var(--mark) 18%, transparent);
+  --ghost-hover: color-mix(in srgb, var(--_wash, var(--mark)) 18%, transparent);
+  --item-hover: color-mix(in srgb, var(--_wash, var(--mark)) 18%, transparent);
   --choice: var(--_recess);
   --choice-border: transparent;
   --choice-hover: var(--_recess-hover);
@@ -786,17 +885,17 @@
   --selected-day-border: color-mix(in srgb, var(--_tint) 90%, transparent);
   --selected-day-foreground: #ffffff;
   --shadow-selected-day: 0 2px 6px -1px color-mix(in srgb, var(--_tint) 60%, transparent);
-  --sidebar-current: color-mix(in srgb, var(--mark) 28%, var(--background));
+  --sidebar-current: color-mix(in srgb, var(--_wash, var(--mark)) 28%, var(--background));
   --sidebar-current-border: transparent;
   --sidebar-current-foreground: var(--foreground);
   --shadow-sidebar-current: 0 0 #0000;
-  --badge: color-mix(in srgb, var(--mark) 16%, var(--card));
+  --badge: var(--_badge, color-mix(in srgb, var(--mark) 16%, var(--card)));
   --badge-outline: var(--mark);
   --notice: var(--error);
   --table-head: color-mix(in srgb, var(--foreground) 3.5%, var(--card));
   --table-divider: rgba(255, 255, 255, 0.1);
-  --row-hover: color-mix(in srgb, var(--mark) 12%, var(--card));
-  --sorted: color-mix(in srgb, var(--mark) 12%, var(--card));
+  --row-hover: color-mix(in srgb, var(--_wash, var(--mark)) 12%, var(--card));
+  --sorted: color-mix(in srgb, var(--_wash, var(--mark)) 12%, var(--card));
   --shadow-tooltip: var(--shadow-pop);
   --shadow-focus: 0 0 #0000;
   /* A flat control, what is raised, and a chosen thing, which in dark stands a step lower than what is raised; the
@@ -867,17 +966,33 @@
   --_chosen: #3b362e;
 }
 
+:root.dark[data-look="lifted"][data-theme="green"] {
+  --background: #141414;
+  --foreground: #e2e2e2;
+  --primary: #51b88d;
+  --primary-strong: #97d8bc;
+  --muted: #292929;
+  --muted-foreground: #b3b3b3;
+  --faint-foreground: #848484;
+  --accent: #333333;
+  --accent-foreground: #97d8bc;
+  --accent-strong: #424242;
+  --_flat: #2b2b2b;
+  --_raised: #3d3d3d;
+  --_chosen: #333333;
+}
+
 /* Someone who asks the system for less transparency gets the floating panes solid (selection-look::REQ-009/AC-08) */
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --tooltip: #2b2735;
+    --tooltip: var(--_smoke, #2b2735);
     --_frost: none;
     --_pane-popover: linear-gradient(var(--popover), var(--popover));
     --_pane-panel: linear-gradient(var(--card), var(--card));
     --_side: linear-gradient(var(--card), var(--card));
   }
   :root.dark {
-    --tooltip: #ebe8f2;
+    --tooltip: var(--_smoke, #ebe8f2);
     --_frost: none;
     --_pane-popover: linear-gradient(var(--popover), var(--popover));
     --_pane-panel: linear-gradient(var(--card), var(--card));

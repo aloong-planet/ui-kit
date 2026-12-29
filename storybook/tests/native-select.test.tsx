@@ -239,11 +239,11 @@ test.each([
 // the text field's weight, the chevron 14px in --faint-foreground 9px from the trailing edge, the label stopping 28px
 // from that edge and cut with an ellipsis
 test('the field is drawn as a text field\'s box with the chevron at its end, in every theme in light and dark', () => {
-  const view = (theme: 'purple' | 'blue' | 'amber', mode: 'light' | 'dark') => <ThemeProvider theme={theme} mode={mode}>
+  const view = (theme: 'purple' | 'blue' | 'amber' | 'green', mode: 'light' | 'dark') => <ThemeProvider theme={theme} mode={mode}>
     <NativeSelect {...country} defaultValue="vc" className="w-50" />
   </ThemeProvider>
   const canvas = mount(view('purple', 'light'))
-  for (const theme of ['purple', 'blue', 'amber'] as const) {
+  for (const theme of ['purple', 'blue', 'amber', 'green'] as const) {
     for (const mode of ['light', 'dark'] as const) {
       rerender(view(theme, mode))
       const select = fieldOf(canvas)

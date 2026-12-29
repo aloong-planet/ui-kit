@@ -3,8 +3,8 @@
 // (package::REQ-001/AC-02).
 
 // theming::REQ-001
-/** One of the kit's three palettes. */
-export type Theme = 'purple' | 'blue' | 'amber'
+/** One of the kit's four palettes. */
+export type Theme = 'purple' | 'blue' | 'amber' | 'green'
 
 // theming::REQ-002
 /** The light/dark preference: `system` follows the system appearance. */
@@ -14,7 +14,7 @@ export type Mode = 'system' | 'light' | 'dark'
 /** What the components are made of: `glass` panes over the page's light, or sheets `lifted` off a grey ground. */
 export type Look = 'glass' | 'lifted'
 
-const themes: readonly string[] = ['purple', 'blue', 'amber'] satisfies Theme[]
+const themes: readonly string[] = ['purple', 'blue', 'amber', 'green'] satisfies Theme[]
 const modes: readonly string[] = ['system', 'light', 'dark'] satisfies Mode[]
 const looks: readonly string[] = ['glass', 'lifted'] satisfies Look[]
 

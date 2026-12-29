@@ -63,7 +63,7 @@ afterEach(() => {
   root.removeAttribute('class')
 })
 
-test.each(['purple', 'blue', 'amber'] as const)('the %s theme is written as the root data-theme', (theme) => {
+test.each(['purple', 'blue', 'amber', 'green'] as const)('the %s theme is written as the root data-theme', (theme) => {
   applyTheme(theme, 'light')
   expect(rootState()).toEqual({ theme, dark: false })
 })
@@ -209,7 +209,7 @@ test.each(unknownValues)(
   },
 )
 
-const themes = ['purple', 'blue', 'amber'] as const
+const themes = ['purple', 'blue', 'amber', 'green'] as const
 const modes = ['system', 'light', 'dark'] as const
 
 // Every attribute of the root element, so that anything one of the two writes and the other does not shows

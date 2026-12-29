@@ -347,7 +347,7 @@ test('the slots, the separator, the label and the message follow the active them
     <OtpField {...code} groups={[3, 3]} defaultValue="4" error={error} />
   </ThemeProvider>
   const canvas = mount(view('purple', 'light'))
-  for (const theme of ['purple', 'blue', 'amber'] as const) {
+  for (const theme of ['purple', 'blue', 'amber', 'green'] as const) {
     for (const mode of ['light', 'dark'] as const) {
       rerender(view(theme, mode))
       const slots = slotsOf(canvas)

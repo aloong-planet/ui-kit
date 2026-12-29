@@ -294,7 +294,7 @@ test('the label, the value, the track and the thumbs follow the active theme in 
   </ThemeProvider>
   const container = await show(view('purple', 'light'))
   const [volume, low, high] = inputs(container)
-  for (const theme of ['purple', 'blue', 'amber'] as const) {
+  for (const theme of ['purple', 'blue', 'amber', 'green'] as const) {
     for (const mode of ['light', 'dark'] as const) {
       rerender(view(theme, mode))
       within(container).getByRole('button', { name: 'Before' }).focus()

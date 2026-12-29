@@ -25,7 +25,7 @@ import { computed } from '../stories/support/computed'
 import { contrast, hex, over, paint, textContrasts, type RGB, type TextContrast } from './support/contrast'
 
 const root = document.documentElement
-const themes = ['purple', 'blue', 'amber'] as const
+const themes = ['purple', 'blue', 'amber', 'green'] as const
 const looks = ['glass', 'lifted'] as const
 const rootStates = themes.flatMap((theme) => [false, true].flatMap((dark) => looks.map((look) => ({ theme, dark, look }))))
 

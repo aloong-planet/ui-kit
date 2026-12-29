@@ -110,7 +110,7 @@ test('rest, hover, keyboard focus and pressed styling follow the active theme', 
   expect(off.getBoundingClientRect().height).toBe(28)
   expect(getComputedStyle(off).fontSize).toBe('12.5px')
   expect(getComputedStyle(off).borderRadius).toBe('14px')
-  for (const theme of ['purple', 'blue', 'amber'] as const) {
+  for (const theme of ['purple', 'blue', 'amber', 'green'] as const) {
     for (const mode of ['light', 'dark', 'system'] as const) {
       rerender(view(theme, mode))
       await userEvent.hover(on)

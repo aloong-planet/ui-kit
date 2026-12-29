@@ -72,7 +72,7 @@ test('each variant under the pointer shows the look its row describes', async ()
 test('large buttons follow their variant at rest and on hover across themes and modes', async () => {
   const canvas = mount(<Sizes />)
   await userEvent.hover(button(canvas, 'default icon'))
-  for (const theme of ['purple', 'blue', 'amber'] as const) {
+  for (const theme of ['purple', 'blue', 'amber', 'green'] as const) {
     for (const mode of ['light', 'dark', 'system'] as const) {
       applyTheme(theme, mode)
       expect(look(button(canvas, 'primary lg')).ground).toBe(computed('color', 'var(--tonal-primary)'))

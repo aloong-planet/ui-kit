@@ -760,6 +760,7 @@ test('the empty text stands on a row as tall as an option, text-sm in --muted-fo
 // combobox::REQ-002/AC-01 to AC-03 in each theme and mode: the box, the chevron, a chip and the popup's ground
 test.each([
   ['purple', 'light'], ['purple', 'dark'], ['blue', 'light'], ['blue', 'dark'], ['amber', 'light'], ['amber', 'dark'],
+  ['green', 'light'], ['green', 'dark'],
 ] as [Theme, Mode][])('the field, a chip and the popup follow the %s theme in %s', async (theme, mode) => {
   const container = mount(<ThemeProvider theme={theme} mode={mode}>{several({ defaultValue: ['ana'] })}</ThemeProvider>)
   const field = fieldOf(container, 'Notify')
