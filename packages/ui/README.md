@@ -30,13 +30,13 @@ root.render(
 )
 ```
 
-- `theme` is <!-- members: Theme -->`purple` (the default), `blue` or `amber`.
+- `theme` is <!-- members: Theme -->`purple` (the default), `blue`, `amber` or `green`.
 - `mode` is <!-- members: Mode -->`system`, `light` or `dark`. With `system`, light/dark follows the system appearance, also when it
   changes while the page is open.
 - `look` is <!-- members: Look -->`glass` (the default) or `lifted`, and sets what the page and the components are made of: in `glass`
-  controls are clear glass, a chosen item takes a tint of the theme's colour, popups, drawers and dialogs are frosted
-  and keyboard focus has a glow; in `lifted` cards and popups are opaque sheets on a grey page, a choice sits recessed
-  and the chosen one rises. The prop is optional.
+  controls are clear glass, a chosen item takes a tint of the theme's colour (in `green`, a green edge), popups, drawers
+  and dialogs are frosted and keyboard focus has a glow; in `lifted` cards and popups are opaque sheets on a grey page, a
+  choice sits recessed and the chosen one rises. The prop is optional.
 - The kit stores nothing. Your app reads the preference from its own settings, stores it, and passes it in. An
   unknown value is taken as `purple`, `system` or `glass`.
 - Use one ThemeProvider per document: every ThemeProvider writes the same root element, where the theme is the
@@ -579,9 +579,9 @@ as `bg-primary`, `text-muted-foreground`, `border-border-strong` and `shadow-pop
 page itself: the body's background is `--background` and its text `--foreground`. Switching the theme, light/dark or
 look redraws the page at once.
 
-In `glass` the body also has two faint lights in its left corners, in the theme's colour. An element of yours that paints
-its own ground over the whole page, such as a root container with `bg-background`, hides them; leave the page's ground
-to the body.
+In `glass` the body also has two faint lights in its left corners, in the theme's colour (in `green`, white in light and
+grey in dark). An element of yours that paints its own ground over the whole page, such as a root container with
+`bg-background`, hides them; leave the page's ground to the body.
 
 ## Type and radius scale
 
@@ -601,9 +601,11 @@ a value for the root, a value per theme where the colour changes with the theme,
 :root { --tag: #ede9fe; }
 :root[data-theme="blue"] { --tag: #e0f2fe; }
 :root[data-theme="amber"] { --tag: #fef3c7; }
+:root[data-theme="green"] { --tag: #dcfce7; }
 :root.dark { --tag: #3b2f52; }
 :root.dark[data-theme="blue"] { --tag: #1e3a4c; }
 :root.dark[data-theme="amber"] { --tag: #4a3a1a; }
+:root.dark[data-theme="green"] { --tag: #1f4029; }
 
 /* optional, in your Tailwind entry stylesheet: a `bg-tag` utility that follows the theme */
 @theme inline reference { --color-tag: var(--tag); }

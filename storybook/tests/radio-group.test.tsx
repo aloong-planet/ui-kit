@@ -360,7 +360,7 @@ test('circle, dot, hover, focus, labels, spacing and the error follow the active
   const invalidOn = parts(container, 'No')
   const border = (element: Element) => getComputedStyle(element).borderTopColor
   const shadow = (token: string) => castShadows(computed('box-shadow', `var(${token})`))
-  for (const theme of ['purple', 'blue', 'amber'] as const) {
+  for (const theme of ['purple', 'blue', 'amber', 'green'] as const) {
     for (const mode of ['light', 'dark'] as const) {
       rerender(view(theme, mode))
       within(container).getByRole('button', { name: 'Before' }).focus()

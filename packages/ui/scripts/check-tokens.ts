@@ -13,7 +13,8 @@
 //   or misplaced one, which would leave the real token on another block's value, is reported. A material
 //   (selection-look::REQ-009), a `@utility` of the stylesheet, may set a token anew for what stands on it.
 // - The stylesheet's own variables, `--_<name>`: each block that reads one finds it declared for its look in light and
-//   in dark, each one declared is read, and what a material or the page reads is declared for both looks.
+//   in dark, each one declared is read, and what a material or the page reads is declared for both looks. One read with
+//   a fallback is a theme's to set (selection-look::REQ-013), so a theme's block declares it, and no other does.
 // - theming::REQ-004/AC-02: every token has its entry in Tailwind's theme, set to the token itself (`--color-<name>`,
 //   or the token's own name for a `--shadow-` token).
 // - theming::REQ-010/AC-06: `scrollbar-width` and `scrollbar-color` appear only inside the Firefox-only block.
@@ -61,7 +62,7 @@ const scaleBase = '--radius'
 // purple in the glass look is the root's own; a theme's blocks override it, a look's block both, and a theme's block in
 // that look the look's. Each is a pair, light and dark.
 type Pair = [light: string, dark: string]
-const themes = ['blue', 'amber']
+const themes = ['blue', 'amber', 'green']
 const pair = (attributes: string): Pair => [`:root${attributes}`, `:root.dark${attributes}`]
 const rootBlocks = pair('')
 const themeBlocks = new Map(themes.map((theme) => [theme, pair(`[data-theme="${theme}"]`)]))
@@ -85,7 +86,7 @@ const declared = new Map([...blocks, ...opaqueBlocks].map((block) => [block, new
 const inBlock = (block: string) => declared.get(block) ?? new Map<string, string>()
 // The stylesheet's own variables: the blocks and the rules each is read in
 const ownVariable = /^--_/
-const reads: { name: string; block: string | undefined; node: Node }[] = []
+const reads: { name: string; fallback: boolean; block: string | undefined; node: Node }[] = []
 // What the `@theme` blocks define: the colour each general token maps to, and the steps of the scale
 const themeNames = { color: new Set<string>(), text: new Set<string>(), radius: new Set<string>(), font: new Set<string>() }
 // The colour and shadow entries of the `@theme` blocks, each with every place it is set
@@ -162,13 +163,18 @@ for (const theme of themes) {
 
 // The stylesheet's own variables. A pair declares the same ones in light and in dark, so the light block stands for both.
 sheet.walkDecls((decl) => {
-  for (const [, name] of decl.value.matchAll(/var\((--_[\w-]+)/g)) reads.push({ name, block: blockOf(decl), node: decl })
+  for (const [, name, comma] of decl.value.matchAll(/var\((--_[\w-]+)\s*(,?)/g))
+    reads.push({ name, fallback: comma !== '', block: blockOf(decl), node: decl })
 })
 const inLifted = (block: string) => block.includes('[data-look="lifted"]')
-for (const { name, block, node } of reads) {
+for (const { name, fallback, block, node } of reads) {
   const inRoot = inBlock(rootBlocks[0]).has(name)
   const inLook = inBlock(lookBlocks[0]).has(name)
-  if (block !== undefined && inLifted(block) ? !inRoot && !inLook : !inRoot)
+  if (fallback) {
+    if (inRoot || inLook) problems.push(`${at(node)}: ${name} is read with a fallback, which its value for every theme leaves unused`)
+    else if (![...themeBlocks.values()].some(([light]) => inBlock(light).has(name)))
+      problems.push(`${at(node)}: ${name} is read with a fallback and no theme's block declares it`)
+  } else if (block !== undefined && inLifted(block) ? !inRoot && !inLook : !inRoot)
     problems.push(`${at(node)}: ${name} is not declared in ${rootBlocks.join(' and ')}`)
   else if (block === undefined && !inLook)
     problems.push(`${at(node)}: ${name} is drawn by both looks and is not declared in ${lookBlocks.join(' and ')}`)

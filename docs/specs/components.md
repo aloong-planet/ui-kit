@@ -61,8 +61,8 @@ Labels are in medium weight.
 | Variant | Look |
 |---|---|
 | `default` | The standard form above |
-| `primary` | Tinted in the theme's colour ([selection-look::REQ-008](selection-look.md)) — for an app's main action |
-| `danger` | Tinted in `--destructive` (selection-look::REQ-008) |
+| `primary` | In the theme's colour ([selection-look::REQ-008](selection-look.md), selection-look::REQ-013) — for an app's main action |
+| `danger` | In `--destructive` (selection-look::REQ-008, selection-look::REQ-013) |
 | `ghost` | No ground or border, `--muted-foreground` text; under the pointer, the ground of selection-look::REQ-011 and `--primary-strong` text |
 | `link` | Inline text in the font of the text around it, underlined in `--border-strong`; under the pointer, `--foreground` text and an underline in the text colour |
 
@@ -506,8 +506,8 @@ Applies to: every consumer. A document has at most one Toaster.
 - **One standard form per kind of component, with variants only where the purpose differs.** A second way of
   drawing the same thing for the same purpose gives apps a choice that means nothing and lets their looks
   drift apart. Rejected: several forms of a component for the same purpose.
-- **A tinted `primary` button.** Apps need a prominent main action, drawn in the brand colour
-  ([selection-look::REQ-008](selection-look.md)). Rejected: outlined buttons only.
+- **A `primary` button in the brand colour** (components::REQ-002). Apps need a prominent main action. Rejected:
+  outlined buttons only.
 - **Button heights align controls that sit side by side.** Icon-only and text buttons, search boxes, text fields,
   select triggers and segmented controls line up in toolbars, forms and rows at 28px beside a `default` button, or, with
   `pill` tabs, at 22px beside an `sm` one. A row of `page` tabs heads a section and stands on a line of its own.

@@ -143,7 +143,7 @@ test('existing messages take the active theme\'s colours immediately when the th
   </ThemeProvider>
   const canvas = within(mount(view('purple', 'light')))
   const entry = entryOf(canvas.getByText('Offline'))
-  for (const theme of ['purple', 'blue', 'amber'] as const) {
+  for (const theme of ['purple', 'blue', 'amber', 'green'] as const) {
     for (const mode of ['light', 'dark', 'system'] as const) {
       rerender(view(theme, mode))
       const style = getComputedStyle(entry)

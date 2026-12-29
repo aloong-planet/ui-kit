@@ -69,7 +69,7 @@ export const ThumbColour: Story = {
   play: async ({ canvasElement }) => {
     const scroller = area(canvasElement)
     const thumb = () => getComputedStyle(scroller, '::-webkit-scrollbar-thumb').backgroundColor
-    for (const theme of ['purple', 'blue', 'amber'] as const) {
+    for (const theme of ['purple', 'blue', 'amber', 'green'] as const) {
       applyTheme(theme, 'light')
       await expect(thumb()).toBe('rgba(0, 0, 0, 0.25)')
       applyTheme(theme, 'dark')

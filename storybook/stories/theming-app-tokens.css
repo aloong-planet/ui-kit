@@ -9,6 +9,9 @@
 :root[data-theme="amber"] {
   --fixture-app-token: rgb(3, 0, 0);
 }
+:root[data-theme="green"] {
+  --fixture-app-token: rgb(7, 0, 0);
+}
 :root.dark {
   --fixture-app-token: rgb(4, 0, 0);
 }
@@ -17,4 +20,7 @@
 }
 :root.dark[data-theme="amber"] {
   --fixture-app-token: rgb(6, 0, 0);
+}
+:root.dark[data-theme="green"] {
+  --fixture-app-token: rgb(8, 0, 0);
 }

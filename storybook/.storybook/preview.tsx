@@ -15,6 +15,7 @@ const preview: Preview = {
           { value: 'purple', title: 'Purple' },
           { value: 'blue', title: 'Blue' },
           { value: 'amber', title: 'Amber' },
+          { value: 'green', title: 'Green' },
         ],
       },
     },

@@ -328,7 +328,8 @@ export const PageFollowsTheTheme: Story = {
       if (page.backgroundColor !== background) mismatches.push(`${name}: background ${page.backgroundColor}`)
       if (page.color !== text) mismatches.push(`${name}: text ${page.color}`)
     }
-    await expect(new Set(states.map(({ values }) => values['--background'])).size).toBe(12)
+    // 16 states, and `green` has the same page ground in both looks
+    await expect(new Set(states.map(({ values }) => values['--background'])).size).toBe(14)
     await expect(mismatches).toEqual([])
   },
 }

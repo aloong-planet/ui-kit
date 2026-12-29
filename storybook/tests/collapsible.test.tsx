@@ -198,7 +198,7 @@ test('long labels and unbroken details wrap in the available width below the dis
 })
 
 test('the keyboard outline and hover fill follow the active theme immediately', async () => {
-  const view = (theme: 'purple' | 'blue' | 'amber', mode: 'light' | 'dark' | 'system') => (
+  const view = (theme: 'purple' | 'blue' | 'amber' | 'green', mode: 'light' | 'dark' | 'system') => (
     <ThemeProvider theme={theme} mode={mode}>
       <Collapsible label="Details">Contents</Collapsible>
     </ThemeProvider>
@@ -208,7 +208,7 @@ test('the keyboard outline and hover fill follow the active theme immediately', 
   await userEvent.tab()
   expect(document.activeElement).toBe(trigger)
   await userEvent.hover(trigger)
-  for (const theme of ['purple', 'blue', 'amber'] as const) {
+  for (const theme of ['purple', 'blue', 'amber', 'green'] as const) {
     for (const mode of ['light', 'dark', 'system'] as const) {
       rerender(view(theme, mode))
       const style = getComputedStyle(trigger)

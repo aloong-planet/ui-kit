@@ -25,9 +25,11 @@ export const FollowsThemeAndLightDark: Story = {
       ['purple', 'light', 'rgb(1, 0, 0)'],
       ['blue', 'light', 'rgb(2, 0, 0)'],
       ['amber', 'light', 'rgb(3, 0, 0)'],
+      ['green', 'light', 'rgb(7, 0, 0)'],
       ['purple', 'dark', 'rgb(4, 0, 0)'],
       ['blue', 'dark', 'rgb(5, 0, 0)'],
       ['amber', 'dark', 'rgb(6, 0, 0)'],
+      ['green', 'dark', 'rgb(8, 0, 0)'],
     ] as const
     for (const [theme, mode, colour] of expected) {
       applyTheme(theme, mode)

@@ -167,7 +167,7 @@ test('track, knob, hover, focus and label follow the active theme in light and d
   const container = mount(view('purple', 'light'))
   const off = parts(container)
   const on = parts(container, 'Previews')
-  for (const theme of ['purple', 'blue', 'amber'] as const) {
+  for (const theme of ['purple', 'blue', 'amber', 'green'] as const) {
     for (const mode of ['light', 'dark'] as const) {
       rerender(view(theme, mode))
       await userEvent.unhover(off.control)

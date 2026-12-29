@@ -364,7 +364,7 @@ test('box, check, dash, hover, focus, labels, group spacing and the error follow
   const invalidOff = parts(container, 'Yes')
   const invalidOn = parts(container, 'No')
   const border = (element: Element) => getComputedStyle(element).borderTopColor
-  for (const theme of ['purple', 'blue', 'amber'] as const) {
+  for (const theme of ['purple', 'blue', 'amber', 'green'] as const) {
     for (const mode of ['light', 'dark'] as const) {
       rerender(view(theme, mode))
       within(container).getByRole('button', { name: 'Before' }).focus()

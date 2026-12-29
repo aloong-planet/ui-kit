@@ -23,7 +23,7 @@ export const OffersEveryThemeModeAndLook: Story = {
   play: async () => {
     const values = (name: string) =>
       (preview.globalTypes?.[name]?.toolbar?.items as { value: string }[] | undefined)?.map((item) => item.value)
-    await expect(values('theme')).toEqual(['purple', 'blue', 'amber'])
+    await expect(values('theme')).toEqual(['purple', 'blue', 'amber', 'green'])
     await expect(values('mode')).toEqual(['system', 'light', 'dark'])
     await expect(values('look')).toEqual(['glass', 'lifted'])
   },

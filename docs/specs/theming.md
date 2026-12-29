@@ -4,13 +4,13 @@
 
 ## Problem Statement
 
-Every app that uses the kit needs the same choices — three themes, each in light and dark, and two looks — and needs
+Every app that uses the kit needs the same choices — four themes, each in light and dark, and two looks — and needs
 light/dark either to follow the system appearance or to be locked by the user. Without the kit, each app re-implements
 the token values, the switching rules and the handling of the first frame on its own.
 
 ## Solution
 
-The kit defines the colour tokens for three themes × light/dark under shadcn/ui's token names, so the
+The kit defines the colour tokens for four themes × light/dark under shadcn/ui's token names, so the
 components taken from shadcn/ui read them unchanged. The theme, the effective light/dark and the look in force are
 written onto the document root — inside React by a ThemeProvider, and before React starts by a synchronous
 apply function. The app decides which theme, mode and look are in force, and stores that choice itself. An app
@@ -19,7 +19,8 @@ grounds it is drawn on, to the contrast for text that theming::QR-001 sets.
 
 ## Terms
 
-- **Theme**: one of three palettes — <!-- members: Theme -->`purple` (the default), `blue` (mist blue) and `amber` (amber brown).
+- **Theme**: one of four palettes — <!-- members: Theme -->`purple` (the default), `blue` (mist blue), `amber` (amber brown)
+  and `green` (bright green on white and grey).
   _Avoid_: colour scheme (in CSS, `prefers-color-scheme` means light/dark).
 - **Mode**: the light/dark preference — <!-- members: Mode -->`system`, `light` or `dark`. `system` is a policy, not a snapshot:
   while it is selected, light/dark follows the system appearance.
@@ -34,10 +35,10 @@ grounds it is drawn on, to the contrast for text that theming::QR-001 sets.
 
 ## Functional Requirements
 
-### theming::REQ-001 Three themes (direct acceptance)
+### theming::REQ-001 Four themes (direct acceptance)
 
-The kit provides the themes <!-- members: Theme -->`purple`, `blue` and `amber`, each with a light and a dark set of values for the
-general tokens; `purple` is the default.
+The kit provides the themes <!-- members: Theme -->`purple`, `blue`, `amber` and `green`, each with a light and a dark set of values
+for the general tokens; `purple` is the default.
 
 ### theming::REQ-002 Mode
 
@@ -84,7 +85,7 @@ a value for each look in light and in dark ([looks](selection-look.md)).
 | `--muted` | Quiet grounds |
 | `--muted-foreground` | Secondary text: placeholders, the labels above fields, table headers, group headings, the text of what is not chosen |
 | `--faint-foreground` | Small marks beside a text, never text: chevrons, the search icon, the breadcrumb's separators, the carets of a sortable column, the separator between a one-time code field's groups |
-| `--accent` | An opaque wash of the brand colour: a table cell's action under the pointer |
+| `--accent` | An opaque wash of the brand colour, in `green` a grey: a table cell's action under the pointer |
 | `--accent-foreground` | Text on the `--accent` wash and on the `primary`, `primary-outline` and `count` badges |
 | `--accent-strong` | The same wash, one step deeper |
 | `--destructive` | The danger colour |
@@ -104,9 +105,9 @@ a value for each look in light and in dark ([looks](selection-look.md)).
 | `--weekend` / `--weekend-muted` | The date picker's Saturdays and Sundays and their weekday names; `--weekend-muted` its Saturdays and Sundays of the months before and after; the same in every theme |
 | `--note` / `--note-foreground` | Note badges |
 | `--risk` / `--risk-foreground` | The dashed border and the text of a risk badge |
-| `--tooltip` / `--tooltip-foreground` | Tooltips, an inverse surface: dark with light text in light, light with dark text in dark, the same in every theme |
+| `--tooltip` / `--tooltip-foreground` | Tooltips, an inverse surface: dark with light text in light, light with dark text in dark, the same in every theme but `green` (selection-look::REQ-013/AC-07) |
 | `--tooltip-warning` | A warning line inside a tooltip, readable on its ground in light and in dark |
-| `--overlay` | The scrim behind drawers and dialogs, the same in every theme |
+| `--overlay` | The scrim behind drawers and dialogs, the same in every theme but `green` (selection-look::REQ-013/AC-07) |
 | `--shadow-pop` | The shadow and the edge of every floating surface |
 | `--scrollbar-thumb` / `--scrollbar-thumb-hover` | The scrollbar thumb at rest and under the pointer, the same in every theme |
 | `--chart-1` / `--chart-2` / `--chart-3` / `--chart-4` / `--chart-5` | The colours an app gives a chart's series ([charts](charts.md)), the same in every theme, some a little deeper in light than in dark |
@@ -332,6 +333,11 @@ specs; see `AGENTS.md`).
   names without knowing the look. `pnpm check:tokens` takes the look tokens from the same table, and checks that each is
   declared for the root, under `dark`, and under `data-look` `lifted` in light and in dark. Rejected: each component
   carrying a class for each look, which every new component would have to repeat.
+- **In `green` a success is told from the theme by its ground** (theming::REQ-001). `--success` and its pair are green
+  in every theme, and near the green of this one. Since the theme keeps its colour out of the grounds
+  (selection-look::REQ-013, [looks](selection-look.md)), a `primary` badge and a selected item stand on grey, and a pale
+  green ground is a success. Rejected: success colours of another hue in this theme, with which a state's colour would
+  change with the theme.
 - **An app's own colours live in the app** (theming::REQ-009). The kit is shared by every app, and an app's
   domain colours — the badges of its own categories, the colours of its own data — mean nothing to the
   others. Rejected: a stylesheet in the kit holding one app's colours.
@@ -366,7 +372,7 @@ specs; see `AGENTS.md`).
 
 ## Out of Scope
 
-- **Themes beyond the three, and high-contrast variants.**
+- **Themes beyond the four, and high-contrast variants.**
 - **Non-text contrast (WCAG 2.x SC 1.4.11)** of control borders, icons and state indicators: the kit's control
   borders do not meet it, and meeting it takes visibly darker borders on every control, a look change of its own.
 - **The contrast of an app's own colours**, its app tokens (theming::REQ-009) and text it draws on the kit's grounds

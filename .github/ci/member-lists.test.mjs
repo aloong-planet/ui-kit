@@ -157,7 +157,7 @@ test('the documents list the members of Theme, Mode and Look as theming.ts decla
   assert.deepEqual([...new Set(lists.map(list => list.type))].sort(), ['Look', 'Mode', 'Theme'])
 })
 
-// The members as theming.ts declares them now, written out so that the cases below do not depend on it
+// Members of each type, written out so that the cases below do not depend on what theming.ts declares
 const kit = { Theme: ['purple', 'blue', 'amber'], Mode: ['system', 'light', 'dark'], Look: ['lifted', 'glass'] }
 
 function check(text, members = kit) {

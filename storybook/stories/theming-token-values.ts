@@ -1,7 +1,7 @@
 // The value of every general token in each theme, light/dark and look (theming::REQ-001, theming::REQ-004,
-// selection-look::REQ-001 to selection-look::REQ-012), written out over literal colours, so that a test can compare
+// selection-look::REQ-001 to selection-look::REQ-013), written out over literal colours, so that a test can compare
 // what the browser computes against it. A deliberate change to a value in theme.css changes it here too.
-export const themes = ['purple', 'blue', 'amber'] as const
+export const themes = ['purple', 'blue', 'amber', 'green'] as const
 export const modes = ['light', 'dark'] as const
 export const looks = ['glass', 'lifted'] as const
 type Theme = (typeof themes)[number]
@@ -44,6 +44,10 @@ const palettes: Record<Look, Record<`${Theme}-${Mode}`, Palette>> = {
       #968c7e #f5efe5 #604a1c #e7ddcb #6b5220 #94712e #47391f #4a3812 #f0e9dd #5a5144`),
     'amber-dark': glass(`#1a1713 #ede6da #26221c #2f2a23 #dcc186 #ecd8a8 #2f2a23 #b8af9f
       #837b6e #423827 #e2c991 #5d4e31 #c4a46a #c9a25a #000000 #f9efd8 rgba(255,255,255,0.09) #cfc6b8`),
+    'green-light': glass(`#f4f5f5 #262626 #ffffff #ffffff #007a47 #00663b #f4f5f5 #585a5a
+      #8a8f8d #eff0f0 #00663b #e7e9e8 #00b96b #00b96b #585a5a #003d23 #eff0f0 #585a5a`),
+    'green-dark': glass(`#141414 #e2e2e2 #1f1f1f #292929 #6bd1a6 #97d8bc #292929 #b3b3b3
+      #848484 #333333 #97d8bc #424242 #2ed790 #2ed790 #000000 #bce6d5 rgba(255,255,255,0.09) #b3b3b3`),
   },
   lifted: {
     'purple-light': lifted(`#f5f5f5 #18181b #ffffff #ffffff #8a63b8 #7446a5 #f6f6f6 #60606a
@@ -58,8 +62,37 @@ const palettes: Record<Look, Record<`${Theme}-${Mode}`, Palette>> = {
       #968c7e #ede8dd #604a1c #ded7c8 #6b5220 #94712e #47391f #4a3812 #ede7dd #fffcf7 #fffcf7`),
     'amber-dark': lifted(`#1b1813 #ede6da #26221c #2f2a23 #c4a46a #e2c991 #332f2a #bbb2a3
       #837b6e #42392a #e2c991 #4c412f #c4a46a #c9a25a #000000 #f9efd8 #332f28 #443f37 #3b362e`),
+    'green-light': lifted(`#f4f5f5 #262626 #ffffff #ffffff #007a47 #00663b #f4f5f5 #585a5a
+      #8a8f8d #eff0f0 #00663b #e7e9e8 #00b96b #00b96b #585a5a #003d23 #e7e9e8 #ffffff #ffffff`),
+    'green-dark': lifted(`#141414 #e2e2e2 #1f1f1f #292929 #51b88d #97d8bc #292929 #b3b3b3
+      #848484 #333333 #97d8bc #424242 #2ed790 #2ed790 #000000 #bce6d5 #2b2b2b #3d3d3d #333333`),
   },
 }
+
+// What `green` sets for itself, in both looks, where the other themes take the look's own colours and shares
+// (selection-look::REQ-013)
+type Own = {
+  wash: string
+  badge: string
+  light: string
+  chosenEdge: string
+  main: string
+  mainHover: string
+  mainText: string
+  dangerHover: number
+  smoke: string
+}
+const greens: Record<Mode, Own> = {
+  light: {
+    wash: '#a6a9a8', badge: black(0.06), light: '#ffffff', chosenEdge: '#00b96b', main: '#00874e', mainHover: '#007a46',
+    mainText: '#ffffff', dangerHover: 8, smoke: '#262626',
+  },
+  dark: {
+    wash: '#848484', badge: white(0.12), light: '#848484', chosenEdge: '#29ad76', main: '#2ed790', mainHover: '#29c282',
+    mainText: '#141414', dangerHover: 14, smoke: '#e7e9e8',
+  },
+}
+const ownOf = (theme: Theme, dark: boolean): Own | undefined => (theme === 'green' ? greens[dark ? 'dark' : 'light'] : undefined)
 
 // The same in every theme and look, in light and in dark
 const shared: Record<Mode, Record<string, string>> = {
@@ -115,9 +148,9 @@ const ofLook: Record<Look, Record<Mode, Record<string, string>>> = {
       '--error-border': '#be2a21',
       '--weekend': '#a8322d',
       '--weekend-muted': '#794c4a',
-      '--tooltip': 'rgba(43, 39, 53, 0.82)',
+      '--tooltip': tint('#2b2735', 82),
       '--tooltip-foreground': '#f6f4fa',
-      '--overlay': 'rgba(24, 22, 34, 0.26)',
+      '--overlay': tint('#181622', 26),
     },
     dark: {
       '--destructive': '#be2a21',
@@ -132,9 +165,9 @@ const ofLook: Record<Look, Record<Mode, Record<string, string>>> = {
       '--error-border': '#ff8a81',
       '--weekend': '#ffa8a1',
       '--weekend-muted': '#dab0ac',
-      '--tooltip': 'rgba(235, 232, 242, 0.88)',
+      '--tooltip': tint('#ebe8f2', 88),
       '--tooltip-foreground': '#211f27',
-      '--overlay': black(0.5),
+      '--overlay': tint('#000000', 50),
     },
   },
   lifted: {
@@ -186,6 +219,7 @@ export function tokenValues(theme: Theme, mode: Mode, look: Look): Record<string
   const p = palettes[look][`${theme}-${mode}`]
   const dark = mode === 'dark'
   const isGlass = look === 'glass'
+  const own = ownOf(theme, dark)
   const strong = mix(p.foreground, dark ? 19 : 17, p.card)
   return {
     '--background': p.background,
@@ -216,6 +250,8 @@ export function tokenValues(theme: Theme, mode: Mode, look: Look): Record<string
       : liftedPane(dark),
     ...shared[mode],
     ...ofLook[look][mode],
+    // selection-look::REQ-013/AC-07
+    ...(isGlass && own ? { '--tooltip': tint(own.smoke, dark ? 88 : 82), '--overlay': tint('#000000', dark ? 50 : 26) } : {}),
   }
 }
 
@@ -230,9 +266,10 @@ const liftedPane = (dark: boolean) =>
  * popup's or a toast's, or a drawer's or a dialog's
  */
 export function paneGround(kind: 'popup' | 'panel', theme: Theme, mode: Mode, look: Look): string {
-  const { popover, card, tint: hue } = palettes[look][`${theme}-${mode}`]
+  const { popover, card, tint: vivid } = palettes[look][`${theme}-${mode}`]
   if (look === 'lifted') return `linear-gradient(${popover}, ${popover})`
   const dark = mode === 'dark'
+  const hue = ownOf(theme, dark)?.light ?? vivid
   const [top, foot] = {
     popup: dark ? [tint(mix(hue, 10, popover), 90), tint(mix(hue, 5, popover), 90)] : [tint(mix(hue, 3, popover), 90), tint(mix(hue, 9, popover), 88)],
     panel: dark ? [tint(mix(hue, 6, popover), 90), tint(mix(hue, 3, card), 90)] : [tint(mix(hue, 2, card), 92), tint(mix(hue, 7, card), 88)],
@@ -244,7 +281,7 @@ export function paneGround(kind: 'popup' | 'panel', theme: Theme, mode: Mode, lo
 export function lookValues(theme: Theme, mode: Mode, look: Look): Record<string, string> {
   const p = palettes[look][`${theme}-${mode}`]
   const values = { ...p, destructive: ofLook[look][mode]['--destructive'], error: ofLook[look][mode]['--error'], errorBorder: ofLook[look][mode]['--error-border'] }
-  return look === 'glass' ? glassValues(values, theme, mode === 'dark') : liftedValues(values, mode === 'dark')
+  return look === 'glass' ? glassValues(values, theme, mode === 'dark') : liftedValues(values, theme, mode === 'dark')
 }
 
 type Values = Palette & { destructive: string; error: string; errorBorder: string }
@@ -253,23 +290,30 @@ function glassValues(p: Values, theme: Theme, dark: boolean): Record<string, str
   // Clear glass and tinted glass, with their edges and the line of light inside their top edge
   // (selection-look::REQ-009/AC-02); the ground and border under the pointer (selection-look::REQ-002/AC-02,
   // selection-look::REQ-011)
+  const own = ownOf(theme, dark)
+  const wash = own?.wash ?? p.tint
+  const light = own?.light ?? p.tint
   const clear = white(dark ? 0.065 : 0.55)
-  const over = (share: number, darkShare: number) => (dark ? tint(p.tint, darkShare) : mix(p.tint, share, clear))
+  const over = (colour: string, share: number, darkShare: number) => (dark ? tint(colour, darkShare) : mix(colour, share, clear))
   const edge = dark ? white(0.1) : tint(p.shade, 14)
   const shine = `inset 0 1px 0 ${white(dark ? 0.07 : 0.9)}`
-  const tinted = over(16, theme === 'purple' ? 28 : 24)
+  const chosenShare = theme === 'purple' ? 28 : 24
+  const chosen = over(light, 16, chosenShare)
+  const tinted = over(wash, 16, chosenShare)
   const tintEdge = tint(p.tint, dark ? 50 : 32)
-  const tintedShine = `inset 0 1px 0 ${white(dark ? 0.13 : 0.7)}`
-  const hover = over(10, 18)
+  const filledEdge = own ? 'transparent' : tintEdge
+  const tintedShine = `inset 0 1px 0 ${own ? 'transparent' : white(dark ? 0.13 : 0.7)}`
+  const cast = (colour: string, share: number) => tint(own ? 'transparent' : colour, share)
+  const hover = over(light, 10, 18)
   const hoverEdge = tint(p.tint, dark ? 55 : 45)
   const button = `${shine}, ${dark ? `0 1px 3px ${black(0.35)}` : `0 1px 2px ${tint(p.shade, 9)}`}`
   const danger = (share: number, darkShare: number) => (dark ? tint(p.destructive, darkShare) : mix(p.destructive, share, clear))
-  const ghost = tint(p.tint, dark ? 17 : 9)
+  const ghost = tint(wash, dark ? 17 : 9)
   const field = dark ? black(0.24) : clear
   const sunk = `inset 0 1px 2px ${dark ? black(0.3) : tint(p.shade, 8)}`
-  const focus = `0 0 0 1px ${tint(p.mark, 22)}, 0 0 18px 2px ${tint(p.mark, dark ? 40 : 30)}`
+  const focus = `0 0 0 1px ${tint(p.mark, 22)}, 0 0 18px 2px ${tint(p.mark, own ? 20 : dark ? 40 : 30)}`
   const knob = `0 1px 4px ${dark ? black(0.5) : tint(p.shade, 24)}`
-  const current = `${tintedShine}, 0 3px 10px -5px ${tint(p.mark, 50)}`
+  const current = `${tintedShine}, 0 3px 10px -5px ${cast(p.mark, 50)}`
   return {
     '--shadow-card': none,
     '--control': clear,
@@ -279,32 +323,32 @@ function glassValues(p: Values, theme: Theme, dark: boolean): Record<string, str
     '--control-active': tinted,
     '--shadow-control': button,
     // selection-look::REQ-008/AC-03, selection-look::REQ-008/AC-04
-    '--tonal-primary': over(24, 40),
-    '--tonal-primary-border': tint(p.tint, dark ? 55 : 45),
-    '--tonal-primary-hover': over(32, 50),
-    '--tonal-primary-hover-border': tint(p.tint, dark ? 65 : 55),
-    '--tonal-primary-foreground': p.ink,
-    '--shadow-tonal-primary': `0 4px 12px -3px ${tint(p.mark, dark ? 80 : 60)}`,
-    '--shadow-tonal-primary-hover': `0 5px 14px -3px ${tint(p.mark, dark ? 91 : 78)}`,
-    '--tonal-danger': danger(20, 30),
+    '--tonal-primary': own?.main ?? over(p.tint, 24, 40),
+    '--tonal-primary-border': own ? 'transparent' : tint(p.tint, dark ? 55 : 45),
+    '--tonal-primary-hover': own?.mainHover ?? over(p.tint, 32, 50),
+    '--tonal-primary-hover-border': own ? 'transparent' : tint(p.tint, dark ? 65 : 55),
+    '--tonal-primary-foreground': own?.mainText ?? p.ink,
+    '--shadow-tonal-primary': `0 4px 12px -3px ${cast(p.mark, dark ? 80 : 60)}`,
+    '--shadow-tonal-primary-hover': `0 5px 14px -3px ${cast(p.mark, dark ? 91 : 78)}`,
+    '--tonal-danger': own ? danger(0, 0) : danger(20, 30),
     '--tonal-danger-border': tint(p.destructive, dark ? 60 : 45),
-    '--tonal-danger-hover': danger(27, 38),
+    '--tonal-danger-hover': own ? danger(own.dangerHover, own.dangerHover) : danger(27, 38),
     '--tonal-danger-hover-border': tint(p.destructive, dark ? 72 : 55),
     '--tonal-danger-foreground': dark ? '#ffa49d' : '#991b1b',
-    '--shadow-tonal-danger': `0 4px 12px -3px ${tint(p.destructive, dark ? 80 : 57)}`,
-    '--shadow-tonal-danger-hover': `0 5px 14px -3px ${tint(p.destructive, dark ? 91 : 74)}`,
+    '--shadow-tonal-danger': `0 4px 12px -3px ${cast(p.destructive, dark ? 80 : 57)}`,
+    '--shadow-tonal-danger-hover': `0 5px 14px -3px ${cast(p.destructive, dark ? 91 : 74)}`,
     '--ghost-hover': ghost,
-    '--item-hover': tint(p.tint, dark ? 20 : 12),
+    '--item-hover': tint(wash, dark ? 20 : 12),
     // selection-look::REQ-002
     '--choice': clear,
     '--choice-border': edge,
     '--choice-hover': hover,
     '--choice-hover-border': tintEdge,
     '--shadow-choice': shine,
-    '--chosen': tinted,
-    '--chosen-border': tintEdge,
-    '--shadow-chosen': `${tintedShine}, 0 10px 24px -10px ${tint(p.mark, dark ? 80 : 60)}`,
-    '--segment-chosen': tinted,
+    '--chosen': chosen,
+    '--chosen-border': own?.chosenEdge ?? tintEdge,
+    '--shadow-chosen': `${tintedShine}, 0 10px 24px -10px ${cast(p.mark, dark ? 80 : 60)}`,
+    '--segment-chosen': chosen,
     '--segment-hover': ghost,
     '--tab-hover': ghost,
     // selection-look::REQ-005/AC-02
@@ -319,7 +363,7 @@ function glassValues(p: Values, theme: Theme, dark: boolean): Record<string, str
     // selection-look::REQ-010
     '--field': field,
     '--field-border': edge,
-    '--field-hover': dark ? mix(p.tint, 12, field) : mix(p.tint, 6, white(0.75)),
+    '--field-hover': dark ? mix(wash, 12, field) : mix(light, 6, white(0.75)),
     '--field-hover-border': hoverEdge,
     '--field-invalid-hover': dark ? mix(p.errorBorder, 9, black(0.2)) : mix(p.errorBorder, 5, white(0.75)),
     '--shadow-field': sunk,
@@ -328,7 +372,7 @@ function glassValues(p: Values, theme: Theme, dark: boolean): Record<string, str
     // selection-look::REQ-011
     '--mark-empty': white(dark ? 0.05 : 0.7),
     '--mark-empty-border': dark ? white(0.32) : tint(p.shade, 34),
-    '--shadow-mark': `0 3px 8px -2px ${tint(p.mark, 60)}`,
+    '--shadow-mark': `0 3px 8px -2px ${cast(p.mark, 60)}`,
     '--track': dark ? white(0.2) : tint(p.shade, 22),
     '--track-hover': dark ? white(0.28) : tint(p.shade, 31),
     '--shadow-track': `inset 0 1px 2px ${dark ? black(0.3) : tint(p.shade, 16)}`,
@@ -338,26 +382,26 @@ function glassValues(p: Values, theme: Theme, dark: boolean): Record<string, str
     '--shadow-knob-hover': `${knob}, 0 0 0 5px ${tint(p.tint, dark ? 28 : 16)}`,
     '--chip': white(dark ? 0.13 : 0.8),
     '--shadow-chip': `0 0 0 0.5px ${dark ? white(0.2) : tint(p.shade, 24)}, ${shine}, 0 1px 2px ${dark ? black(0.35) : tint(p.shade, 8)}`,
-    '--option-selected': over(16, 22),
-    '--option-selected-border': tintEdge,
+    '--option-selected': over(wash, 16, 22),
+    '--option-selected-border': filledEdge,
     '--option-selected-foreground': dark ? mix('#ffffff', 35, p['primary-strong']) : p['primary-strong'],
-    '--option-selected-hover': over(22, 30),
+    '--option-selected-hover': over(wash, 22, 30),
     '--shadow-option-selected': current,
     // selection-look::REQ-006
     '--selected-day-border': tint(p.tint, dark ? 90 : 60),
     '--selected-day-foreground': dark ? '#ffffff' : p.ink,
     '--shadow-selected-day': `inset 0 1px 1px ${white(dark ? 0.45 : 0.85)}, inset 0 -3px 5px -2px ${white(dark ? 0.18 : 0.4)}, 0 2px 6px -1px ${tint(dark ? p.tint : p.mark, 60)}`,
     '--sidebar-current': tinted,
-    '--sidebar-current-border': tintEdge,
+    '--sidebar-current-border': filledEdge,
     '--sidebar-current-foreground': p['primary-strong'],
     '--shadow-sidebar-current': current,
-    '--badge': tint(p.tint, dark ? 26 : 15),
+    '--badge': own?.badge ?? tint(p.tint, dark ? 26 : 15),
     '--badge-outline': tintEdge,
     '--notice': tint(p.errorBorder, dark ? 15 : 10),
     '--table-head': p.card,
     '--table-divider': 'transparent',
-    '--row-hover': mix(p.tint, dark ? 12 : 7, p.card),
-    '--sorted': mix(p.tint, dark ? 14 : 9, p.card),
+    '--row-hover': mix(wash, dark ? 12 : 7, p.card),
+    '--sorted': mix(wash, dark ? 14 : 9, p.card),
     // selection-look::REQ-009/AC-06
     '--shadow-tooltip': dark
       ? `inset 0 1px 0 ${white(0.7)}, 0 10px 26px ${black(0.5)}`
@@ -367,7 +411,9 @@ function glassValues(p: Values, theme: Theme, dark: boolean): Record<string, str
   }
 }
 
-function liftedValues(p: Values, dark: boolean): Record<string, string> {
+function liftedValues(p: Values, theme: Theme, dark: boolean): Record<string, string> {
+  const own = ownOf(theme, dark)
+  const washed = own?.wash ?? p.mark
   const clear = 'transparent'
   const { flat = '', raised = '', standing = '' } = p
   // selection-look::REQ-001
@@ -390,7 +436,7 @@ function liftedValues(p: Values, dark: boolean): Record<string, string> {
       ? `0 2px 4px ${black(0.55)}, 0 8px 18px -6px ${black(0.8)}`
       : `0 2px 4px ${black(0.08)}, 0 7px 16px -5px ${black(0.24)}`,
   })
-  const wash = tint(p.mark, dark ? 18 : 12)
+  const wash = tint(washed, dark ? 18 : 12)
   const fieldHover = dark ? mix('#ffffff', 3, p.card) : mix(p.foreground, 2, p.card)
   const knob = `0 1px 2px ${black(dark ? 0.4 : 0.12)}`
   return {
@@ -399,12 +445,24 @@ function liftedValues(p: Values, dark: boolean): Record<string, string> {
       : `0 0 0 1px ${black(0.04)}, 0 1px 2px ${black(0.04)}, 0 4px 10px -5px ${black(0.07)}`,
     '--control': flat,
     '--control-border': clear,
-    '--control-hover': mix(p.mark, dark ? 18 : 15, p.card),
+    '--control-hover': mix(washed, dark ? 18 : 15, p.card),
     '--control-hover-border': mix(p.mark, 45, p.card),
-    '--control-active': mix(p.mark, dark ? 26 : 22, p.card),
+    '--control-active': mix(washed, dark ? 26 : 22, p.card),
     '--shadow-control': none,
     ...tonal('primary', p.mark, p['primary-strong']),
     ...tonal('danger', p.destructive, dark ? '#fca5a5' : '#991b1b'),
+    // selection-look::REQ-013/AC-04, selection-look::REQ-013/AC-05
+    ...(own
+      ? {
+          '--tonal-primary': own.main,
+          '--tonal-primary-border': clear,
+          '--tonal-primary-hover': own.mainHover,
+          '--tonal-primary-hover-border': clear,
+          '--tonal-primary-foreground': own.mainText,
+          '--tonal-danger': mix(p.destructive, 0, p.card),
+          '--tonal-danger-hover': mix(p.destructive, own.dangerHover, p.card),
+        }
+      : {}),
     '--ghost-hover': wash,
     '--item-hover': wash,
     '--choice': recess,
@@ -461,17 +519,17 @@ function liftedValues(p: Values, dark: boolean): Record<string, string> {
     '--selected-day-border': tint(p.tint, dark ? 90 : 60),
     '--selected-day-foreground': dark ? '#ffffff' : p.ink,
     '--shadow-selected-day': `0 2px 6px -1px ${tint(dark ? p.tint : p.mark, 60)}`,
-    '--sidebar-current': mix(p.mark, dark ? 28 : 24, p.background),
+    '--sidebar-current': mix(washed, dark ? 28 : 24, p.background),
     '--sidebar-current-border': clear,
     '--sidebar-current-foreground': p.foreground,
     '--shadow-sidebar-current': none,
-    '--badge': mix(p.mark, dark ? 16 : 15, p.card),
+    '--badge': own?.badge ?? mix(p.mark, dark ? 16 : 15, p.card),
     '--badge-outline': p.mark,
     '--notice': p.error,
     '--table-head': mix(p.foreground, 3.5, p.card),
     '--table-divider': dark ? white(0.1) : tint(p.foreground, 10),
-    '--row-hover': mix(p.mark, dark ? 12 : 7, p.card),
-    '--sorted': mix(p.mark, 12, p.card),
+    '--row-hover': mix(washed, dark ? 12 : 7, p.card),
+    '--sorted': mix(washed, 12, p.card),
     '--shadow-tooltip': liftedPane(dark),
     '--shadow-focus': none,
   }
